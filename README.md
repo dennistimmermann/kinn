@@ -4,13 +4,13 @@ A standalone navigation overlay for Android 12 and later (built against API 36, 
 
 ## Use
 
-1. Keep Android's three-button navigation on. Install the APK, open Chin, tap *Open Accessibility settings* and enable Chin.
+1. Keep Android's three-button navigation on. Install the APK, open Chin, tap *Open Accessibility settings* and enable Chin. Optionally tap *Smoother transitions* and allow *Display over other apps*.
 2. Tap the triangle, circle and square for Back, Home and Recents. Hold the square to hide Chin for 15 seconds (escape hatch for anything it covers). A failed action triggers the same pause.
 3. *Show navigation bar* off removes the overlay; disabling Chin in Accessibility stops the service. Android's navigation is never changed.
 
 ## Behaviour (verified on the Pixel)
 
-- Shown exactly when Android's bar is shown: hidden in immersive apps (portrait and landscape), back when they leave fullscreen. When a tap brings the bar back, Chin follows within 1–3 frames; when an app brings it back on its own (timer, no touch) Android's bar can show for ~100 ms first. A swipe to peek at the bars in an immersive app shows Android's own bar only (no signal reports it).
+- Shown exactly when Android's bar is shown, hidden in immersive apps (portrait and landscape). Chin slides in from 65 % (80 ms) to stay ahead of Android's bar, which it notices 1–3 frames late, and slides out over 340 ms, no faster than Android's, so the bar stays covered; both follow the animator duration scale. A swipe to peek at the bars in an immersive app shows Android's own bar only (no signal reports it).
 - Portrait: bar covers the native 122 px bar exactly, button positions match the native ones within a few pixels; native buttons are hidden underneath (no duplicates).
 - Landscape: follows the native bar to the right (rotation 90°, keys Recents/Home/Back top to bottom) or left edge (270°), including direct 90°↔270° flips.
 - Keyboard: lays out above the bar; Chin's Back hides it. The native IME buttons (hide keyboard, switch keyboard) are covered; use the keyboard's own globe/space-bar switcher.
@@ -19,7 +19,9 @@ A standalone navigation overlay for Android 12 and later (built against API 36, 
 ## Limits
 
 - **No space of its own:** Chin is exactly as thick as Android's bar and relies on it for layout space. Reserving space in immersive apps would need root: overlays can't change other apps' layout, and `cmd overlay fabricate` (to fake a bottom display cutout) answers `must be root to fabricate overlays through the shell` on Android 17; Shizuku has the same shell UID.
-- Visibility: Chin reads the service's own window metrics, which carry the nav bar's real visibility (its overlays sit above the bar and always see it hidden). It re-reads them on window-state/content-change accessibility events (throttled to 100 ms, no content access) and, while hidden, every frame for 1 s after any touch, seen through a 1 px window in the screen's rounded top-left corner (`FLAG_WATCH_OUTSIDE_TOUCH`, timing only). Per-frame checks all the time cost ~12 % of a core, so they are limited to after touches.
+- Visibility: Chin reads the service's own window metrics, which carry the nav bar's real visibility (its overlays sit above the bar and always see it hidden). Re-checked on: a push from an optional invisible 1 px *Display over other apps* window that sits below the bar (instant; "Smoother transitions" in the app), every frame for 1 s after any touch (1 px `FLAG_WATCH_OUTSIDE_TOUCH` window in the rounded top-left corner, timing only), and window-state/content-change accessibility events (throttled to 100 ms, no content access). Without the optional permission, an app showing the bar on its own (timer, no touch) is caught ~100 ms late.
+- Windows are added once and kept through hides, pauses, screen-off and lock; only their content slides. Re-adding or hiding a window makes Android hold it until its current transition ends (visible as Android's bar lingering after unlock).
+- `adb shell screencap` may miss Chin's overlays while they are on screen; `screenrecord` captures them.
 - The corner masks reach above the bar and paint over the two bottom corners of the app (touches pass through).
 - Chin's bar intercepts taps in its rectangle; the corner masks pass touches through. It can cover system surfaces that sit over the nav area (e.g. the native keyboard switcher).
 - Corner radius follows the display's bottom-left corner (32 dp fallback).

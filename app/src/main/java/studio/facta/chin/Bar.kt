@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.hardware.display.DisplayManager
 import android.graphics.*
 import android.os.*
+import android.provider.Settings
 import android.view.*
 import android.view.WindowManager.LayoutParams as LP
 import android.view.accessibility.AccessibilityEvent
@@ -100,7 +101,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private val refresh = Runnable { drawBar() }
     private val receiver = object: BroadcastReceiver() {
         override fun onReceive(c:Context,intent:Intent) {
-            if(intent.action==Intent.ACTION_SCREEN_OFF) clear() else drawBar()
+            drawBar()
         }
     }
     // A 90°→270° flip changes no Configuration field, so watch the display rotation too.
@@ -132,12 +133,25 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         })
         getSystemService(DisplayManager::class.java).registerDisplayListener(display,handler)
         wm.addView(touches,LP(1,1,LP.TYPE_ACCESSIBILITY_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCH_MODAL or
-            LP.FLAG_WATCH_OUTSIDE_TOUCH,PixelFormat.TRANSLUCENT).apply {gravity=Gravity.TOP or Gravity.START})
+            LP.FLAG_WATCH_OUTSIDE_TOUCH or LP.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT).apply {
+            gravity=Gravity.TOP or Gravity.START
+            setFitInsetsTypes(0)
+            layoutInDisplayCutoutMode=LP.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        })
+        attachSensor()
         drawBar()
+    }
+    // Opt-in ("Display over other apps"): an app overlay sits below Android's bar, so Android pushes it the bar's
+    // visibility the moment it changes. Without it, touches and accessibility events trigger the checks.
+    private val appWm by lazy { applicationContext.getSystemService(WindowManager::class.java) }
+    private val sensor by lazy { View(this).apply { setOnApplyWindowInsetsListener { _,i -> drawBar(); i } } }
+    fun attachSensor() {
+        if(sensor.parent==null && Settings.canDrawOverlays(this))
+            appWm.addView(sensor,LP(1,1,LP.TYPE_APPLICATION_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {alpha=0f})
     }
     fun pauseBar() {
         until=SystemClock.uptimeMillis()+15000
-        clear()
+        drawBar()
         handler.removeCallbacks(refresh)
         handler.postAtTime(refresh,until)
     }
@@ -147,6 +161,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         windows.forEach { runCatching {wm.removeViewImmediate(it)} }
         windows.clear()
         drawn=null
+        showing=null
     }
     private fun layer(v:View,side:Int,size:Int,offset:Int,touch:Boolean) {
         val vertical=side!=Gravity.BOTTOM
@@ -162,32 +177,53 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         wm.addView(v,params)
         windows.add(v)
     }
+    // Windows stay on screen and only their content slides: re-adding or hiding a window makes it wait for Android's transition.
+    // Showing starts a frame or two after Android's bar, so it slides in from 65 % in, decelerating, to stay ahead of it;
+    // hiding slides out no faster than Android's (AOSP's 340 ms) so the bar stays covered. Both follow the animator scale.
+    private var showing:Boolean?=null
+    private fun visible(on:Boolean,side:Int,inset:Int,distance:Int) {
+        if(on==showing) return
+        val first=showing==null
+        showing=on
+        val d=(if(on) 0 else distance).toFloat()
+        windows.forEachIndexed { i,v ->
+            v.animate().cancel()
+            if(on && !first) { if(side==Gravity.BOTTOM) v.translationY=min(v.translationY,inset*.35f) else v.translationX=v.translationX.coerceIn(-inset*.35f,inset*.35f) }
+            if(first) { if(side==Gravity.BOTTOM) v.translationY=d else v.translationX=if(side==Gravity.RIGHT) d else -d }
+            else v.animate().setDuration(if(on) 80 else 340)
+                .setInterpolator(if(on) android.view.animation.DecelerateInterpolator(2.5f) else android.view.animation.PathInterpolator(.4f,0f,.2f,1f))
+                .apply { if(side==Gravity.BOTTOM) translationY(d) else translationX(if(side==Gravity.RIGHT) d else -d) }
+            if(i==0) v.post { if(v.isAttachedToWindow) wm.updateViewLayout(v,(v.layoutParams as LP).apply { flags = if(on) flags and LP.FLAG_NOT_TOUCHABLE.inv() else flags or LP.FLAG_NOT_TOUCHABLE }) }
+        }
+    }
     private fun drawBar() {
-        // The service's own metrics carry the nav bar's real visibility; its overlays (above the bar) always see it hidden.
         val ins=wm.currentWindowMetrics.windowInsets
         shown=ins.isVisible(WindowInsets.Type.navigationBars())
         Choreographer.getInstance().removeFrameCallback(watch)
-        if(live===this && !shown && SystemClock.uptimeMillis()<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
-        if(live!==this || !shown || SystemClock.uptimeMillis()<until || !prefs.getBoolean("on",true) ||
-            getSystemService(KeyguardManager::class.java).isKeyguardLocked ||
-            !getSystemService(PowerManager::class.java).isInteractive) { clear(); return }
+        if(live===this && SystemClock.uptimeMillis()<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
+        if(live!==this || !prefs.getBoolean("on",true)) { clear(); return }
+        // Windows stay for lock, screen-off and pauses too: re-adding them on unlock waited for the whole unlock transition.
+        val show=shown && SystemClock.uptimeMillis()>=until &&
+            !getSystemService(KeyguardManager::class.java).isKeyguardLocked && getSystemService(PowerManager::class.java).isInteractive
         try {
-            // Follow the native bar, which Android moves to a side edge in landscape on phones.
-            val nav=ins.getInsets(WindowInsets.Type.navigationBars())
+            val nav=ins.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
             val (side,inset)=when {
                 nav.right>0 -> Gravity.RIGHT to nav.right
                 nav.left>0 -> Gravity.LEFT to nav.left
                 else -> Gravity.BOTTOM to nav.bottom
             }
-            // Exactly the native bar: thicker would cover app content, thinner would show native buttons.
             if(inset==0) { clear(); return }
             val r=radius()
             val layout=listOf(side,inset,r)
-            if(layout==drawn) return
-            clear()
-            layer(row(this,side),side,inset,0,true)
-            if(r>0) layer(Corners(this,side),side,r,inset,false)
-            drawn=layout
+            if(layout!=drawn) {
+                clear()
+                layer(row(this,side),side,inset,0,true)
+                // The corner window also spans the bar (it ignores touches) so both slide out as one piece.
+                if(r>0) layer(FrameLayout(this).apply { addView(Corners(this@BarService,side),
+                    if(side==Gravity.BOTTOM) FrameLayout.LayoutParams(-1,r,Gravity.TOP) else FrameLayout.LayoutParams(r,-1,if(side==Gravity.RIGHT) Gravity.LEFT else Gravity.RIGHT)) },side,r+inset,0,false)
+                drawn=layout
+            }
+            visible(show,side,inset,r+inset)
         } catch(e:RuntimeException) {
             clear()
             android.util.Log.w("Chin","Could not attach bar",e)
@@ -218,6 +254,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         handler.removeCallbacksAndMessages(null)
         Choreographer.getInstance().removeFrameCallback(watch)
         runCatching {wm.removeViewImmediate(touches)}
+        if(sensor.parent!=null) appWm.removeViewImmediate(sensor)
         prefs.unregisterOnSharedPreferenceChangeListener(this)
         unregisterReceiver(receiver)
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(display)

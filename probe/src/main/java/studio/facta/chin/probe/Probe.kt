@@ -19,7 +19,7 @@ class Probe:Activity() {
         super.onCreate(state)
         modes[intent.getStringExtra("cutout")]?.let { m -> window.attributes=window.attributes.apply {layoutInDisplayCutoutMode=m} }
         if(intent.getBooleanExtra("edge",false)) window.setDecorFitsSystemWindows(false)
-        setContentView(Board().apply { setOnClickListener { hidden=!hidden; immersive(hidden) } })
+        setContentView(Board().apply { if(intent.getBooleanExtra("tap",false)) setOnClickListener { hidden=!hidden; immersive(hidden) } })
         hidden=intent.getBooleanExtra("immersive",false)
         if(hidden) immersive(true)
         // "flip": toggle immersive every N ms without input or layout change, the hardest case to detect.

@@ -4,13 +4,13 @@ A standalone navigation overlay for Android 12 and later (built against API 36, 
 
 ## Use
 
-1. Keep Android's three-button navigation on. Install the APK, open Chin, tap *Open Accessibility settings* and enable Chin. Optionally tap *Smoother transitions* and allow *Display over other apps*.
+1. Keep Android's three-button navigation on. Install the APK, open Chin, tap *Open Accessibility settings* and enable Chin. Optionally tap *Smoother transitions* and allow *Display over other apps*, and enable *Chin precise tracking* in Accessibility.
 2. Tap the triangle, circle and square for Back, Home and Recents. Hold the square to hide Chin for 15 seconds (escape hatch for anything it covers). A failed action triggers the same pause.
 3. *Show navigation bar* off removes the overlay; disabling Chin in Accessibility stops the service. Android's navigation is never changed.
 
 ## Behaviour (verified on the Pixel)
 
-- Shown exactly when Android's bar is shown, hidden in immersive apps (portrait and landscape). Chin slides in from 65 % (80 ms) to stay ahead of Android's bar, which it notices 1–3 frames late, and slides out over 340 ms, no faster than Android's, so the bar stays covered; both follow the animator duration scale. A swipe to peek at the bars in an immersive app shows Android's own bar only (no signal reports it).
+- Shown exactly when Android's bar is shown, hidden in immersive apps (portrait and landscape). Chin slides in from 65 % (80 ms) to stay ahead of Android's bar, which it notices 1–3 frames late, and slides out over 340 ms, no faster than Android's, so the bar stays covered; both follow the animator duration scale. Transient bars (swipe up to peek in a fullscreen app, and ~3 s after unlocking into one) are reported as hidden to every app; only the optional *Chin precise tracking* service sees them (Android's nav bar window appears in the accessibility window list), and then Chin covers them too, apart from a 2–3 px sliver for 2 frames. Without it, Chin assumes the bar is shown for 3 s after unlock (measured 2.8–3.2 s on the Pixel; a heuristic that can briefly cover app content or leave Android's bar showing) and cannot cover swipe-to-peek.
 - Portrait: bar covers the native 122 px bar exactly, button positions match the native ones within a few pixels; native buttons are hidden underneath (no duplicates).
 - Landscape: follows the native bar to the right (rotation 90°, keys Recents/Home/Back top to bottom) or left edge (270°), including direct 90°↔270° flips.
 - Keyboard: lays out above the bar; Chin's Back hides it. The native IME buttons (hide keyboard, switch keyboard) are covered; use the keyboard's own globe/space-bar switcher.
@@ -25,6 +25,12 @@ A standalone navigation overlay for Android 12 and later (built against API 36, 
 - The corner masks reach above the bar and paint over the two bottom corners of the app (touches pass through).
 - Chin's bar intercepts taps in its rectangle; the corner masks pass touches through. It can cover system surfaces that sit over the nav area (e.g. the native keyboard switcher).
 - Corner radius follows the display's bottom-left corner (32 dp fallback).
+
+## Permissions
+
+- *Chin* (accessibility, required): draws the bar and sends Back/Home/Recents. No window content access.
+- *Display over other apps* (optional): an invisible 1 px sensor below Android's bar that is told the instant it shows or hides.
+- *Chin precise tracking* (accessibility, optional): the only part with window access (`canRetrieveWindowContent`, needed to see the window list); it only checks where system windows are and reads no content. Android shows the stronger "View and control screen" consent for it.
 
 ## Build
 

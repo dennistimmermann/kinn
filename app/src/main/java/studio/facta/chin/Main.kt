@@ -73,7 +73,8 @@ class Main:Activity() {
             bottomMargin=bar
         })
         status.text=if(BarService.live==null) "○   SERVICE OFF"
-            else if(!prefs.getBoolean("on",true)) "○   BAR OFF" else "●   SERVICE CONNECTED"
+            else if(!prefs.getBoolean("on",true)) "○   BAR OFF"
+            else if(Tracker.live) "●   CONNECTED  •  PRECISE TRACKING" else "●   SERVICE CONNECTED"
         smooth.visibility=if(Settings.canDrawOverlays(this)) View.GONE else View.VISIBLE
     }
     private fun button(label:String,intent:Intent) = Button(this).apply {
@@ -112,7 +113,7 @@ class Main:Activity() {
         toggle("Show navigation bar","on")
         text("Hold the square for 15 seconds of native navigation. Tap it normally for Recents.",14,grey,0)
         text("Accessibility lets Chin draw the bar and send navigation actions. Chin does not read screen content or connect to the internet.",14)
-        text("Optional: allowing Display over other apps lets Chin react the instant an app shows or hides Android’s bar.",14)
+        text("Optional: allowing Display over other apps lets Chin react the instant an app shows or hides Android’s bar. Enabling Chin precise tracking in Accessibility also covers Android’s bar when it appears briefly, after swiping up in fullscreen apps or unlocking.",14)
         button("Open Accessibility settings",Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         smooth=button("Smoother transitions",Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")))
         text("APPEARANCE",12,lime,26)

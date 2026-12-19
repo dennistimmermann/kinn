@@ -119,12 +119,21 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Apps mostly show Android's bar in response to a tap and only report it ~100 ms after it slid in,
     // so for a second after each touch (seen through a 1 px window in the screen's rounded corner) check every frame.
     private var watchUntil = 0L
+    // shortcut: Android reveals its bar transiently for ~3 s after unlocking into a fullscreen app (measured 2.8–3.2 s on a
+    // Pixel, Android 17; taps don't end it) and reports it hidden to everyone else, so Chin assumes it is shown that long.
+    // Replace with a real signal if Android ever exposes transient bars.
+    private var transientUntil = 0L
+    private var locked = false
+    // From the optional Tracker service: whether Android's nav bar window is on screen, transient bars included; null when off.
+    private var navWindow:Boolean? = null
+    fun tracked(visible:Boolean?) { navWindow=visible; drawBar() }
     private val watch:Choreographer.FrameCallback = Choreographer.FrameCallback { drawBar() }
     private val touches by lazy { View(this).apply {
         setOnTouchListener { _,_ -> watchUntil=SystemClock.uptimeMillis()+1000; drawBar(); false }
     } }
     override fun onServiceConnected() {
         if(live===this) return
+        if(Tracker.live) navWindow=false
         live=this
         prefs.registerOnSharedPreferenceChangeListener(this)
         registerReceiver(receiver, IntentFilter().apply {
@@ -202,9 +211,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         Choreographer.getInstance().removeFrameCallback(watch)
         if(live===this && SystemClock.uptimeMillis()<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
         if(live!==this || !prefs.getBoolean("on",true)) { clear(); return }
+        val now=SystemClock.uptimeMillis()
+        val wasLocked=locked
+        locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
+        if(wasLocked && !locked && navWindow==null) { transientUntil=now+3000; handler.postAtTime(refresh,transientUntil) }
         // Windows stay for lock, screen-off and pauses too: re-adding them on unlock waited for the whole unlock transition.
-        val show=shown && SystemClock.uptimeMillis()>=until &&
-            !getSystemService(KeyguardManager::class.java).isKeyguardLocked && getSystemService(PowerManager::class.java).isInteractive
+        val show=(shown || navWindow==true || now<transientUntil) && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
         try {
             val nav=ins.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
             val (side,inset)=when {
@@ -262,4 +274,25 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onUnbind(i:Intent?):Boolean { stop(); return super.onUnbind(i) }
     override fun onDestroy() {stop(); super.onDestroy()}
+}
+
+// Optional second service with window access: Android reports transient bars (swipe to peek, after unlock) as hidden
+// to every app, but its nav bar window still shows up in the accessibility window list. Reads no window content.
+class Tracker: AccessibilityService() {
+    companion object { var live=false; private set }
+    override fun onServiceConnected() { live=true; report() }
+    override fun onAccessibilityEvent(e:AccessibilityEvent?) = report()
+    private fun report() {
+        val m=getSystemService(WindowManager::class.java).currentWindowMetrics
+        val nav=m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
+        val b=m.bounds
+        val strip=when { nav.right>0 -> Rect(b.right-nav.right,b.top,b.right,b.bottom); nav.left>0 -> Rect(b.left,b.top,b.left+nav.left,b.bottom)
+            else -> Rect(b.left,b.bottom-nav.bottom,b.right,b.bottom) }
+        val r=Rect()
+        // The status bar and shade are system windows too: the nav bar is the one overlapping the strip and no larger than it.
+        BarService.live?.tracked(getWindows().any { w -> w.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM &&
+            w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } })
+    }
+    override fun onInterrupt() {}
+    override fun onUnbind(i:Intent?):Boolean { live=false; BarService.live?.tracked(null); return super.onUnbind(i) }
 }

@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
 import android.content.*
 import android.content.res.Configuration
+import android.hardware.display.DisplayManager
 import android.graphics.*
 import android.os.*
 import android.view.*
@@ -104,6 +105,17 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             if(intent.action==Intent.ACTION_SCREEN_OFF) clear() else drawBar()
         }
     }
+    // A 90°→270° flip changes no Configuration field, so watch the display rotation too.
+    // Only rotation: onDisplayChanged also fires on refresh-rate switches, which redrawing would retrigger.
+    private var rotation = -1
+    private val display = object: DisplayManager.DisplayListener {
+        override fun onDisplayChanged(id:Int) {
+            val r = getSystemService(DisplayManager::class.java).getDisplay(id)?.rotation ?: return
+            if(id==Display.DEFAULT_DISPLAY && r!=rotation) { rotation=r; schedule() }
+        }
+        override fun onDisplayAdded(id:Int) {}
+        override fun onDisplayRemoved(id:Int) {}
+    }
     override fun onServiceConnected() {
         if(live===this) return
         live=this
@@ -112,6 +124,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             addAction(Intent.ACTION_USER_PRESENT); addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
         })
+        getSystemService(DisplayManager::class.java).registerDisplayListener(display,handler)
         drawBar()
     }
     fun pauseBar() {
@@ -181,6 +194,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         handler.removeCallbacksAndMessages(null)
         prefs.unregisterOnSharedPreferenceChangeListener(this)
         unregisterReceiver(receiver)
+        getSystemService(DisplayManager::class.java).unregisterDisplayListener(display)
         clear()
     }
     override fun onUnbind(i:Intent?):Boolean { stop(); return super.onUnbind(i) }

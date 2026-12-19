@@ -1,0 +1,8 @@
+<resources>
+<string name="explain">Chin draws a black navigation bar and sends Back, Home and Recents when you tap. It does not read screen content. Hold Recents to hide the bar for 15 seconds.</string>
+<style name="Chin" parent="android:style/Theme.Material.NoActionBar">
+ <item name="android:windowBackground">#101213</item>
+ <item name="android:colorAccent">#BDF787</item>
+ <item name="android:fontFamily">sans</item>
+</style>
+</resources>

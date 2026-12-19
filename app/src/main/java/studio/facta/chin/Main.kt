@@ -1,0 +1,129 @@
+package studio.facta.chin
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.*
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.provider.Settings
+import android.view.*
+import android.widget.*
+
+class Main:Activity() {
+    private lateinit var panel:LinearLayout
+    private lateinit var demo:FrameLayout
+    private lateinit var status:TextView
+    private val lime=Color.rgb(189,247,135)
+    private val grey=Color.rgb(184,192,190)
+    private fun text(s:String,size:Int=15,color:Int=grey,top:Int=12) = TextView(this).apply {
+        text=s
+        textSize=size.toFloat()
+        setTextColor(color)
+        setPadding(0,dp(top),0,dp(5))
+        setLineSpacing(0f,1.08f)
+        panel.addView(this,-1,-2)
+    }
+    private fun toggle(title:String,key:String) {
+        panel.addView(Switch(this).apply {
+            text=title
+            textSize=17f
+            setTextColor(Color.WHITE)
+            minHeight=dp(56)
+            isChecked=prefs.getBoolean(key,true)
+            setOnCheckedChangeListener { _,v ->
+                prefs.edit().putBoolean(key,v).apply()
+                preview()
+            }
+        },-1,-2)
+    }
+    private fun slider(name:String,key:String,lo:Int,hi:Int,initial:Int,unit:String="dp") {
+        val label=text("",16,Color.WHITE)
+        fun sync(n:Int) {
+            label.text=name+"     "+when {
+                n<0 -> "Device"
+                key=="radius" && n==0 -> "Square"
+                else -> "$n $unit"
+            }
+        }
+        panel.addView(SeekBar(this).apply {
+            min=lo; max=hi; progress=prefs.getInt(key,initial)
+            sync(progress)
+            setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(b:SeekBar,n:Int,user:Boolean) {
+                    sync(n)
+                    if(user) {
+                        prefs.edit().putInt(key,n).apply()
+                        preview()
+                    }
+                }
+                override fun onStartTrackingTouch(b:SeekBar) {}
+                override fun onStopTrackingTouch(b:SeekBar) {}
+            })
+        },-1,dp(44))
+    }
+    private fun preview() {
+        demo.removeAllViews()
+        val h=dp(prefs.getInt("height",48))
+        val bottom=windowManager.currentWindowMetrics.windowInsets
+            .getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom
+        val bar=if(prefs.getBoolean("auto",true) && bottom in dp(36)..dp(80)) bottom else h
+        demo.addView(row(),FrameLayout.LayoutParams(-1,bar,Gravity.BOTTOM))
+        val r=radius()
+        if(r>0) demo.addView(Corners(this),FrameLayout.LayoutParams(-1,r,Gravity.BOTTOM).apply {
+            bottomMargin=bar
+        })
+        status.text=if(BarService.live==null) "○   SERVICE OFF"
+            else if(!prefs.getBoolean("on",true)) "○   BAR OFF" else "●   SERVICE CONNECTED"
+    }
+    override fun onCreate(state:Bundle?) {
+        super.onCreate(state)
+        window.setDecorFitsSystemWindows(false)
+        val scroll=ScrollView(this)
+        panel=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL
+            setPadding(dp(24),dp(16),dp(24),dp(110))
+        }
+        scroll.addView(panel)
+        scroll.setOnApplyWindowInsetsListener { v,i ->
+            val s=i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            v.setPadding(s.left,s.top,s.right,s.bottom)
+            i
+        }
+        setContentView(scroll)
+        status=text("",12,lime)
+        text("Chin",44,Color.WHITE,4).typeface=Typeface.DEFAULT_BOLD
+        text("Keep Android’s 3-button navigation enabled. Chin draws over the bottom edge and can cover controls in fullscreen.",15,grey,0)
+        text("PREVIEW",12,lime,20)
+        demo=FrameLayout(this).apply {
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(211,250,169),Color.rgb(96,167,159),Color.rgb(59,77,130))).apply {cornerRadius=dp(20).toFloat()}
+            clipToOutline=true
+        }
+        panel.addView(demo,-1,dp(152))
+        toggle("Show navigation bar","on")
+        text("Hold the square for 15 seconds of native navigation. Tap it normally for Recents.",14,grey,0)
+        text("Accessibility lets Chin draw the bar and send navigation actions. Chin does not read screen content or connect to the internet.",14)
+        panel.addView(Button(this).apply {
+            text="Open Accessibility settings"
+            isAllCaps=false
+            setTextColor(Color.BLACK)
+            background=GradientDrawable().apply {setColor(lime);cornerRadius=dp(28).toFloat()}
+            setOnClickListener {startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+        },LinearLayout.LayoutParams(-1,dp(54)).apply {topMargin=dp(12)})
+        text("APPEARANCE",12,lime,26)
+        toggle("Match system bar height","auto")
+        slider("Manual / fallback height","height",36,76,48)
+        slider("Corner radius","radius",-1,68,-1)
+        slider("Button size","icon",12,26,16)
+        slider("Side margins","margin",0,23,8,"%")
+        toggle("Haptic feedback","buzz")
+        text("The leftmost radius setting follows the display, with a 32 dp fallback. Move one step right for square corners.",14)
+        text("Reset appearance",16,lime,20).setOnClickListener {
+            val enabled=prefs.getBoolean("on",true)
+            prefs.edit().clear().putBoolean("on",enabled).apply()
+            recreate()
+        }
+        text("CHIN    /    0.1.0    •    PROTOTYPE",11,grey,24)
+    }
+    override fun onResume() {super.onResume(); preview()}
+}

@@ -121,12 +121,16 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var watchUntil = 0L
     // shortcut: Android reveals its bar transiently for ~3 s after unlocking into a fullscreen app (measured 2.8–3.2 s on a
     // Pixel, Android 17; taps don't end it) and reports it hidden to everyone else, so Chin assumes it is shown that long.
-    // Replace with a real signal if Android ever exposes transient bars.
+    // The Tracker sees transient bars directly, so this applies only without it. Replace if Android ever exposes them.
     private var transientUntil = 0L
     private var locked = false
     // From the optional Tracker service: whether Android's nav bar window is on screen, transient bars included; null when off.
     private var navWindow:Boolean? = null
     fun tracked(visible:Boolean?) { navWindow=visible; drawBar() }
+    // Android can swap its bar for a transient one within a few frames (51 ms after unlock); hides wait briefly so
+    // Chin doesn't start sliding out and back in.
+    private var hideAt=0L
+    private val settle=Runnable { drawBar() }
     private val watch:Choreographer.FrameCallback = Choreographer.FrameCallback { drawBar() }
     private val touches by lazy { View(this).apply {
         setOnTouchListener { _,_ -> watchUntil=SystemClock.uptimeMillis()+1000; drawBar(); false }
@@ -183,6 +187,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             softInputMode=LP.SOFT_INPUT_ADJUST_NOTHING
             layoutInDisplayCutoutMode=LP.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
+        // Slides are only a few frames long; ask for the high refresh rate instead of Android's 60 Hz default for views.
+        if(Build.VERSION.SDK_INT>=35) v.requestedFrameRate=View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
         wm.addView(v,params)
         windows.add(v)
     }
@@ -195,6 +201,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val first=showing==null
         showing=on
         val d=(if(on) 0 else distance).toFloat()
+        // Touchability changes relayout the window, which stalls a running slide, so they wait for its end.
+        val touch={ val v=windows[0]; if(v.isAttachedToWindow && showing==on) wm.updateViewLayout(v,(v.layoutParams as LP).apply {
+            flags = if(on) flags and LP.FLAG_NOT_TOUCHABLE.inv() else flags or LP.FLAG_NOT_TOUCHABLE }) }
         windows.forEachIndexed { i,v ->
             v.animate().cancel()
             if(on && !first) { if(side==Gravity.BOTTOM) v.translationY=min(v.translationY,inset*.35f) else v.translationX=v.translationX.coerceIn(-inset*.35f,inset*.35f) }
@@ -202,7 +211,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             else v.animate().setDuration(if(on) 80 else 340)
                 .setInterpolator(if(on) android.view.animation.DecelerateInterpolator(2.5f) else android.view.animation.PathInterpolator(.4f,0f,.2f,1f))
                 .apply { if(side==Gravity.BOTTOM) translationY(d) else translationX(if(side==Gravity.RIGHT) d else -d) }
-            if(i==0) v.post { if(v.isAttachedToWindow) wm.updateViewLayout(v,(v.layoutParams as LP).apply { flags = if(on) flags and LP.FLAG_NOT_TOUCHABLE.inv() else flags or LP.FLAG_NOT_TOUCHABLE }) }
+                .withEndAction { if(i==0) touch() }
+            if(first && i==0) touch()
         }
     }
     private fun drawBar() {
@@ -216,7 +226,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
         if(wasLocked && !locked && navWindow==null) { transientUntil=now+3000; handler.postAtTime(refresh,transientUntil) }
         // Windows stay for lock, screen-off and pauses too: re-adding them on unlock waited for the whole unlock transition.
-        val show=(shown || navWindow==true || now<transientUntil) && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
+        val want=(shown || navWindow==true || now<transientUntil) && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
+        val hold=!want && showing==true && (hideAt==0L || now<hideAt)
+        if(hold && hideAt==0L) { hideAt=now+120; handler.postAtTime(settle,hideAt) }
+        if(!hold) hideAt=0L
+        val show=want || hold
         try {
             val nav=ins.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
             val (side,inset)=when {

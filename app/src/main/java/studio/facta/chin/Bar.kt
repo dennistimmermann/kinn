@@ -20,11 +20,20 @@ fun Context.radius():Int {
     val ins = getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
     return ins.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: dp(32)
 }
+fun Context.thickness(inset:Int) =
+    if(prefs.getBoolean("auto",true) && inset in dp(36)..dp(80)) inset else dp(prefs.getInt("height",48))
 
-class Corners(c:Context): View(c) {
+// Drawn for a bottom bar; side bars rotate the canvas so the bar edge stays at the bottom.
+class Corners(c:Context,val side:Int=Gravity.BOTTOM): View(c) {
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     override fun onDraw(canvas:Canvas) {
-        val r = min(height.toFloat(), width/2f)
+        when(side) {
+            Gravity.RIGHT -> { canvas.translate(0f,height.toFloat()); canvas.rotate(-90f) }
+            Gravity.LEFT -> { canvas.translate(width.toFloat(),0f); canvas.rotate(90f) }
+        }
+        val vertical = side!=Gravity.BOTTOM
+        val length = (if(vertical) height else width).toFloat()
+        val r = min(if(vertical) width.toFloat() else height.toFloat(), length/2)
         val path = Path().apply {
             moveTo(0f,0f)
             arcTo(0f,-r,2*r,r,180f,-90f,false)
@@ -32,7 +41,7 @@ class Corners(c:Context): View(c) {
             close()
         }
         canvas.drawPath(path,paint)
-        canvas.translate(width.toFloat(),0f)
+        canvas.translate(length,0f)
         canvas.scale(-1f,1f)
         canvas.drawPath(path,paint)
     }
@@ -58,12 +67,15 @@ class Key(c:Context,val index:Int): View(c) {
     }
 }
 
-fun Context.row(service:BarService?=null) = LinearLayout(this).apply {
+// Side bars stack keys like the native bar: Back at the bottom on the right edge, at the top on the left.
+fun Context.row(service:BarService?=null,side:Int=Gravity.BOTTOM) = LinearLayout(this).apply {
     setBackgroundColor(Color.BLACK)
-    val margin = prefs.getInt("margin",8)
-    fun space() = addView(Space(context), LinearLayout.LayoutParams(0,-1,margin.toFloat()))
+    if(side!=Gravity.BOTTOM) orientation = LinearLayout.VERTICAL
+    val margin = prefs.getInt("margin",11)
+    fun weight(w:Float) = if(side==Gravity.BOTTOM) LinearLayout.LayoutParams(0,-1,w) else LinearLayout.LayoutParams(-1,0,w)
+    fun space() = addView(Space(context), weight(margin.toFloat()))
     space()
-    for(i in 0..2) {
+    for(i in if(side==Gravity.RIGHT) 2 downTo 0 else 0..2) {
         val key = Key(context,i)
         if(service!=null) {
             key.isHapticFeedbackEnabled = prefs.getBoolean("buzz",true)
@@ -75,7 +87,7 @@ fun Context.row(service:BarService?=null) = LinearLayout(this).apply {
             }
             if(i==2) key.setOnLongClickListener {service.pauseBar(); true}
         }
-        addView(key, LinearLayout.LayoutParams(0,-1,(100-2*margin)/3f))
+        addView(key, weight((100-2*margin)/3f))
     }
     space()
 }
@@ -112,12 +124,13 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         windows.forEach { runCatching {wm.removeViewImmediate(it)} }
         windows.clear()
     }
-    private fun layer(v:View,h:Int,offset:Int,touch:Boolean) {
+    private fun layer(v:View,side:Int,size:Int,offset:Int,touch:Boolean) {
+        val vertical=side!=Gravity.BOTTOM
         val flags = LP.FLAG_NOT_FOCUSABLE or LP.FLAG_LAYOUT_IN_SCREEN or LP.FLAG_NOT_TOUCH_MODAL or
             (if(touch) 0 else LP.FLAG_NOT_TOUCHABLE)
-        val params=LP(-1,h,LP.TYPE_ACCESSIBILITY_OVERLAY,flags,PixelFormat.TRANSLUCENT).apply {
-            gravity=Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            y=offset
+        val params=LP(if(vertical) size else -1,if(vertical) -1 else size,LP.TYPE_ACCESSIBILITY_OVERLAY,flags,PixelFormat.TRANSLUCENT).apply {
+            gravity=side
+            if(vertical) x=offset else y=offset
             setFitInsetsTypes(0)
             softInputMode=LP.SOFT_INPUT_ADJUST_NOTHING
             layoutInDisplayCutoutMode=LP.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
@@ -131,12 +144,17 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             getSystemService(KeyguardManager::class.java).isKeyguardLocked ||
             !getSystemService(PowerManager::class.java).isInteractive) return
         try {
-            val bottom=wm.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom
-            val h=if(prefs.getBoolean("auto",true) && bottom in dp(36)..dp(80)) bottom
-                  else dp(prefs.getInt("height",48))
-            layer(row(this),h,0,true)
+            // Follow the native bar, which Android moves to a side edge in landscape on phones.
+            val ins=wm.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
+            val (side,inset)=when {
+                ins.right>0 -> Gravity.RIGHT to ins.right
+                ins.left>0 -> Gravity.LEFT to ins.left
+                else -> Gravity.BOTTOM to ins.bottom
+            }
+            val h=thickness(inset)
+            layer(row(this,side),side,h,0,true)
             val r=radius()
-            if(r>0) layer(Corners(this),r,h,false)
+            if(r>0) layer(Corners(this,side),side,r,h,false)
         } catch(e:RuntimeException) {
             clear()
             android.util.Log.w("Chin","Could not attach bar",e)

@@ -63,10 +63,8 @@ class Main:Activity() {
     }
     private fun preview() {
         demo.removeAllViews()
-        val h=dp(prefs.getInt("height",48))
-        val bottom=windowManager.currentWindowMetrics.windowInsets
-            .getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom
-        val bar=if(prefs.getBoolean("auto",true) && bottom in dp(36)..dp(80)) bottom else h
+        val bar=thickness(windowManager.currentWindowMetrics.windowInsets
+            .getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom)
         demo.addView(row(),FrameLayout.LayoutParams(-1,bar,Gravity.BOTTOM))
         val r=radius()
         if(r>0) demo.addView(Corners(this),FrameLayout.LayoutParams(-1,r,Gravity.BOTTOM).apply {
@@ -115,7 +113,7 @@ class Main:Activity() {
         slider("Manual / fallback height","height",36,76,48)
         slider("Corner radius","radius",-1,68,-1)
         slider("Button size","icon",12,26,16)
-        slider("Side margins","margin",0,23,8,"%")
+        slider("Side margins","margin",0,23,11,"%")
         toggle("Haptic feedback","buzz")
         text("The leftmost radius setting follows the display, with a 32 dp fallback. Move one step right for square corners.",14)
         text("Reset appearance",16,lime,20).setOnClickListener {

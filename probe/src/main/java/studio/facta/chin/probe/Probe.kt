@@ -19,8 +19,9 @@ class Probe:Activity() {
         super.onCreate(state)
         modes[intent.getStringExtra("cutout")]?.let { m -> window.attributes=window.attributes.apply {layoutInDisplayCutoutMode=m} }
         if(intent.getBooleanExtra("edge",false)) window.setDecorFitsSystemWindows(false)
-        setContentView(Board())
-        if(intent.getBooleanExtra("immersive",false)) immersive(true)
+        setContentView(Board().apply { setOnClickListener { hidden=!hidden; immersive(hidden) } })
+        hidden=intent.getBooleanExtra("immersive",false)
+        if(hidden) immersive(true)
         // "flip": toggle immersive every N ms without input or layout change, the hardest case to detect.
         val flip=intent.getIntExtra("flip",0)
         if(flip>0) window.decorView.postDelayed(object:Runnable { var on=false; override fun run() {
@@ -28,6 +29,7 @@ class Probe:Activity() {
         } },flip.toLong())
     }
 
+    private var hidden=false
     private fun immersive(on:Boolean) = window.insetsController?.run {
         systemBarsBehavior=WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if(on) hide(Type.statusBars() or Type.navigationBars()) else show(Type.statusBars() or Type.navigationBars())

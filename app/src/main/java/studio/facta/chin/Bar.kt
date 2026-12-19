@@ -115,6 +115,13 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         override fun onDisplayRemoved(id:Int) {}
     }
     private var shown = true
+    // Apps mostly show Android's bar in response to a tap and only report it ~100 ms after it slid in,
+    // so for a second after each touch (seen through a 1 px window in the screen's rounded corner) check every frame.
+    private var watchUntil = 0L
+    private val watch:Choreographer.FrameCallback = Choreographer.FrameCallback { drawBar() }
+    private val touches by lazy { View(this).apply {
+        setOnTouchListener { _,_ -> watchUntil=SystemClock.uptimeMillis()+1000; drawBar(); false }
+    } }
     override fun onServiceConnected() {
         if(live===this) return
         live=this
@@ -124,6 +131,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             addAction(Intent.ACTION_SCREEN_ON)
         })
         getSystemService(DisplayManager::class.java).registerDisplayListener(display,handler)
+        wm.addView(touches,LP(1,1,LP.TYPE_ACCESSIBILITY_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCH_MODAL or
+            LP.FLAG_WATCH_OUTSIDE_TOUCH,PixelFormat.TRANSLUCENT).apply {gravity=Gravity.TOP or Gravity.START})
         drawBar()
     }
     fun pauseBar() {
@@ -157,6 +166,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // The service's own metrics carry the nav bar's real visibility; its overlays (above the bar) always see it hidden.
         val ins=wm.currentWindowMetrics.windowInsets
         shown=ins.isVisible(WindowInsets.Type.navigationBars())
+        Choreographer.getInstance().removeFrameCallback(watch)
+        if(live===this && !shown && SystemClock.uptimeMillis()<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
         if(live!==this || !shown || SystemClock.uptimeMillis()<until || !prefs.getBoolean("on",true) ||
             getSystemService(KeyguardManager::class.java).isKeyguardLocked ||
             !getSystemService(PowerManager::class.java).isInteractive) { clear(); return }
@@ -205,6 +216,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(live!==this) return
         live=null
         handler.removeCallbacksAndMessages(null)
+        Choreographer.getInstance().removeFrameCallback(watch)
+        runCatching {wm.removeViewImmediate(touches)}
         prefs.unregisterOnSharedPreferenceChangeListener(this)
         unregisterReceiver(receiver)
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(display)

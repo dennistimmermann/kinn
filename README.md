@@ -1,27 +1,32 @@
 # Chin 0.1.0
 
-A standalone navigation overlay for Android 12 and later. Built against Android 16 (API 36). Intended for a Pixel using three-button navigation. The included project has no network permission, analytics, screen-reading capability or gesture injection. Only enable Accessibility if you trust the installed build.
+A standalone navigation overlay for Android 12 and later (built against API 36, tested on a Pixel 11 Pro running Android 17). An AccessibilityService draws a pure-black bar with white Back, Home and Recents keys **exactly over Android's own three-button navigation bar**, plus touch-through rounded corners at the inner edge of the bar. No network permission, no screen reading, no gesture injection.
 
-## Try it
+## Use
 
-1. Keep Android's native three-button navigation on. Install the APK and open Chin.
-2. Check the preview. Use Open Accessibility settings and enable Chin. Return to the app to adjust the appearance.
-3. Tap the triangle, circle and square for Back, Home and Recents. Hold the square to remove both layers for 15 seconds. If an action fails, the same pause is requested.
-4. Switch off Show navigation bar to remove the overlay. Disable Chin in Accessibility to stop the service completely. Android navigation has not been disabled or changed.
+1. Keep Android's three-button navigation on. Install the APK, open Chin, tap *Open Accessibility settings* and enable Chin.
+2. Tap the triangle, circle and square for Back, Home and Recents. Hold the square to hide Chin for 15 seconds (escape hatch for anything it covers). A failed action triggers the same pause.
+3. *Show navigation bar* off removes the overlay; disabling Chin in Accessibility stops the service. Android's navigation is never changed.
 
-## What to check on a Pixel
+## Behaviour (verified on the Pixel)
 
-- Compare the preview against the bar on the home screen and in a white app. Check for duplicate buttons. If needed, turn off automatic height and adjust manually.
-- Check keyboard dismissal and the app drawer. The native keyboard picker and long-press Home shortcuts can be covered.
-- Rotate during fullscreen video. The overlay follows the native bar when Android moves it to a side edge, stacking the buttons in the same order. Check that long-pressing Recents reveals the player controls.
-- Lock, unlock and reboot. Confirm the overlay is hidden when locked and can reconnect after unlock.
+- Portrait: bar covers the native 122 px bar exactly, button positions match the native ones within a few pixels; native buttons are hidden underneath (no duplicates).
+- Landscape: follows the native bar to the right (rotation 90°, keys Recents/Home/Back top to bottom) or left edge (270°), including direct 90°↔270° flips.
+- Keyboard: lays out above the bar; Chin's Back hides it. The native IME buttons (hide keyboard, switch keyboard) are covered; use the keyboard's own globe/space-bar switcher.
+- Hidden while the screen is off and on the lock screen; returns after unlock, after app updates and after the service is re-enabled.
 
-## Constraints
+## Limits
 
-The black bar is opaque and intercepts taps in its rectangle. Corner masks pass touches through. Android still determines app layout, window stacking and where system buttons appear. Chin cannot reserve additional space, stop edge-to-edge content or guarantee visibility on every system surface. It tries to match a bottom navigation inset of 36–80 dp and otherwise uses the manual height. Radius uses the bottom-left display corner for both sides, falling back to 32 dp. The connected indicator reports service state, not pixel visibility.
+- **Space reservation:** apps lay out above Chin only because Android's native bar is still there and reports a navigation inset; Chin draws on top of that reserved strip. Apps in immersive fullscreen (video, games, photo viewers) hide the native bar, get a zero inset and draw underneath Chin: it then covers ~48 dp of their content. No rootless way to change that was found: overlays can't change other apps' layout, `cmd overlay fabricate` (which could fake a bottom display cutout) answers `must be root to fabricate overlays through the shell` on Android 17, and Shizuku runs with the same shell UID. The cutout-emulation overlays Android ships are all top-edge shapes.
+- Chin's bar intercepts taps in its rectangle; the corner masks pass touches through. It can cover system surfaces that sit over the nav area (e.g. the native keyboard switcher).
+- Corner radius follows the display's bottom-left corner (32 dp fallback).
 
-## Build from source
+## Build
 
-Use JDK 17, Android SDK 36 and Gradle 8.11.1. From this directory run `gradle :app:assembleDebug`. No Gradle wrapper or signing keys are bundled. The resulting app is in app/build/outputs/apk/debug. Uninstall the prototype before installing a differently signed build. Use your own persistent signing key for future updates.
+`tools/build.sh` builds on the VM (`ssh compute`: JDK 25, Android SDK platform 36 in ~/android-sdk) and puts `chin-debug.apk` and `chin-probe-debug.apk` in `dist/`; `--clean` removes the VM build dir afterwards. Anywhere else with a JDK 17–25 and `ANDROID_HOME` set (platform 36): `./gradlew assembleDebug`. Gradle 9.9.4 (wrapper), AGP 9.5.3 with built-in Kotlin.
 
-The prototype APK was assembled with Kotlin 2.1.20 and Android Build Tools 36.0.0 directly (AAPT2, D8, zipalign and apksigner). The Gradle configuration is supplied for development and was not run here. Signature, alignment and package contents were checked. No physical device or emulator test was performed.
+Debug builds are signed with `~/.android/debug.keystore` (persistent on this Mac); keep it to install updates over existing installs. Install with `adb install -r dist/chin-debug.apk`; adb installs passed with Play Protect left on (the Play Protect block applies to the browser/Files install path).
+
+## Probe
+
+`probe/` is a test app that shows and logs (`adb logcat -s ChinProbe`) the insets it receives and draws a red border at its bounds. `adb shell am start -n studio.facta.chin.probe/.Probe --ez immersive true --ez edge true --es cutout shortEdges`.

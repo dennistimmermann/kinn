@@ -63,8 +63,8 @@ class Main:Activity() {
     }
     private fun preview() {
         demo.removeAllViews()
-        val bar=thickness(windowManager.currentWindowMetrics.windowInsets
-            .getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom)
+        val ins=windowManager.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
+        val bar=thickness(maxOf(ins.left,ins.right,ins.bottom))
         demo.addView(row(),FrameLayout.LayoutParams(-1,bar,Gravity.BOTTOM))
         val r=radius()
         if(r>0) demo.addView(Corners(this),FrameLayout.LayoutParams(-1,r,Gravity.BOTTOM).apply {

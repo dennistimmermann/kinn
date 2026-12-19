@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.hardware.display.DisplayManager
 import android.graphics.*
 import android.os.*
+import android.provider.Settings
 import android.view.*
 import android.view.WindowManager.LayoutParams as LP
 import android.view.accessibility.AccessibilityEvent
@@ -21,8 +22,6 @@ fun Context.radius():Int {
     val ins = getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
     return ins.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: dp(32)
 }
-fun Context.thickness(inset:Int) =
-    if(prefs.getBoolean("auto",true) && inset in dp(36)..dp(80)) inset else dp(prefs.getInt("height",48))
 
 // Drawn for a bottom bar; side bars rotate the canvas so the bar edge stays at the bottom.
 class Corners(c:Context,val side:Int=Gravity.BOTTOM): View(c) {
@@ -116,6 +115,17 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         override fun onDisplayAdded(id:Int) {}
         override fun onDisplayRemoved(id:Int) {}
     }
+    // Chin's overlays sit above the nav bar and never see it hide. This invisible app overlay sits
+    // below it (needs "Display over other apps") and gets its real visibility.
+    private var shown = true
+    private val appWm by lazy { applicationContext.getSystemService(WindowManager::class.java) }
+    private val sensor by lazy { View(this).apply {
+        setOnApplyWindowInsetsListener { _,i ->
+            val v = i.isVisible(WindowInsets.Type.navigationBars())
+            if(v!=shown) { shown=v; drawBar() }
+            i
+        }
+    } }
     override fun onServiceConnected() {
         if(live===this) return
         live=this
@@ -151,9 +161,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         wm.addView(v,params)
         windows.add(v)
     }
-    private fun drawBar() {
+    fun drawBar() {
         clear()
-        if(live!==this || SystemClock.uptimeMillis()<until || !prefs.getBoolean("on",true) ||
+        if(live===this && sensor.parent==null && Settings.canDrawOverlays(this))
+            appWm.addView(sensor,LP(1,1,LP.TYPE_APPLICATION_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {alpha=0f})
+        if(live!==this || !shown || SystemClock.uptimeMillis()<until || !prefs.getBoolean("on",true) ||
             getSystemService(KeyguardManager::class.java).isKeyguardLocked ||
             !getSystemService(PowerManager::class.java).isInteractive) return
         try {
@@ -164,7 +176,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 ins.left>0 -> Gravity.LEFT to ins.left
                 else -> Gravity.BOTTOM to ins.bottom
             }
-            val h=thickness(inset)
+            // Exactly the native bar: thicker would cover app content, thinner would show native buttons.
+            val h=inset
+            if(h==0) return
             layer(row(this,side),side,h,0,true)
             val r=radius()
             if(r>0) layer(Corners(this,side),side,r,h,false)
@@ -194,6 +208,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         handler.removeCallbacksAndMessages(null)
         prefs.unregisterOnSharedPreferenceChangeListener(this)
         unregisterReceiver(receiver)
+        if(sensor.parent!=null) appWm.removeViewImmediate(sensor)
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(display)
         clear()
     }

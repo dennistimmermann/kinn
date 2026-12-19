@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.*
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.*
@@ -13,6 +14,7 @@ class Main:Activity() {
     private lateinit var panel:LinearLayout
     private lateinit var demo:FrameLayout
     private lateinit var status:TextView
+    private lateinit var overlay:View
     private val lime=Color.rgb(189,247,135)
     private val grey=Color.rgb(184,192,190)
     private fun text(s:String,size:Int=15,color:Int=grey,top:Int=12) = TextView(this).apply {
@@ -64,7 +66,7 @@ class Main:Activity() {
     private fun preview() {
         demo.removeAllViews()
         val ins=windowManager.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
-        val bar=thickness(maxOf(ins.left,ins.right,ins.bottom))
+        val bar=maxOf(ins.left,ins.right,ins.bottom).takeIf {it>0} ?: dp(48)
         demo.addView(row(),FrameLayout.LayoutParams(-1,bar,Gravity.BOTTOM))
         val r=radius()
         if(r>0) demo.addView(Corners(this),FrameLayout.LayoutParams(-1,r,Gravity.BOTTOM).apply {
@@ -72,6 +74,15 @@ class Main:Activity() {
         })
         status.text=if(BarService.live==null) "○   SERVICE OFF"
             else if(!prefs.getBoolean("on",true)) "○   BAR OFF" else "●   SERVICE CONNECTED"
+        overlay.visibility=if(Settings.canDrawOverlays(this)) View.GONE else View.VISIBLE
+    }
+    private fun button(label:String,intent:Intent) = Button(this).apply {
+        text=label
+        isAllCaps=false
+        setTextColor(Color.BLACK)
+        background=GradientDrawable().apply {setColor(lime);cornerRadius=dp(28).toFloat()}
+        setOnClickListener {startActivity(intent)}
+        panel.addView(this,LinearLayout.LayoutParams(-1,dp(54)).apply {topMargin=dp(12)})
     }
     override fun onCreate(state:Bundle?) {
         super.onCreate(state)
@@ -90,7 +101,7 @@ class Main:Activity() {
         setContentView(scroll)
         status=text("",12,lime)
         text("Chin",44,Color.WHITE,4).typeface=Typeface.DEFAULT_BOLD
-        text("Keep Android’s 3-button navigation enabled. Chin draws over the bottom edge and can cover controls in fullscreen.",15,grey,0)
+        text("Keep Android’s 3-button navigation enabled. Chin covers its bar and steps aside when an app goes fullscreen.",15,grey,0)
         text("PREVIEW",12,lime,20)
         demo=FrameLayout(this).apply {
             background=GradientDrawable(GradientDrawable.Orientation.TL_BR,
@@ -101,16 +112,9 @@ class Main:Activity() {
         toggle("Show navigation bar","on")
         text("Hold the square for 15 seconds of native navigation. Tap it normally for Recents.",14,grey,0)
         text("Accessibility lets Chin draw the bar and send navigation actions. Chin does not read screen content or connect to the internet.",14)
-        panel.addView(Button(this).apply {
-            text="Open Accessibility settings"
-            isAllCaps=false
-            setTextColor(Color.BLACK)
-            background=GradientDrawable().apply {setColor(lime);cornerRadius=dp(28).toFloat()}
-            setOnClickListener {startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
-        },LinearLayout.LayoutParams(-1,dp(54)).apply {topMargin=dp(12)})
+        button("Open Accessibility settings",Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        overlay=button("Allow display over other apps",Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")))
         text("APPEARANCE",12,lime,26)
-        toggle("Match system bar height","auto")
-        slider("Manual / fallback height","height",36,76,48)
         slider("Corner radius","radius",-1,68,-1)
         slider("Button size","icon",12,26,16)
         slider("Side margins","margin",0,23,11,"%")
@@ -123,5 +127,6 @@ class Main:Activity() {
         }
         text("CHIN    /    0.1.0    •    PROTOTYPE",11,grey,24)
     }
-    override fun onResume() {super.onResume(); preview()}
+    // Lets a running service pick up a just-granted overlay permission.
+    override fun onResume() {super.onResume(); preview(); BarService.live?.drawBar()}
 }

@@ -1,15 +1,16 @@
 # Chin 0.1.0
 
-A standalone navigation overlay for Android 12 and later (built against API 36, tested on a Pixel 11 Pro running Android 17). An AccessibilityService draws a pure-black bar with white Back, Home and Recents keys **exactly over Android's own three-button navigation bar**, plus touch-through rounded corners at the inner edge of the bar. No network permission, no screen reading, no gesture injection.
+A standalone navigation overlay for Android 12 and later (built against API 36, tested on a Pixel 11 Pro running Android 17). An AccessibilityService draws a pure-black bar with white Back, Home and Recents keys **exactly over Android's own three-button navigation bar**, plus touch-through rounded corners at the inner edge of the bar. Whenever Android hides its bar (immersive fullscreen), Chin hides too, so it never covers app content. No network permission, no screen reading, no gesture injection.
 
 ## Use
 
-1. Keep Android's three-button navigation on. Install the APK, open Chin, tap *Open Accessibility settings* and enable Chin.
+1. Keep Android's three-button navigation on. Install the APK, open Chin, tap *Open Accessibility settings* and enable Chin, then *Allow display over other apps* (without it Chin can't tell when Android hides its bar and stays visible in fullscreen).
 2. Tap the triangle, circle and square for Back, Home and Recents. Hold the square to hide Chin for 15 seconds (escape hatch for anything it covers). A failed action triggers the same pause.
 3. *Show navigation bar* off removes the overlay; disabling Chin in Accessibility stops the service. Android's navigation is never changed.
 
 ## Behaviour (verified on the Pixel)
 
+- Shown exactly when Android's bar is shown: hidden in immersive apps (portrait and landscape), back when they leave fullscreen. A swipe to peek at the bars in an immersive app shows Android's own bar.
 - Portrait: bar covers the native 122 px bar exactly, button positions match the native ones within a few pixels; native buttons are hidden underneath (no duplicates).
 - Landscape: follows the native bar to the right (rotation 90°, keys Recents/Home/Back top to bottom) or left edge (270°), including direct 90°↔270° flips.
 - Keyboard: lays out above the bar; Chin's Back hides it. The native IME buttons (hide keyboard, switch keyboard) are covered; use the keyboard's own globe/space-bar switcher.
@@ -17,7 +18,9 @@ A standalone navigation overlay for Android 12 and later (built against API 36, 
 
 ## Limits
 
-- **Space reservation:** apps lay out above Chin only because Android's native bar is still there and reports a navigation inset; Chin draws on top of that reserved strip. Apps in immersive fullscreen (video, games, photo viewers) hide the native bar, get a zero inset and draw underneath Chin: it then covers ~48 dp of their content. No rootless way to change that was found: overlays can't change other apps' layout, `cmd overlay fabricate` (which could fake a bottom display cutout) answers `must be root to fabricate overlays through the shell` on Android 17, and Shizuku runs with the same shell UID. The cutout-emulation overlays Android ships are all top-edge shapes.
+- **No space of its own:** Chin is exactly as thick as Android's bar and relies on it for layout space. Reserving space in immersive apps would need root: overlays can't change other apps' layout, and `cmd overlay fabricate` (to fake a bottom display cutout) answers `must be root to fabricate overlays through the shell` on Android 17; Shizuku has the same shell UID.
+- Visibility comes from an invisible 1 px *display over other apps* window: Chin's accessibility overlays sit above the nav bar and are always told it is hidden.
+- The corner masks reach above the bar and paint over the two bottom corners of the app (touches pass through).
 - Chin's bar intercepts taps in its rectangle; the corner masks pass touches through. It can cover system surfaces that sit over the nav area (e.g. the native keyboard switcher).
 - Corner radius follows the display's bottom-left corner (32 dp fallback).
 

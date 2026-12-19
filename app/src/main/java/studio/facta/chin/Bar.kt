@@ -132,9 +132,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         handler.removeCallbacks(refresh)
         handler.postAtTime(refresh,until)
     }
+    // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
+    private var drawn:Any?=null
     private fun clear() {
         windows.forEach { runCatching {wm.removeViewImmediate(it)} }
         windows.clear()
+        drawn=null
     }
     private fun layer(v:View,side:Int,size:Int,offset:Int,touch:Boolean) {
         val vertical=side!=Gravity.BOTTOM
@@ -151,13 +154,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         windows.add(v)
     }
     private fun drawBar() {
-        clear()
         // The service's own metrics carry the nav bar's real visibility; its overlays (above the bar) always see it hidden.
         val ins=wm.currentWindowMetrics.windowInsets
         shown=ins.isVisible(WindowInsets.Type.navigationBars())
         if(live!==this || !shown || SystemClock.uptimeMillis()<until || !prefs.getBoolean("on",true) ||
             getSystemService(KeyguardManager::class.java).isKeyguardLocked ||
-            !getSystemService(PowerManager::class.java).isInteractive) return
+            !getSystemService(PowerManager::class.java).isInteractive) { clear(); return }
         try {
             // Follow the native bar, which Android moves to a side edge in landscape on phones.
             val nav=ins.getInsets(WindowInsets.Type.navigationBars())
@@ -167,11 +169,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 else -> Gravity.BOTTOM to nav.bottom
             }
             // Exactly the native bar: thicker would cover app content, thinner would show native buttons.
-            val h=inset
-            if(h==0) return
-            layer(row(this,side),side,h,0,true)
+            if(inset==0) { clear(); return }
             val r=radius()
-            if(r>0) layer(Corners(this,side),side,r,h,false)
+            val layout=listOf(side,inset,r)
+            if(layout==drawn) return
+            clear()
+            layer(row(this,side),side,inset,0,true)
+            if(r>0) layer(Corners(this,side),side,r,inset,false)
+            drawn=layout
         } catch(e:RuntimeException) {
             clear()
             android.util.Log.w("Chin","Could not attach bar",e)
@@ -180,6 +185,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {
         if(key=="on") until=0L
+        drawn=null
         schedule()
     }
     private fun schedule() {

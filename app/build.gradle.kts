@@ -1,7 +1,7 @@
 plugins {
-    id("com.android.application") version "8.10.1"
-    id("org.jetbrains.kotlin.android") version "2.1.20"
+    id("com.android.application") version "9.5.3"
 }
+
 android {
     namespace = "studio.facta.chin"
     compileSdk = 36

@@ -4,7 +4,7 @@ A standalone navigation overlay for Android 12 and later (built against API 36, 
 
 ## Use
 
-1. Keep Android's three-button navigation on. Install the APK, open Chin, tap *Open Accessibility settings* and enable Chin, then *Allow display over other apps* (without it Chin can't tell when Android hides its bar and stays visible in fullscreen).
+1. Keep Android's three-button navigation on. Install the APK, open Chin, tap *Open Accessibility settings* and enable Chin.
 2. Tap the triangle, circle and square for Back, Home and Recents. Hold the square to hide Chin for 15 seconds (escape hatch for anything it covers). A failed action triggers the same pause.
 3. *Show navigation bar* off removes the overlay; disabling Chin in Accessibility stops the service. Android's navigation is never changed.
 
@@ -19,7 +19,7 @@ A standalone navigation overlay for Android 12 and later (built against API 36, 
 ## Limits
 
 - **No space of its own:** Chin is exactly as thick as Android's bar and relies on it for layout space. Reserving space in immersive apps would need root: overlays can't change other apps' layout, and `cmd overlay fabricate` (to fake a bottom display cutout) answers `must be root to fabricate overlays through the shell` on Android 17; Shizuku has the same shell UID.
-- Visibility comes from an invisible 1 px *display over other apps* window: Chin's accessibility overlays sit above the nav bar and are always told it is hidden.
+- Visibility: on each window-state or content-change accessibility event (throttled to 100 ms, no content access) Chin reads the service's own window metrics, which carry the nav bar's real visibility; its overlays sit above the bar and always see it hidden. Apps relayout when their bars change, so even a custom-drawn app toggling fullscreen without input is caught (verified with the probe's `--ei flip 2000`).
 - The corner masks reach above the bar and paint over the two bottom corners of the app (touches pass through).
 - Chin's bar intercepts taps in its rectangle; the corner masks pass touches through. It can cover system surfaces that sit over the nav area (e.g. the native keyboard switcher).
 - Corner radius follows the display's bottom-left corner (32 dp fallback).

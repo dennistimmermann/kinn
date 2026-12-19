@@ -7,7 +7,6 @@ import android.content.res.Configuration
 import android.hardware.display.DisplayManager
 import android.graphics.*
 import android.os.*
-import android.provider.Settings
 import android.view.*
 import android.view.WindowManager.LayoutParams as LP
 import android.view.accessibility.AccessibilityEvent
@@ -115,17 +114,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         override fun onDisplayAdded(id:Int) {}
         override fun onDisplayRemoved(id:Int) {}
     }
-    // Chin's overlays sit above the nav bar and never see it hide. This invisible app overlay sits
-    // below it (needs "Display over other apps") and gets its real visibility.
     private var shown = true
-    private val appWm by lazy { applicationContext.getSystemService(WindowManager::class.java) }
-    private val sensor by lazy { View(this).apply {
-        setOnApplyWindowInsetsListener { _,i ->
-            val v = i.isVisible(WindowInsets.Type.navigationBars())
-            if(v!=shown) { shown=v; drawBar() }
-            i
-        }
-    } }
     override fun onServiceConnected() {
         if(live===this) return
         live=this
@@ -161,20 +150,21 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         wm.addView(v,params)
         windows.add(v)
     }
-    fun drawBar() {
+    private fun drawBar() {
         clear()
-        if(live===this && sensor.parent==null && Settings.canDrawOverlays(this))
-            appWm.addView(sensor,LP(1,1,LP.TYPE_APPLICATION_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {alpha=0f})
+        // The service's own metrics carry the nav bar's real visibility; its overlays (above the bar) always see it hidden.
+        val ins=wm.currentWindowMetrics.windowInsets
+        shown=ins.isVisible(WindowInsets.Type.navigationBars())
         if(live!==this || !shown || SystemClock.uptimeMillis()<until || !prefs.getBoolean("on",true) ||
             getSystemService(KeyguardManager::class.java).isKeyguardLocked ||
             !getSystemService(PowerManager::class.java).isInteractive) return
         try {
             // Follow the native bar, which Android moves to a side edge in landscape on phones.
-            val ins=wm.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
+            val nav=ins.getInsets(WindowInsets.Type.navigationBars())
             val (side,inset)=when {
-                ins.right>0 -> Gravity.RIGHT to ins.right
-                ins.left>0 -> Gravity.LEFT to ins.left
-                else -> Gravity.BOTTOM to ins.bottom
+                nav.right>0 -> Gravity.RIGHT to nav.right
+                nav.left>0 -> Gravity.LEFT to nav.left
+                else -> Gravity.BOTTOM to nav.bottom
             }
             // Exactly the native bar: thicker would cover app content, thinner would show native buttons.
             val h=inset
@@ -200,7 +190,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         super.onConfigurationChanged(c)
         schedule()
     }
-    override fun onAccessibilityEvent(e:AccessibilityEvent?) {}
+    // Apps relayout, and report it, whenever the nav bar shows or hides.
+    override fun onAccessibilityEvent(e:AccessibilityEvent?) {
+        if(wm.currentWindowMetrics.windowInsets.isVisible(WindowInsets.Type.navigationBars())!=shown) drawBar()
+    }
     override fun onInterrupt() {}
     private fun stop() {
         if(live!==this) return
@@ -208,7 +201,6 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         handler.removeCallbacksAndMessages(null)
         prefs.unregisterOnSharedPreferenceChangeListener(this)
         unregisterReceiver(receiver)
-        if(sensor.parent!=null) appWm.removeViewImmediate(sensor)
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(display)
         clear()
     }

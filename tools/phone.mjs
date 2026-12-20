@@ -86,6 +86,24 @@ const OVER = 20, kinn = 'M'+(-OVER)+' '+(SL-BAR-RK)+'H0a'+RK+' '+RK+' 0 0 0 '+RK
 const endPlane = 'matrix('+[c,-s,0,1,f(c*B),f(s*B)]+')', sidePlane = 'matrix('+[c,s,0,1,f(c*uL),f(-s*uL)]+')';
 const pill = (cx,w,h) => '<rect x="'+(cx-w/2)+'" y="'+(T/2-h/2)+'" width="'+w+'" height="'+h+'" rx="'+h/2+'"/>';
 
+// The app's two party poppers (Poppers in Bar.kt): the same 40 streamers from Kotlin's Random(7), in the phone's pixels.
+// They fly upright in the page, like a real popper held over the phone lying flat: up is up, and inward is along the
+// bar's edge. style.css moves them from --burst (0 to 1) with the app's curve.
+function kotlinRandom(seed) {   // Kotlin's XorWowRandom, so the streamers are the app's own
+  let x = seed, y = seed>>31, z = 0, w = 0, v = ~seed, add = (seed<<10)^(y>>>4);
+  const next = () => { let t = x^(x>>>2); x = y; y = z; z = w; w = v; t = t^(t<<1)^v^(v<<4); v = t; add = add+362437|0; return t+add|0 };
+  for(let i = 0; i < 64; i++) next();
+  return () => (next()>>>8)/(1<<24);
+}
+const rnd = kotlinRandom(7), between = (a,b) => a+(b-a)*rnd(), EDGE = 14*DP;
+const colors = ['#F5532E','#415F91','#E8B400','#8E4A63','#FFFFFF'];
+const bits = [[],[]];
+for(let i = 0; i < 40; i++) {
+  const left = i%2==0, x = 30*DP+between(0,1)*170*DP, y = 120*DP+between(0,1)*200*DP, spin = between(180,900), w = between(6,9)*DP, h = between(12,18)*DP;
+  bits[left?0:1].push('<rect style="--x:'+f(left?x:-x)+';--y:'+f(y)+';--spin:'+f(spin)+'" x="'+f(-w/2)+'" y="'+f(-h/2)+'" width="'+f(w)+'" height="'+f(h)+'" rx="'+f(w/2)+'" fill="'+colors[i%5]+'"/>');
+}
+const popper = (u,list) => '<g transform="translate('+P(u,SL-BAR).join(' ')+')">'+list.join('')+'</g>';
+
 // The box is the phone's own, so it centres; the shadow is counted below it but hangs out on the left.
 const K = R*(2-Math.SQRT2), x0 = c*(uL+vT+K), x1 = c*(uR+B-K), y0 = s*(vT-uR+K), y1 = s*(B-uL-K)+T+s*SHADOW;
 const box = [Math.floor(x0)-2, Math.floor(y0)-2, Math.ceil(x1-x0)+4, Math.ceil(y1-y0)+4];
@@ -114,4 +132,5 @@ console.log(
 '    <g clip-path="url(#glass)"><path class="kinn" d="'+kinn+'"/></g>\n'+
 '    <g clip-path="url(#reveal)"><g class="white">'+key('back',.24)+key('home',.5)+key('recents',.76)+'</g></g>\n'+
 '  </g>\n'+
+'  <g class="pop">'+popper(EDGE,bits[0])+popper(SW-EDGE,bits[1])+'</g>\n'+
 '</svg>');

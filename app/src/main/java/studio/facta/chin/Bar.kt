@@ -549,16 +549,16 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
 class Poppers(c:Context,inset:Int): View(c) {
     private class Bit(val left:Boolean,val x:Float,val y:Float,val spin:Float,val w:Float,val h:Float,val color:Int)
     private val colors=listOf(0xFFF5532E,0xFF415F91,0xFFE8B400,0xFF8E4A63,0xFFFFFFFF).map { it.toInt() }
-    private val bits=java.util.Random(7).let { r -> List(16) { i ->
+    private val bits=java.util.Random(7).let { r -> List(40) { i ->
         fun f(a:Float,b:Float)=a+(b-a)*r.nextFloat()
-        Bit(i%2==0,c.dp(40)+f(0f,1f)*c.dp(130),c.dp(110)+f(0f,1f)*c.dp(120),f(180f,720f),f(6f,9f)*c.resources.displayMetrics.density,
+        Bit(i%2==0,c.dp(30)+f(0f,1f)*c.dp(170),c.dp(120)+f(0f,1f)*c.dp(200),f(180f,900f),f(6f,9f)*c.resources.displayMetrics.density,
             f(12f,18f)*c.resources.displayMetrics.density,colors[i%colors.size]) } }
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
-    private val edge=c.dp(14).toFloat(); private val bottom=inset.toFloat(); private val drop=c.dp(60).toFloat()
+    private val edge=c.dp(14).toFloat(); private val bottom=inset.toFloat(); private val drop=c.dp(160).toFloat(); private val flutter=c.dp(10).toFloat()
     private var t=0f
     init {
         android.animation.ValueAnimator.ofFloat(0f,1f).apply {
-            duration=1600
+            duration=3000
             addUpdateListener { t=it.animatedValue as Float; invalidate() }
             addListener(object:android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(a:android.animation.Animator) { (parent as? ViewGroup)?.removeView(this@Poppers) }
@@ -567,13 +567,14 @@ class Poppers(c:Context,inset:Int): View(c) {
         }
     }
     override fun onDraw(canvas:Canvas) {
-        // Up to the peak in the first 40 %, decelerating; then drifting down 60 dp while fading.
-        val rise=min(t/.4f,1f).let { 1-(1-it)*(1-it) }
-        val fall=((t-.4f)/.6f).coerceIn(0f,1f)
+        // Up to the peak in the first 30 %, decelerating; then drifting down while fluttering, fading out towards the end.
+        val rise=min(t/.3f,1f).let { 1-(1-it)*(1-it) }
+        val fall=((t-.3f)/.7f).coerceIn(0f,1f)
         for(b in bits) {
-            val x=if(b.left) edge+b.x*rise*.8f+b.x*.2f*fall else width-edge-b.x*rise*.8f-b.x*.2f*fall
-            val y=height-bottom-b.y*rise+drop*fall
-            paint.color=b.color; paint.alpha=(255*(1-fall*fall)).toInt()
+            val wobble=flutter*sin(fall*12f+b.spin)*fall
+            val x=(if(b.left) edge+b.x*rise*.8f+b.x*.2f*fall else width-edge-b.x*rise*.8f-b.x*.2f*fall)+wobble
+            val y=height-bottom-b.y*rise+drop*fall*fall
+            paint.color=b.color; paint.alpha=(255*(1-fall*fall*fall)).toInt()
             canvas.save(); canvas.rotate(b.spin*t,x,y)
             canvas.drawRoundRect(x-b.w/2,y-b.h/2,x+b.w/2,y+b.h/2,b.w/2,b.w/2,paint)
             canvas.restore()

@@ -34,10 +34,6 @@ import kotlin.math.roundToInt
 
 // Sub-pages opened from Settings: A8 Apps, A9 Radius, A11 Margins, A12–A14 as one page per permission Step, Press and About.
 
-// Same look as Ui.kt's rows, for rows its helpers don't cover (app icons, radio rows with a summary).
-@Composable
-private fun bright() = MaterialTheme.colorScheme.surfaceBright.let { ListItemDefaults.segmentedColors(containerColor=it,selectedContainerColor=it) }
-
 private class App(val name:String, val pkg:String, val icon:ImageBitmap)
 
 private fun Context.launcherApps():List<App> {
@@ -70,7 +66,7 @@ fun AppsPage() {
             Section(null,*shown.map { a -> @Composable { s:ListItemShapes ->
                 val on = a.pkg in except
                 SegmentedListItem(checked=on,onCheckedChange={ v:Boolean -> hide(a.pkg,v) },shapes=s,leadingContent={ Image(a.icon,null,Modifier.size(40.dp)) },
-                    trailingContent={ Switch(on,null) },colors=bright()) { Text(a.name) }
+                    trailingContent={ Switch(on,null) },colors=rowColors()) { Text(a.name) }
             } }.toTypedArray())
         }
     }
@@ -83,12 +79,7 @@ private fun Preview() {
     AndroidView({ FrameLayout(it) },Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(28.dp))
         .background(Brush.linearGradient(listOf(colors.primaryContainer,colors.tertiaryContainer)))) { frame ->
         tick.intValue
-        val c = frame.context
-        val bar = c.dp(48)
-        frame.removeAllViews()
-        frame.addView(c.row(),FrameLayout.LayoutParams(-1,bar,Gravity.BOTTOM))
-        val r = c.radius()
-        if(r>0) frame.addView(Corners(c),FrameLayout.LayoutParams(-1,r,Gravity.BOTTOM).apply { bottomMargin=bar })
+        frame.chin(frame.context.dp(48))
     }
 }
 
@@ -97,7 +88,7 @@ private fun Preview() {
 private fun Choices(options:List<Pair<String,String>>, selected:Int, pick:(Int)->Unit) =
     Section(null,*options.mapIndexed { i,(title,summary) -> @Composable { s:ListItemShapes ->
         SegmentedListItem(selected=i==selected,onClick={ pick(i) },shapes=s,leadingContent={ RadioButton(i==selected,null) },
-            supportingContent={ Text(summary) },colors=bright()) { Text(title) }
+            supportingContent={ Text(summary) },colors=rowColors()) { Text(title) }
     } }.toTypedArray())
 
 // A titled slider card (A9, A11) for an integer setting.
@@ -175,9 +166,9 @@ private class Status(val on:String, val off:String, val action:String, val note:
 private val statuses = mapOf(
     Step.Bar to Status("Chin draws the bar and handles your taps","Chin can’t draw its bar","Open Accessibility settings",
         "If you force-stop Chin, Android turns this off. You can turn it on again here."),
-    Step.Smooth to Status("Chin catches changes to Android’s bar sooner","Chin catches changes to Android’s bar a little later","Manage permission",
+    Step.Smooth to Status("Chin catches changes to Android’s bar sooner","Chin might catch changes to Android’s bar delayed","Manage permission",
         "Android calls this permission Display over other apps. Without it, Chin follows within a frame after taps, and up to 0.2 s later otherwise."),
-    Step.Tracking to Status("Chin also covers Android’s bar when it shows briefly","Android’s bar can show briefly when you swipe up in fullscreen apps","Open Accessibility settings",
+    Step.Tracking to Status("Chin uses the window list to detect the navigation bar more reliably","Android’s bar can show briefly when you swipe up in fullscreen apps","Open Accessibility settings",
         null,"Turning it on asks you to agree first, then opens Accessibility settings. Android will say it can view and control the screen."),
 )
 

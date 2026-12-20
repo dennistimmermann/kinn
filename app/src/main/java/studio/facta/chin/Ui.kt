@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -94,6 +95,7 @@ fun ChinTheme(content:@Composable ()->Unit) {
 fun Screen(title:String, content:LazyListScope.()->Unit) {
     val nav = LocalNav.current
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val dir = LocalLayoutDirection.current
     val page = MaterialTheme.colorScheme.surfaceContainer
     Scaffold(
         Modifier.nestedScroll(scroll.nestedScrollConnection),
@@ -108,7 +110,9 @@ fun Screen(title:String, content:LazyListScope.()->Unit) {
         },
     ) { padding ->
         LazyColumn(
-            contentPadding = PaddingValues(16.dp,padding.calculateTopPadding(),16.dp,padding.calculateBottomPadding()+16.dp),
+            // Side insets too: in landscape Android's bar sits at the side.
+            contentPadding = PaddingValues(padding.calculateStartPadding(dir)+16.dp,padding.calculateTopPadding(),
+                padding.calculateEndPadding(dir)+16.dp,padding.calculateBottomPadding()+16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )
@@ -135,7 +139,7 @@ fun Glyph(icon:Int) = Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).b
 
 // Pixel Settings look: bright rows on a tinted page; a checked or selected row keeps the plain colour.
 @Composable
-private fun rowColors() = MaterialTheme.colorScheme.surfaceBright.let { ListItemDefaults.segmentedColors(containerColor=it,selectedContainerColor=it) }
+fun rowColors() = MaterialTheme.colorScheme.surfaceBright.let { ListItemDefaults.segmentedColors(containerColor=it,selectedContainerColor=it) }
 
 @Composable
 private fun Summary(text:String?):(@Composable ()->Unit)? = text?.let { { Text(it) } }
@@ -200,11 +204,16 @@ fun Phone(width:Dp, modifier:Modifier=Modifier) {
                 with(density) { Modifier.requiredSize(screen.width().toDp(),screen.height().toDp()) }.graphicsLayer { scaleX=scale; scaleY=scale },
             ) { frame ->
                 tick.intValue
-                frame.removeAllViews()
-                frame.addView(frame.context.row(),FrameLayout.LayoutParams(-1,bar,Gravity.BOTTOM))
-                val r = frame.context.radius()
-                if(r>0) frame.addView(Corners(frame.context),FrameLayout.LayoutParams(-1,r,Gravity.BOTTOM).apply { bottomMargin=bar })
+                frame.chin(bar)
             }
         }
     }
+}
+
+// Chin's real bar and corners at the bottom of a preview frame.
+fun FrameLayout.chin(bar:Int) {
+    removeAllViews()
+    addView(context.row(),FrameLayout.LayoutParams(-1,bar,Gravity.BOTTOM))
+    val r = context.radius()
+    if(r>0) addView(Corners(context),FrameLayout.LayoutParams(-1,r,Gravity.BOTTOM).apply { bottomMargin=bar })
 }

@@ -2,6 +2,7 @@ package studio.facta.chin
 
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -17,17 +18,21 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 class Main:ComponentActivity() {
     // A field, because SharedPreferences holds its listeners weakly.
     private val changed = SharedPreferences.OnSharedPreferenceChangeListener { _,_ -> tick.intValue++ }
+    // After an install or update Android re-enables Chin's service a moment after this activity starts.
+    private val services = AccessibilityManager.AccessibilityServicesStateChangeListener { tick.intValue++ }
 
     override fun onCreate(state:Bundle?) {
         super.onCreate(state)
         enableEdgeToEdge()
         prefs.registerOnSharedPreferenceChangeListener(changed)
+        getSystemService(AccessibilityManager::class.java).addAccessibilityServicesStateChangeListener(mainExecutor,services)
         val start = if(Setup.next(this)!=null) Page.Welcome else Page.Settings
         setContent { ChinTheme { App(start) } }
     }
 
     override fun onDestroy() {
         prefs.unregisterOnSharedPreferenceChangeListener(changed)
+        getSystemService(AccessibilityManager::class.java).removeAccessibilityServicesStateChangeListener(services)
         super.onDestroy()
     }
 

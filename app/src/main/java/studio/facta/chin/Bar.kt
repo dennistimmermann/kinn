@@ -419,10 +419,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(e?.eventType==AccessibilityEvent.TYPE_WINDOWS_CHANGED) return report()
         val p=e?.packageName?.toString()
         // With window list access, events also come from system windows; the launcher draws Android's navigation bar, so
-        // its events would read as "at Home" in every app. Only application windows count, Chin's own settings included
-        // (its overlays aren't application windows).
+        // its events would read as "at Home" in every app. Only listed application windows count, Chin's own settings
+        // included (its overlays aren't application windows); closing Recents sends a last launcher event from a window
+        // that is already gone.
         if(e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && e.isFullScreen && p!=null && p!=app &&
-            getWindows().firstOrNull { it.id==e.windowId }?.type.let { it==null || it==AccessibilityWindowInfo.TYPE_APPLICATION }) {            app=p
+            getWindows().any { it.id==e.windowId && it.type==AccessibilityWindowInfo.TYPE_APPLICATION }) {
+            app=p
             atHome=p==packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
             return drawBar()
         }

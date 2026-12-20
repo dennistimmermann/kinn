@@ -16,7 +16,6 @@ import android.widget.*
 import kotlin.math.*
 
 val Context.prefs get() = getSharedPreferences("chin", 0)
-val appearance = setOf("radius","margin")
 private fun android.graphics.Insets.side() = maxOf(left,right,bottom)
 // Gesture navigation still reports a navigation inset (the handle) but nothing tappable in it.
 fun WindowInsets.gestures() = getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).side()>0 &&
@@ -105,7 +104,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     fun native(margin:Float) {
         if(nativeMargin?.let { kotlin.math.abs(it-margin)<0.2f }==true) return
         nativeMargin=margin
-        if(!prefs.contains("margin")) { drawn=null; schedule() }
+        if(!prefs.contains("margin")) schedule()
     }
     private val windows = mutableListOf<View>()
     private val handler = Handler(Looper.getMainLooper())
@@ -176,6 +175,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(sensor.parent==null && Settings.canDrawOverlays(this))
             appWm.addView(sensor,LP(1,1,LP.TYPE_APPLICATION_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {alpha=0f})
     }
+    // Half see-through while the Side margins slider is held, so its keys can be lined up with Android's underneath.
+    fun dim(on:Boolean) { root.alpha=if(on) .5f else 1f }
     fun pauseBar() {
         until=SystemClock.uptimeMillis()+15000
         drawBar()
@@ -328,8 +329,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         try {
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
-            val layout=listOf(side,inset,r,prefs.getBoolean("direct",false))
+            val layout=listOf(side,inset,r,prefs.getBoolean("direct",false),margin())
             if(layout!=drawn) {
+                // Only the look changed on the same edge (a settings slider): stay in place instead of sliding in again.
+                val keep=showing==true && drawn?.take(2)==layout.take(2)
                 val bar=row(side)
                 var n=0
                 layer(n++,FrameLayout(this).apply { addView(bar,-1,-1); addView(zones(bar,side),-1,-1) },side,inset)
@@ -340,8 +343,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 drawn=layout
                 // A new layout (a rotation) starts hidden, so Chin slides in along the new edge instead of moving with the rotation.
                 val d=(r+inset).toFloat()
-                windows.forEach { if(side==Gravity.BOTTOM) { it.translationX=0f; it.translationY=d } else { it.translationY=0f; it.translationX=if(side==Gravity.RIGHT) d else -d } }
-                showing=false
+                windows.forEach { if(keep) { it.translationX=0f; it.translationY=0f }
+                    else if(side==Gravity.BOTTOM) { it.translationX=0f; it.translationY=d } else { it.translationY=0f; it.translationX=if(side==Gravity.RIGHT) d else -d } }
+                if(!keep) showing=false
             }
             visible(show,side,inset,r+inset)
         } catch(e:RuntimeException) {
@@ -352,7 +356,6 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {
         if(key=="on") until=0L
-        if(key in appearance) drawn=null
         schedule()
     }
     private fun schedule() {

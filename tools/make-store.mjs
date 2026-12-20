@@ -1,4 +1,4 @@
-// node tools/make-store.mjs: renders Kinn's Google Play images into store/ (icon, feature graphic, phone screenshots)
+// node tools/make-store.mjs: renders Kinn's Google Play images into store/ (icon, feature graphic, three phone screenshots)
 // from HTML pages in headless Chrome, in the website's style: docs/assets/style.css, the fonts, and the isometric phone
 // from tools/phone.mjs. Needs the global @playwright/cli (its playwright-core), Chrome and ffmpeg.
 import { execFileSync, execSync } from 'node:child_process';
@@ -13,58 +13,47 @@ mkdirSync(store, { recursive: true });
 const require = createRequire(import.meta.url);
 const { chromium } = require(execSync('npm root -g').toString().trim() + '/@playwright/cli/node_modules/playwright-core');
 
-// Each phone gets its own ids, so two on one page don't share clip paths (the reveal moves with its own --shown).
-let count = 0;
-const phone = (page, style = '', split = '') => {
-  const n = ++count, svg = execFileSync('node', [join(root, 'tools/phone.mjs'), root, page, split]).toString();
-  return svg.replace(/id="([\w-]+)"/g, 'id="$1-' + n + '"').replace(/(url\(#|href="#)([\w-]+)/g, '$1$2-' + n)
-    .replace('<svg class="iso"', '<svg class="iso" style="' + style + '"');
-};
+const phone = (...args) => execFileSync('node', [join(root, 'tools/phone.mjs'), root, ...args]).toString();
 const mark = readFileSync(join(root, 'docs/assets/mark.svg'), 'utf8');
 
-// What style.css leaves to the site's switch, plus the colours of the parts only the store draws (sub-pages, buttons, radios).
+// What style.css leaves to the site's switch.
 const css = `
 html, body { margin: 0; padding: 0; overflow: hidden; }
 .iso .off, .iso.out .on { display: none; } .iso.out .off { display: inline; }
 .iso.out { --shown: 0; }
-.iso .raised { fill: #FFC6BB; }
-.iso .ring { fill: none; stroke: #000; stroke-width: 6; } .iso .ring.idle { stroke: rgb(0 0 0 / .62); }
-.iso .title { font-weight: 500; } .iso .primary-text { fill: #fff; } .iso .primary-text, .iso .raised-text { font-weight: 600; }
 .cap { font: 700 104px/1 Jost, sans-serif; letter-spacing: -.028em; margin: 0; max-width: 9em; text-wrap: balance; }
 .lockup { gap: 22px; } .lockup svg { width: 86px; height: 86px; } .name { font-size: 64px; }
-.shot { width: 1080px; height: 1920px; display: flex; flex-direction: column; justify-content: center; gap: 110px; padding: 0 80px; }
-.shot > div { margin: 0 -80px; }
-.label { font-weight: 700; font-size: 44px; margin: 0 0 0 80px; }
 .iso .wipe { stroke: var(--coral); stroke-width: 10; }
-.crop { position: relative; overflow: hidden; } .crop .iso { position: absolute; }
+.pano { position: relative; width: 3240px; height: 1920px; overflow: hidden; } .pano > * { position: absolute; }
 `;
 const html = body => '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><link rel="stylesheet" href="/docs/assets/style.css"><style>' + css + '</style></head><body>' + body + '</body></html>';
 const lockup = '<div class="lockup">' + mark + '<span class="name">Kinn</span></div>';
 
-// A 9:16 screenshot: the caption above the phone, the two centred together; the phone across the whole width.
-const shot = (caption, phones) => html('<div class="shot"><p class="cap">' + caption + '</p><div>' + phones + '</div></div>');
-// Part of a phone, closer: a box of the given height, the phone at the given width and offsets (px).
-const crop = (height, svg, place) => '<div class="crop" style="height:' + height + 'px">' + svg.replace('style="', 'style="' + place + ';') + '</div>';
+// The screenshots: one panorama of three 9:16 panels, cut apart after rendering so side by side they continue each other.
+// One phone, flipped (the chin bottom left, the top end top right), across all three. Its diagonal leaves room for a caption
+// at the top of panels 1 and 2 but only below it in panel 3 (the logo goes above there); the chin and its wipe stay inside
+// panel 1, the Use Kinn switch inside panel 3. Positions in CSS px of the 3240 x 1920 page.
+const PANO = { phone: 'left:40px;top:215px;width:2640px', caps: [[110, 170], [1180, 110], [2260, 1450]], lockup: 'right:110px;top:150px' };
+const pano = captions => html('<div class="pano"><div style="' + PANO.phone + '">' + phone(.63, 'flip') + '</div>' +
+  captions.map((cap, i) => '<p class="cap" style="left:' + PANO.caps[i][0] + 'px;top:' + PANO.caps[i][1] + 'px">' + cap + '</p>').join('') +
+  '<div style="' + PANO.lockup + '">' + lockup + '</div></div>');
 
-// Captions are proposals (LLM), see store/listing.md.
+// Captions: see store/listing.md.
 const images = [
   ['icon-512', 512, 512, 'rgba', html('<svg viewBox="18 18 72 72" width="512" height="512" style="display:block;background:#000">' +
     readFileSync(join(root, 'docs/favicon.svg'), 'utf8').replace(/^<svg[^>]*>/, '').replace(/<rect[^>]*\/>/, '') )],
   ['feature-graphic', 1024, 500, 'rgb24', html('<div style="width:1024px;height:500px;position:relative;overflow:hidden">' +
     '<div style="position:absolute;left:96px;top:208px">' + lockup + '</div>' +
-    '<div style="position:absolute;left:380px;top:50px;width:600px">' + phone('settings') + '</div></div>')],
-  ['screenshot-1', 1080, 1920, 'rgb24', shot('A chin for your phone', phone('settings', '--burst:.4'))],
-  // The chin, Kinn's bar on the left of the wipe and Android's own on the right.
-  ['screenshot-2', 1080, 1920, 'rgb24', shot('Blends into the bezel', crop(1000, phone('settings', '', .63), 'width:2100px;right:-50px;bottom:0'))],
-  ['screenshot-3', 1080, 1920, 'rgb24', shot('Settings for when it shows and how it looks', crop(1100, phone('settings'), 'width:2200px;left:-380px;top:-300px'))],
+    '<div style="position:absolute;left:380px;top:50px;width:600px">' + phone() + '</div></div>')],
+  ['screenshot', 3240, 1920, 'rgb24', pano(['A chin for your phone', 'Blends into the bezel', 'Settings for when it shows and how it looks'])],
 ];
 
 const TYPES = { '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const browser = await chromium.launch({ channel: 'chrome' });
 const temp = mkdtempSync(join(tmpdir(), 'kinn-store-'));
 for (const [name, width, height, format, page] of images) {
-  // Screenshots at twice the size: 2160 x 3840, Play's largest side.
-  const scale = width == 1080 ? 2 : 1;
+  // The panorama at twice the size, so each panel is 2160 x 3840, Play's largest side.
+  const scale = name == 'screenshot' ? 2 : 1, panels = scale == 2 ? 3 : 1, part = width * scale / panels;
   const tab = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
   await tab.route('http://store.local/**', route => {
     const path = new URL(route.request().url()).pathname;
@@ -73,18 +62,21 @@ for (const [name, width, height, format, page] of images) {
   });
   await tab.goto('http://store.local/');
   await tab.evaluate(() => document.fonts.ready);
-  const raw = join(temp, name + '.png'), out = join(store, name + '.png');
+  const raw = join(temp, name + '.png');
   await tab.screenshot({ path: raw });
   await tab.close();
-  // Play: the icon is a 32-bit PNG, the feature graphic a 24-bit PNG without alpha; screenshots any PNG.
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-pix_fmt', format, out]);
+  for (let i = 0; i < panels; i++) {
+    const out = join(store, name + (panels > 1 ? '-' + (i + 1) : '') + '.png');
+    // Play: the icon is a 32-bit PNG, the feature graphic a 24-bit PNG without alpha; screenshots any PNG.
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-vf', 'crop=' + part + ':ih:' + part * i + ':0', '-pix_fmt', format, out]);
 
-  // Play's limits: sizes as asked, sides 320 to 3840 px, the icon up to 1024 KB, screenshots up to 8 MB.
-  const [w, h, pix] = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height,pix_fmt', '-of', 'csv=p=0', out]).toString().trim().split(',');
-  const size = statSync(out).size, limit = name == 'icon-512' ? 1024 * 1024 : 8 * 1024 * 1024;
-  if (+w != width * scale || +h != height * scale || pix != format || Math.max(w, h) > 3840 || Math.min(w, h) < 320 || size > limit)
-    throw new Error(name + ': ' + w + 'x' + h + ' ' + pix + ' ' + size + ' bytes is outside Play\'s limits');
-  console.log(name, w + 'x' + h, pix, Math.round(size / 1024) + ' KB');
+    // Play's limits: sizes as asked, sides 320 to 3840 px, the icon up to 1024 KB, screenshots up to 8 MB.
+    const [w, h, pix] = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height,pix_fmt', '-of', 'csv=p=0', out]).toString().trim().split(',');
+    const size = statSync(out).size, limit = name == 'icon-512' ? 1024 * 1024 : 8 * 1024 * 1024;
+    if (+w != part || +h != height * scale || pix != format || Math.max(w, h) > 3840 || Math.min(w, h) < 320 || size > limit)
+      throw new Error(out + ': ' + w + 'x' + h + ' ' + pix + ' ' + size + ' bytes is outside Play\'s limits');
+    console.log(out.slice(store.length + 1), w + 'x' + h, pix, Math.round(size / 1024) + ' KB');
+  }
 }
 await browser.close();
 rmSync(temp, { recursive: true });

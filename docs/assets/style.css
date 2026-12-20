@@ -50,7 +50,7 @@ h1 { font-size: 11cqw; text-wrap: balance; }
 .lede { max-width: 30em; margin-top: clamp(1.5rem, 3vh, 2.25rem); font-size: clamp(1.25rem, 1rem + .6vw, 1.625rem); line-height: 1.4; }
 /* The headline on black marker bands, one per line, in white; the lines are spaced so a band doesn't cover the
    descenders above it, and the band hangs into the margin so the words keep the column's edge. */
-h1 { margin-left: -.02em; font-weight: 700; line-height: var(--lh); letter-spacing: -.028em; }
+h1 { margin-left: -.02em; font-weight: 700; line-height: .98; letter-spacing: -.028em; }
 
 /* Never narrower than --least, so its keys stay readable: on a narrow page its top end runs off the left edge. */
 .phone {
@@ -102,16 +102,16 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
    phone's pixels). Done or off, they are invisible. */
 @property --burst { syntax: "<number>"; inherits: true; initial-value: 1; }
 .pop rect {
-  --arc: sin(var(--burst) * 1.08 * pi);   /* ends at sin(1.08 pi), a quarter of the peak below the start */
+  --arc: sin(var(--burst) * .92 * pi);   /* comes down only to a quarter of its peak: the wind carries it off */
   --fall: clamp(0, (var(--burst) - .4) / .6, 1);
   --in: calc(var(--x) * 1.15 * sin(var(--burst) * pi / 2));   /* along the bar's edge */
-  --left: calc(560 * sin(var(--burst) * pi / 2));   /* drift to the left, off the navigation bar */
+  --left: calc(1400 * pow(var(--burst), 1.8));   /* a wind to the left that picks up, off the navigation bar */
   --sway: sin((6 + var(--spin) / 150) * var(--fall) + var(--spin));
   transform:
     translate(calc((.866 * var(--in) - var(--left) + (70 + var(--spin) / 10) * var(--sway) * var(--fall)) * 1px),
               calc((-.5 * var(--in) - var(--y) * var(--arc)) * 1px))
     rotate(calc((var(--spin) * var(--burst) + 30 * var(--sway)) * 1deg));
-  opacity: calc(min(var(--burst) * 1000, 1) * (1 - pow(clamp(0, (var(--burst) - .8) / .2, 1), 2)));
+  opacity: calc(min(var(--burst) * 1000, 1) * (1 - pow(clamp(0, (var(--burst) - .55) / .45, 1), 1.5)));
 }
 .phone:has(#off:checked) .pop { --burst: 0; visibility: hidden; }
 

@@ -93,11 +93,22 @@ private val icons=mapOf("back" to listOf("ic_samsung_sysbar_back","ic_sysbar_bac
 private val bundled=mapOf("back" to R.drawable.nav_back,"home" to R.drawable.nav_home,"recent_apps" to R.drawable.nav_recent)
 // The package that draws Android's bar: the launcher's taskbar on Pixels, SystemUI on One UI; set when its buttons are read.
 var navPackage:String?=null
+// Icons and launcher dimensions are looked up once and kept in memory; a configuration change (a theme, dark mode, a
+// rotation) empties the cache, so themed icons follow.
+// shortcut: a launcher or SystemUI updated from a store while Kinn runs shows its new icons only after the next
+// configuration change or restart; add a package-replaced listener if that matters.
+private val cache = HashMap<String,Any?>()
+fun clearCache() = cache.clear()
+@Suppress("UNCHECKED_CAST")
+private fun <T> cached(key:String, load:()->T?):T? = if(cache.containsKey(key)) cache[key] as T? else load().also { cache[key]=it }
+
 fun Context.navIcon(id:String):Drawable? {
     val pkg=if(id=="ime_switcher") "android" else navPackage ?: launcher()
-    return runCatching { packageManager.getResourcesForApplication(pkg!!).let { r ->
-        r.getDrawable(icons.getValue(id).map { r.getIdentifier(it,"drawable",pkg) }.first { it!=0 },null) } }.getOrNull()
-        ?: bundled[id]?.let { getDrawable(it) }
+    return cached<Drawable.ConstantState>("icon $pkg/$id") {
+        (runCatching { packageManager.getResourcesForApplication(pkg!!).let { r ->
+            r.getDrawable(icons.getValue(id).map { r.getIdentifier(it,"drawable",pkg) }.first { it!=0 },null) } }.getOrNull()
+            ?: bundled[id]?.let { getDrawable(it) })?.constantState
+    }?.newDrawable(resources)
 }
 
 // The default launcher's package.
@@ -143,9 +154,9 @@ class Key(c:Context,val button:Button): View(c) {
 }
 
 // A dimension from the current launcher's resources, in px, or null when it has none.
-fun Context.launcherDimen(name:String):Int? {
+fun Context.launcherDimen(name:String):Int? = cached("dimen $name") {
     val home=launcher()
-    return runCatching { packageManager.getResourcesForApplication(home!!).let { r ->
+    runCatching { packageManager.getResourcesForApplication(home!!).let { r ->
         r.getDimensionPixelSize(r.getIdentifier(name,"dimen",home).also { require(it!=0) }) } }.getOrNull()
 }
 
@@ -646,6 +657,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onConfigurationChanged(c:Configuration) {
         super.onConfigurationChanged(c)
+        clearCache()
         schedule()
     }
     // See foreground().

@@ -118,7 +118,7 @@ private fun Ready() {
             android.graphics.drawable.Icon.createWithResource(c,R.drawable.tile),c.mainExecutor) {}
     }
 
-    Flow(null,"Done",{ nav.reset(Page.Settings) }) {
+    Flow(null,"Done",{ nav.reset(Page.Settings); BarService.live?.celebrate() }) {
         Phone(140.dp,Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
         Header(null,"Chin is ready",null)
         Section("Good to know",

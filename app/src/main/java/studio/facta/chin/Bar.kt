@@ -402,6 +402,27 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         }
         pin()
     }
+    // After onboarding: Chin slides in slowly, then Home beats twice and two small poppers fire from the bar's corners.
+    // Skipped while Chin is hidden or Android's animations are off.
+    fun celebrate() {
+        val (side,inset)=drawn?.let { (it[0] as Int) to (it[1] as Int) } ?: return
+        if(showing!=true || !android.animation.ValueAnimator.areAnimatorsEnabled()) return
+        val d=(radius()+inset).toFloat()
+        windows.forEachIndexed { i,v ->
+            v.animate().cancel()
+            if(side==Gravity.BOTTOM) v.translationY=d else v.translationX=if(side==Gravity.RIGHT) d else -d
+            v.animate().setDuration(1250).setInterpolator(android.view.animation.PathInterpolator(.2f,0f,0f,1f)).translationX(0f).translationY(0f)
+                .setUpdateListener(if(i==0) { _ -> pin() } else null).withEndAction { if(i==0) { beat(); if(side==Gravity.BOTTOM) root.addView(Poppers(this,inset),-1,-1) } }
+        }
+        pin()
+    }
+    // Home's lub-dub.
+    private fun beat() {
+        val home=keys.firstOrNull { it.button.id=="home" } ?: return
+        fun scale(p:android.util.Property<View,Float>) = android.animation.PropertyValuesHolder.ofKeyframe(p,
+            *listOf(0f to 1f,.2f to 1.3f,.4f to 1f,.6f to 1.22f,1f to 1f).map { (t,v) -> android.animation.Keyframe.ofFloat(t,v) }.toTypedArray())
+        android.animation.ObjectAnimator.ofPropertyValuesHolder(home,scale(View.SCALE_X),scale(View.SCALE_Y)).setDuration(700).start()
+    }
     // Only the black slides: Chin's icons stay where Android's are, and the bar's moving edge (its clip) uncovers them.
     private fun pin() {
         val bar=windows.getOrNull(0) ?: return
@@ -521,4 +542,41 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onUnbind(i:Intent?):Boolean { stop(); return super.onUnbind(i) }
     override fun onDestroy() {stop(); super.onDestroy()}
+}
+
+// Two small party poppers firing from the bottom bar's corners: rounded streamers arc up and inward, then drift down and
+// fade, and the view removes itself.
+class Poppers(c:Context,inset:Int): View(c) {
+    private class Bit(val left:Boolean,val x:Float,val y:Float,val spin:Float,val w:Float,val h:Float,val color:Int)
+    private val colors=listOf(0xFFF5532E,0xFF415F91,0xFFE8B400,0xFF8E4A63,0xFFFFFFFF).map { it.toInt() }
+    private val bits=java.util.Random(7).let { r -> List(16) { i ->
+        fun f(a:Float,b:Float)=a+(b-a)*r.nextFloat()
+        Bit(i%2==0,c.dp(40)+f(0f,1f)*c.dp(130),c.dp(110)+f(0f,1f)*c.dp(120),f(180f,720f),f(6f,9f)*c.resources.displayMetrics.density,
+            f(12f,18f)*c.resources.displayMetrics.density,colors[i%colors.size]) } }
+    private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+    private val edge=c.dp(14).toFloat(); private val bottom=inset.toFloat(); private val drop=c.dp(60).toFloat()
+    private var t=0f
+    init {
+        android.animation.ValueAnimator.ofFloat(0f,1f).apply {
+            duration=1600
+            addUpdateListener { t=it.animatedValue as Float; invalidate() }
+            addListener(object:android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(a:android.animation.Animator) { (parent as? ViewGroup)?.removeView(this@Poppers) }
+            })
+            start()
+        }
+    }
+    override fun onDraw(canvas:Canvas) {
+        // Up to the peak in the first 40 %, decelerating; then drifting down 60 dp while fading.
+        val rise=min(t/.4f,1f).let { 1-(1-it)*(1-it) }
+        val fall=((t-.4f)/.6f).coerceIn(0f,1f)
+        for(b in bits) {
+            val x=if(b.left) edge+b.x*rise*.8f+b.x*.2f*fall else width-edge-b.x*rise*.8f-b.x*.2f*fall
+            val y=height-bottom-b.y*rise+drop*fall
+            paint.color=b.color; paint.alpha=(255*(1-fall*fall)).toInt()
+            canvas.save(); canvas.rotate(b.spin*t,x,y)
+            canvas.drawRoundRect(x-b.w/2,y-b.h/2,x+b.w/2,y+b.h/2,b.w/2,b.w/2,paint)
+            canvas.restore()
+        }
+    }
 }

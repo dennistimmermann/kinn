@@ -1,6 +1,5 @@
 <resources>
-<string name="explain">Chin uses Android’s accessibility service, the only way an app can draw over the navigation bar.</string>
-<string name="track">Optional. Lets Chin see when Android briefly shows its own navigation bar (swiping up in fullscreen apps, after unlocking) so Chin can cover it. It only checks where system windows and Android’s navigation buttons are; it does not read what windows contain.</string>
+<string name="explain">Chin uses Android’s accessibility service, the only way an app can draw over the navigation bar. It checks where system windows are, so it can also cover Android’s bar when it shows briefly, and never reads what they contain.</string>
 <style name="Chin" parent="android:Theme.DeviceDefault.DayNight">
  <item name="android:windowActionBar">false</item>
  <item name="android:windowNoTitle">true</item>

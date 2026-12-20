@@ -38,12 +38,9 @@ fun Onboarding() {
     }
 }
 
-// Steps whose disclosure needs the user's consent before Chin may use the permission.
-private val disclosed = setOf(Step.Bar,Step.Tracking)
-
 // "Turn on" on a permission page: the disclosure first while consent is missing, else straight to Android's settings.
 fun turnOn(c:Context, nav:Nav, step:Step) {
-    if(step in disclosed && !Setup.consented(c,step)) nav.open(if(step==Step.Bar) Page.AgreeBar else Page.AgreeTracking)
+    if(step==Step.Bar && !Setup.consented(c,step)) nav.open(Page.AgreeBar)
     else c.startActivity(Setup.intent(c,step))
 }
 
@@ -87,18 +84,13 @@ fun StepPage(step:Step, progress:List<Boolean>?=null) {
         Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later) {
             Header(R.drawable.ic_shield,"Turn on Chin","Chin uses Android’s accessibility service, the only way an app can draw over the navigation bar.")
             Uses(step)
+            Hint("Android will say it can view and control the screen.")
         }
         Step.Smooth -> Flow(progress,"Allow",open,laterLabel,later) {
             Header(R.drawable.ic_bolt,"Smoother transitions",
                 "Optional. With Display over other apps, Android tells Chin as soon as an app shows or hides its bar.")
             Uses(step)
             Hint("Without it, Chin follows within a frame after taps, and up to 0.2 s later otherwise.")
-        }
-        Step.Tracking -> Flow(progress,agreeLabel,agree,laterLabel,later) {
-            Header(R.drawable.ic_my_location,"Window list access",
-                "Optional. When you swipe up in a fullscreen app, or unlock into one, Android briefly shows its own bar and tells no app. Window list access spots it, so Chin covers it too.")
-            Uses(step)
-            Hint("Android will say it can view and control the screen: that’s the permission needed to see the window list.")
         }
     }
 }

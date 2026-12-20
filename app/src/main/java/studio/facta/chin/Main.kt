@@ -53,9 +53,9 @@ private fun App(start:Page) {
                 Page.Press -> PressPage()
                 Page.Radius -> RadiusPage()
                 Page.Margins -> MarginsPage()
-                Page.Bar,Page.Smooth,Page.Tracking -> PermissionPage(page.step!!)
+                Page.Bar,Page.Smooth -> PermissionPage(page.step!!)
                 Page.About -> AboutPage()
-                Page.AgreeBar,Page.AgreeTracking -> StepPage(page.step!!)
+                Page.AgreeBar -> StepPage(page.step!!)
             }
         } }
     }

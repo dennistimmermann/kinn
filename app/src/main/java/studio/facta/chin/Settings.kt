@@ -57,7 +57,7 @@ fun Settings() {
         item {
             Section("Appearance",
                 { Link(it,R.drawable.ic_rounded_corner,"Corner radius",when { radius<0 -> "Matches system"; radius==0 -> "Square"; else -> "$radius dp" },Page.Radius) },
-                { Link(it,R.drawable.ic_width,"Side margins",if(prefs.contains("margin")) "${prefs.getInt("margin",11)}%" else "Matches system",Page.Margins) },
+                { Link(it,R.drawable.ic_brightness,"Icon brightness","${c.brightness()}%",Page.Brightness) },
             )
         }
         item {

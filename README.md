@@ -6,7 +6,7 @@ A standalone navigation overlay for Android 14 and later (built against API 36, 
 
 1. Keep Android's three-button navigation on. Install the APK and open Chin: onboarding walks through 3-button navigation, Chin's accessibility service (with a disclosure to agree to) and the optional *Smoother transitions* (Display over other apps). Steps already done show ticked; "Chin is ready" lists what's on and offers to add the Quick Settings tile.
 2. Tap the triangle, circle and square for Back, Home and Recents. A failed action hides Chin for 15 seconds. The *Chin* Quick Settings tile turns Chin on and off, like *Use Chin* in the app.
-3. Settings: Use Chin; Visibility (Home screen, typing, selected apps); Behaviour (*When you press a button*); Appearance (corner radius, side margins: match or custom; the bar goes 50 % transparent while the margin slider is held); Permissions (one page each, with what Chin uses it for and never does); About (version, credits, MIT licence, acknowledgements); a Ko-fi link. Disabling Chin in Accessibility stops the service; Android's navigation is never changed.
+3. Settings: Use Chin; Visibility (Home screen, typing, selected apps); Behaviour (*When you press a button*); Appearance (corner radius; icon brightness, 20–100 %); Permissions (one page each, with what Chin uses it for and never does); About (version, credits, MIT licence, acknowledgements); a Ko-fi link. Disabling Chin in Accessibility stops the service; Android's navigation is never changed.
 
 ## Navigation mode
 
@@ -16,7 +16,7 @@ Force-stopping Chin (Settings › Apps › Force stop, or `adb shell am start -S
 
 ## Buttons
 
-Chin draws Android's own Back/Home/Recents icons from the current launcher (`ic_sysbar_back/home/recent`, loaded at runtime, no permission), at their native size; if a launcher doesn't have them, it uses copies bundled from a Pixel 11 Pro (`res/drawable/nav_*.xml`). Chin reads the centres of Android's three buttons from the window list and matches their spacing (within 1 px on the Pixel); until it has, the side margin defaults to 11 %, measured on that Pixel. Moving the Side margins slider overrides this until Reset appearance.
+Chin draws Android's own Back/Home/Recents icons from the current launcher (`ic_sysbar_back/home/recent`, loaded at runtime, no permission), at their native size; if a launcher doesn't have them, it uses copies bundled from a Pixel 11 Pro (`res/drawable/nav_*.xml`). Chin reads the centres of Android's three buttons from the window list and matches their spacing (within 1 px on the Pixel); it keeps the last measurement for the next start, and until the first one uses 11 %, measured on that Pixel. There is no margin setting.
 
 Presses: Chin's bar takes touches only while shown; touch areas over its keys span the margins too, so a tap never reaches whatever is underneath, even while Chin shows on a guess (hint, hide grace). Presses are forwarded to Android's own buttons (an accessibility click or long click), so holding Home starts Circle to Search or Assistant with Android's own vibrations. If Android's button isn't found, Back/Home/Recents use Android's global actions and holding Home opens the default assistant (no app can start Circle to Search). Haptics: Chin ticks on touch-down like Android's buttons (a forwarded click doesn't vibrate them); long presses only vibrate from whoever handles them.
 

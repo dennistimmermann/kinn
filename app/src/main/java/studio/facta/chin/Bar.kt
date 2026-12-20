@@ -64,7 +64,7 @@ fun Context.navIcon(i:Int):android.graphics.drawable.Drawable {
 }
 
 class Key(c:Context,val index:Int): View(c) {
-    private val icon = c.navIcon(index).mutate().apply { setTint(Color.WHITE) }
+    private val icon = c.navIcon(index).mutate().apply { setTint(Color.WHITE); alpha=255*c.brightness()/100 }
     init {
         contentDescription = listOf("Back","Home","Recents")[index]
         isFocusable = true
@@ -77,9 +77,11 @@ class Key(c:Context,val index:Int): View(c) {
     }
 }
 
-// A custom margin once the slider was moved; else Android's own spacing once measured; else 11 %,
-// which matches the native buttons on a Pixel 11 Pro.
-fun Context.margin() = if(prefs.contains("margin")) prefs.getInt("margin",11).toFloat() else BarService.nativeMargin ?: 11f
+// Android's own spacing, measured from its buttons and kept for the next start; until then 11 %, which matches the
+// native buttons on a Pixel 11 Pro.
+fun Context.margin() = prefs.getFloat("measured",11f)
+// Of Chin's icons, in %; dimmer icons for a bar that blends in.
+fun Context.brightness() = prefs.getInt("brightness",100)
 
 // Key order along the bar, from its top or left end: side bars stack keys like the native bar, Back at the bottom on
 // the right edge and at the top on the left.
@@ -100,13 +102,10 @@ fun Context.row(side:Int=Gravity.BOTTOM) = LinearLayout(this).apply {
 class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceChangeListener {
     companion object {
         var live:BarService?=null; private set
-        // Margin (%) that puts Chin's keys on Android's own, measured from its buttons in the window list.
-        var nativeMargin:Float?=null; private set
     }
+    // Margin (%) that puts Chin's keys on Android's own; the preference change redraws the bar.
     private fun native(margin:Float) {
-        if(nativeMargin?.let { kotlin.math.abs(it-margin)<0.2f }==true) return
-        nativeMargin=margin
-        if(!prefs.contains("margin")) schedule()
+        if(abs(margin()-margin)>=0.2f) prefs.edit().putFloat("measured",margin).apply()
     }
     private val windows = mutableListOf<View>()
     private val handler = Handler(Looper.getMainLooper())
@@ -210,8 +209,6 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(sensor.parent==null && Settings.canDrawOverlays(this))
             appWm.addView(sensor,LP(1,1,LP.TYPE_APPLICATION_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {alpha=0f})
     }
-    // Half see-through while the Side margins slider is held, so its keys can be lined up with Android's underneath.
-    fun dim(on:Boolean) { root.alpha=if(on) .5f else 1f }
     fun pauseBar() {
         until=SystemClock.uptimeMillis()+15000
         drawBar()
@@ -371,7 +368,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         try {
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
-            val layout=listOf(side,inset,r,prefs.getBoolean("direct",false),margin())
+            val layout=listOf(side,inset,r,prefs.getBoolean("direct",false),margin(),brightness())
             if(layout!=drawn) {
                 // Only the look changed on the same edge (a settings slider): stay in place instead of sliding in again.
                 val keep=showing==true && drawn?.take(2)==layout.take(2)
@@ -399,7 +396,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {
         if(key=="on") until=0L
         // Slider drags write these on every step; redraw at once rather than after the debounce, or the bar lags in steps.
-        if(key=="radius" || key=="margin") { handler.removeCallbacks(refresh); drawBar(); return }
+        if(key=="radius" || key=="brightness") { handler.removeCallbacks(refresh); drawBar(); return }
         schedule()
     }
     private fun schedule() {

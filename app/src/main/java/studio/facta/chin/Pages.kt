@@ -34,7 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-// Sub-pages opened from Settings: A8 Apps, A9 Radius, A11 Margins, A12–A14 as one page per permission Step, Press and About.
+// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, A12–A14 as one page per permission Step, Press and About.
 
 private class App(val name:String, val pkg:String, val icon:ImageBitmap)
 
@@ -99,9 +99,9 @@ private fun Choices(options:List<Pair<String,String>>, selected:Int, pick:(Int)-
             supportingContent={ Text(summary) },colors=rowColors()) { Text(title) }
     } }.toTypedArray(),modifier=Modifier.selectableGroup())
 
-// A titled slider card (A9, A11) for an integer setting. unit carries its own spacing: " dp", but "%".
+// A titled slider card (A9, Brightness) for an integer setting. unit carries its own spacing: " dp", but "%".
 @Composable
-private fun Adjust(title:String, value:Int, range:IntRange, unit:String, change:(Int)->Unit, done:()->Unit={}) {
+private fun Adjust(title:String, value:Int, range:IntRange, unit:String, change:(Int)->Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape=RoundedCornerShape(28.dp),color=colors.surfaceBright) {
         Column(Modifier.padding(18.dp),Arrangement.spacedBy(12.dp)) {
@@ -112,10 +112,9 @@ private fun Adjust(title:String, value:Int, range:IntRange, unit:String, change:
             // The thumb follows the finger itself: driven only by the stored int, a drag that rebuilds Chin's bar on every
             // step left it stuck. Saved values snap to whole units.
             var drag by remember { mutableStateOf<Float?>(null) }
-            val finish by rememberUpdatedState(done)
             Slider(drag ?: value.toFloat(),{ drag=it; it.roundToInt().let { v -> if(v!=value) change(v) } },
                 Modifier.semantics { contentDescription=title; stateDescription="$value$unit" },
-                valueRange=range.first.toFloat()..range.last.toFloat(),onValueChangeFinished=remember { { drag=null; finish() } })
+                valueRange=range.first.toFloat()..range.last.toFloat(),onValueChangeFinished={ drag=null })
             Row {
                 Text("${range.first}$unit",Modifier.weight(1f),colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
                 Text("${range.last}$unit",color=colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
@@ -148,28 +147,13 @@ fun RadiusPage() {
 }
 
 @Composable
-fun MarginsPage() {
+fun BrightnessPage() {
     val c = context()
-    val prefs = c.prefs
-    val custom = prefs.contains("margin")
-    // Chin's bar goes see-through while the slider is held, to line its keys up with Android's; never left that way.
-    DisposableEffect(Unit) { onDispose { BarService.live?.dim(false) } }
+    val brightness = c.brightness()
 
-    Screen("Side margins") {
+    Screen("Icon brightness") {
         item { Preview() }
-        item {
-            Choices(listOf("Match system" to "Uses the spacing of Android’s own buttons","Custom" to "Set your own margin"),if(custom) 1 else 0) {
-                prefs.edit().apply { if(it==0) remove("margin") else if(!custom) putInt("margin",c.margin().roundToInt()) }.apply()
-            }
-        }
-        if(custom) {
-            item {
-                Adjust("Margins",prefs.getInt("margin",11),0..23,"%",{
-                    BarService.live?.dim(true)
-                    prefs.edit().putInt("margin",it).apply()
-                }) { BarService.live?.dim(false) }
-            }
-        }
+        item { Adjust("Brightness",brightness,20..100,"%",{ c.prefs.edit().putInt("brightness",it).apply() }) }
     }
 }
 

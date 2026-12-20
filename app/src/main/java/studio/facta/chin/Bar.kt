@@ -373,8 +373,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         panel.layoutParams=FrameLayout.LayoutParams(if(vertical) size else -1,if(vertical) -1 else size,side)
     }
     // Windows stay on screen and only their content slides: re-adding or hiding a window makes it wait for Android's transition.
-    // Showing starts a frame or two after Android's bar, so it slides in from 65 % in, decelerating, to stay ahead of it;
-    // hiding slides out no faster than Android's (AOSP's 340 ms) so the bar stays covered. Both follow the animator scale.
+    // Showing starts a frame or two after Android's bar, so it slides in from 35 % shown in 80 ms, decelerating, to stay
+    // ahead of it (slower lets Android's bar show near the end: 125 ms leaked up to 12 % of the bar). Hiding starts after
+    // Android's bar is gone, so it leaves at the calm pace on Material's accelerating curve. All follow the animator scale.
     private var showing:Boolean?=null
     private fun visible(on:Boolean,side:Int,inset:Int,distance:Int) {
         if(on==showing) return
@@ -390,9 +391,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             v.animate().cancel()
             if(on && !first && !calm) { if(side==Gravity.BOTTOM) v.translationY=min(v.translationY,inset*.65f) else v.translationX=v.translationX.coerceIn(-inset*.65f,inset*.65f) }
             if(first) { if(side==Gravity.BOTTOM) v.translationY=d else v.translationX=if(side==Gravity.RIGHT) d else -d }
-            else v.animate().setDuration(when { calm -> 250; on -> 80; else -> 340 }).setUpdateListener(if(i==0) { _ -> pin() } else null)
+            else v.animate().setDuration(when { calm -> 250; on -> 80; else -> 250 }).setUpdateListener(if(i==0) { _ -> pin() } else null)
                 .setInterpolator(when { calm -> android.view.animation.PathInterpolator(.2f,0f,0f,1f); on -> android.view.animation.DecelerateInterpolator(2.5f)
-                    else -> android.view.animation.PathInterpolator(.4f,0f,.2f,1f) })
+                    else -> android.view.animation.PathInterpolator(.3f,0f,1f,1f) })
                 .apply { if(side==Gravity.BOTTOM) translationY(d) else translationX(if(side==Gravity.RIGHT) d else -d) }
                 .withEndAction { if(i==0) touch() }
             if(first && i==0) touch()

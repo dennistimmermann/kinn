@@ -2,5 +2,5 @@
  android:description="@string/explain" android:accessibilityFeedbackType="feedbackGeneric"
  android:canRetrieveWindowContent="true" android:canPerformGestures="false"
  android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged"
- android:accessibilityFlags="flagRetrieveInteractiveWindows" android:notificationTimeout="0"
+ android:accessibilityFlags="flagRetrieveInteractiveWindows|flagReportViewIds" android:notificationTimeout="0"
  android:settingsActivity="studio.facta.chin.Main"/>

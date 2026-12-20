@@ -115,8 +115,8 @@ class Key(c:Context,val button:Button): View(c) {
     init {
         contentDescription = button.name
         isFocusable = true
-        // Android's buttons' look: a borderless white ripple from the key's centre (pressed by the touch areas above it).
-        background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Color.argb(0x40,255,255,255)),null,null).apply { radius=c.dp(24) }
+        // Pressed by the touch areas above it.
+        background = Pill(c.launcherDimen("key_button_ripple_max_width") ?: c.dp(95),c.dp(2))
     }
     override fun onDraw(canvas:Canvas) {
         val icon=icon ?: return
@@ -127,6 +127,52 @@ class Key(c:Context,val button:Button): View(c) {
     }
 }
 
+// A dimension from the current launcher's resources, in px, or null when it has none.
+fun Context.launcherDimen(name:String):Int? {
+    val home=packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+    return runCatching { packageManager.getResourcesForApplication(home!!).let { r ->
+        r.getDimensionPixelSize(r.getIdentifier(name,"dimen",home).also { require(it!=0) }) } }.getOrNull()
+}
+
+// Android's own nav-button press (SystemUI's KeyButtonRipple): a faint white pill at the button's centre, as tall as the
+// button (the bar less inset each side), growing to 1.35 times the button's length (at most max), fading out on release.
+// Sizes, timings and alpha from AOSP, checked against a recording on a Pixel 11 Pro.
+class Pill(private val max:Int, private val inset:Int): android.graphics.drawable.Drawable() {
+    private val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.WHITE }
+    private var grow=0f
+    private var glow=0f
+    private var pressed=false
+    private var anim:android.animation.ValueAnimator?=null
+    private var fade:android.animation.ValueAnimator?=null
+    override fun isStateful()=true
+    override fun onStateChange(state:IntArray):Boolean {
+        val p=android.R.attr.state_pressed in state
+        if(p==pressed) return false
+        pressed=p
+        if(p) {
+            fade?.cancel(); anim?.cancel()
+            glow=.2f
+            anim=android.animation.ValueAnimator.ofFloat(0f,1.35f).apply { duration=350; interpolator=android.view.animation.PathInterpolator(0f,0f,.2f,1f)
+                addUpdateListener { grow=it.animatedValue as Float; invalidateSelf() }; start() }
+        } else fade=android.animation.ValueAnimator.ofFloat(glow,0f).apply { duration=450; interpolator=android.view.animation.PathInterpolator(0f,0f,.8f,1f)
+            addUpdateListener { glow=it.animatedValue as Float; invalidateSelf() }; start() }
+        return true
+    }
+    override fun draw(canvas:Canvas) {
+        if(glow<=0f) return
+        val b=bounds
+        val across=b.width()>=b.height()
+        val thick=(if(across) b.height() else b.width())-2f*inset
+        val long=min(if(across) b.width() else b.height(),max)*grow
+        val (w,h)=if(across) long to thick else thick to long
+        paint.alpha=(255*glow).toInt()
+        canvas.drawRoundRect(b.exactCenterX()-w/2,b.exactCenterY()-h/2,b.exactCenterX()+w/2,b.exactCenterY()+h/2,thick/2,thick/2,paint)
+    }
+    override fun setAlpha(a:Int) {}
+    override fun setColorFilter(f:ColorFilter?) {}
+    @Deprecated("Deprecated in Java") override fun getOpacity()=PixelFormat.TRANSLUCENT
+}
+
 // Of Chin's icons, in %; dimmer icons for a bar that blends in.
 fun Context.brightness() = prefs.getInt("brightness",100)
 
@@ -134,6 +180,8 @@ fun Context.brightness() = prefs.getInt("brightness",100)
 // keep: a key to reuse for its button, so a rebuild (the keyboard switcher appearing) doesn't restart its animation.
 fun Context.row(side:Int=Gravity.BOTTOM,keep:Key?=null) = LinearLayout(this).apply {
     setBackgroundColor(Color.BLACK)
+    // Android's press pill can be wider than its button; the bar's own bounds still clip it.
+    clipChildren=false
     if(side!=Gravity.BOTTOM) orientation = LinearLayout.VERTICAL
     fun weight(w:Float) = if(side==Gravity.BOTTOM) LinearLayout.LayoutParams(0,-1,w) else LinearLayout.LayoutParams(-1,0,w)
     var at=0f

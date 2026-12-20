@@ -77,10 +77,10 @@ fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
             Step.Navigation -> string(R.string.button_navigation) to string(R.string.nav_on)
             else -> string(permissions.getValue(step).title) to string(statuses.getValue(step).on)
         }
-        return Flow(progress,string(R.string.next),{ if(!step.required) Setup.offered(c,step); next() },art={
-            Header(icons.getValue(step),title,null)
+        return Flow(progress,string(R.string.next),{ if(!step.required) Setup.offered(c,step); next() },art={ Header(icons.getValue(step),title,null) }) {
+            OnNotice(on)
             if(step!=Step.Navigation) Uses(step)
-        }) { OnNotice(on) }
+        }
     }
 
     when(step) {
@@ -98,11 +98,12 @@ fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
             }
             Note(string(R.string.nav_hint),8.dp)
         }
-        // What Kinn uses a permission for sits with its title (left in landscape), the hint with the buttons.
-        Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later,{ Header(icons.getValue(step),string(R.string.bar_title),string(R.string.bar_text)); Uses(step) }) {
+        Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later,{ Header(icons.getValue(step),string(R.string.bar_title),string(R.string.bar_text)) }) {
+            Uses(step)
             Note(string(R.string.bar_hint),8.dp)
         }
-        Step.Smooth -> Flow(progress,string(R.string.open_settings),open,laterLabel,later,{ Header(icons.getValue(step),string(R.string.smooth),string(R.string.smooth_text)); Uses(step) }) {
+        Step.Smooth -> Flow(progress,string(R.string.open_settings),open,laterLabel,later,{ Header(icons.getValue(step),string(R.string.smooth),string(R.string.smooth_text)) }) {
+            Uses(step)
             Note(string(R.string.smooth_hint),8.dp)
         }
     }
@@ -157,10 +158,10 @@ private fun Flow(progress:List<Boolean>?, primary:String, onPrimary:()->Unit, se
             if(progress!=null) Row(Modifier.padding(top=8.dp),Arrangement.spacedBy(6.dp)) {
                 progress.forEach { Box(Modifier.weight(1f).height(4.dp).background(if(it) colors.primary else colors.surfaceContainerHighest,CircleShape)) }
             }
-            if(wide) Row(Modifier.weight(1f),Arrangement.spacedBy(32.dp)) {
+            if(wide) Row(Modifier.weight(1f).padding(top=24.dp),Arrangement.spacedBy(32.dp)) {
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp),content=art)
                 Column(Modifier.weight(1f).fillMaxHeight(),Arrangement.spacedBy(12.dp)) {
-                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp,Alignment.CenterVertically),content=content)
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp),content=content)
                     buttons()
                 }
             }

@@ -500,7 +500,6 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             windows.add(it)
             root.addView(it)
         }
-        panel.animate().cancel()
         panel.removeAllViews()
         panel.addView(v,-1,-1)
         val vertical=side!=Gravity.BOTTOM
@@ -621,11 +620,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 while(windows.size>n) root.removeView(windows.removeAt(windows.size-1))
                 drawn=layout
                 // A new layout (a rotation) starts hidden, so Chin slides in along the new edge instead of moving with the rotation.
-                val (x,y)=offset(side,if(keep) 0f else travel().toFloat())
-                windows.forEach { it.translationX=x; it.translationY=y }
+                // In place the panels keep their position, and a slide under way (the keyboard switcher appearing as Chin slides
+                // in) carries on; the touch region must follow a switch of the tap mode now, else the slide's end sets it.
+                if(!keep) windows.forEach { v -> offset(side,travel().toFloat()).let { (x,y) -> v.translationX=x; v.translationY=y } }
                 pin()
-                // In place, the touch region must follow a switch of the tap mode now; otherwise the slide-in sets it.
-                if(keep) touchable(true) else { showing=false; out=true }
+                if(!keep) { showing=false; out=true } else if(windows[0].translationX==0f && windows[0].translationY==0f) touchable(true)
             }
             back?.point(typing)
             visible(show,side,inset,travel())

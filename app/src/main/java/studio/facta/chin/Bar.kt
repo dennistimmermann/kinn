@@ -88,12 +88,16 @@ fun Context.row(service:BarService?=null,side:Int=Gravity.BOTTOM) = LinearLayout
     space()
     for(i in if(side==Gravity.RIGHT) 2 downTo 0 else 0..2) {
         val key = Key(context,i)
-        if(service!=null) {            key.setOnClickListener {
+        if(service!=null) {
+            key.setOnClickListener {
                 it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                 val action = intArrayOf(AccessibilityService.GLOBAL_ACTION_BACK,
                     AccessibilityService.GLOBAL_ACTION_HOME,AccessibilityService.GLOBAL_ACTION_RECENTS)[i]
-                if(!service.performGlobalAction(action)) service.pauseBar()
+                val forwarded = Tracker.instance?.press(i,false)==true
+                android.util.Log.i("ChinDbg","tap $i forwarded=$forwarded")
+                if(!forwarded && !service.performGlobalAction(action)) service.pauseBar()
             }
+            if(i==1) key.setOnLongClickListener { Tracker.instance?.press(1,true)==true }
             if(i==2) key.setOnLongClickListener {service.pauseBar(); true}
         }
         addView(key, weight((100-2*margin)/3f))
@@ -340,8 +344,22 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
 // Optional second service with window access: Android reports transient bars (swipe to peek, after unlock) as hidden
 // to every app, but its nav bar window still shows up in the accessibility window list. Reads no window content.
 class Tracker: AccessibilityService() {
-    companion object { var live=false; private set }
-    override fun onServiceConnected() { live=true; report() }
+    companion object { var live=false; private set; var instance:Tracker?=null; private set }
+    override fun onServiceConnected() { live=true; instance=this; report() }
+    // Forwards a press to Android's own button (Back, Home, Recents in bar order), so long presses and anything
+    // Android attaches to them work as usual.
+    fun press(index:Int,long:Boolean):Boolean {
+        val r=Rect()
+        val bar=windows.firstOrNull { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM && it.root?.let { n -> n.childCount>=3 }==true } ?: return false
+        val root=bar.root ?: return false
+        bar.getBoundsInScreen(r)
+        val vertical=r.height()>r.width()
+        val buttons=(0 until root.childCount).mapNotNull { root.getChild(it) }.filter { it.isClickable }
+            .sortedBy { n -> Rect().also { n.getBoundsInScreen(it) }.let { if(vertical) -it.centerY() else it.centerX() } }
+        // With the keyboard open Android adds its keyboard switcher after Recents; the first three keep their order.
+        if(buttons.size<3) return false
+        return buttons[index].performAction(if(long) android.view.accessibility.AccessibilityNodeInfo.ACTION_LONG_CLICK else android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
+    }
     override fun onAccessibilityEvent(e:AccessibilityEvent?) = report()
     private fun report() {
         val m=getSystemService(WindowManager::class.java).currentWindowMetrics
@@ -377,5 +395,5 @@ class Tracker: AccessibilityService() {
         return BarService.live?.native((centres[0]-start-spacing/2)/length*100)!=null
     }
     override fun onInterrupt() {}
-    override fun onUnbind(i:Intent?):Boolean { live=false; BarService.live?.tracked(null); return super.onUnbind(i) }
+    override fun onUnbind(i:Intent?):Boolean { live=false; instance=null; BarService.live?.tracked(null); return super.onUnbind(i) }
 }

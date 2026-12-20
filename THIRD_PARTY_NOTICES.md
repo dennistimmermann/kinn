@@ -1,5 +1,10 @@
 # Third-party notices
 
+## Material Symbols
+
+`app/src/main/res/drawable/ic_*.xml` are Material Symbols (Outlined, weight 400, 24 px) by Google, converted to vector
+drawables unchanged; Apache License 2.0 (below).
+
 ## Android Open Source Project
 
 `app/src/main/res/drawable/nav_back.xml`, `nav_home.xml` and `nav_recent.xml` are copies of

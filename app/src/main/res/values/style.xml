@@ -1,9 +1,8 @@
 <resources>
-<string name="explain">Chin draws a black navigation bar and sends Back, Home and Recents when you tap. It does not read screen content. Hold Recents to hide the bar for 15 seconds.</string>
+<string name="explain">Chin uses Android’s accessibility service, the only way an app can draw over the navigation bar.</string>
 <string name="track">Optional. Lets Chin see when Android briefly shows its own navigation bar (swiping up in fullscreen apps, after unlocking) so Chin can cover it. It only checks where system windows and Android’s navigation buttons are; it does not read what windows contain.</string>
-<style name="Chin" parent="android:style/Theme.Material.NoActionBar">
- <item name="android:windowBackground">#101213</item>
- <item name="android:colorAccent">#BDF787</item>
- <item name="android:fontFamily">sans</item>
+<style name="Chin" parent="android:Theme.DeviceDefault.DayNight">
+ <item name="android:windowActionBar">false</item>
+ <item name="android:windowNoTitle">true</item>
 </style>
 </resources>

@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.*
 import android.widget.*
+import kotlin.math.roundToInt
 
 class Main:Activity() {
     private lateinit var panel:LinearLayout
@@ -141,10 +142,9 @@ class Main:Activity() {
         text("Where Chin is hidden, Android’s own bar shows. On the Home screen that includes the recent apps view.",14,grey,0)
         text("APPEARANCE",12,lime,26)
         slider("Corner radius","radius",-1,68,-1)
-        slider("Button size","icon",12,26,16)
-        slider("Side margins","margin",0,23,11,"%")
+        slider("Side margins","margin",0,23,(BarService.nativeMargin ?: 11f).roundToInt(),"%")
         toggle("Haptic feedback","buzz")
-        text("The leftmost radius setting follows the display, with a 32 dp fallback. Move one step right for square corners.",14)
+        text("The leftmost radius setting follows the display, with a 32 dp fallback. Move one step right for square corners. Side margins follow Android’s own buttons when precise tracking is on, until you move the slider; Reset appearance matches them again.",14)
         text("Reset appearance",16,lime,20).setOnClickListener {
             prefs.edit().apply { appearance.forEach { remove(it) } }.apply()
             recreate()

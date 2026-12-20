@@ -16,7 +16,7 @@ import android.widget.*
 import kotlin.math.*
 
 val Context.prefs get() = getSharedPreferences("chin", 0)
-val appearance = setOf("radius","icon","margin","buzz")
+val appearance = setOf("radius","margin","buzz")
 private fun android.graphics.Insets.side() = maxOf(left,right,bottom)
 // Gesture navigation still reports a navigation inset (the handle) but nothing tappable in it.
 fun WindowInsets.gestures() = getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).side()>0 &&
@@ -53,23 +53,26 @@ class Corners(c:Context,val side:Int=Gravity.BOTTOM): View(c) {
     }
 }
 
+// Android's own icons from the current launcher, so they follow system updates; else copies bundled from a Pixel.
+fun Context.navIcon(i:Int):android.graphics.drawable.Drawable {
+    val home=packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+    val name=listOf("ic_sysbar_back","ic_sysbar_home","ic_sysbar_recent")[i]
+    return runCatching { packageManager.getResourcesForApplication(home!!).let { r ->
+        r.getDrawable(r.getIdentifier(name,"drawable",home).also { require(it!=0) },null) } }.getOrNull()
+        ?: getDrawable(listOf(R.drawable.nav_back,R.drawable.nav_home,R.drawable.nav_recent)[i])!!
+}
+
 class Key(c:Context,val index:Int): View(c) {
-    val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {color=Color.WHITE}
+    private val icon = c.navIcon(index).mutate().apply { setTint(Color.WHITE) }
     init {
         contentDescription = listOf("Back","Home","Recents")[index]
         isFocusable = true
         setBackgroundResource(android.R.drawable.list_selector_background)
     }
     override fun onDraw(canvas:Canvas) {
-        val r = min(context.dp(context.prefs.getInt("icon",16))/2f,height*.38f)
-        canvas.translate(width/2f,height/2f)
-        when(index) {
-            0 -> canvas.drawPath(Path().apply {
-                moveTo(-r*.96f,0f); lineTo(r*.7f,-r); lineTo(r*.7f,r); close()
-            },p)
-            1 -> canvas.drawCircle(0f,0f,r,p)
-            else -> canvas.drawRoundRect(-r,-r,r,r,r*.18f,r*.18f,p)
-        }
+        val l=(width-icon.intrinsicWidth)/2; val t=(height-icon.intrinsicHeight)/2
+        icon.setBounds(l,t,l+icon.intrinsicWidth,t+icon.intrinsicHeight)
+        icon.draw(canvas)
     }
 }
 
@@ -77,9 +80,11 @@ class Key(c:Context,val index:Int): View(c) {
 fun Context.row(service:BarService?=null,side:Int=Gravity.BOTTOM) = LinearLayout(this).apply {
     setBackgroundColor(Color.BLACK)
     if(side!=Gravity.BOTTOM) orientation = LinearLayout.VERTICAL
-    val margin = prefs.getInt("margin",11)
+    // A custom margin once the slider was moved; else Android's own spacing when precise tracking read it; else 11 %,
+    // which matches the native buttons on a Pixel 11 Pro.
+    val margin = if(prefs.contains("margin")) prefs.getInt("margin",11).toFloat() else BarService.nativeMargin ?: 11f
     fun weight(w:Float) = if(side==Gravity.BOTTOM) LinearLayout.LayoutParams(0,-1,w) else LinearLayout.LayoutParams(-1,0,w)
-    fun space() = addView(Space(context), weight(margin.toFloat()))
+    fun space() = addView(Space(context), weight(margin))
     space()
     for(i in if(side==Gravity.RIGHT) 2 downTo 0 else 0..2) {
         val key = Key(context,i)
@@ -99,7 +104,16 @@ fun Context.row(service:BarService?=null,side:Int=Gravity.BOTTOM) = LinearLayout
 }
 
 class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceChangeListener {
-    companion object { var live:BarService?=null; private set }
+    companion object {
+        var live:BarService?=null; private set
+        // Margin (%) that puts Chin's keys on Android's own, from the buttons precise tracking found.
+        var nativeMargin:Float?=null; private set
+    }
+    fun native(margin:Float) {
+        if(nativeMargin?.let { kotlin.math.abs(it-margin)<0.2f }==true) return
+        nativeMargin=margin
+        if(!prefs.contains("margin")) { drawn=null; schedule() }
+    }
     private val windows = mutableListOf<View>()
     private val handler = Handler(Looper.getMainLooper())
     private val wm by lazy { getSystemService(WindowManager::class.java) }
@@ -340,12 +354,29 @@ class Tracker: AccessibilityService() {
         val r=Rect()
         // The status bar and shade are system windows too: the nav bar is the one overlapping the strip and no larger than it.
         val windows=getWindows()
-        val nav=windows.any { w -> w.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM &&
+        val navW=windows.firstOrNull { w -> w.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM &&
             w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } }
+        val nav=navW!=null
         // The Game Dashboard button: a window type accessibility has no mapping for (-1), button-sized.
         val limit=(64*resources.displayMetrics.density).toInt()
         val dashboard=windows.any { w -> w.type==-1 && w.getBoundsInScreen(r).let { r.width()<=limit && r.height()<=limit } }
         BarService.live?.tracked(nav,dashboard)
+        navW?.let { w -> w.getBoundsInScreen(r); if(r!=measured && margin(w,r)) measured=Rect(r) }
+    }
+    // Android's Back, Home and Recents are its bar's three clickable children; their centres give the margin.
+    private var measured:Rect?=null
+    // True once the bar service took the measurement (it may connect after this service).
+    private fun margin(w:android.view.accessibility.AccessibilityWindowInfo,bar:Rect):Boolean {
+        val root=w.root ?: return false
+        val vertical=bar.height()>bar.width()
+        val centres=(0 until root.childCount).mapNotNull { root.getChild(it) }.filter { it.isClickable }
+            .map { Rect().also { r -> it.getBoundsInScreen(r) }.let { r -> if(vertical) r.exactCenterY() else r.exactCenterX() } }.sorted()
+        val length=(if(vertical) bar.height() else bar.width()).toFloat()
+        val start=if(vertical) bar.top else bar.left
+        // Mid-transition the window can be listed with its buttons still off screen; only settled layouts count.
+        if(centres.size!=3 || centres.any { it<start || it>start+length }) return false
+        val spacing=(centres[2]-centres[0])/2
+        return BarService.live?.native((centres[0]-start-spacing/2)/length*100)!=null
     }
     override fun onInterrupt() {}
     override fun onUnbind(i:Intent?):Boolean { live=false; BarService.live?.tracked(null); return super.onUnbind(i) }

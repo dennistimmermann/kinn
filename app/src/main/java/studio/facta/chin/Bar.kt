@@ -338,7 +338,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Chin doesn't start sliding out and back in.
     private var hideAt=0L
     private val settle=Runnable { drawBar() }
-    private val watch:Choreographer.FrameCallback = Choreographer.FrameCallback { drawBar() }
+    // Each frame only asks whether Android's bar or the keyboard changed; the full redraw (settings, windows, layout) runs
+    // only when one did. Redrawing every frame after each touch cost ~14 % of a core while tapping.
+    private val watch:Choreographer.FrameCallback = Choreographer.FrameCallback {
+        if(changed()) drawBar() else if(SystemClock.uptimeMillis()<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
+    }
     override fun onServiceConnected() {
         if(live===this) return
         live=this
@@ -534,7 +538,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(shown && !was) shownAt=SystemClock.uptimeMillis()
         if(was && !shown && navWindow) { staleUntil=SystemClock.uptimeMillis()+Timing.stale; handler.postAtTime(refresh,staleUntil) }
         Choreographer.getInstance().removeFrameCallback(watch)
-        if(live===this && SystemClock.uptimeMillis()<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
+        // Only a hidden bar is raced (swipe-to-peek); hides wait out Timing.grace anyway.
+        if(live===this && !shown && SystemClock.uptimeMillis()<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
         // Switched off: Chin slides out like any hide, and its windows go once it is out of view.
         val off=!prefs.getBoolean("on",true)
         if(live!==this || (off && out)) { clear(); return }
@@ -626,9 +631,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var checking=false
     private val check=Runnable {
         checking=false
-        val ins=wm.currentWindowMetrics.windowInsets
-        if(ins.isVisible(WindowInsets.Type.navigationBars())!=shown || ins.isVisible(WindowInsets.Type.ime())!=typing) drawBar()
+        if(changed()) drawBar()
     }
+    private fun changed()=wm.currentWindowMetrics.windowInsets.let { it.isVisible(WindowInsets.Type.navigationBars())!=shown || it.isVisible(WindowInsets.Type.ime())!=typing }
     override fun onInterrupt() {}
     private fun stop() {
         if(live!==this) return

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
  <string name="gestures_title">La navigation par gestes est activée</string>
- <string name="gestures_text">%1$s remplace les boutons Retour, Accueil et Aperçu, et a donc besoin de la navigation à trois boutons.</string>
+ <string name="gestures_text">%1$s remplace les boutons Retour, Accueil et Récents, et a donc besoin de la navigation à trois boutons.</string>
  <string name="open_navigation">Ouvrir les paramètres de navigation</string>
  <string name="off_title">%1$s est désactivé</string>
  <string name="off_text">Le service d’accessibilité de %1$s est désactivé. Android le désactive aussi après un arrêt forcé. Vos paramètres sont conservés.</string>
@@ -18,7 +18,7 @@
  <string name="appearance">Apparence</string>
  <string name="radius">Rayon des angles</string>
  <string name="radius_matches">Comme le système</string>
- <string name="radius_half">Moitié du système</string>
+ <string name="radius_half">Moitié du rayon système</string>
  <string name="square">Carré</string>
  <string name="percent">%1$d %%</string>
  <string name="icon_brightness">Luminosité des icônes</string>
@@ -34,7 +34,7 @@
  <string name="skip">Ignorer</string>
  <string name="not_now">Pas maintenant</string>
  <string name="nav_title">Passer à la navigation à trois boutons</string>
- <string name="nav_text">%1$s remplace les boutons Retour, Accueil et Aperçu d’Android, qui doivent donc être à l’écran. La navigation par gestes est activée pour le moment.</string>
+ <string name="nav_text">%1$s remplace les boutons Retour, Accueil et Récents d’Android, qui doivent donc être à l’écran. La navigation par gestes est activée pour le moment.</string>
  <string name="gesture_navigation">Navigation par gestes</string>
  <string name="on_now">Activée</string>
  <string name="button_navigation">Navigation à trois boutons</string>
@@ -49,7 +49,7 @@
  <string name="smooth_hint">Sans cette autorisation, %1$s peut avoir jusqu’à 0,2 seconde de retard sur la barre de navigation d’Android.</string>
  <string name="get_started">Commencer</string>
  <string name="welcome_title">Donnez un menton à votre Pixel</string>
- <string name="welcome_text">Une barre noire avec Retour, Accueil et Aperçu, affichée par-dessus la barre de navigation d’Android. Les applis gardent leur place.</string>
+ <string name="welcome_text">Une barre noire avec Retour, Accueil et Récents, affichée par-dessus la barre de navigation d’Android. Les applis gardent leur place.</string>
  <string name="done">OK</string>
  <string name="ready">%1$s est prêt</string>
  <string name="good_to_know">Bon à savoir</string>
@@ -74,7 +74,7 @@
  <string name="open_accessibility">Ouvrir les paramètres d’accessibilité</string>
  <string name="bar_note">Si vous forcez l’arrêt de %1$s, Android désactive cette option. Vous pouvez la réactiver ici.</string>
  <string name="smooth_on">%1$s détecte plus tôt les changements de la barre de navigation d’Android</string>
- <string name="smooth_off">%1$s risque de détecter en retard les changements de la barre de navigation d’Android</string>
+ <string name="smooth_off">%1$s peut détecter les changements de la barre de navigation d’Android avec un retard</string>
  <string name="manage">Gérer l’autorisation</string>
  <string name="smooth_note">Android appelle cette autorisation Superposition sur d’autres applis. Sans elle, %1$s peut avoir jusqu’à 0,2 seconde de retard sur la barre de navigation d’Android.</string>
  <string name="press_note">Si les appuis passent à travers et que %1$s est visible alors que la barre de navigation d’Android est masquée, ils atteignent l’appli en dessous.</string>
@@ -90,7 +90,7 @@
  <string name="off">Désactivé</string>
  <string name="back">Retour</string>
  <string name="home">Accueil</string>
- <string name="recents">Aperçu</string>
+ <string name="recents">Récents</string>
  <string name="accessibility">Accessibilité</string>
  <string name="uses">%1$s l’utilise pour</string>
  <string name="never">Ce que %1$s ne fait jamais</string>

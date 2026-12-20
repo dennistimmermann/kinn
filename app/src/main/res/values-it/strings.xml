@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
  <string name="gestures_title">La navigazione tramite gesti è attiva</string>
- <string name="gestures_text">%1$s sostituisce i pulsanti Indietro, Home e Panoramica, quindi richiede la navigazione con tre pulsanti.</string>
+ <string name="gestures_text">%1$s sostituisce i pulsanti Indietro, Home e Recenti, quindi richiede la navigazione con tre pulsanti.</string>
  <string name="open_navigation">Apri impostazioni di navigazione</string>
  <string name="off_title">%1$s non è attivo</string>
  <string name="off_text">Il servizio di accessibilità di %1$s non è attivo. Android lo disattiva anche dopo un’interruzione forzata. Le tue impostazioni restano salvate.</string>
@@ -18,7 +18,7 @@
  <string name="appearance">Aspetto</string>
  <string name="radius">Raggio degli angoli</string>
  <string name="radius_matches">Come il sistema</string>
- <string name="radius_half">Metà del sistema</string>
+ <string name="radius_half">Metà del raggio di sistema</string>
  <string name="square">Squadrato</string>
  <string name="percent">%1$d%%</string>
  <string name="icon_brightness">Luminosità delle icone</string>
@@ -34,22 +34,22 @@
  <string name="skip">Salta</string>
  <string name="not_now">Non ora</string>
  <string name="nav_title">Passa alla navigazione con tre pulsanti</string>
- <string name="nav_text">%1$s sostituisce i pulsanti Indietro, Home e Panoramica di Android, quindi devono essere sullo schermo. Al momento è attiva la navigazione tramite gesti.</string>
+ <string name="nav_text">%1$s sostituisce i pulsanti Indietro, Home e Recenti di Android, quindi devono essere sullo schermo. Al momento è attiva la navigazione tramite gesti.</string>
  <string name="gesture_navigation">Navigazione tramite gesti</string>
- <string name="on_now">Attiva ora</string>
+ <string name="on_now">Attualmente attiva</string>
  <string name="button_navigation">Navigazione con tre pulsanti</string>
  <string name="needed">Necessaria</string>
  <string name="nav_hint">Nella schermata successiva, scegli Navigazione con tre pulsanti. %1$s rileva la modifica quando torni.</string>
  <string name="bar_title">Attiva %1$s</string>
  <string name="bar_text">%1$s usa il servizio di accessibilità di Android, l’unico modo in cui un’app può disegnare sopra la barra di navigazione.</string>
- <string name="bar_hint">Android indicherà che può visualizzare e controllare lo schermo.</string>
+ <string name="bar_hint">Android indicherà che l’app può visualizzare e controllare lo schermo.</string>
  <string name="open_settings">Apri impostazioni</string>
  <string name="smooth">Transizioni più fluide</string>
  <string name="smooth_text">Facoltativo. Con Mostra sopra altre app, Android avvisa %1$s non appena un’app mostra o nasconde la barra di navigazione di Android.</string>
  <string name="smooth_hint">Senza questa autorizzazione, %1$s può avere fino a 0,2 secondi di ritardo rispetto alla barra di navigazione di Android.</string>
  <string name="get_started">Inizia</string>
  <string name="welcome_title">Dai un mento al tuo Pixel</string>
- <string name="welcome_text">Una barra nera con Indietro, Home e Panoramica, disegnata sopra la barra di navigazione di Android. Le app mantengono il loro spazio.</string>
+ <string name="welcome_text">Una barra nera con Indietro, Home e Recenti, disegnata sopra la barra di navigazione di Android. Le app mantengono il loro spazio.</string>
  <string name="done">Fine</string>
  <string name="ready">%1$s è pronto</string>
  <string name="good_to_know">Buono a sapersi</string>
@@ -90,7 +90,7 @@
  <string name="off">Off</string>
  <string name="back">Indietro</string>
  <string name="home">Home</string>
- <string name="recents">Panoramica</string>
+ <string name="recents">Recenti</string>
  <string name="accessibility">Accessibilità</string>
  <string name="uses">A cosa serve a %1$s</string>
  <string name="never">Cosa %1$s non fa mai</string>

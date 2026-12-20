@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
  <string name="gestures_title">ジェスチャー ナビゲーションがオンになっています</string>
- <string name="gestures_text">%1$s は「戻る」「ホーム」「概要」ボタンの代わりになるため、3 ボタン ナビゲーションが必要です。</string>
+ <string name="gestures_text">%1$s は「戻る」「ホーム」「最近」ボタンの代わりになるため、3 ボタン ナビゲーションが必要です。</string>
  <string name="open_navigation">ナビゲーションの設定を開く</string>
  <string name="off_title">%1$s はオフです</string>
  <string name="off_text">%1$s のユーザー補助サービスがオフです。強制停止した場合も Android によってオフになります。設定はそのまま残ります。</string>
- <string name="turn_on">オンにする</string>
+ <string name="turn_on">ON にする</string>
  <string name="use">%1$s を使用</string>
  <string name="visibility">表示</string>
  <string name="hide_home">ホーム画面で非表示にする</string>
@@ -34,22 +34,22 @@
  <string name="skip">スキップ</string>
  <string name="not_now">後で</string>
  <string name="nav_title">3 ボタン ナビゲーションに切り替える</string>
- <string name="nav_text">%1$s は Android の「戻る」「ホーム」「概要」ボタンの代わりになるため、これらのボタンが画面に表示されている必要があります。現在はジェスチャー ナビゲーションがオンになっています。</string>
+ <string name="nav_text">%1$s は Android の「戻る」「ホーム」「最近」ボタンの代わりになるため、これらのボタンが画面に表示されている必要があります。現在はジェスチャー ナビゲーションがオンになっています。</string>
  <string name="gesture_navigation">ジェスチャー ナビゲーション</string>
  <string name="on_now">現在オン</string>
  <string name="button_navigation">3 ボタン ナビゲーション</string>
  <string name="needed">必要</string>
  <string name="nav_hint">次の画面で [3 ボタン ナビゲーション] を選択してください。戻ると %1$s が変更を認識します。</string>
- <string name="bar_title">%1$s をオンにする</string>
+ <string name="bar_title">%1$s を ON にする</string>
  <string name="bar_text">%1$s は Android のユーザー補助サービスを使用します。アプリがナビゲーション バーの上に描画できる唯一の方法です。</string>
- <string name="bar_hint">Android には、画面の表示と操作ができると表示されます。</string>
+ <string name="bar_hint">Android には、アプリが画面の内容を確認し、操作できると表示されます。</string>
  <string name="open_settings">設定を開く</string>
  <string name="smooth">スムーズな切り替え</string>
  <string name="smooth_text">省略可。[他のアプリの上に重ねて表示] を許可すると、アプリが Android のナビゲーション バーを表示または非表示にしたときに、すぐに %1$s に通知されます。</string>
  <string name="smooth_hint">許可しない場合、%1$s が Android のナビゲーション バーより最大 0.2 秒遅れることがあります。</string>
  <string name="get_started">開始</string>
  <string name="welcome_title">Pixel に「あご」を付けよう</string>
- <string name="welcome_text">「戻る」「ホーム」「概要」を備えた黒いバーを Android のナビゲーション バーの上に表示します。アプリの表示領域はそのままです。</string>
+ <string name="welcome_text">「戻る」「ホーム」「最近」を備えた黒いバーを Android のナビゲーション バーの上に表示します。アプリの表示領域はそのままです。</string>
  <string name="done">完了</string>
  <string name="ready">%1$s の準備ができました</string>
  <string name="good_to_know">ヒント</string>
@@ -90,7 +90,7 @@
  <string name="off">オフ</string>
  <string name="back">戻る</string>
  <string name="home">ホーム</string>
- <string name="recents">概要</string>
+ <string name="recents">最近</string>
  <string name="accessibility">ユーザー補助</string>
  <string name="uses">%1$s の用途</string>
  <string name="never">%1$s が行わないこと</string>

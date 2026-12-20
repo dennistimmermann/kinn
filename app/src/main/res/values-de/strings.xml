@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
  <string name="gestures_title">Bedienung über Gesten ist aktiv</string>
- <string name="gestures_text">%1$s ersetzt die Schaltflächen „Zurück“, „Startbildschirm“ und „Übersicht“ und braucht deshalb die Bedienung über 3 Schaltflächen.</string>
+ <string name="gestures_text">%1$s ersetzt die Schaltflächen „Zurück“, „Startseite“ und „Zuletzt verwendet“ und braucht deshalb die Bedienung über 3 Buttons.</string>
  <string name="open_navigation">Navigationseinstellungen öffnen</string>
  <string name="off_title">%1$s ist aus</string>
  <string name="off_text">Der Bedienungshilfen-Dienst von %1$s ist aus. Android schaltet ihn auch aus, wenn du das Beenden erzwingst. Deine Einstellungen bleiben erhalten.</string>
@@ -33,23 +33,23 @@
  <string name="agree_open">Zustimmen und Einstellungen öffnen</string>
  <string name="skip">Überspringen</string>
  <string name="not_now">Nicht jetzt</string>
- <string name="nav_title">Zur Bedienung über 3 Schaltflächen wechseln</string>
- <string name="nav_text">%1$s ersetzt die Android-Schaltflächen „Zurück“, „Startbildschirm“ und „Übersicht“, deshalb müssen sie auf dem Bildschirm zu sehen sein. Gerade ist die Bedienung über Gesten aktiv.</string>
+ <string name="nav_title">Zur Bedienung über 3 Buttons wechseln</string>
+ <string name="nav_text">%1$s ersetzt die Android-Schaltflächen „Zurück“, „Startseite“ und „Zuletzt verwendet“, deshalb müssen sie auf dem Bildschirm zu sehen sein. Gerade ist die Bedienung über Gesten aktiv.</string>
  <string name="gesture_navigation">Bedienung über Gesten</string>
  <string name="on_now">Jetzt aktiv</string>
- <string name="button_navigation">Bedienung über 3 Schaltflächen</string>
+ <string name="button_navigation">Bedienung über 3 Buttons</string>
  <string name="needed">Erforderlich</string>
- <string name="nav_hint">Wähle auf dem nächsten Bildschirm „Bedienung über 3 Schaltflächen“. %1$s erkennt die Änderung, wenn du zurückkommst.</string>
+ <string name="nav_hint">Wähle auf dem nächsten Bildschirm „Bedienung über 3 Buttons“. %1$s erkennt die Änderung, wenn du zurückkommst.</string>
  <string name="bar_title">%1$s aktivieren</string>
  <string name="bar_text">%1$s nutzt die Bedienungshilfen von Android, die einzige Möglichkeit für eine App, über der Navigationsleiste zu zeichnen.</string>
  <string name="bar_hint">Android weist darauf hin, dass die App den Bildschirm sehen und steuern kann.</string>
  <string name="open_settings">Einstellungen öffnen</string>
  <string name="smooth">Flüssigere Übergänge</string>
  <string name="smooth_text">Optional. Mit „Über anderen Apps einblenden“ meldet Android %1$s sofort, wenn eine App die Navigationsleiste von Android ein- oder ausblendet.</string>
- <string name="smooth_hint">Ohne diese Berechtigung kann %1$s bis zu 0,2 Sekunden hinter der Navigationsleiste von Android zurückliegen.</string>
+ <string name="smooth_hint">Ohne diese Berechtigung kann %1$s auf Änderungen der Navigationsleiste von Android bis zu 0,2 Sekunden verzögert reagieren.</string>
  <string name="get_started">Los geht’s</string>
  <string name="welcome_title">Gib deinem Pixel ein Kinn</string>
- <string name="welcome_text">Eine schwarze Leiste mit „Zurück“, „Startbildschirm“ und „Übersicht“ über der Navigationsleiste von Android. Apps behalten ihren Platz.</string>
+ <string name="welcome_text">Eine schwarze Leiste mit „Zurück“, „Startseite“ und „Zuletzt verwendet“ über der Navigationsleiste von Android. Apps behalten ihren Platz.</string>
  <string name="done">Fertig</string>
  <string name="ready">%1$s ist bereit</string>
  <string name="good_to_know">Gut zu wissen</string>
@@ -74,9 +74,9 @@
  <string name="open_accessibility">Bedienungshilfen öffnen</string>
  <string name="bar_note">Wenn du das Beenden von %1$s erzwingst, schaltet Android das aus. Hier kannst du es wieder einschalten.</string>
  <string name="smooth_on">%1$s bemerkt Änderungen an der Navigationsleiste von Android früher</string>
- <string name="smooth_off">%1$s bemerkt Änderungen an der Navigationsleiste von Android eventuell spät</string>
+ <string name="smooth_off">%1$s erkennt Änderungen an der Navigationsleiste von Android möglicherweise verzögert</string>
  <string name="manage">Berechtigung verwalten</string>
- <string name="smooth_note">Android nennt diese Berechtigung „Über anderen Apps einblenden“. Ohne sie kann %1$s bis zu 0,2 Sekunden hinter der Navigationsleiste von Android zurückliegen.</string>
+ <string name="smooth_note">Android nennt diese Berechtigung „Über anderen Apps einblenden“. Ohne diese Berechtigung kann %1$s auf Änderungen der Navigationsleiste von Android bis zu 0,2 Sekunden verzögert reagieren.</string>
  <string name="press_note">Wenn Tippen durchgelassen wird und %1$s sichtbar ist, während die Navigationsleiste von Android ausgeblendet ist, landet dein Tippen in der App darunter.</string>
  <string name="forward">Tippen weiterleiten</string>
  <string name="forward_summary">%1$s leitet dein Tippen an das System weiter</string>
@@ -89,8 +89,8 @@
  <string name="on">An</string>
  <string name="off">Aus</string>
  <string name="back">Zurück</string>
- <string name="home">Startbildschirm</string>
- <string name="recents">Übersicht</string>
+ <string name="home">Startseite</string>
+ <string name="recents">Zuletzt verwendet</string>
  <string name="accessibility">Bedienungshilfen</string>
  <string name="uses">Wofür %1$s sie nutzt</string>
  <string name="never">Was %1$s nie tut</string>

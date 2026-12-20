@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
  <string name="gestures_title">Navigatie met gebaren staat aan</string>
- <string name="gestures_text">%1$s vervangt de knoppen Terug, Startscherm en Overzicht en heeft daarom navigatie met 3 knoppen nodig.</string>
+ <string name="gestures_text">%1$s vervangt de knoppen Terug, Home en Recent en heeft daarom navigatie met 3 knoppen nodig.</string>
  <string name="open_navigation">Navigatie-instellingen openen</string>
  <string name="off_title">%1$s staat uit</string>
  <string name="off_text">De toegankelijkheidsservice van %1$s staat uit. Android zet deze ook uit na geforceerd stoppen. Je instellingen blijven bewaard.</string>
@@ -17,8 +17,8 @@
  <string name="taps">Tikken op knoppen</string>
  <string name="appearance">Weergave</string>
  <string name="radius">Hoekradius</string>
- <string name="radius_matches">Zoals systeem</string>
- <string name="radius_half">Helft van systeem</string>
+ <string name="radius_matches">Zoals het systeem</string>
+ <string name="radius_half">Halve systeemradius</string>
  <string name="square">Recht</string>
  <string name="percent">%1$d%%</string>
  <string name="icon_brightness">Helderheid van pictogrammen</string>
@@ -34,7 +34,7 @@
  <string name="skip">Overslaan</string>
  <string name="not_now">Niet nu</string>
  <string name="nav_title">Overschakelen naar navigatie met 3 knoppen</string>
- <string name="nav_text">%1$s vervangt de Android-knoppen Terug, Startscherm en Overzicht, dus die moeten op het scherm staan. Op dit moment staat navigatie met gebaren aan.</string>
+ <string name="nav_text">%1$s vervangt de Android-knoppen Terug, Home en Recent, dus die moeten op het scherm staan. Op dit moment staat navigatie met gebaren aan.</string>
  <string name="gesture_navigation">Navigatie met gebaren</string>
  <string name="on_now">Nu aan</string>
  <string name="button_navigation">Navigatie met 3 knoppen</string>
@@ -49,7 +49,7 @@
  <string name="smooth_hint">Zonder dit recht kan %1$s tot 0,2 seconden achterlopen op de navigatiebalk van Android.</string>
  <string name="get_started">Aan de slag</string>
  <string name="welcome_title">Geef je Pixel een kin</string>
- <string name="welcome_text">Een zwarte balk met Terug, Startscherm en Overzicht, getekend over de navigatiebalk van Android. Apps houden hun ruimte.</string>
+ <string name="welcome_text">Een zwarte balk met Terug, Home en Recent, getekend over de navigatiebalk van Android. Apps houden hun ruimte.</string>
  <string name="done">Klaar</string>
  <string name="ready">%1$s is klaar</string>
  <string name="good_to_know">Goed om te weten</string>
@@ -60,7 +60,7 @@
  <string name="search_apps">Apps zoeken</string>
  <string name="clear_search">Zoekopdracht wissen</string>
  <string name="no_apps">Geen apps gevonden</string>
- <string name="match">Zoals systeem</string>
+ <string name="match">Zoals het systeem</string>
  <string name="match_summary">Zoals de hoeken van je scherm</string>
  <string name="half">Half</string>
  <string name="half_summary">Helft van de hoekradius van je scherm</string>
@@ -74,7 +74,7 @@
  <string name="open_accessibility">Toegankelijkheidsinstellingen openen</string>
  <string name="bar_note">Als je %1$s geforceerd stopt, zet Android dit uit. Je kunt het hier weer aanzetten.</string>
  <string name="smooth_on">%1$s merkt wijzigingen aan de navigatiebalk van Android eerder op</string>
- <string name="smooth_off">%1$s merkt wijzigingen aan de navigatiebalk van Android mogelijk laat op</string>
+ <string name="smooth_off">%1$s merkt wijzigingen aan de navigatiebalk van Android mogelijk met vertraging op</string>
  <string name="manage">Recht beheren</string>
  <string name="smooth_note">Android noemt dit recht Weergeven vóór andere apps. Zonder dit recht kan %1$s tot 0,2 seconden achterlopen op de navigatiebalk van Android.</string>
  <string name="press_note">Als tikken worden doorgelaten en %1$s zichtbaar is terwijl de navigatiebalk van Android verborgen is, komen tikken bij de app eronder terecht.</string>
@@ -89,8 +89,8 @@
  <string name="on">Aan</string>
  <string name="off">Uit</string>
  <string name="back">Terug</string>
- <string name="home">Startscherm</string>
- <string name="recents">Overzicht</string>
+ <string name="home">Home</string>
+ <string name="recents">Recent</string>
  <string name="accessibility">Toegankelijkheid</string>
  <string name="uses">Waarvoor %1$s dit gebruikt</string>
  <string name="never">Wat %1$s nooit doet</string>
@@ -101,7 +101,7 @@
  <string name="windows">Zien welke systeemvensters op het scherm staan, en waar</string>
  <string name="content">Lezen wat vensters bevatten of wat je typt</string>
  <string name="place">Een onzichtbaar venster onder de navigatiebalk van Android plaatsen</string>
- <string name="told">Direct horen wanneer de navigatiebalk van Android verschijnt of verdwijnt</string>
+ <string name="told">Direct een melding ontvangen wanneer de navigatiebalk van Android verschijnt of verdwijnt</string>
  <string name="overlay">Iets over je apps tonen of je tikken blokkeren</string>
  <string name="attach_failed">%1$s kan niet worden gestart. De navigatie van Android blijft actief.</string>
  <string name="explain">Kinn gebruikt de toegankelijkheidsservice van Android, de enige manier waarop een app over de navigatiebalk kan tekenen. Kinn controleert waar systeemvensters staan, zodat het de navigatiebalk van Android ook kan bedekken als die even verschijnt, en leest nooit wat erin staat.</string>

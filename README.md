@@ -1,5 +1,7 @@
 # Chin 0.1.0
 
+The app is called **Kinn** (Chin is its codename, kept for the package and code). Texts are in `res/values*/strings.xml`: British English, German, Italian, Spanish, Dutch, French and Japanese; every text gets the name from `app_name` as `%1$s`.
+
 A standalone navigation overlay for Android 14 and later (built against API 36, tested on a Pixel 11 Pro running Android 17). An AccessibilityService draws a pure-black bar with white Back, Home and Recents keys **exactly over Android's own three-button navigation bar**, plus touch-through rounded corners at the inner edge of the bar. Whenever Android hides its bar (immersive fullscreen), Chin hides too, so it never covers app content. No network permission, no screen reading, no gesture injection.
 
 ## Use

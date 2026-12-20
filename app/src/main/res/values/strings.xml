@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+ <!-- The name stays the same in every language. %1$s in any text is the name, so a rename is one edit here. -->
+ <string name="app_name" translatable="false">Kinn</string>
+ <string name="dp" translatable="false">%1$d dp</string>
+ <string name="mit" translatable="false">MIT</string>
+ <string name="apache" translatable="false">Apache License 2.0</string>
+ <string name="notice_icons" translatable="false">Android navigation icons</string>
+ <string name="notice_icons_text" translatable="false">Copyright (C) 2018 The Android Open Source Project\n\n%1$s’s fallback Back, Home and Recents icons are SystemUI’s ic_sysbar_back, ic_sysbar_home and ic_sysbar_recent, filled plain white instead of SystemUI’s tone colour.</string>
+ <string name="notice_symbols" translatable="false">Material Symbols</string>
+ <string name="notice_symbols_text" translatable="false">Copyright Google LLC\n\n%1$s’s icons are Material Symbols (Outlined), unchanged.</string>
+ <string name="notice_androidx" translatable="false">AndroidX and Jetpack Compose</string>
+ <string name="notice_androidx_text" translatable="false">Copyright The Android Open Source Project</string>
+ <string name="notice_kotlin" translatable="false">Kotlin</string>
+ <string name="notice_kotlin_text" translatable="false">Copyright JetBrains s.r.o. and Kotlin Programming Language contributors</string>
+ <string name="gestures_title">Gesture navigation is on</string>
+ <string name="gestures_text">%1$s replaces the Back, Home and Recents buttons, so it needs 3‑button navigation.</string>
+ <string name="open_navigation">Open navigation settings</string>
+ <string name="off_title">%1$s is off</string>
+ <string name="off_text">%1$s’s accessibility service is off. Android also turns it off after a force stop. Your settings are kept.</string>
+ <string name="turn_on">Turn on</string>
+ <string name="use">Use %1$s</string>
+ <string name="visibility">Visibility</string>
+ <string name="hide_home">Hide on the Home screen</string>
+ <string name="hide_home_summary">Includes recent apps</string>
+ <string name="hide_typing">Hide while typing</string>
+ <string name="hide_apps">Hide in selected apps</string>
+ <string name="none">None</string>
+ <string name="behaviour">Behaviour</string>
+ <string name="taps">Button taps</string>
+ <string name="appearance">Appearance</string>
+ <string name="radius">Corner radius</string>
+ <string name="radius_matches">Matches system</string>
+ <string name="radius_half">Half of system</string>
+ <string name="square">Square</string>
+ <string name="percent">%1$d%%</string>
+ <string name="icon_brightness">Icon brightness</string>
+ <string name="permissions">Permissions</string>
+ <string name="about">About</string>
+ <string name="coffee">Buy me a coffee</string>
+ <string name="coffee_summary">%1$s is free. Support it on Ko-fi.</string>
+ <string name="about_app">About %1$s</string>
+ <string name="version">Version</string>
+ <string name="version_summary">Version %1$s</string>
+ <string name="agree_continue">Agree and continue</string>
+ <string name="agree_open">Agree and open settings</string>
+ <string name="skip">Skip</string>
+ <string name="not_now">Not now</string>
+ <string name="nav_title">Switch to 3‑button navigation</string>
+ <string name="nav_text">%1$s replaces Android’s Back, Home and Recents buttons, so they need to be on screen. Gesture navigation is on right now.</string>
+ <string name="gesture_navigation">Gesture navigation</string>
+ <string name="on_now">On now</string>
+ <string name="button_navigation">3‑button navigation</string>
+ <string name="needed">Needed</string>
+ <string name="nav_hint">In the next screen, choose 3‑button navigation. %1$s notices the change when you come back.</string>
+ <string name="bar_title">Turn on %1$s</string>
+ <string name="bar_text">%1$s uses Android’s accessibility service, the only way an app can draw over the navigation bar.</string>
+ <string name="bar_hint">Android will say it can view and control the screen.</string>
+ <string name="open_settings">Open settings</string>
+ <string name="smooth">Smoother transitions</string>
+ <string name="smooth_text">Optional. With Display over other apps, Android tells %1$s as soon as an app shows or hides Android’s navigation bar.</string>
+ <string name="smooth_hint">Without it, %1$s can be up to 0.2 seconds behind Android’s navigation bar.</string>
+ <string name="get_started">Get started</string>
+ <string name="welcome_title">Give your Pixel a chin</string>
+ <string name="welcome_text">A black bar with Back, Home and Recents, drawn over Android’s navigation bar. Apps keep their space.</string>
+ <string name="done">Done</string>
+ <string name="ready">%1$s is ready</string>
+ <string name="good_to_know">Good to know</string>
+ <string name="tap_hint">Tap the triangle, circle and square as usual</string>
+ <string name="tile_add">Add the Quick Settings tile</string>
+ <string name="tile_summary">Turn %1$s on or off from Quick Settings</string>
+ <string name="apps_note">%1$s slides away while one of these apps is in front, and Android’s navigation bar shows.</string>
+ <string name="search_apps">Search apps</string>
+ <string name="clear_search">Clear search</string>
+ <string name="no_apps">No apps found</string>
+ <string name="match">Match system</string>
+ <string name="match_summary">Same as your screen’s corners</string>
+ <string name="half">Half</string>
+ <string name="half_summary">Half of your screen’s corner radius</string>
+ <string name="custom">Custom</string>
+ <string name="custom_summary">Set your own radius</string>
+ <string name="square_summary">No rounded corners</string>
+ <string name="custom_radius">Custom radius</string>
+ <string name="brightness">Brightness</string>
+ <string name="bar_on">%1$s draws its bar and handles your taps</string>
+ <string name="bar_off">%1$s can’t draw its bar</string>
+ <string name="open_accessibility">Open Accessibility settings</string>
+ <string name="bar_note">If you force-stop %1$s, Android turns this off. You can turn it on again here.</string>
+ <string name="smooth_on">%1$s catches changes to Android’s navigation bar sooner</string>
+ <string name="smooth_off">%1$s might catch changes to Android’s navigation bar late</string>
+ <string name="manage">Manage permission</string>
+ <string name="smooth_note">Android calls this permission Display over other apps. Without it, %1$s can be up to 0.2 seconds behind Android’s navigation bar.</string>
+ <string name="press_note">With taps passing through and %1$s visible while Android’s navigation bar is hidden, taps will then reach the app underneath.</string>
+ <string name="forward">Forwards taps</string>
+ <string name="forward_summary">%1$s forwards taps to the system</string>
+ <string name="through">Pass through taps</string>
+ <string name="through_summary">Taps are handled by Android’s navigation bar, %1$s is only a visual</string>
+ <string name="made_by">Made by Dennis Timmermann</string>
+ <string name="licence">Licence</string>
+ <string name="acknowledgements">Acknowledgements</string>
+ <string name="close">Close</string>
+ <string name="on">On</string>
+ <string name="off">Off</string>
+ <string name="back">Back</string>
+ <string name="home">Home</string>
+ <string name="recents">Recents</string>
+ <string name="accessibility">Accessibility</string>
+ <string name="uses">%1$s uses it to</string>
+ <string name="never">%1$s never</string>
+ <string name="offline">Connects to the internet or shares data</string>
+ <string name="draw">Draw its bar and corners over Android’s navigation bar</string>
+ <string name="act">Go Back, Home or to recent apps when you tap</string>
+ <string name="fullscreen">See when apps go fullscreen, from window changes only</string>
+ <string name="windows">See which system windows are on screen, and where</string>
+ <string name="content">Reads what windows contain or what you type</string>
+ <string name="place">Place an invisible window under Android’s navigation bar</string>
+ <string name="told">Get told right away when Android’s navigation bar shows or hides</string>
+ <string name="overlay">Shows anything over your apps or blocks your taps</string>
+ <string name="attach_failed">%1$s could not attach. Android navigation is still active.</string>
+ <string name="explain">Kinn uses Android’s accessibility service, the only way an app can draw over the navigation bar. It checks where system windows are, so it can also cover Android’s navigation bar when it shows briefly, and never reads what they contain.</string>
+ <plurals name="apps">
+  <item quantity="one">%d app</item>
+  <item quantity="other">%d apps</item>
+ </plurals>
+</resources>

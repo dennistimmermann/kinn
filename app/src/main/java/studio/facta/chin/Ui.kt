@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -70,23 +71,28 @@ val LocalDeep = staticCompositionLocalOf { false }
 // Permission counts as on when granted, even before consent is recorded (onboarding asks for that).
 fun Context.granted(s:Step) = Setup.done(this,s) || Setup.consentOnly(this,s)
 val Context.version get() = packageManager.getPackageInfo(packageName,0).versionName!!
-fun onOff(on:Boolean) = if(on) "On" else "Off"
+@Composable
+fun onOff(on:Boolean) = string(if(on) R.string.on else R.string.off)
+
+// Every text gets the app's name as %1$s (texts without it ignore it), so a rename is one edit to app_name.
+@Composable
+fun string(id:Int, vararg args:Any) = stringResource(id,stringResource(R.string.app_name),*args)
 
 // How each permission is presented, shared by its Settings row, its page (A12–A14) and onboarding (A3–A5).
-class Permission(val title:String, val icon:Int, val uses:String, val does:List<Pair<Int,String>>, val never:String, val nevers:List<Pair<Int,String>>)
+class Permission(val title:Int, val icon:Int, val uses:Int, val does:List<Pair<Int,Int>>, val never:Int, val nevers:List<Pair<Int,Int>>)
 
-private val offline = R.drawable.ic_cloud_off to "Connects to the internet or shares data"
+private val offline = R.drawable.ic_cloud_off to R.string.offline
 val permissions = mapOf(
-    Step.Bar to Permission("Accessibility",R.drawable.ic_shield,"Chin uses it to",listOf(
-        R.drawable.ic_layers to "Draw its bar and corners over Android’s navigation bar",
-        R.drawable.ic_touch_app to "Go Back, Home or to recent apps when you tap",
-        R.drawable.ic_web_asset to "See when apps go fullscreen, from window changes only",
-        R.drawable.ic_select_window to "See which system windows are on screen, and where"),
-        "Chin never",listOf(R.drawable.ic_visibility_off to "Reads what windows contain or what you type",offline)),
-    Step.Smooth to Permission("Smoother transitions",R.drawable.ic_bolt,"Chin uses it to",listOf(
-        R.drawable.ic_layers to "Place an invisible window under Android’s navigation bar",
-        R.drawable.ic_adjust to "Get told right away when Android’s navigation bar shows or hides"),
-        "Chin never",listOf(R.drawable.ic_visibility_off to "Shows anything over your apps or blocks your taps",offline)),
+    Step.Bar to Permission(R.string.accessibility,R.drawable.ic_shield,R.string.uses,listOf(
+        R.drawable.ic_layers to R.string.draw,
+        R.drawable.ic_touch_app to R.string.act,
+        R.drawable.ic_web_asset to R.string.fullscreen,
+        R.drawable.ic_select_window to R.string.windows),
+        R.string.never,listOf(R.drawable.ic_visibility_off to R.string.content,offline)),
+    Step.Smooth to Permission(R.string.smooth,R.drawable.ic_bolt,R.string.uses,listOf(
+        R.drawable.ic_layers to R.string.place,
+        R.drawable.ic_adjust to R.string.told),
+        R.string.never,listOf(R.drawable.ic_visibility_off to R.string.overlay,offline)),
 )
 
 @Composable
@@ -112,7 +118,7 @@ fun Screen(title:String, gap:Dp=12.dp, content:LazyListScope.()->Unit) {
         topBar = {
             LargeFlexibleTopAppBar(
                 title = { Text(title) },
-                navigationIcon = { if(LocalDeep.current) IconButton(nav::back) { Icon(painterResource(R.drawable.ic_arrow_back),"Back") } },
+                navigationIcon = { if(LocalDeep.current) IconButton(nav::back) { Icon(painterResource(R.drawable.ic_arrow_back),string(R.string.back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor=page,scrolledContainerColor=page),
                 scrollBehavior = scroll,
             )
@@ -205,17 +211,16 @@ fun Notice(title:String, text:String, container:Color, content:Color, action:Str
     }
 
 // The two answers to "Button taps" (pref "direct", false = the first), each with its explanation.
-val presses = listOf("Forwards taps" to "Chin forwards taps to the system",
-    "Pass through taps" to "Taps are handled by Android’s navigation bar, Chin is only a visual")
+val presses = listOf(R.string.forward to R.string.forward_summary,R.string.through to R.string.through_summary)
 
 // What a permission is used for and what Chin never does with it.
 @Composable
 fun Uses(step:Step) {
     val p = permissions.getValue(step)
-    fun rows(list:List<Pair<Int,String>>) = list.map { (icon,text) -> @Composable { s:ListItemShapes -> Item(s,icon,text) } }.toTypedArray()
+    fun rows(list:List<Pair<Int,Int>>) = list.map { (icon,text) -> @Composable { s:ListItemShapes -> Item(s,icon,string(text)) } }.toTypedArray()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Section(p.uses,*rows(p.does))
-        Section(p.never,*rows(p.nevers))
+        Section(string(p.uses),*rows(p.does))
+        Section(string(p.never),*rows(p.nevers))
     }
 }
 

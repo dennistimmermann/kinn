@@ -71,7 +71,7 @@ data class Button(val id:String, val name:String, val start:Float, val end:Float
 // Android's buttons as last read from its bar on this edge, kept for the next start; until then Back, Home and Recents
 // at 11 % margins, as on a Pixel 11 Pro.
 fun Context.buttons(side:Int):List<Button> = prefs.getString("buttons$side",null)?.lines()?.map { it.split('\t').let { (id,name,s,e) -> Button(id,name,s.toFloat(),e.toFloat()) } }
-    ?: order(side).mapIndexed { pos,i -> Button(listOf("back","home","recent_apps")[i],listOf("Back","Home","Recents")[i],.11f+pos*.26f,.11f+(pos+1)*.26f) }
+    ?: order(side).mapIndexed { pos,i -> Button(listOf("back","home","recent_apps")[i],getString(listOf(R.string.back,R.string.home,R.string.recents)[i]),.11f+pos*.26f,.11f+(pos+1)*.26f) }
 fun Context.save(side:Int,list:List<Button>) =
     prefs.edit().putString("buttons$side",list.joinToString("\n") { listOf(it.id,it.name,it.start,it.end).joinToString("\t") }).apply()
 
@@ -564,7 +564,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         } catch(e:RuntimeException) {
             clear()
             android.util.Log.w("Chin","Could not attach bar",e)
-            Toast.makeText(this,"Chin could not attach. Android navigation is still active.",Toast.LENGTH_LONG).show()
+            Toast.makeText(this,getString(R.string.attach_failed,getString(R.string.app_name)),Toast.LENGTH_LONG).show()
         }
     }
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {

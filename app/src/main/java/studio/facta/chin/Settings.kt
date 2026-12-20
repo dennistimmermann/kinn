@@ -10,6 +10,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -27,48 +29,48 @@ fun Settings() {
     val apps = prefs.getStringSet("except",emptySet())!!.size
     val radius = prefs.getInt("radius",-2)
 
-    Screen("Chin") {
+    Screen(string(R.string.app_name)) {
         // One problem at a time: navigation first, as Chin can't work under gestures even with its service on.
         if(gestures) item {
-            Notice("Gesture navigation is on","Chin replaces the Back, Home and Recents buttons, so it needs 3‑button navigation.",
-                colors.secondaryContainer,colors.onSecondaryContainer,"Open navigation settings") { c.startActivity(Setup.intent(c,Step.Navigation)) }
+            Notice(string(R.string.gestures_title),string(R.string.gestures_text),
+                colors.secondaryContainer,colors.onSecondaryContainer,string(R.string.open_navigation)) { c.startActivity(Setup.intent(c,Step.Navigation)) }
         }
         else if(!service) item {
-            Notice("Chin is off","Chin’s accessibility service is off. Android also turns it off after a force stop. Your settings are kept.",
-                colors.errorContainer,colors.onErrorContainer,"Turn on") { turnOn(c,nav,Step.Bar) }
+            Notice(string(R.string.off_title),string(R.string.off_text),
+                colors.errorContainer,colors.onErrorContainer,string(R.string.turn_on)) { turnOn(c,nav,Step.Bar) }
         }
         // The switch only means something while Chin can run; the notices above say how to fix that first.
         if(!gestures && service) item {
             Surface(checked=on,onCheckedChange={ prefs.edit().putBoolean("on",it).apply() },modifier=switch,shape=RoundedCornerShape(28.dp),color=colors.primaryContainer) {
                 Row(Modifier.heightIn(min=80.dp).padding(20.dp,16.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Text("Use Chin",Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
+                    Text(string(R.string.use),Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
                     Switch(on,null,mute)
                 }
             }
         }
         item {
-            Section("Visibility",
-                { PrefSwitch(it,R.drawable.ic_home,"Hide on the Home screen","home","Includes recent apps",initial=true) },
-                { PrefSwitch(it,R.drawable.ic_keyboard,"Hide while typing","typing") },
-                { Link(it,R.drawable.ic_grid_view,"Hide in selected apps",when(apps) { 0 -> "None"; 1 -> "1 app"; else -> "$apps apps" },Page.Apps) },
+            Section(string(R.string.visibility),
+                { PrefSwitch(it,R.drawable.ic_home,string(R.string.hide_home),"home",string(R.string.hide_home_summary),initial=true) },
+                { PrefSwitch(it,R.drawable.ic_keyboard,string(R.string.hide_typing),"typing") },
+                { Link(it,R.drawable.ic_grid_view,string(R.string.hide_apps),if(apps==0) string(R.string.none) else pluralStringResource(R.plurals.apps,apps,apps),Page.Apps) },
             )
         }
-        item { Section("Behaviour",{ Link(it,R.drawable.ic_touch_app,"Button taps",presses[if(direct) 1 else 0].first,Page.Press) }) }
+        item { Section(string(R.string.behaviour),{ Link(it,R.drawable.ic_touch_app,string(R.string.taps),string(presses[if(direct) 1 else 0].first),Page.Press) }) }
         item {
-            Section("Appearance",
-                { Link(it,R.drawable.ic_rounded_corner,"Corner radius",when(radius) { -1 -> "Matches system"; -2 -> "Half of system"; 0 -> "Square"; else -> "$radius dp" },Page.Radius) },
-                { Link(it,R.drawable.ic_brightness,"Icon brightness","${c.brightness()}%",Page.Brightness) },
+            Section(string(R.string.appearance),
+                { Link(it,R.drawable.ic_rounded_corner,string(R.string.radius),when(radius) { -1 -> string(R.string.radius_matches); -2 -> string(R.string.radius_half); 0 -> string(R.string.square); else -> stringResource(R.string.dp,radius) },Page.Radius) },
+                { Link(it,R.drawable.ic_brightness,string(R.string.icon_brightness),stringResource(R.string.percent,c.brightness()),Page.Brightness) },
             )
         }
         item {
-            Section("Permissions",*permissions.map { (step,p) ->
-                @Composable { s:ListItemShapes -> Link(s,p.icon,p.title,onOff(c.granted(step)),Page.entries.first { it.step==step }) }
+            Section(string(R.string.permissions),*permissions.map { (step,p) ->
+                @Composable { s:ListItemShapes -> Link(s,p.icon,string(p.title),onOff(c.granted(step)),Page.entries.first { it.step==step }) }
             }.toTypedArray())
         }
         item {
-            Section("About",
-                { Item(it,R.drawable.ic_coffee,"Buy me a coffee","Chin is free. Support it on Ko-fi.",{ c.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://ko-fi.com/tmrmn"))) }) },
-                { Link(it,R.drawable.ic_info,"About Chin","Version ${c.version}",Page.About) },
+            Section(string(R.string.about),
+                { Item(it,R.drawable.ic_coffee,string(R.string.coffee),string(R.string.coffee_summary),{ c.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://ko-fi.com/tmrmn"))) }) },
+                { Link(it,R.drawable.ic_info,string(R.string.about_app),stringResource(R.string.version_summary,c.version),Page.About) },
             )
         }
     }

@@ -61,52 +61,50 @@ fun StepPage(step:Step, progress:List<Boolean>?=null) {
     val only = Setup.consentOnly(c,step)
     val open = { c.startActivity(Setup.intent(c,step)) }
     val agree = { Setup.consent(c,step); if(!only) open() }
-    val agreeLabel = if(only) "Agree and continue" else "Agree and open settings"
+    val agreeLabel = string(if(only) R.string.agree_continue else R.string.agree_open)
     val later = when {
         progress==null -> nav::back
         step.required -> { { nav.reset(Page.Settings) } }
         else -> { { Setup.offered(c,step) } }
     }
-    val laterLabel = if(progress!=null && !step.required) "Skip" else "Not now"
+    val laterLabel = string(if(progress!=null && !step.required) R.string.skip else R.string.not_now)
     if(progress==null) {
         val done = Setup.done(c,step)
         LaunchedEffect(done) { if(done) nav.back() }
     }
 
     when(step) {
-        Step.Navigation -> Flow(progress,"Open navigation settings",open,laterLabel,later) {
-            Header(R.drawable.ic_touch_app,"Switch to 3‑button navigation",
-                "Chin replaces Android’s Back, Home and Recents buttons, so they need to be on screen. Gesture navigation is on right now.")
+        Step.Navigation -> Flow(progress,string(R.string.open_navigation),open,laterLabel,later) {
+            Header(R.drawable.ic_touch_app,string(R.string.nav_title),string(R.string.nav_text))
             Row(Modifier.padding(top=8.dp),Arrangement.spacedBy(12.dp)) {
-                Mode(Modifier.weight(1f),"Gesture navigation","On now",false) {
+                Mode(Modifier.weight(1f),string(R.string.gesture_navigation),string(R.string.on_now),false) {
                     Box(Modifier.height(20.dp),Alignment.Center) { Box(Modifier.size(44.dp,4.dp).background(MaterialTheme.colorScheme.onSurface,CircleShape)) }
                 }
-                Mode(Modifier.weight(1f),"3‑button navigation","Needed",true) {
+                Mode(Modifier.weight(1f),string(R.string.button_navigation),string(R.string.needed),true) {
                     Row(Modifier.fillMaxWidth().height(22.dp).background(Color.Black),Arrangement.SpaceEvenly,Alignment.CenterVertically) {
                         listOf(R.drawable.nav_back,R.drawable.nav_home,R.drawable.nav_recent).forEach { Icon(painterResource(it),null,Modifier.size(10.dp),Color.White) }
                     }
                 }
             }
-            Hint("In the next screen, choose 3‑button navigation. Chin notices the change when you come back.")
+            Hint(string(R.string.nav_hint))
         }
         Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later) {
-            Header(R.drawable.ic_shield,"Turn on Chin","Chin uses Android’s accessibility service, the only way an app can draw over the navigation bar.")
+            Header(R.drawable.ic_shield,string(R.string.bar_title),string(R.string.bar_text))
             Uses(step)
-            Hint("Android will say it can view and control the screen.")
+            Hint(string(R.string.bar_hint))
         }
-        Step.Smooth -> Flow(progress,"Open settings",open,laterLabel,later) {
-            Header(R.drawable.ic_bolt,"Smoother transitions",
-                "Optional. With Display over other apps, Android tells Chin as soon as an app shows or hides Android’s navigation bar.")
+        Step.Smooth -> Flow(progress,string(R.string.open_settings),open,laterLabel,later) {
+            Header(R.drawable.ic_bolt,string(R.string.smooth),string(R.string.smooth_text))
             Uses(step)
-            Hint("Without it, Chin can be up to 0.2 seconds behind Android’s navigation bar.")
+            Hint(string(R.string.smooth_hint))
         }
     }
 }
 
 @Composable
-private fun Welcome(start:()->Unit) = Flow(listOf(true)+Step.entries.map { false },"Get started",start) {
+private fun Welcome(start:()->Unit) = Flow(listOf(true)+Step.entries.map { false },string(R.string.get_started),start) {
     Phone(150.dp,Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
-    Header(null,"Give your Pixel a chin","A black bar with Back, Home and Recents, drawn over Android’s navigation bar. Apps keep their space.")
+    Header(null,string(R.string.welcome_title),string(R.string.welcome_text))
 }
 
 @Composable
@@ -114,19 +112,19 @@ private fun Ready() {
     val c = context()
     val nav = LocalNav.current
     val tile = {
-        c.getSystemService(StatusBarManager::class.java).requestAddTileService(ComponentName(c,Toggle::class.java),"Chin",
+        c.getSystemService(StatusBarManager::class.java).requestAddTileService(ComponentName(c,Toggle::class.java),c.getString(R.string.app_name),
             android.graphics.drawable.Icon.createWithResource(c,R.drawable.tile),c.mainExecutor) {}
     }
 
-    Flow(null,"Done",{ nav.reset(Page.Settings); BarService.live?.celebrate() }) {
+    Flow(null,string(R.string.done),{ nav.reset(Page.Settings); BarService.live?.celebrate() }) {
         Phone(140.dp,Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
-        Header(null,"Chin is ready",null)
-        Section("Good to know",
-            { Item(it,R.drawable.ic_touch_app,"Tap the triangle, circle and square as usual") },
-            { Item(it,R.drawable.tile,"Add the Quick Settings tile","Turn Chin on or off from Quick Settings",tile) },
+        Header(null,string(R.string.ready),null)
+        Section(string(R.string.good_to_know),
+            { Item(it,R.drawable.ic_touch_app,string(R.string.tap_hint)) },
+            { Item(it,R.drawable.tile,string(R.string.tile_add),string(R.string.tile_summary),tile) },
         )
-        Section("Permissions",*permissions.map { (step,p) ->
-            @Composable { s:ListItemShapes -> Item(s,p.icon,p.title,onOff(c.granted(step))) }
+        Section(string(R.string.permissions),*permissions.map { (step,p) ->
+            @Composable { s:ListItemShapes -> Item(s,p.icon,string(p.title),onOff(c.granted(step))) }
         }.toTypedArray())
     }
 }

@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -57,19 +58,19 @@ fun AppsPage() {
     fun hide(pkg:String,on:Boolean) = prefs.edit().putStringSet("except",except.toMutableSet().apply { if(on) add(pkg) else remove(pkg) }).apply()
 
     // Rows sit SegmentedGap apart like a Section; the items above them add their own space.
-    Screen("Hide in selected apps",ListItemDefaults.SegmentedGap) {
-        item { Note("Chin slides away while one of these apps is in front, and Android’s navigation bar shows.") }
+    Screen(string(R.string.hide_apps),ListItemDefaults.SegmentedGap) {
+        item { Note(string(R.string.apps_note)) }
         item {
-            TextField(query,{ query=it },Modifier.fillMaxWidth().padding(vertical=12.dp),placeholder={ Text("Search apps") },singleLine=true,
+            TextField(query,{ query=it },Modifier.fillMaxWidth().padding(vertical=12.dp),placeholder={ Text(string(R.string.search_apps)) },singleLine=true,
                 leadingIcon={ Icon(painterResource(R.drawable.ic_search),null) },
-                trailingIcon={ if(query.isNotEmpty()) IconButton({ query="" }) { Icon(painterResource(R.drawable.ic_close),"Clear search") } },
+                trailingIcon={ if(query.isNotEmpty()) IconButton({ query="" }) { Icon(painterResource(R.drawable.ic_close),string(R.string.clear_search)) } },
                 shape=RoundedCornerShape(28.dp),
                 colors=TextFieldDefaults.colors(focusedIndicatorColor=Color.Transparent,unfocusedIndicatorColor=Color.Transparent))
         }
         val shown = apps?.filter { it.name.contains(query.trim(),true) }
         when {
             shown==null -> item { Box(Modifier.fillMaxWidth().padding(24.dp),Alignment.Center) { LoadingIndicator() } }
-            shown.isEmpty() -> item { Note("No apps found") }
+            shown.isEmpty() -> item { Note(string(R.string.no_apps)) }
             else -> items(shown.size,{ shown[it].pkg }) { i ->
                 val a = shown[i]
                 val on = a.pkg in except
@@ -93,31 +94,32 @@ private fun Preview() {
 
 // Radio rows with a summary (A9).
 @Composable
-private fun Choices(options:List<Pair<String,String>>, selected:Int, pick:(Int)->Unit) =
+private fun Choices(options:List<Pair<Int,Int>>, selected:Int, pick:(Int)->Unit) =
     Section(null,*options.mapIndexed { i,(title,summary) -> @Composable { s:ListItemShapes ->
         SegmentedListItem(selected=i==selected,onClick={ pick(i) },shapes=s,modifier=radio,leadingContent={ RadioButton(i==selected,null,mute) },
-            supportingContent={ Text(summary) },colors=rowColors()) { Text(title) }
+            supportingContent={ Text(string(summary)) },colors=rowColors()) { Text(string(title)) }
     } }.toTypedArray(),modifier=Modifier.selectableGroup())
 
-// A titled slider card (A9, Brightness) for an integer setting. unit carries its own spacing: " dp", but "%".
+// A titled slider card (A9, Brightness) for an integer setting; unit is a string resource that formats the value.
 @Composable
-private fun Adjust(title:String, value:Int, range:IntRange, unit:String, change:(Int)->Unit) {
+private fun Adjust(title:String, value:Int, range:IntRange, unit:Int, change:(Int)->Unit) {
     val colors = MaterialTheme.colorScheme
+    val shown = stringResource(unit,value)
     Surface(shape=RoundedCornerShape(28.dp),color=colors.surfaceBright) {
         Column(Modifier.padding(18.dp),Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text(title,Modifier.weight(1f),style=MaterialTheme.typography.bodyLarge)
-                Text("$value$unit",color=colors.primary,fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.bodyLarge)
+                Text(shown,color=colors.primary,fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.bodyLarge)
             }
             // The thumb follows the finger itself: driven only by the stored int, a drag that rebuilds Chin's bar on every
             // step left it stuck. Saved values snap to whole units.
             var drag by remember { mutableStateOf<Float?>(null) }
             Slider(drag ?: value.toFloat(),{ drag=it; it.roundToInt().let { v -> if(v!=value) change(v) } },
-                Modifier.semantics { contentDescription=title; stateDescription="$value$unit" },
+                Modifier.semantics { contentDescription=title; stateDescription=shown },
                 valueRange=range.first.toFloat()..range.last.toFloat(),onValueChangeFinished={ drag=null })
             Row {
-                Text("${range.first}$unit",Modifier.weight(1f),colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
-                Text("${range.last}$unit",color=colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
+                Text(stringResource(unit,range.first),Modifier.weight(1f),colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
+                Text(stringResource(unit,range.last),color=colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -132,18 +134,18 @@ fun RadiusPage() {
     var mode by rememberSaveable { mutableIntStateOf(when(radius) { -1 -> 0; -2 -> 1; 0 -> 3; else -> 2 }) }
     fun set(dp:Int) = prefs.edit().putInt("radius",dp).apply()
 
-    Screen("Corner radius") {
+    Screen(string(R.string.radius)) {
         item { Preview() }
         item {
-            Choices(listOf("Match system" to "Same as your screen’s corners","Half" to "Half of your screen’s corner radius",
-                "Custom" to "Set your own radius","Square" to "No rounded corners"),mode) {
+            Choices(listOf(R.string.match to R.string.match_summary,R.string.half to R.string.half_summary,
+                R.string.custom to R.string.custom_summary,R.string.square to R.string.square_summary),mode) {
                 // Custom starts from the radius shown now.
                 if(it==2 && mode!=2) set((c.radius()/c.resources.displayMetrics.density).roundToInt())
                 if(it!=2) set(listOf(-1,-2,0,0)[it])
                 mode = it
             }
         }
-        if(mode==2) item { Adjust("Custom radius",radius.coerceAtLeast(0),0..68," dp",{ set(it) }) }
+        if(mode==2) item { Adjust(string(R.string.custom_radius),radius.coerceAtLeast(0),0..68,R.string.dp,{ set(it) }) }
     }
 }
 
@@ -152,20 +154,18 @@ fun BrightnessPage() {
     val c = context()
     val brightness = c.brightness()
 
-    Screen("Icon brightness") {
+    Screen(string(R.string.icon_brightness)) {
         item { Preview() }
-        item { Adjust("Brightness",brightness,20..100,"%",{ c.prefs.edit().putInt("brightness",it).apply() }) }
+        item { Adjust(string(R.string.brightness),brightness,20..100,R.string.percent,{ c.prefs.edit().putInt("brightness",it).apply() }) }
     }
 }
 
 // A12–A14: the status line for on and off, the button to Android's settings when on, and a footnote.
-private class Status(val on:String, val off:String, val action:String, val note:String)
+private class Status(val on:Int, val off:Int, val action:Int, val note:Int)
 
 private val statuses = mapOf(
-    Step.Bar to Status("Chin draws its bar and handles your taps","Chin can’t draw its bar","Open Accessibility settings",
-        "If you force-stop Chin, Android turns this off. You can turn it on again here."),
-    Step.Smooth to Status("Chin catches changes to Android’s navigation bar sooner","Chin might catch changes to Android’s navigation bar late","Manage permission",
-        "Android calls this permission Display over other apps. Without it, Chin can be up to 0.2 seconds behind Android’s navigation bar."),
+    Step.Bar to Status(R.string.bar_on,R.string.bar_off,R.string.open_accessibility,R.string.bar_note),
+    Step.Smooth to Status(R.string.smooth_on,R.string.smooth_off,R.string.manage,R.string.smooth_note),
 )
 
 @Composable
@@ -177,21 +177,21 @@ fun PermissionPage(step:Step) {
     val status = statuses.getValue(step)
     val dark = isSystemInDarkTheme()
 
-    Screen(permissions.getValue(step).title) {
+    Screen(string(permissions.getValue(step).title)) {
         item {
             // Fixed success green when on, as the theme has no green role; red only while Chin can't work, neutral for
             // an optional permission that is off.
-            if(on) Notice(onOff(true),status.on,Color(if(dark) 0xFF1E4D2B else 0xFFC4EED0),Color(if(dark) 0xFFB6F2C3 else 0xFF0B3D1E))
+            if(on) Notice(onOff(true),string(status.on),Color(if(dark) 0xFF1E4D2B else 0xFFC4EED0),Color(if(dark) 0xFFB6F2C3 else 0xFF0B3D1E))
             else (if(step.required) colors.errorContainer to colors.onErrorContainer else colors.secondaryContainer to colors.onSecondaryContainer)
-                .let { (bg,fg) -> Notice(onOff(false),status.off,bg,fg,"Turn on") { turnOn(c,nav,step) } }
+                .let { (bg,fg) -> Notice(onOff(false),string(status.off),bg,fg,string(R.string.turn_on)) { turnOn(c,nav,step) } }
         }
         item { Uses(step) }
         // The big button stays in both states (Dennis): "Turn on" repeats the card's action, filled, where people look for it.
         item {
-            if(on) FilledTonalButton({ c.startActivity(Setup.intent(c,step)) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(status.action) }
-            else Button({ turnOn(c,nav,step) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text("Turn on") }
+            if(on) FilledTonalButton({ c.startActivity(Setup.intent(c,step)) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(string(status.action)) }
+            else Button({ turnOn(c,nav,step) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(string(R.string.turn_on)) }
         }
-        item { Note(status.note) }
+        item { Note(string(status.note)) }
     }
 }
 
@@ -200,18 +200,19 @@ fun PressPage() {
     val prefs = context().prefs
     val direct = prefs.getBoolean("direct",false)
 
-    Screen("Button taps") {
+    Screen(string(R.string.taps)) {
         item { Choices(presses,if(direct) 1 else 0) { prefs.edit().putBoolean("direct",it==1).apply() } }
-        item { Note("With taps passing through and Chin visible while Android’s navigation bar is hidden, taps will then reach the app underneath.") }
+        item { Note(string(R.string.press_note)) }
     }
 }
 
 // Third-party parts Chin ships, all Apache-2.0 (THIRD_PARTY_NOTICES.md); each opens its notice with the licence text.
+// Their texts stay English (legal notices), so they are untranslatable resources.
 private val notices = listOf(
-    "Android navigation icons" to "Copyright (C) 2018 The Android Open Source Project\n\nChin’s fallback Back, Home and Recents icons are SystemUI’s ic_sysbar_back, ic_sysbar_home and ic_sysbar_recent, filled plain white instead of SystemUI’s tone colour.",
-    "Material Symbols" to "Copyright Google LLC\n\nChin’s icons are Material Symbols (Outlined), unchanged.",
-    "AndroidX and Jetpack Compose" to "Copyright The Android Open Source Project",
-    "Kotlin" to "Copyright JetBrains s.r.o. and Kotlin Programming Language contributors",
+    R.string.notice_icons to R.string.notice_icons_text,
+    R.string.notice_symbols to R.string.notice_symbols_text,
+    R.string.notice_androidx to R.string.notice_androidx_text,
+    R.string.notice_kotlin to R.string.notice_kotlin_text,
 )
 
 @Composable
@@ -222,25 +223,28 @@ fun AboutPage() {
     var taps by remember { mutableIntStateOf(0) }
     // Joins hard-wrapped lines so the text reflows; blank lines stay.
     fun raw(id:Int) = c.resources.openRawResource(id).bufferedReader().use { it.readText() }.replace(Regex("(?<!\\n)\\n(?!\\n)[ \\t]*")," ")
-    val apache = "Apache License 2.0"
+    val apache = string(R.string.apache)
+    val licence = string(R.string.licence)
 
-    Screen("About") {
+    Screen(string(R.string.about)) {
         item {
             Section(null,
                 // Easter egg: five taps celebrate again.
-                { Item(it,R.drawable.ic_info,"Version",c.version,{ if(++taps%5==0) BarService.live?.celebrate() }) },
-                { Item(it,R.drawable.ic_person,"Made by Dennis Timmermann") },
-                { Item(it,R.drawable.ic_license,"Licence","MIT",{ open = "Licence" to raw(R.raw.mit) }) },
+                { Item(it,R.drawable.ic_info,string(R.string.version),c.version,{ if(++taps%5==0) BarService.live?.celebrate() }) },
+                { Item(it,R.drawable.ic_person,string(R.string.made_by)) },
+                { Item(it,R.drawable.ic_license,licence,string(R.string.mit),{ open = licence to raw(R.raw.mit) }) },
             )
         }
         item {
-            Section("Acknowledgements",*notices.map { (title,notice) -> @Composable { s:ListItemShapes ->
-                Item(s,R.drawable.ic_license,title,apache,{ open = title to notice+"\n\n"+apache+"\n"+raw(R.raw.apache) })
+            Section(string(R.string.acknowledgements),*notices.map { (title,notice) -> @Composable { s:ListItemShapes ->
+                val name = string(title)
+                val text = string(notice)
+                Item(s,R.drawable.ic_license,name,apache,{ open = name to text+"\n\n"+apache+"\n"+raw(R.raw.apache) })
             } }.toTypedArray())
         }
     }
 
     val (title,text) = open ?: return
-    AlertDialog({ open=null },{ TextButton({ open=null }) { Text("Close") } },title={ Text(title) },
+    AlertDialog({ open=null },{ TextButton({ open=null }) { Text(string(R.string.close)) } },title={ Text(title) },
         text={ Text(text,Modifier.verticalScroll(rememberScrollState()),style=MaterialTheme.typography.bodySmall) })
 }

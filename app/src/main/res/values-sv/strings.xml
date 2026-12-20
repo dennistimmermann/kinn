@@ -4,7 +4,7 @@
  <string name="gestures_text">%1$s ersätter knapparna Tillbaka, Hem och Senaste och behöver därför navigering med tre knappar.</string>
  <string name="open_navigation">Öppna navigeringsinställningar</string>
  <string name="off_title">%1$s är av</string>
- <string name="off_text">Tillgänglighetstjänsten för %1$s är av. Android stänger också av den om appen tvingas att avsluta. Dina inställningar sparas.</string>
+ <string name="off_text">Tillgänglighetstjänsten för %1$s är av. Android stänger också av den om appen tvångsstoppas. Dina inställningar sparas.</string>
  <string name="turn_on">Aktivera</string>
  <string name="use">Använd %1$s</string>
  <string name="visibility">Synlighet</string>
@@ -42,7 +42,7 @@
  <string name="nav_hint">Välj Navigering med tre knappar på nästa skärm. %1$s märker ändringen när du kommer tillbaka.</string>
  <string name="bar_title">Aktivera %1$s</string>
  <string name="bar_text">%1$s använder Androids tillgänglighetstjänst, det enda sättet för en app att rita över navigeringsfältet.</string>
- <string name="bar_hint">Android kommer att säga att appen kan visa och styra skärmen.</string>
+ <string name="bar_hint">Android kommer att säga att appen kan se och styra skärmen.</string>
  <string name="open_settings">Öppna inställningarna</string>
  <string name="smooth">Mjukare övergångar</string>
  <string name="smooth_text">Valfritt. Med Visa ovanpå andra appar meddelar Android %1$s direkt när en app visar eller döljer Androids navigeringsfält.</string>
@@ -72,7 +72,7 @@
  <string name="bar_on">%1$s ritar sitt fält och hanterar dina tryck</string>
  <string name="bar_off">%1$s kan inte rita sitt fält</string>
  <string name="open_accessibility">Öppna tillgänglighetsinställningarna</string>
- <string name="bar_note">Om du tvingar %1$s att avsluta stänger Android av det här. Du kan aktivera det igen här.</string>
+ <string name="bar_note">Om du tvångsstoppar %1$s stänger Android av tjänsten. Du kan aktivera den igen här.</string>
  <string name="smooth_on">%1$s märker ändringar i Androids navigeringsfält snabbare</string>
  <string name="smooth_off">%1$s kan märka ändringar i Androids navigeringsfält sent</string>
  <string name="manage">Hantera behörighet</string>

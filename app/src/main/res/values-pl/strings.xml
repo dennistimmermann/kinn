@@ -45,7 +45,7 @@
  <string name="bar_hint">Android poinformuje, że aplikacja może wyświetlać i kontrolować ekran.</string>
  <string name="open_settings">Otwórz ustawienia</string>
  <string name="smooth">Płynniejsze przejścia</string>
- <string name="smooth_text">Opcjonalnie. Dzięki uprawnieniu Wyświetlanie nad innymi aplikacjami Android od razu informuje aplikację %1$s, gdy jakaś aplikacja pokazuje lub ukrywa pasek nawigacji Androida.</string>
+ <string name="smooth_text">Opcjonalnie. Dzięki uprawnieniu Wyświetlanie nad innymi Android od razu informuje aplikację %1$s, gdy jakaś aplikacja pokazuje lub ukrywa pasek nawigacji Androida.</string>
  <string name="smooth_hint">Bez niego aplikacja %1$s może reagować na pasek nawigacji Androida z opóźnieniem do 0,2 sekundy.</string>
  <string name="get_started">Zaczynamy</string>
  <string name="welcome_title">Daj swojemu Pixelowi podbródek</string>
@@ -76,7 +76,7 @@
  <string name="smooth_on">%1$s szybciej wykrywa zmiany paska nawigacji Androida</string>
  <string name="smooth_off">%1$s może wykrywać zmiany paska nawigacji Androida z opóźnieniem</string>
  <string name="manage">Zarządzaj uprawnieniem</string>
- <string name="smooth_note">Android nazywa to uprawnienie Wyświetlanie nad innymi aplikacjami. Bez niego aplikacja %1$s może reagować na pasek nawigacji Androida z opóźnieniem do 0,2 sekundy.</string>
+ <string name="smooth_note">Android nazywa to uprawnienie Wyświetlanie nad innymi. Bez niego aplikacja %1$s może reagować na pasek nawigacji Androida z opóźnieniem do 0,2 sekundy.</string>
  <string name="press_note">Jeśli dotknięcia są przepuszczane, a aplikacja %1$s jest widoczna, gdy pasek nawigacji Androida jest ukryty, dotknięcia trafią do aplikacji pod spodem.</string>
  <string name="forward">Przekazuj dotknięcia</string>
  <string name="forward_summary">%1$s przekazuje dotknięcia do systemu</string>
@@ -92,12 +92,12 @@
  <string name="home">Ekran główny</string>
  <string name="recents">Ostatnie</string>
  <string name="accessibility">Ułatwienia dostępu</string>
- <string name="uses">Do czego aplikacja %1$s jej używa</string>
+ <string name="uses">Jak aplikacja %1$s korzysta z tego uprawnienia</string>
  <string name="never">Czego aplikacja %1$s nigdy nie robi</string>
  <string name="offline">Łączenie się z internetem lub udostępnianie danych</string>
  <string name="draw">Rysowanie paska i rogów nad paskiem nawigacji Androida</string>
  <string name="act">Przechodzenie wstecz, do ekranu głównego lub do ostatnich aplikacji po dotknięciu</string>
- <string name="fullscreen">Wykrywanie, kiedy aplikacje przechodzą w tryb pełnoekranowy, wyłącznie na podstawie zmian okien</string>
+ <string name="fullscreen">Wykrywanie trybu pełnoekranowego tylko na podstawie zmian okien</string>
  <string name="windows">Sprawdzanie, które okna systemowe są na ekranie i gdzie</string>
  <string name="content">Odczytywanie zawartości okien lub tego, co wpisujesz</string>
  <string name="place">Umieszczanie niewidocznego okna pod paskiem nawigacji Androida</string>

@@ -46,7 +46,7 @@
  <string name="open_settings">Abrir definições</string>
  <string name="smooth">Transições mais suaves</string>
  <string name="smooth_text">Opcional. Com Sobrepor a outras apps, o Android avisa a app %1$s assim que uma app mostra ou oculta a barra de navegação do Android.</string>
- <string name="smooth_hint">Sem esta autorização, a app %1$s pode ficar até 0,2 segundos atrás da barra de navegação do Android.</string>
+ <string name="smooth_hint">Sem esta autorização, a app %1$s pode reagir às alterações da barra de navegação do Android com um atraso de até 0,2 segundos.</string>
  <string name="get_started">Começar</string>
  <string name="welcome_title">Dê um queixo ao seu Pixel</string>
  <string name="welcome_text">Uma barra preta com Anterior, Início e Recentes, desenhada sobre a barra de navegação do Android. As apps mantêm o seu espaço.</string>
@@ -76,7 +76,7 @@
  <string name="smooth_on">A app %1$s deteta mais cedo as alterações à barra de navegação do Android</string>
  <string name="smooth_off">A app %1$s pode detetar tarde as alterações à barra de navegação do Android</string>
  <string name="manage">Gerir autorização</string>
- <string name="smooth_note">O Android chama a esta autorização Sobrepor a outras apps. Sem ela, a app %1$s pode ficar até 0,2 segundos atrás da barra de navegação do Android.</string>
+ <string name="smooth_note">O Android chama a esta autorização Sobrepor a outras apps. Sem ela, a app %1$s pode reagir às alterações da barra de navegação do Android com um atraso de até 0,2 segundos.</string>
  <string name="press_note">Se os toques passarem e a app %1$s estiver visível enquanto a barra de navegação do Android está oculta, os toques chegam à app por baixo.</string>
  <string name="forward">Reencaminhar toques</string>
  <string name="forward_summary">A app %1$s reencaminha os toques para o sistema</string>
@@ -92,7 +92,7 @@
  <string name="home">Início</string>
  <string name="recents">Recentes</string>
  <string name="accessibility">Acessibilidade</string>
- <string name="uses">Para que a app %1$s o usa</string>
+ <string name="uses">Como a app %1$s utiliza esta autorização</string>
  <string name="never">O que a app %1$s nunca faz</string>
  <string name="offline">Ligar-se à Internet ou partilhar dados</string>
  <string name="draw">Desenhar a sua barra e cantos sobre a barra de navegação do Android</string>

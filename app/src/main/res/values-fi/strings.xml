@@ -49,7 +49,7 @@
  <string name="smooth_hint">Ilman sitä %1$s voi olla jopa 0,2 sekuntia Androidin navigointipalkkia jäljessä.</string>
  <string name="get_started">Aloita</string>
  <string name="welcome_title">Anna Pixelillesi leuka</string>
- <string name="welcome_text">Musta palkki, jossa on Takaisin, Etusivu ja Viimeaikaiset, piirrettynä Androidin navigointipalkin päälle. Sovellukset säilyttävät tilansa.</string>
+ <string name="welcome_text">Musta palkki, jossa on Takaisin-, Etusivu- ja Viimeaikaiset-painikkeet, piirretään Androidin navigointipalkin päälle. Sovellusten käytettävissä oleva tila ei pienene.</string>
  <string name="done">Valmis</string>
  <string name="ready">%1$s on valmis</string>
  <string name="good_to_know">Hyvä tietää</string>
@@ -97,7 +97,7 @@
  <string name="offline">Muodostaa yhteyttä internetiin tai jakaa dataa</string>
  <string name="draw">Piirtää palkkinsa ja kulmansa Androidin navigointipalkin päälle</string>
  <string name="act">Siirtyä takaisin, aloitusnäytölle tai viimeaikaisiin sovelluksiin, kun napautat</string>
- <string name="fullscreen">Nähdä, milloin sovellukset siirtyvät koko näytön tilaan, vain ikkunamuutosten perusteella</string>
+ <string name="fullscreen">Tunnistaa koko näytön tilan pelkkien ikkunamuutosten perusteella</string>
  <string name="windows">Nähdä, mitkä järjestelmäikkunat ovat näytöllä ja missä</string>
  <string name="content">Lukea ikkunoiden sisältöä tai kirjoittamaasi tekstiä</string>
  <string name="place">Sijoittaa näkymättömän ikkunan Androidin navigointipalkin alle</string>

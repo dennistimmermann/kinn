@@ -442,8 +442,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private fun pin() {
         val bar=windows.getOrNull(0) ?: return
         keys.forEach { it.translationX=-bar.translationX; it.translationY=-bar.translationY }
-        val shown=1-(abs(bar.translationX)+abs(bar.translationY))/travel()
-        corners?.radius=screenRadius()+(radius()-screenRadius())*shown.coerceIn(0f,1f)
+        // Eased in: the radius changes little while mostly out of view and settles fast as the bar arrives.
+        val shown=(1-(abs(bar.translationX)+abs(bar.translationY))/travel()).coerceIn(0f,1f)
+        corners?.radius=screenRadius()+(radius()-screenRadius())*shown*shown
     }
     // How far the panels move to hide: the bar plus the corner panel's height.
     private fun travel()=(drawn?.get(1) as? Int ?: 0)+max(radius(),screenRadius())

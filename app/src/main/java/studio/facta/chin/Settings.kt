@@ -56,7 +56,7 @@ fun Settings() {
         item { Section("Behaviour",{ Link(it,R.drawable.ic_touch_app,"Button taps",presses[if(direct) 1 else 0].first,Page.Press) }) }
         item {
             Section("Appearance",
-                { Link(it,R.drawable.ic_rounded_corner,"Corner radius",when { radius<0 -> "Matches system"; radius==0 -> "Square"; else -> "$radius dp" },Page.Radius) },
+                { Link(it,R.drawable.ic_rounded_corner,"Corner radius",when(radius) { -1 -> "Matches system"; -2 -> "Half of system"; 0 -> "Square"; else -> "$radius dp" },Page.Radius) },
                 { Link(it,R.drawable.ic_brightness,"Icon brightness","${c.brightness()}%",Page.Brightness) },
             )
         }

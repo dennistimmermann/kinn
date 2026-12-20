@@ -129,20 +129,21 @@ fun RadiusPage() {
     val prefs = c.prefs
     val radius = prefs.getInt("radius",-1)
     // Kept apart from the value, so a custom radius dragged to 0 stays Custom.
-    var mode by rememberSaveable { mutableIntStateOf(when { radius<0 -> 0; radius==0 -> 2; else -> 1 }) }
+    var mode by rememberSaveable { mutableIntStateOf(when(radius) { -1 -> 0; -2 -> 1; 0 -> 3; else -> 2 }) }
     fun set(dp:Int?) = prefs.edit().apply { if(dp==null) remove("radius") else putInt("radius",dp) }.apply()
 
     Screen("Corner radius") {
         item { Preview() }
         item {
-            Choices(listOf("Match system" to "Same as your screen’s corners","Custom" to "Set your own radius","Square" to "No rounded corners"),mode) {
+            Choices(listOf("Match system" to "Same as your screen’s corners","Half" to "Half of your screen’s corner radius",
+                "Custom" to "Set your own radius","Square" to "No rounded corners"),mode) {
                 // Custom starts from the radius shown now.
-                if(it==1 && mode!=1) set((c.radius()/c.resources.displayMetrics.density).roundToInt())
-                if(it!=1) set(if(it==0) null else 0)
+                if(it==2 && mode!=2) set((c.radius()/c.resources.displayMetrics.density).roundToInt())
+                if(it!=2) set(listOf(null,-2,null,0)[it])
                 mode = it
             }
         }
-        if(mode==1) item { Adjust("Custom radius",radius.coerceAtLeast(0),0..68," dp",{ set(it) }) }
+        if(mode==2) item { Adjust("Custom radius",radius.coerceAtLeast(0),0..68," dp",{ set(it) }) }
     }
 }
 

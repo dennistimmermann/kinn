@@ -23,11 +23,13 @@ private fun android.graphics.Insets.side() = maxOf(left,right,bottom)
 fun WindowInsets.gestures() = getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).side()>0 &&
     getInsetsIgnoringVisibility(WindowInsets.Type.tappableElement()).side()==0
 fun Context.dp(n:Int) = (resources.displayMetrics.density*n).roundToInt()
+// Pref "radius": -1 the screen's own corner radius, -2 half of it, else dp.
 fun Context.radius():Int {
     val r = prefs.getInt("radius", -1)
     if (r >= 0) return dp(r)
     val ins = getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
-    return ins.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: dp(32)
+    val screen = ins.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: dp(32)
+    return if (r == -2) screen/2 else screen
 }
 
 // Drawn for a bottom bar; side bars rotate the canvas so the bar edge stays at the bottom.

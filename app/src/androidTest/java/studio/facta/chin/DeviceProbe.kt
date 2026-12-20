@@ -79,6 +79,11 @@ class DeviceProbe {
                 note("BarService.live=${BarService.live}")
                 note(sh("dumpsys accessibility").lines().filter { "services:" in it }.joinToString("\n"))
             }
+            step("apks") {
+                // SystemUI and the launcher draw Android's bar; their APKs list the drawable names Kinn can borrow icons by.
+                for((name,pkg) in listOf("systemui" to "com.android.systemui","launcher" to app.launcher()))
+                    sh("pm path $pkg").lines().firstOrNull()?.removePrefix("package:")?.let { sh("cp $it ${dir.path}/$name.apk") }
+            }
             step("windows") {
                 ui.windows.forEach { w -> note("window type=${w.type} layer=${w.layer} id=${w.id} title=${w.title} bounds=${bounds(w).toShortString()} " +
                     "active=${w.isActive} focused=${w.isFocused} pkg=${w.root?.packageName}") }

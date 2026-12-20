@@ -86,14 +86,17 @@ fun Context.save(side:Int,list:List<Button>) =
 
 // Each button's icon is Android's own, from the launcher (Android itself for the keyboard switcher), so it follows system
 // updates; else, for Back, Home and Recents, copies bundled from a Pixel. Buttons Chin doesn't know get no icon.
-private val icons=mapOf("back" to "ic_sysbar_back","home" to "ic_sysbar_home","recent_apps" to "ic_sysbar_recent",
-    "accessibility_button" to "ic_sysbar_accessibility_button","rotate_suggestion" to "ic_sysbar_rotate_button_ccw_start_0",
-    "ime_switcher" to "ic_ime_switcher")
+// One UI keeps its own icons under ic_samsung_sysbar_*; its ic_sysbar_* take their colour from a SystemUI theme Kinn can't load.
+private val icons=mapOf("back" to listOf("ic_samsung_sysbar_back","ic_sysbar_back"),"home" to listOf("ic_samsung_sysbar_home","ic_sysbar_home"),
+    "recent_apps" to listOf("ic_samsung_sysbar_recent","ic_sysbar_recent"),"accessibility_button" to listOf("ic_sysbar_accessibility_button"),
+    "rotate_suggestion" to listOf("ic_sysbar_rotate_button_ccw_start_0"),"ime_switcher" to listOf("ic_ime_switcher"))
 private val bundled=mapOf("back" to R.drawable.nav_back,"home" to R.drawable.nav_home,"recent_apps" to R.drawable.nav_recent)
+// The package that draws Android's bar: the launcher's taskbar on Pixels, SystemUI on One UI; set when its buttons are read.
+var navPackage:String?=null
 fun Context.navIcon(id:String):Drawable? {
-    val pkg=if(id=="ime_switcher") "android" else launcher()
+    val pkg=if(id=="ime_switcher") "android" else navPackage ?: launcher()
     return runCatching { packageManager.getResourcesForApplication(pkg!!).let { r ->
-        r.getDrawable(r.getIdentifier(icons.getValue(id),"drawable",pkg).also { require(it!=0) },null) } }.getOrNull()
+        r.getDrawable(icons.getValue(id).map { r.getIdentifier(it,"drawable",pkg) }.first { it!=0 },null) } }.getOrNull()
         ?: bundled[id]?.let { getDrawable(it) }
 }
 
@@ -278,6 +281,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } }
     }
     private fun AccessibilityNodeInfo.children()=(0 until childCount).mapNotNull { getChild(it) }
+    // Android's buttons: the clickable nodes in its bar, at any depth (One UI groups them in layouts accessibility reports).
+    private fun AccessibilityNodeInfo.buttons():List<AccessibilityNodeInfo> = children().flatMap { if(it.isClickable) listOf(it) else it.buttons() }
     private var navId=-1
     private var navBounds:Rect?=null
     // Opening the keyboard sends a burst of changes from Android's bar, and each read takes several calls to Android
@@ -323,7 +328,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val r=Rect().also { bar.getBoundsInScreen(it) }
         val vertical=r.height()>r.width()
         val length=(if(vertical) r.height() else r.width()).toFloat()
-        val nodes=root.children().filter { it.isClickable }
+        navPackage=root.packageName?.toString()
+        val nodes=root.buttons()
         if(nodes.isEmpty() || nodes.any { !r.contains(Rect().also { b -> it.getBoundsInScreen(b) }) }) return
         val list=nodes.map { n ->
             val b=Rect().also { n.getBoundsInScreen(it) }
@@ -426,7 +432,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Clicks Android's own button, so long presses and anything Android attaches to them work as usual.
     private fun forward(b:Button,long:Boolean):Boolean {
         val root=navBar(getWindows())?.root ?: return false
-        val node=root.children().firstOrNull { it.viewIdResourceName?.substringAfter(":id/")==b.id }
+        val node=root.buttons().firstOrNull { it.viewIdResourceName?.substringAfter(":id/")==b.id }
         return node?.performAction(if(long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK)==true
     }
     // Android's own button when found, so it behaves exactly as Android's; else the global action for Back, Home and Recents.

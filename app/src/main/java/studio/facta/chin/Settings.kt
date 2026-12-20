@@ -28,6 +28,7 @@ fun Settings() {
     val direct = prefs.getBoolean("direct",false)
     val apps = prefs.getStringSet("except",emptySet())!!.size
     val radius = prefs.getInt("radius",-2)
+    val theme = prefs.getInt("theme",0)
 
     Screen(string(R.string.app_name)) {
         // One problem at a time: navigation first, as Chin can't work under gestures even with its service on.
@@ -53,6 +54,7 @@ fun Settings() {
                 { PrefSwitch(it,R.drawable.ic_home,string(R.string.hide_home),"home",string(R.string.hide_home_summary),initial=true) },
                 { PrefSwitch(it,R.drawable.ic_keyboard,string(R.string.hide_typing),"typing") },
                 { Link(it,R.drawable.ic_grid_view,string(R.string.hide_apps),if(apps==0) string(R.string.none) else pluralStringResource(R.plurals.apps,apps,apps),Page.Apps) },
+                { Link(it,R.drawable.ic_contrast,string(R.string.theme_show),string(themes[theme]),Page.Theme) },
             )
         }
         item { Section(string(R.string.behaviour),{ Link(it,R.drawable.ic_touch_app,string(R.string.taps),string(presses[if(direct) 1 else 0].first),Page.Press) }) }

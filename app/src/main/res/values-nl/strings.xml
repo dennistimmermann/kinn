@@ -105,6 +105,10 @@
  <string name="overlay">Iets over je apps tonen of je tikken blokkeren</string>
  <string name="attach_failed">%1$s kan niet worden gestart. De navigatie van Android blijft actief.</string>
  <string name="explain">Kinn gebruikt de toegankelijkheidsservice van Android, de enige manier waarop een app over de navigatiebalk kan tekenen. Kinn controleert waar systeemvensters staan, zodat het de navigatiebalk van Android ook kan bedekken als die even verschijnt, en leest nooit wat erin staat.</string>
+ <string name="theme_show">%1$s tonen</string>
+ <string name="theme_always">Altijd</string>
+ <string name="theme_light">Alleen bij licht thema</string>
+ <string name="theme_dark">Alleen bij donker thema</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="other">%d apps</item>

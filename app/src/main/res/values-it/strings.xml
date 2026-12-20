@@ -105,6 +105,10 @@
  <string name="overlay">Mostrare qualcosa sopra le tue app o bloccare i tuoi tocchi</string>
  <string name="attach_failed">Impossibile avviare %1$s. La navigazione di Android resta attiva.</string>
  <string name="explain">Kinn usa il servizio di accessibilità di Android, l’unico modo in cui un’app può disegnare sopra la barra di navigazione. Controlla dove si trovano le finestre di sistema, così può coprire anche la barra di navigazione di Android quando compare per un attimo, e non legge mai il loro contenuto.</string>
+ <string name="theme_show">Mostra %1$s</string>
+ <string name="theme_always">Sempre</string>
+ <string name="theme_light">Solo con il tema chiaro</string>
+ <string name="theme_dark">Solo con il tema scuro</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="many">%d app</item>

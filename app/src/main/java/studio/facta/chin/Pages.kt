@@ -97,7 +97,7 @@ private fun Preview() {
 private fun Choices(options:List<Pair<Int,Int>>, selected:Int, pick:(Int)->Unit) =
     Section(null,*options.mapIndexed { i,(title,summary) -> @Composable { s:ListItemShapes ->
         SegmentedListItem(selected=i==selected,onClick={ pick(i) },shapes=s,modifier=radio,leadingContent={ RadioButton(i==selected,null,mute) },
-            supportingContent={ Text(string(summary)) },colors=rowColors()) { Text(string(title)) }
+            supportingContent=if(summary==0) null else { { Text(string(summary)) } },colors=rowColors()) { Text(string(title)) }
     } }.toTypedArray(),modifier=Modifier.selectableGroup())
 
 // A titled slider card (A9, Brightness) for an integer setting; unit is a string resource that formats the value.
@@ -203,6 +203,16 @@ fun PressPage() {
     Screen(string(R.string.taps)) {
         item { Choices(presses,if(direct) 1 else 0) { prefs.edit().putBoolean("direct",it==1).apply() } }
         item { Note(string(R.string.press_note)) }
+    }
+}
+
+// When Kinn shows by the system theme (pref "theme": 0 always, 1 only light, 2 only dark).
+@Composable
+fun ThemePage() {
+    val prefs = context().prefs
+
+    Screen(string(R.string.theme_show)) {
+        item { Choices(themes.map { it to 0 },prefs.getInt("theme",0)) { prefs.edit().putInt("theme",it).apply() } }
     }
 }
 

@@ -118,6 +118,10 @@
  <string name="overlay">Shows anything over your apps or blocks your taps</string>
  <string name="attach_failed">%1$s could not start. Android navigation is still active.</string>
  <string name="explain">Kinn uses Android’s accessibility service, the only way an app can draw over the navigation bar. It checks where system windows are, so it can also cover Android’s navigation bar when it shows briefly, and never reads what they contain.</string>
+ <string name="theme_show">Show %1$s</string>
+ <string name="theme_always">Always</string>
+ <string name="theme_light">Only in light theme</string>
+ <string name="theme_dark">Only in dark theme</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="other">%d apps</item>

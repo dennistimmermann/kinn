@@ -8,7 +8,7 @@ A standalone navigation overlay for Android 14 and later (built against API 36, 
 
 1. Keep Android's three-button navigation on. Install the APK and open Chin: onboarding walks through 3-button navigation, Chin's accessibility service (with a disclosure to agree to) and the optional *Smoother transitions* (Display over other apps). Steps already done show ticked; "Chin is ready" lists what's on and offers to add the Quick Settings tile.
 2. Tap the triangle, circle and square for Back, Home and Recents. A failed action hides Chin for 15 seconds. The *Chin* Quick Settings tile turns Chin on and off, like *Use Chin* in the app.
-3. Settings: Use Chin; Visibility (Home screen, typing, selected apps); Behaviour (*Button taps*); Appearance (corner radius; icon brightness, 20–100 %); Permissions (one page each, with what Chin uses it for and never does); About (version, credits, MIT licence, acknowledgements); a Ko-fi link. Disabling Chin in Accessibility stops the service; Android's navigation is never changed.
+3. Settings: Use Chin; Visibility (Home screen, typing, selected apps, Show Kinn: always / only in light theme / only in dark theme); Behaviour (*Button taps*); Appearance (corner radius; icon brightness, 20–100 %); Permissions (one page each, with what Chin uses it for and never does); About (version, credits, MIT licence, acknowledgements); a Ko-fi link. Disabling Chin in Accessibility stops the service; Android's navigation is never changed.
 
 ## Navigation mode
 

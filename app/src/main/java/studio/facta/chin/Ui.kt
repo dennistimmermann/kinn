@@ -51,7 +51,7 @@ fun context():Context {
 
 // Every screen. Pages that differ only by permission carry their Setup step and share PermissionPage; the Agree pages
 // are the standalone disclosures (StepPage) and come last, so a step's first page is its PermissionPage.
-enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Radius, Brightness, Bar(Step.Bar), Smooth(Step.Smooth), About,
+enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Radius, Brightness, Theme, Bar(Step.Bar), Smooth(Step.Smooth), About,
     AgreeBar(Step.Bar) }
 
 class Nav(private val stack:MutableState<List<Page>>) {
@@ -211,6 +211,9 @@ fun Notice(title:String, text:String, container:Color, content:Color, action:Str
     }
 
 // The two answers to "Button taps" (pref "direct", false = the first), each with its explanation.
+// The answers to "Show Kinn" (pref "theme").
+val themes = listOf(R.string.theme_always,R.string.theme_light,R.string.theme_dark)
+
 val presses = listOf(R.string.forward to R.string.forward_summary,R.string.through to R.string.through_summary)
 
 // What a permission is used for and what Chin never does with it.

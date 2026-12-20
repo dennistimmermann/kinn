@@ -66,6 +66,7 @@ private fun App(start:Page) {
                 Page.Apps -> AppsPage()
                 Page.Press -> PressPage()
                 Page.Radius -> RadiusPage()
+                Page.Theme -> ThemePage()
                 Page.Brightness -> BrightnessPage()
                 Page.Bar,Page.Smooth -> PermissionPage(page.step!!)
                 Page.About -> AboutPage()

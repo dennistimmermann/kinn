@@ -105,6 +105,10 @@
  <string name="overlay">Etwas über deinen Apps anzeigen oder dein Tippen blockieren</string>
  <string name="attach_failed">%1$s konnte nicht gestartet werden. Die Navigation von Android ist weiterhin aktiv.</string>
  <string name="explain">Kinn nutzt die Bedienungshilfen von Android, die einzige Möglichkeit für eine App, über der Navigationsleiste zu zeichnen. Kinn prüft, wo Systemfenster sind, damit es die Navigationsleiste von Android auch abdecken kann, wenn sie kurz erscheint. Was die Fenster enthalten, liest es nie.</string>
+ <string name="theme_show">%1$s anzeigen</string>
+ <string name="theme_always">Immer</string>
+ <string name="theme_light">Nur bei hellem Design</string>
+ <string name="theme_dark">Nur bei dunklem Design</string>
  <plurals name="apps">
   <item quantity="one">%d App</item>
   <item quantity="other">%d Apps</item>

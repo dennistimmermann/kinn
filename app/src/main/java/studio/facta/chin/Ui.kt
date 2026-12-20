@@ -39,8 +39,10 @@ fun context():Context {
     return LocalContext.current
 }
 
-// Every screen. Pages that differ only by permission carry their Setup step and share PermissionPage.
-enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Radius, Margins, Bar(Step.Bar), Smooth(Step.Smooth), Tracking(Step.Tracking), About }
+// Every screen. Pages that differ only by permission carry their Setup step and share PermissionPage; the Agree pages
+// are the standalone disclosures (StepPage) and come last, so a step's first page is its PermissionPage.
+enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Radius, Margins, Bar(Step.Bar), Smooth(Step.Smooth), Tracking(Step.Tracking), About,
+    AgreeBar(Step.Bar), AgreeTracking(Step.Tracking) }
 
 class Nav(private val stack:MutableState<List<Page>>) {
     val page get() = stack.value.last()

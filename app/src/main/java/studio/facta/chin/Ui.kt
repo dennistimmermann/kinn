@@ -164,8 +164,8 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
         topBar = {
             LargeFlexibleTopAppBar(
                 title = { if(lockup && expanded) Lockup(48.dp,35.sp) else Text(title) },
-                // In a circle, like Android's own Settings.
-                navigationIcon = { if(deep) FilledTonalIconButton(onClick=nav::back,colors=IconButtonDefaults.filledTonalIconButtonColors(containerColor=MaterialTheme.colorScheme.surfaceContainerHighest)) {
+                // In a circle, like Android's own Settings, and spaced like it: 24 dp from the edge, about 20 dp to the title.
+                navigationIcon = { if(deep) FilledTonalIconButton(onClick=nav::back,Modifier.padding(start=16.dp,end=11.dp),colors=IconButtonDefaults.filledTonalIconButtonColors(containerColor=MaterialTheme.colorScheme.surfaceContainerHighest)) {
                     Icon(painterResource(R.drawable.ic_arrow_back),string(R.string.back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor=page,scrolledContainerColor=page),
                 scrollBehavior = scroll,
@@ -176,7 +176,8 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
     ) { padding ->
         LazyColumn(
             // The keyboard shrinks the list instead of covering it; Scaffold's own insets are already in the padding.
-            Modifier.consumeWindowInsets(padding).imePadding(),
+            // The whole page takes drags, also below the last item.
+            Modifier.fillMaxSize().consumeWindowInsets(padding).imePadding(),
             list,
             // Side insets too: in landscape Android's bar sits at the side.
             // The bar aligns the lockup by its text baseline, so the gap below the logo comes from the list.

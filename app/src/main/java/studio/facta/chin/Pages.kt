@@ -155,13 +155,14 @@ fun BrightnessPage() {
     }
 }
 
-// Burn-in protection (pref "shift": % of Samsung's range, 0 off); turning it on starts at Samsung's full range.
+// Burn-in protection: on or off (pref "shiftOn", default on One UI only) and its range (pref "shift", kept while off).
 @Composable
 fun ShiftPage() {
     val c = context()
     val on = c.shifting()
 
     Screen(string(R.string.shift)) {
+        item { Shift(on,centred) }
         item { Choices(listOf(R.string.off to 0,R.string.on to 0),if(on) 1 else 0) { c.prefs.edit().putBoolean("shiftOn",it==1).apply() } }
         if(on) item { Adjust(string(R.string.shift_range),c.range(),10..100,R.string.percent,{ c.prefs.edit().putInt("shift",it).apply() },8) }
         item { Note(string(R.string.shift_note)) }

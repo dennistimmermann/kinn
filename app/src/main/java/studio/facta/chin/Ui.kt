@@ -3,6 +3,9 @@
 package studio.facta.chin
 
 import android.content.Context
+import androidx.compose.animation.core.*
+import androidx.compose.ui.geometry.lerp
+import kotlin.math.abs
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -354,6 +357,37 @@ fun Taps(direct:Boolean, modifier:Modifier=Modifier) = Art(modifier) { colors,da
     if(direct) { pill(213f,colors.onSurfaceVariant,.18f); arrow(90f,true) } else { pill(155f,Color.White,.25f); arrow(172f,false) }
     drawCircle(colors.primary,15f,Offset(150f,finger),.18f)
     drawCircle(colors.primary,7f,Offset(150f,finger))
+}
+
+// "Burn-in protection" (A1c): Kinn's bar up close. When on, the icons glide along Samsung's diagonal bounce, eased between
+// points, and leave a copy at each point that fades out in steps. The bounce is shortened to a closed 16-step loop and drawn
+// about 3x the real distance so it reads at this size. Off: still.
+private val bounce = run {
+    var h=0; var v=0; var dh=1; var dv=1
+    List(16) { Offset(h*3f,v*3f).also {
+        h+=dh; v+=dv
+        if(abs(h)>4) { dh=-dh; h+=2*dh }
+        if(abs(v)>2) { dv=-dv; v+=2*dv }
+    } }
+}
+private val glide = CubicBezierEasing(.4f,0f,.2f,1f)
+
+@Composable
+fun Shift(on:Boolean, modifier:Modifier=Modifier) {
+    val t = if(on) rememberInfiniteTransition().animateFloat(0f,bounce.size.toFloat(),infiniteRepeatable(tween(bounce.size*700,easing=LinearEasing))).value else 0f
+    Art(modifier) { _,_ ->
+        fun keys(at:Offset, alpha:Float) {
+            val s = 1.5f; val y = 155f+at.y
+            drawPath(Path().apply { moveTo(80f-6*s+at.x,y); lineTo(80f+6*s+at.x,y-7*s); lineTo(80f+6*s+at.x,y+7*s); close() },Color.White,alpha=alpha)
+            drawCircle(Color.White,7.5f*s,Offset(150f+at.x,y),alpha)
+            drawRoundRect(Color.White,Offset(220f-6.5f*s+at.x,y-6.5f*s),Size(13*s,13*s),CornerRadius(2.5f*s),alpha=alpha)
+        }
+        drawRoundRect(Color.Black,Offset(20f,120f),Size(260f,70f),CornerRadius(16f))
+        val i = t.toInt()%bounce.size
+        fun point(k:Int) = bounce[(k+bounce.size)%bounce.size]
+        if(on) listOf(.32f,.18f,.1f).forEachIndexed { k,alpha -> keys(point(i-k),alpha) }
+        keys(lerp(point(i),point(i+1),glide.transform(t-t.toInt())),1f)
+    }
 }
 
 // "Show Kinn" (pref theme): a light and a dark phone, each with Kinn's bar where it shows in that theme, else Android's.

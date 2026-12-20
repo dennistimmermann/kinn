@@ -198,15 +198,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         drawn=null
         showing=null
     }
-    // Invisible touch zones over Back and Recents, pressing the drawn key for its ripple. There's none over Home: taps
-    // there reach Android's own Home button, so holding it for Circle to Search or Assistant feels exactly like Android.
+    // Invisible touch zones over Chin's keys, pressing the drawn key for its ripple. Presses are forwarded to Android's
+    // own buttons with precise tracking, so holding Home starts Circle to Search with Android's own vibrations.
     private val zones = mutableListOf<View>()
     private fun zones(bar:LinearLayout,side:Int,inset:Int) {
         val vertical=side!=Gravity.BOTTOM
         val length=wm.currentWindowMetrics.bounds.let { if(vertical) it.height() else it.width() }.toFloat()
         val m=length*margin()/100; val slot=(length-2*m)/3
         order(side).forEachIndexed { pos,i ->
-            if(i==1) return@forEachIndexed
             val key=bar.getChildAt(pos+1)
             val a=if(pos==0) 0f else m+slot*pos
             val b=if(pos==2) length else m+slot*(pos+1)
@@ -219,6 +218,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                     MotionEvent.ACTION_DOWN -> { key.isPressed=true; v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING) }
                     MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> key.isPressed=false }; false }
                 setOnClickListener { press(i) }
+                if(i==1) setOnLongClickListener { v -> Tracker.instance?.press(1,true)==true || assist(v) }
                 if(i==2) setOnLongClickListener { v -> v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING); pauseBar(); true }
             }
             wm.addView(zone,LP(if(vertical) inset else (b-a).toInt(),if(vertical) (b-a).toInt() else inset,LP.TYPE_ACCESSIBILITY_OVERLAY,
@@ -230,6 +230,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             })
             windows.add(zone); zones.add(zone)
         }
+    }
+    // Without precise tracking a held Home can't reach Circle to Search (no app can start it), so it opens the default
+    // assistant instead.
+    private fun assist(v:View):Boolean {
+        v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
+        return runCatching { startActivity(Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
     }
     // Android's own button through precise tracking when possible, so it behaves exactly as Android's; else the global action.
     private fun press(i:Int) {

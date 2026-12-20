@@ -595,11 +595,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // Windows stay for lock and screen-off too: re-adding them on unlock waited for the whole unlock transition.
         // While typing only "Hide while typing" counts: the keyboard brings Chin back even on the Home screen, in a hidden app or
         // in the theme it hides in.
-        // The keyboard counts from its insets (they report it first when it opens) until its window is gone: the insets
-        // report it closed as soon as a drag starts to close it (pulling the app drawer down) while it is still on screen,
-        // and Android's Back stays turned until the window goes.
+        // The keyboard counts from its insets (they report it first when it opens). Its window outlives them by 100-250 ms
+        // when it closes, but during a drag that closes it (pulling the app drawer down) the insets drop while it is still
+        // on screen: right after a touch, the window keeps it counted until it goes.
         ime=ins.isVisible(WindowInsets.Type.ime())
-        typing=ime || keyboard
+        typing=ime || keyboard && now<watchUntil
         val dark=resources.configuration.isNightModeActive
         val away=if(typing) prefs.getBoolean("typing",false)
             else (atHome && prefs.getBoolean("home",true)) || app in prefs.getStringSet("except",emptySet())!! ||
@@ -615,7 +615,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val usable=fresh.second>0 && !ins.gestures()
         val (side,inset)=drawn?.takeIf { !usable }?.let { it.side to it.inset } ?: fresh
         val want=!off && usable && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && !away && !locked && getSystemService(PowerManager::class.java).isInteractive
-        val hold=!want && showing && (hideAt==0L || now<hideAt)
+        // Only a hide because Android's bar went waits out the grace time; hiding on the Home screen, in a hidden app or
+        // when switched off starts at once.
+        val hold=!want && showing && !away && !off && (hideAt==0L || now<hideAt)
         if(hold && hideAt==0L) { hideAt=now+Timing.grace; handler.postAtTime(settle,hideAt) }
         if(!hold) hideAt=0L
         val show=want || hold
@@ -644,7 +646,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 pin()
                 if(!keep) { showing=false; out=true } else if(windows[0].translationX==0f && windows[0].translationY==0f) touchable(true)
             }
-            back?.point(typing)
+            // Android's Back turns back only once the keyboard's window is gone.
+            back?.point(ime || keyboard)
             visible(show,side,inset,travel())
         } catch(e:RuntimeException) {
             clear()

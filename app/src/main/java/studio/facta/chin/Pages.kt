@@ -201,7 +201,11 @@ fun PermissionPage(step:Step) {
                 .let { (bg,fg) -> Notice(onOff(false),status.off,bg,fg,"Turn on") { turnOn(c,nav,step) } }
         }
         item { Uses(step) }
-        if(on) item { FilledTonalButton({ c.startActivity(Setup.intent(c,step)) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(status.action) } }
+        // The big button stays in both states (Dennis): "Turn on" repeats the card's action, filled, where people look for it.
+        item {
+            if(on) FilledTonalButton({ c.startActivity(Setup.intent(c,step)) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(status.action) }
+            else Button({ turnOn(c,nav,step) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text("Turn on") }
+        }
         item { Note(status.note) }
     }
 }

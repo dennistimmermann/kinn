@@ -81,7 +81,7 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
 .iso .use-kinn, .iso .clock { font-weight: 600; }
 .iso .wordmark { font-family: Unbounded, sans-serif; font-weight: 700; letter-spacing: -1.5px; }
 
-/* Off: Kinn's bar slides down out of the screen, as in the app, and its own switch follows. */
+/* Off: Kinn's bar slides down out of the screen, as in the app; its keys stay put and are revealed or covered by the bar (a clip path that moves with it). */
 .phone:has(#off:checked) .kinn { transform: translateY(var(--out)); }
 .phone:has(#off:checked) .on, .phone:not(:has(#off:checked)) .off { display: none; }
 .kinn { --out: 191px; }   /* the bar and its corners, in the phone's pixels */

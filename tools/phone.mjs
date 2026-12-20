@@ -94,6 +94,7 @@ console.log(
 '<svg class="iso" viewBox="'+box.join(' ')+'" aria-hidden="true">\n'+
 '  <defs>\n'+
 '    <clipPath id="screen"><rect width="'+SW+'" height="'+SL+'" rx="'+RS+'"/></clipPath>\n'+
+'    <clipPath id="reveal"><path class="kinn" d="'+kinn+'"/></clipPath>\n'+
 '    <clipPath id="glass">'+slab(RIM,'')+'</clipPath>\n'+
 '    <clipPath id="disc"><path d="'+disc+'"/></clipPath>\n'+
 '    '+nav('back')+nav('home')+nav('recents')+'\n'+
@@ -111,6 +112,6 @@ console.log(
 '      <g class="native">'+key('back',.24)+key('home',.5)+key('recents',.76)+'</g>\n'+
 '    </g>\n'+
 '    <g clip-path="url(#glass)"><path class="kinn" d="'+kinn+'"/></g>\n'+
-'    <g clip-path="url(#screen)"><g class="kinn white">'+key('back',.24)+'<g class="beat">'+key('home',.5)+'</g>'+key('recents',.76)+'</g></g>\n'+
+'    <g clip-path="url(#reveal)"><g class="white">'+key('back',.24)+'<g class="beat">'+key('home',.5)+'</g>'+key('recents',.76)+'</g></g>\n'+
 '  </g>\n'+
 '</svg>');

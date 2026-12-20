@@ -8,8 +8,7 @@
   --ground: #15120F; /* the page: a warm black, so the phone's true black reads as an object */
   --black: #000;     /* the phone and Kinn's bar */
   --coral: #FF6B57;  /* everything written, 7.6:1 on black */
-  --ice: #B4E0F2;    /* the phone and its switches */
-  --white: #fff;     /* Back, Home and Recents on Kinn */
+  --white: #fff;     /* the phone's screen, its switch, and Kinn's keys */
 
   --pad: max(clamp(1.375rem, 6vw, 6rem), calc((100vw - 78rem) / 2));
   --big: clamp(1.7rem, 1rem + 2.3vw, 3rem);
@@ -73,8 +72,8 @@ section { margin-top: clamp(5.5rem, 12vw, 9.5rem); }
   overflow: hidden; /* the screen's square corner masks stop at the body's curve */
 }
 /* The outline, drawn last: the screen's square corner masks reach past the body's curve. */
-.body::after { content: ""; position: absolute; inset: 0; border: solid var(--ice); border-width: 0 2px 2px; border-radius: inherit; pointer-events: none; }
-.glass { position: relative; overflow: hidden; height: calc(190 * var(--dp)); background: var(--ice); }
+.body::after { content: ""; position: absolute; inset: 0; border: solid var(--white); border-width: 0 2px 2px; border-radius: inherit; pointer-events: none; }
+.glass { position: relative; overflow: hidden; height: calc(190 * var(--dp)); background: var(--white); }
 
 .keys { position: absolute; inset: auto 0 0; height: calc(48 * var(--dp)); display: flex; padding: 0 11%; }
 .keys svg { flex: 1; align-self: center; height: calc(30 * var(--dp)); fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
@@ -82,7 +81,7 @@ section { margin-top: clamp(5.5rem, 12vw, 9.5rem); }
 .chin { background: var(--black); color: var(--white); }
 
 /* Black quarter masks: Kinn's corners above its bar, and the screen's own two at the bottom.
-   A rounded clip on the screen instead would leave an ice fringe around Kinn's bar. */
+   A rounded clip on the screen instead would leave a white fringe around Kinn's bar. */
 .corner {
   --s: var(--r);
   position: absolute; bottom: 100%; width: var(--s); height: var(--s);
@@ -94,13 +93,13 @@ section { margin-top: clamp(5.5rem, 12vw, 9.5rem); }
 
 .try:has(#off:checked) .chin { transform: translateY(calc(100% + var(--screen))); }
 
-.controls { display: grid; gap: 1.4rem; align-content: start; color: var(--ice); }
+.controls { display: grid; gap: 1.4rem; align-content: start; color: var(--white); }
 .controls [role=radiogroup] { display: flex; width: fit-content; gap: 2px; margin-top: .35rem; padding: 3px; border: 2px solid; border-radius: 2em; }
 .controls label { cursor: pointer; white-space: nowrap; }
 .controls label span { display: block; padding: .3em .85em .34em; border-radius: 2em; line-height: 1.2; text-underline-offset: .18em; }
 .controls label:hover span { text-decoration: underline; }
-.controls input:checked + span { background: var(--ice); color: var(--black); text-decoration: none; }
-.controls input:focus-visible + span { outline: 3px solid var(--ice); outline-offset: 6px; }
+.controls input:checked + span { background: var(--white); color: var(--black); text-decoration: none; }
+.controls input:focus-visible + span { outline: 3px solid var(--white); outline-offset: 6px; }
 
 /* The only motion is Kinn's: it arrives as it does when you finish setting up the app (1.25 s, then
    Home beats twice), and afterwards moves when switched, 250 ms as in the app. */

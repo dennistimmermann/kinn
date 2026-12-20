@@ -15,8 +15,8 @@ const { chromium } = require(execSync('npm root -g').toString().trim() + '/@play
 
 // Each phone gets its own ids, so two on one page don't share clip paths (the reveal moves with its own --shown).
 let count = 0;
-const phone = (page, style = '') => {
-  const n = ++count, svg = execFileSync('node', [join(root, 'tools/phone.mjs'), root, page]).toString();
+const phone = (page, style = '', split = '') => {
+  const n = ++count, svg = execFileSync('node', [join(root, 'tools/phone.mjs'), root, page, split]).toString();
   return svg.replace(/id="([\w-]+)"/g, 'id="$1-' + n + '"').replace(/(url\(#|href="#)([\w-]+)/g, '$1$2-' + n)
     .replace('<svg class="iso"', '<svg class="iso" style="' + style + '"');
 };
@@ -35,15 +35,16 @@ html, body { margin: 0; padding: 0; overflow: hidden; }
 .shot { width: 1080px; height: 1920px; display: flex; flex-direction: column; justify-content: center; gap: 110px; padding: 0 80px; }
 .shot > div { margin: 0 -80px; }
 .label { font-weight: 700; font-size: 44px; margin: 0 0 0 80px; }
-.chin { position: relative; height: 640px; overflow: hidden; } .chin .iso { position: absolute; width: 1500px; right: -40px; bottom: 0; }
+.iso .wipe { stroke: var(--coral); stroke-width: 10; }
+.crop { position: relative; overflow: hidden; } .crop .iso { position: absolute; }
 `;
 const html = body => '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><link rel="stylesheet" href="/docs/assets/style.css"><style>' + css + '</style></head><body>' + body + '</body></html>';
 const lockup = '<div class="lockup">' + mark + '<span class="name">Kinn</span></div>';
 
 // A 9:16 screenshot: the caption above the phone, the two centred together; the phone across the whole width.
 const shot = (caption, phones) => html('<div class="shot"><p class="cap">' + caption + '</p><div>' + phones + '</div></div>');
-// Before and after: the chin ends of two phones, closer.
-const chins = (...pairs) => pairs.map(([label, svg]) => '<p class="label">' + label + '</p><div class="chin">' + svg + '</div>').join('<div style="height:60px"></div>');
+// Part of a phone, closer: a box of the given height, the phone at the given width and offsets (px).
+const crop = (height, svg, place) => '<div class="crop" style="height:' + height + 'px">' + svg.replace('style="', 'style="' + place + ';') + '</div>';
 
 // Captions are proposals (LLM), see store/listing.md.
 const images = [
@@ -53,10 +54,9 @@ const images = [
     '<div style="position:absolute;left:96px;top:208px">' + lockup + '</div>' +
     '<div style="position:absolute;left:380px;top:50px;width:600px">' + phone('settings') + '</div></div>')],
   ['screenshot-1', 1080, 1920, 'rgb24', shot('A chin for your phone', phone('settings', '--burst:.4'))],
-  ['screenshot-2', 1080, 1920, 'rgb24', shot('Blends into the bezel', chins(['Without Kinn', phone('settings').replace('class="iso"', 'class="iso out"')], ['With Kinn', phone('settings')]))],
-  ['screenshot-3', 1080, 1920, 'rgb24', shot('Round corners above the bar', phone('radius'))],
-  ['screenshot-4', 1080, 1920, 'rgb24', shot('Never reads your screen', phone('access'))],
-  ['screenshot-5', 1080, 1920, 'rgb24', shot('On and off from Quick Settings', phone('ready'))],
+  // The chin, Kinn's bar on the left of the wipe and Android's own on the right.
+  ['screenshot-2', 1080, 1920, 'rgb24', shot('Blends into the bezel', crop(1000, phone('settings', '', .63), 'width:2100px;right:-50px;bottom:0'))],
+  ['screenshot-3', 1080, 1920, 'rgb24', shot('Settings for when it shows and how it looks', crop(1100, phone('settings'), 'width:2200px;left:-380px;top:-300px'))],
 ];
 
 const TYPES = { '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };

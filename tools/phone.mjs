@@ -1,6 +1,7 @@
 // Draws the hero's isometric phone (true isometric: axes 30 degrees off horizontal) and prints the SVG.
 // Units are the Pixel 11 Pro's own pixels: screen 1280 x 2856, Android's bar 122 tall, 3 px per dp.
-// Texts and icons are read from the app, so the screen shows Kinn's real pages: node phone.mjs [repo] [page] (pages below)
+// Texts and icons are read from the app, so the screen shows Kinn's real pages: node phone.mjs [repo] [page] [split] (pages below)
+// split (0 to 1, optional): Kinn only left of that point across the bar, Android's own bar right of it, like a wipe.
 import { readFileSync } from 'node:fs';
 const res = (process.argv[2] || '/Users/dennis/Documents/Projects/private/Chin')+'/app/src/main/res/';
 const strings = readFileSync(res+'values/strings.xml','utf8');
@@ -133,8 +134,9 @@ const pages = {
       button(done,t('done'),'primary')+status;
   },
 };
-const page = pages[process.argv[3] || 'settings'];
+const page = pages[process.argv[3] || 'settings'], split = +process.argv[4];
 if(!page) throw new Error('unknown page: '+process.argv[3]);
+if(process.argv[4] && !(split > 0 && split < 1)) throw new Error('split is between 0 and 1: '+process.argv[4]);
 
 const key = (id,x) => '<use href="#'+id+'" x="'+(x*SW-10*DP)+'" y="'+(SL-BAR/2-10*DP)+'" width="'+20*DP+'" height="'+20*DP+'"/>';
 const nav = n => '<symbol id="'+n+'" viewBox="0 0 20 20"><path d="'+paths('nav_'+(n=='recents'?'recent':n))[0]+'"/></symbol>';
@@ -193,8 +195,10 @@ console.log(
 '      '+page()+'\n'+
 '      <g class="native">'+key('back',.24)+key('home',.5)+key('recents',.76)+'</g>\n'+
 '    </g>\n'+
+(split ? '    <clipPath id="wipe"><rect x="'+uL+'" y="'+vT+'" width="'+(split*SW-uL)+'" height="'+(B-vT)+'"/></clipPath><g clip-path="url(#wipe)">\n' : '')+
 '    <g clip-path="url(#glass)">'+kinn+'</g>\n'+
 '    <g clip-path="url(#reveal)"><g class="white">'+key('back',.24)+key('home',.5)+key('recents',.76)+'</g></g>\n'+
+(split ? '    </g><path class="wipe" d="M'+split*SW+' '+(SL-BAR-RS)+'V'+SL+'"/>\n' : '')+
 '  </g>\n'+
 '  <g class="pop">'+popper(EDGE,bits[0])+popper(SW-EDGE,bits[1])+'</g>\n'+
 '</svg>');

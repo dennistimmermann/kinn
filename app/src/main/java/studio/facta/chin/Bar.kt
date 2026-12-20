@@ -19,6 +19,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.*
 import java.util.Random
@@ -116,19 +117,20 @@ fun Context.launcher() = packageManager.resolveActivity(Intent(Intent.ACTION_MAI
 
 class Key(c:Context,val button:Button): View(c) {
     private val icon = c.navIcon(button.id)?.mutate()?.apply { setTint(Color.WHITE) }
-    // While the keyboard is open Android turns Back into "hide keyboard": three quarters clockwise, so it points down, in
-    // ~450 ms, and back in ~210 ms (measured on a Pixel 11 Pro; Android's animator scale applies to both).
+    // While the keyboard is open Android turns Back into "hide keyboard": a quarter turn counter-clockwise (clockwise
+    // right-to-left), so it points down, with an animator's defaults both ways: 300 ms, accelerate-decelerate (Launcher3's
+    // RotateDrawable, -90°, in NavbarButtonsViewController); Android's animator scale applies.
     private var turn = 0f
     private var target = 0f
     private var spin:ValueAnimator?=null
     fun point(down:Boolean) {
-        val to=if(down) 270f else 0f
+        val to=if(!down) 0f else if(resources.configuration.layoutDirection==View.LAYOUT_DIRECTION_RTL) 90f else -90f
         if(to==target) return
         target=to
         spin?.cancel()
         spin=ValueAnimator.ofFloat(turn,to).apply {
-            duration=if(down) 450 else 210
-            interpolator=PathInterpolator(.4f,0f,.2f,1f)
+            duration=300
+            interpolator=AccelerateDecelerateInterpolator()
             addUpdateListener { turn=it.animatedValue as Float; invalidate() }
             start()
         }

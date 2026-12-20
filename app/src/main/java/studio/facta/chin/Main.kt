@@ -55,6 +55,7 @@ private fun App(start:Page) {
                 Page.Margins -> MarginsPage()
                 Page.Bar,Page.Smooth,Page.Tracking -> PermissionPage(page.step!!)
                 Page.About -> AboutPage()
+                Page.AgreeBar,Page.AgreeTracking -> StepPage(page.step!!)
             }
         } }
     }

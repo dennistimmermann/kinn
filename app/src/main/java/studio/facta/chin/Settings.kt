@@ -38,7 +38,8 @@ fun Settings() {
                 "Turn on again",Step.Bar,colors.errorContainer,colors.onErrorContainer)
         }
         if(!gestures && service) item { Hero(on,c.granted(Step.Tracking)) }
-        item {
+        // The switch only means something while Chin can run; the notices above say how to fix that first.
+        if(!gestures && service) item {
             Surface(checked=on,onCheckedChange={ prefs.edit().putBoolean("on",it).apply() },shape=RoundedCornerShape(28.dp),color=colors.primaryContainer) {
                 Row(Modifier.heightIn(min=80.dp).padding(20.dp,16.dp),verticalAlignment=Alignment.CenterVertically) {
                     Text("Use Chin",Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)

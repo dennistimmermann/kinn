@@ -4,11 +4,9 @@
 @font-face { font-family: Unbounded; src: url("unbounded.woff2") format("woff2"); font-weight: 500 700; font-display: block; }
 @font-face { font-family: Jost; src: url("jost.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 
-/* Registered so the corner radius can animate. */
-@property --r { syntax: "<length>"; inherits: true; initial-value: 0px; }
-
 :root {
-  --black: #000;     /* the ground, and Kinn's bar */
+  --ground: #15120F; /* the page: a warm black, so the phone's true black reads as an object */
+  --black: #000;     /* the phone and Kinn's bar */
   --coral: #FF6B57;  /* everything written, 7.6:1 on black */
   --ice: #B4E0F2;    /* the phone and its switches */
   --white: #fff;     /* Back, Home and Recents on Kinn */
@@ -23,7 +21,7 @@
 @media (max-width: 40rem) { :root { --text: 1.125rem; } }
 
 * { box-sizing: border-box; }
-html { background: var(--black); }
+html { background: var(--ground); }
 body {
   margin: 0;
   padding: 0 var(--pad);
@@ -37,7 +35,7 @@ b { font-weight: 700; }
 a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .18em; }
 a:hover { text-decoration-thickness: .16em; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 2px; }
-::selection { background: var(--coral); color: var(--black); }
+::selection { background: var(--coral); color: var(--ground); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .nw { white-space: nowrap; }
 
@@ -60,7 +58,7 @@ section { margin-top: clamp(5.5rem, 12vw, 9.5rem); }
 
 /* ---------- the phone ----------
    The bottom edge of a phone, in dp: a 412 dp screen with 44 dp corners in a 10 dp bezel, and a
-   48 dp navigation bar. The body is black like the page, so only its outline and screen show. */
+   48 dp navigation bar. The body is true black, like Kinn's bar. */
 
 .try { display: grid; grid-template-columns: minmax(0, 1fr) var(--column); gap: 2.5rem var(--gutter); margin-top: clamp(2.5rem, 6vh, 3.75rem); }
 .phone { container-type: inline-size; }
@@ -71,11 +69,11 @@ section { margin-top: clamp(5.5rem, 12vw, 9.5rem); }
   position: relative;
   padding: 0 calc(10 * var(--dp)) calc(10 * var(--dp));
   border-radius: 0 0 calc(54 * var(--dp)) calc(54 * var(--dp));
+  background: var(--black);
+  overflow: hidden; /* the screen's square corner masks stop at the body's curve */
 }
 /* The outline, drawn last: the screen's square corner masks reach past the body's curve. */
 .body::after { content: ""; position: absolute; inset: 0; border: solid var(--ice); border-width: 0 2px 2px; border-radius: inherit; pointer-events: none; }
-.try:has(#match:checked) .body { --r: var(--screen); }
-.try:has(#square:checked) .body { --r: 0px; }
 .glass { position: relative; overflow: hidden; height: calc(190 * var(--dp)); background: var(--ice); }
 
 .keys { position: absolute; inset: auto 0 0; height: calc(48 * var(--dp)); display: flex; padding: 0 11%; }
@@ -94,7 +92,7 @@ section { margin-top: clamp(5.5rem, 12vw, 9.5rem); }
 .corner.left { left: 0; --at: 100% 0; }
 .corner.right { right: 0; --at: 0 0; }
 
-.try:has(#off:checked) .chin, .try:has(#full:checked) .keys { transform: translateY(calc(100% + var(--screen))); }
+.try:has(#off:checked) .chin { transform: translateY(calc(100% + var(--screen))); }
 
 .controls { display: grid; gap: 1.4rem; align-content: start; color: var(--ice); }
 .controls [role=radiogroup] { display: flex; width: fit-content; gap: 2px; margin-top: .35rem; padding: 3px; border: 2px solid; border-radius: 2em; }
@@ -103,12 +101,10 @@ section { margin-top: clamp(5.5rem, 12vw, 9.5rem); }
 .controls label:hover span { text-decoration: underline; }
 .controls input:checked + span { background: var(--ice); color: var(--black); text-decoration: none; }
 .controls input:focus-visible + span { outline: 3px solid var(--ice); outline-offset: 6px; }
-.controls p { color: var(--coral); margin-top: .6rem; }
 
 /* The only motion is Kinn's: it arrives as it does when you finish setting up the app (1.25 s, then
    Home beats twice), and afterwards moves when switched, 250 ms as in the app. */
 @media (prefers-reduced-motion: no-preference) {
-  .body { transition: --r .25s; }
   .keys { transition: transform .25s var(--ease); }
   .chin { animation: arrive 1.25s .3s var(--ease) backwards; }
   .beat { transform-box: fill-box; transform-origin: center; animation: beat .28s 1.6s 2; }

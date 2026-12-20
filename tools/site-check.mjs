@@ -118,23 +118,13 @@ if (pages.includes('index.html')) {
     const bottom = document.querySelector('.glass').getBoundingClientRect().bottom;
     return ['.chin', '.native'].map(s => document.querySelector(s).getBoundingClientRect().top < bottom).join();
   });
-  const radius = () => page.evaluate(() => document.querySelector('.chin .corner').getBoundingClientRect().width);
   const expect = async (what, want) => { const got = await shown(); if (got !== want) fail('index.html', `${what}: Kinn,Android shown ${got}, expected ${want}`); };
   const pick = id => page.locator(`label:has(#${id})`).click();
 
   await expect('on load', 'true,true');
-  const half = await radius();
-  await pick('match');
-  if (!(await radius() > half)) fail('index.html', 'Match system is not rounder than Half');
-  await pick('square');
-  if (await radius() !== 0) fail('index.html', 'Square still has a radius');
   await pick('off');
   await expect('Kinn off', 'false,true');
-  await pick('full');
-  await expect('fullscreen, Kinn off', 'false,false');
   await pick('on');
-  await expect('fullscreen, Kinn on', 'false,false');
-  await pick('app');
   await expect('back on', 'true,true');
   await page.close();
 }

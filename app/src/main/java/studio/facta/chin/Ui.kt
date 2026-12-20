@@ -9,19 +9,34 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -31,12 +46,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 
 // Bumped by Main on any preference change and on resume. Composables call context(), which reads it, and then read
@@ -105,11 +126,13 @@ fun ChinTheme(content:@Composable ()->Unit) {
     )
 }
 
-// A page with a collapsing large title and a back arrow when there is a page to go back to.
+// A page with a collapsing large title and a back arrow when there is a page to go back to. With lockup the expanded
+// title is the logo and wordmark (S2); collapsed it is plain text.
 @Composable
-fun Screen(title:String, gap:Dp=12.dp, content:LazyListScope.()->Unit) {
+fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListScope.()->Unit) {
     val nav = LocalNav.current
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val expanded by remember { derivedStateOf { scroll.state.collapsedFraction<0.5f } }
     val dir = LocalLayoutDirection.current
     val page = MaterialTheme.colorScheme.surfaceContainer
     Scaffold(
@@ -117,10 +140,12 @@ fun Screen(title:String, gap:Dp=12.dp, content:LazyListScope.()->Unit) {
         containerColor = page,
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text(title) },
+                title = { if(lockup && expanded) Lockup(48.dp,35.sp) else Text(title) },
                 navigationIcon = { if(LocalDeep.current) IconButton(nav::back) { Icon(painterResource(R.drawable.ic_arrow_back),string(R.string.back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor=page,scrolledContainerColor=page),
                 scrollBehavior = scroll,
+                // Room for the 48 dp logo in the expanded row.
+                expandedHeight = if(lockup) 136.dp else TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight,
             )
         },
     ) { padding ->
@@ -225,6 +250,81 @@ fun Uses(step:Step) {
         Section(string(p.uses),*rows(p.does))
         Section(string(p.never),*rows(p.nevers))
     }
+}
+
+// The wordmark's face (W3): Unbounded, a variable font, at Bold.
+private val unbounded = FontFamily(Font(R.font.unbounded,FontWeight.Bold,variationSettings=FontVariation.Settings(FontVariation.weight(700))))
+
+// Logo and wordmark, read as the app's name.
+@Composable
+fun Lockup(logo:Dp, size:TextUnit, modifier:Modifier=Modifier) {
+    val name = stringResource(R.string.app_name)
+    Row(modifier.clearAndSetSemantics { contentDescription=name },Arrangement.spacedBy(logo*0.29f),Alignment.CenterVertically) {
+        Image(painterResource(R.drawable.mark),null,Modifier.size(logo).background(Color.Black,CircleShape))
+        Text(name,fontFamily=unbounded,fontSize=size,lineHeight=size,letterSpacing=(-0.5).sp)
+    }
+}
+
+// A decorative 300 dp square in graphic A's style (K10): a rounded backdrop, drawn in 300 units.
+@Composable
+private fun Art(modifier:Modifier, draw:DrawScope.(ColorScheme,Boolean)->Unit) {
+    val colors = MaterialTheme.colorScheme
+    val dark = isSystemInDarkTheme()
+    Canvas(modifier.size(300.dp)) {
+        scale(size.width/300,Offset.Zero) {
+            clipPath(Path().apply { addRoundRect(RoundRect(0f,20f,300f,280f,CornerRadius(40f))) }) {
+                drawRect(colors.surfaceContainerHigh,Offset(0f,20f),Size(300f,260f))
+                draw(colors,dark)
+            }
+        }
+    }
+}
+
+// A rect from the top edge with rounded bottom corners.
+private fun foot(left:Float, right:Float, bottom:Float, r:Float) = Path().apply {
+    addRoundRect(RoundRect(Rect(left,0f,right,bottom),CornerRadius.Zero,CornerRadius.Zero,CornerRadius(r),CornerRadius(r)))
+}
+
+// One phone of graphic A, cut off at the top: its body ends at 250, sizes scale with its width (116 in K10).
+// corner: the screen's bottom corner radius as a share of the screen's width; keys: colour and alpha of Back, Home, Recents.
+private fun DrawScope.phone(left:Float, width:Float, screen:Float, corner:Float, keys:Color, alpha:Float, colors:ColorScheme, dark:Boolean) {
+    val k = width/116
+    val body = foot(left,left+width,250f,26*k)
+    drawPath(body,Color.Black)
+    if(dark) drawPath(body,colors.outline,style=Stroke(1.5f))
+    val inner = width-12*k
+    drawPath(foot(left+6*k,left+width-6*k,screen,corner*inner),colors.primaryContainer)
+
+    val card = if(dark) colors.surfaceContainerHighest else colors.surfaceContainerLowest
+    listOf(56f to 46f,110f to 30f,148f to 30f).forEach { (y,h) -> drawRoundRect(card,Offset(left+10*k,y),Size(width-20*k,h),CornerRadius(10f)) }
+
+    val x = left+width/2
+    val y = 231f
+    val back = Path().apply { moveTo(x-32.5f*k,y); lineTo(x-24.4f*k,y-4.68f*k); lineTo(x-24.4f*k,y+4.68f*k); close() }
+    drawPath(back,keys,alpha)
+    drawPath(back,keys,alpha,Stroke(1.44f*k,join=StrokeJoin.Round))
+    drawCircle(keys,4.95f*k,Offset(x,y),alpha)
+    drawRoundRect(keys,Offset(x+23.5f*k,y-4.5f*k),Size(9*k,9*k),CornerRadius(1.62f*k),alpha=alpha)
+}
+
+// Welcome graphic A: Android's own bar, then Kinn's black bar with rounded corners above it.
+@Composable
+fun Graphic(modifier:Modifier=Modifier) = Art(modifier) { colors,dark ->
+    phone(22f,116f,244f,20f/104,colors.onSurfaceVariant,1f,colors,dark)
+    phone(162f,116f,218f,16f/104,Color.White,1f,colors,dark)
+    drawCircle(colors.primary,14f,Offset(150f,150f))
+    drawPath(Path().apply { moveTo(144f,150f); lineTo(156f,150f); moveTo(151.5f,145f); lineTo(156.5f,150f); lineTo(151.5f,155f) },colors.onPrimary,
+        style=Stroke(2.2f,cap=StrokeCap.Round,join=StrokeJoin.Round))
+}
+
+// One phone with Kinn's bar at the current corner radius (scaled from the real screen) and icon brightness (S3).
+@Composable
+fun Preview(modifier:Modifier=Modifier) {
+    val c = context()
+    val screen = c.resources.displayMetrics.let { minOf(it.widthPixels,it.heightPixels) }
+    val corner = c.radius().toFloat()/screen
+    val alpha = c.brightness()/100f
+    Art(modifier) { colors,dark -> phone(70f,160f,218f,corner,Color.White,alpha,colors,dark) }
 }
 
 // Chin's real bar and corners (the same views BarService draws) on a scaled-down copy of this screen.

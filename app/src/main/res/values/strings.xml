@@ -13,6 +13,9 @@
  <string name="notice_androidx_text" translatable="false">Copyright The Android Open Source Project</string>
  <string name="notice_kotlin" translatable="false">Kotlin</string>
  <string name="notice_kotlin_text" translatable="false">Copyright JetBrains s.r.o. and Kotlin Programming Language contributors</string>
+ <string name="notice_unbounded" translatable="false">Unbounded</string>
+ <string name="notice_unbounded_text" translatable="false">Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)\n\n%1$s’s wordmark is set in Unbounded Bold, unchanged.</string>
+ <string name="ofl" translatable="false">SIL Open Font License 1.1</string>
  <string name="gestures_title">Gesture navigation is on</string>
  <string name="gestures_text">%1$s replaces the Back, Home and Recents buttons, so it needs 3‑button navigation.</string>
  <string name="open_navigation">Open navigation settings</string>

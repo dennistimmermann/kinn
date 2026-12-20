@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 // Onboarding (A1–A6), shown as Page.Welcome: Welcome, each step Setup.next still has, then Ready. The current step is
 // re-read on every tick, so the flow moves on when the user comes back from Android's settings with the step done.
@@ -103,7 +104,8 @@ fun StepPage(step:Step, progress:List<Boolean>?=null) {
 
 @Composable
 private fun Welcome(start:()->Unit) = Flow(listOf(true)+Step.entries.map { false },string(R.string.get_started),start) {
-    Phone(150.dp,Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
+    Lockup(44.dp,32.sp,Modifier.align(Alignment.CenterHorizontally).padding(top=28.dp))
+    Graphic(Modifier.align(Alignment.CenterHorizontally).padding(top=8.dp,bottom=4.dp))
     Header(null,string(R.string.welcome_title),string(R.string.welcome_text))
 }
 

@@ -30,7 +30,7 @@ fun Settings() {
     val radius = prefs.getInt("radius",-2)
     val theme = prefs.getInt("theme",0)
 
-    Screen(string(R.string.app_name)) {
+    Screen(string(R.string.app_name),lockup=true) {
         // One problem at a time: navigation first, as Chin can't work under gestures even with its service on.
         if(gestures) item {
             Notice(string(R.string.gestures_title),string(R.string.gestures_text),

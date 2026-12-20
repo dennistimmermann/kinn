@@ -5,6 +5,11 @@
 `app/src/main/res/drawable/ic_*.xml` are Material Symbols (Outlined, weight 400, 24 px) by Google, converted to vector
 drawables unchanged; Apache License 2.0 (below).
 
+## Unbounded
+
+`app/src/main/res/font/unbounded.ttf` is the Unbounded variable font, Copyright 2022 The Unbounded Project Authors
+(https://github.com/googlefonts/unbounded), unchanged; SIL Open Font License 1.1 (`app/src/main/res/raw/ofl.txt`).
+
 ## Android Open Source Project
 
 `app/src/main/res/drawable/nav_back.xml`, `nav_home.xml` and `nav_recent.xml` are copies of

@@ -40,7 +40,8 @@
  <string name="skip">Salta</string>
  <string name="not_now">Non ora</string>
  <string name="nav_title">Passa alla navigazione con tre pulsanti</string>
- <string name="nav_text">%1$s sostituisce i pulsanti Indietro, Home e Recenti di Android, quindi devono essere sullo schermo. Al momento è attiva la navigazione tramite gesti.</string>
+ <string name="nav_text">%1$s sostituisce i pulsanti Indietro, Home e Recenti di Android, quindi devono essere sullo schermo.</string>
+ <string name="nav_gestures">Al momento è attiva la navigazione tramite gesti.</string>
  <string name="gesture_navigation">Navigazione tramite gesti</string>
  <string name="on_now">Attualmente attiva</string>
  <string name="button_navigation">Navigazione con tre pulsanti</string>

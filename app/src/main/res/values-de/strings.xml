@@ -40,7 +40,8 @@
  <string name="skip">Überspringen</string>
  <string name="not_now">Nicht jetzt</string>
  <string name="nav_title">Zur Bedienung über 3 Buttons wechseln</string>
- <string name="nav_text">%1$s ersetzt die Android-Schaltflächen „Zurück“, „Startseite“ und „Zuletzt verwendet“, deshalb müssen sie auf dem Bildschirm zu sehen sein. Gerade ist die Bedienung über Gesten aktiv.</string>
+ <string name="nav_text">%1$s ersetzt die Android-Schaltflächen „Zurück“, „Startseite“ und „Zuletzt verwendet“, deshalb müssen sie auf dem Bildschirm zu sehen sein.</string>
+ <string name="nav_gestures">Gerade ist die Bedienung über Gesten aktiv.</string>
  <string name="gesture_navigation">Bedienung über Gesten</string>
  <string name="on_now">Jetzt aktiv</string>
  <string name="button_navigation">Bedienung über 3 Buttons</string>

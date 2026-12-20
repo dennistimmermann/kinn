@@ -40,7 +40,8 @@
  <string name="skip">Saltar</string>
  <string name="not_now">Ahora no</string>
  <string name="nav_title">Cambia a la navegación con 3 botones</string>
- <string name="nav_text">%1$s sustituye a los botones Atrás, Inicio y Recientes de Android, así que deben estar en pantalla. Ahora mismo está activada la navegación por gestos.</string>
+ <string name="nav_text">%1$s sustituye a los botones Atrás, Inicio y Recientes de Android, así que deben estar en pantalla.</string>
+ <string name="nav_gestures">Ahora mismo está activada la navegación por gestos.</string>
  <string name="gesture_navigation">Navegación por gestos</string>
  <string name="on_now">Activada ahora</string>
  <string name="button_navigation">Navegación con 3 botones</string>

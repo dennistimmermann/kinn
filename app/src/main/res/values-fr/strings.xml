@@ -40,7 +40,8 @@
  <string name="skip">Ignorer</string>
  <string name="not_now">Pas maintenant</string>
  <string name="nav_title">Passer à la navigation à trois boutons</string>
- <string name="nav_text">%1$s remplace les boutons Retour, Accueil et Récents d’Android, qui doivent donc être à l’écran. La navigation par gestes est activée pour le moment.</string>
+ <string name="nav_text">%1$s remplace les boutons Retour, Accueil et Récents d’Android, qui doivent donc être à l’écran.</string>
+ <string name="nav_gestures">La navigation par gestes est activée pour le moment.</string>
  <string name="gesture_navigation">Navigation par gestes</string>
  <string name="on_now">Activée</string>
  <string name="button_navigation">Navigation à trois boutons</string>

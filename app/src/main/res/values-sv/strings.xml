@@ -40,7 +40,8 @@
  <string name="skip">Hoppa över</string>
  <string name="not_now">Inte nu</string>
  <string name="nav_title">Byt till navigering med tre knappar</string>
- <string name="nav_text">%1$s ersätter Androids knappar Tillbaka, Hem och Senaste, så de måste visas på skärmen. Just nu är navigering med rörelser på.</string>
+ <string name="nav_text">%1$s ersätter Androids knappar Tillbaka, Hem och Senaste, så de måste visas på skärmen.</string>
+ <string name="nav_gestures">Just nu är navigering med rörelser på.</string>
  <string name="gesture_navigation">Navigering med rörelser</string>
  <string name="on_now">På nu</string>
  <string name="button_navigation">Navigering med tre knappar</string>

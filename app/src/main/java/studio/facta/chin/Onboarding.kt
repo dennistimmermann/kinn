@@ -73,11 +73,9 @@ fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
     val laterLabel = string(if(progress!=null && !step.required) R.string.skip else R.string.not_now)
     if(progress==null) LaunchedEffect(done) { if(done) nav.back() }
     if(progress!=null && done) {
-        val (title,on) = when(step) {
-            Step.Navigation -> string(R.string.button_navigation) to string(R.string.nav_on)
-            else -> string(permissions.getValue(step).title) to string(statuses.getValue(step).on)
-        }
-        return Flow(progress,string(R.string.next),{ if(!step.required) Setup.offered(c,step); next() },art={ Header(icons.getValue(step),title,null) }) {
+        val title = string(if(step==Step.Navigation) R.string.button_navigation else permissions.getValue(step).title)
+        val on = string(if(step==Step.Navigation) R.string.nav_on else statuses.getValue(step).on)
+        return Flow(progress,string(R.string.next),{ if(!step.required) Setup.offered(c,step); next() },art={ Header(icons.getValue(step),title,string(texts.getValue(step))) }) {
             OnNotice(on)
             if(step!=Step.Navigation) Uses(step)
         }
@@ -85,7 +83,7 @@ fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
 
     when(step) {
         Step.Navigation -> Flow(progress,string(R.string.open_navigation),open,laterLabel,later,
-            { Header(icons.getValue(step),string(R.string.nav_title),string(R.string.nav_text)) }) {
+            { Header(icons.getValue(step),string(R.string.nav_title),string(R.string.nav_text)+" "+string(R.string.nav_gestures)) }) {
             Row(Modifier.padding(top=8.dp),Arrangement.spacedBy(12.dp)) {
                 Mode(Modifier.weight(1f),string(R.string.gesture_navigation),string(R.string.on_now),false) {
                     Box(Modifier.height(20.dp),Alignment.Center) { Box(Modifier.size(44.dp,4.dp).background(MaterialTheme.colorScheme.onSurface,CircleShape)) }
@@ -98,11 +96,11 @@ fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
             }
             Note(string(R.string.nav_hint),8.dp)
         }
-        Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later,{ Header(icons.getValue(step),string(R.string.bar_title),string(R.string.bar_text)) }) {
+        Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later,{ Header(icons.getValue(step),string(R.string.bar_title),string(texts.getValue(step))) }) {
             Uses(step)
             Note(string(R.string.bar_hint),8.dp)
         }
-        Step.Smooth -> Flow(progress,string(R.string.open_settings),open,laterLabel,later,{ Header(icons.getValue(step),string(R.string.smooth),string(R.string.smooth_text)) }) {
+        Step.Smooth -> Flow(progress,string(R.string.open_settings),open,laterLabel,later,{ Header(icons.getValue(step),string(R.string.smooth),string(texts.getValue(step))) }) {
             Uses(step)
             Note(string(R.string.smooth_hint),8.dp)
         }
@@ -110,6 +108,7 @@ fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
 }
 
 private val icons = mapOf(Step.Navigation to R.drawable.ic_touch_app,Step.Bar to R.drawable.ic_shield,Step.Smooth to R.drawable.ic_bolt)
+private val texts = mapOf(Step.Navigation to R.string.nav_text,Step.Bar to R.string.bar_text,Step.Smooth to R.string.smooth_text)
 
 @Composable
 private fun Welcome(start:()->Unit) = Flow(listOf(true)+Step.entries.map { false },string(R.string.get_started),start,art={

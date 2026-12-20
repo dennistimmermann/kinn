@@ -40,7 +40,8 @@
  <string name="skip">Spring over</string>
  <string name="not_now">Ikke nu</string>
  <string name="nav_title">Skift til navigation med tre knapper</string>
- <string name="nav_text">%1$s erstatter Androids knapper Tilbage, Hjem og Seneste, så de skal være på skærmen. Navigering med bevægelser er aktiveret lige nu.</string>
+ <string name="nav_text">%1$s erstatter Androids knapper Tilbage, Hjem og Seneste, så de skal være på skærmen.</string>
+ <string name="nav_gestures">Navigering med bevægelser er aktiveret lige nu.</string>
  <string name="gesture_navigation">Navigering med bevægelser</string>
  <string name="on_now">Aktiveret nu</string>
  <string name="button_navigation">Navigation med tre knapper</string>

@@ -40,7 +40,8 @@
  <string name="skip">Pomiń</string>
  <string name="not_now">Nie teraz</string>
  <string name="nav_title">Przełącz na nawigację przy użyciu 3 przycisków</string>
- <string name="nav_text">%1$s zastępuje androidowe przyciski Wstecz, Ekran główny i Ostatnie, więc muszą one być widoczne na ekranie. Obecnie włączona jest nawigacja przy użyciu gestów.</string>
+ <string name="nav_text">%1$s zastępuje androidowe przyciski Wstecz, Ekran główny i Ostatnie, więc muszą one być widoczne na ekranie.</string>
+ <string name="nav_gestures">Obecnie włączona jest nawigacja przy użyciu gestów.</string>
  <string name="gesture_navigation">Nawigacja przy użyciu gestów</string>
  <string name="on_now">Teraz włączona</string>
  <string name="button_navigation">Nawigacja przy użyciu 3 przycisków</string>

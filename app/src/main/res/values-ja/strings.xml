@@ -40,7 +40,8 @@
  <string name="skip">スキップ</string>
  <string name="not_now">後で</string>
  <string name="nav_title">3 ボタン ナビゲーションに切り替える</string>
- <string name="nav_text">%1$s は Android の「戻る」「ホーム」「最近」ボタンの代わりになるため、これらのボタンが画面に表示されている必要があります。現在はジェスチャー ナビゲーションがオンになっています。</string>
+ <string name="nav_text">%1$s は Android の「戻る」「ホーム」「最近」ボタンの代わりになるため、これらのボタンが画面に表示されている必要があります。</string>
+ <string name="nav_gestures">現在はジェスチャー ナビゲーションがオンになっています。</string>
  <string name="gesture_navigation">ジェスチャー ナビゲーション</string>
  <string name="on_now">現在オン</string>
  <string name="button_navigation">3 ボタン ナビゲーション</string>

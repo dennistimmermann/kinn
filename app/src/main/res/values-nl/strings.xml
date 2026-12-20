@@ -40,7 +40,8 @@
  <string name="skip">Overslaan</string>
  <string name="not_now">Niet nu</string>
  <string name="nav_title">Overschakelen naar navigatie met 3 knoppen</string>
- <string name="nav_text">%1$s vervangt de Android-knoppen Terug, Home en Recent, dus die moeten op het scherm staan. Op dit moment staat navigatie met gebaren aan.</string>
+ <string name="nav_text">%1$s vervangt de Android-knoppen Terug, Home en Recent, dus die moeten op het scherm staan.</string>
+ <string name="nav_gestures">Op dit moment staat navigatie met gebaren aan.</string>
  <string name="gesture_navigation">Navigatie met gebaren</string>
  <string name="on_now">Nu aan</string>
  <string name="button_navigation">Navigatie met 3 knoppen</string>

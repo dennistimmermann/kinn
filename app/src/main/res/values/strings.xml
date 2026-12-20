@@ -57,7 +57,8 @@
  <string name="skip">Skip</string>
  <string name="not_now">Not now</string>
  <string name="nav_title">Switch to 3‑button navigation</string>
- <string name="nav_text">%1$s replaces Android’s Back, Home and Recents buttons, so they need to be on screen. Gesture navigation is on right now.</string>
+ <string name="nav_text">%1$s replaces Android’s Back, Home and Recents buttons, so they need to be on screen.</string>
+ <string name="nav_gestures">Gesture navigation is on right now.</string>
  <string name="gesture_navigation">Gesture navigation</string>
  <string name="on_now">On now</string>
  <string name="button_navigation">3‑button navigation</string>

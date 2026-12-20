@@ -40,7 +40,8 @@
  <string name="skip">Ohita</string>
  <string name="not_now">Ei nyt</string>
  <string name="nav_title">Vaihda kolmen painikkeen navigointiin</string>
- <string name="nav_text">%1$s korvaa Androidin Takaisin-, Etusivu- ja Viimeaikaiset-painikkeet, joten niiden on oltava näytöllä. Eleillä navigointi on nyt käytössä.</string>
+ <string name="nav_text">%1$s korvaa Androidin Takaisin-, Etusivu- ja Viimeaikaiset-painikkeet, joten niiden on oltava näytöllä.</string>
+ <string name="nav_gestures">Eleillä navigointi on nyt käytössä.</string>
  <string name="gesture_navigation">Eleillä navigointi</string>
  <string name="on_now">Nyt käytössä</string>
  <string name="button_navigation">Kolmen painikkeen navigointi</string>

@@ -40,7 +40,8 @@
  <string name="skip">Ignorar</string>
  <string name="not_now">Agora não</string>
  <string name="nav_title">Mudar para a navegação com 3 botões</string>
- <string name="nav_text">A app %1$s substitui os botões Anterior, Início e Recentes do Android, pelo que estes têm de estar no ecrã. Neste momento, a navegação por gestos está ativada.</string>
+ <string name="nav_text">A app %1$s substitui os botões Anterior, Início e Recentes do Android, pelo que estes têm de estar no ecrã.</string>
+ <string name="nav_gestures">Neste momento, a navegação por gestos está ativada.</string>
  <string name="gesture_navigation">Navegação por gestos</string>
  <string name="on_now">Ativada agora</string>
  <string name="button_navigation">Navegação com 3 botões</string>

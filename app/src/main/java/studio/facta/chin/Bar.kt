@@ -23,18 +23,24 @@ private fun android.graphics.Insets.side() = maxOf(left,right,bottom)
 fun WindowInsets.gestures() = getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).side()>0 &&
     getInsetsIgnoringVisibility(WindowInsets.Type.tappableElement()).side()==0
 fun Context.dp(n:Int) = (resources.displayMetrics.density*n).roundToInt()
+fun Context.screenRadius() = getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
+    .getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: dp(32)
 // Pref "radius": -1 the screen's own corner radius, -2 (default) half of it, else dp.
 fun Context.radius():Int {
     val r = prefs.getInt("radius", -2)
-    if (r >= 0) return dp(r)
-    val ins = getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
-    val screen = ins.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: dp(32)
-    return if (r == -2) screen/2 else screen
+    return when {
+        r >= 0 -> dp(r)
+        r == -2 -> screenRadius()/2
+        else -> screenRadius()
+    }
 }
 
 // Drawn for a bottom bar; side bars rotate the canvas so the bar edge stays at the bottom.
+// radius: the corners' radius in px, drawn against the bar edge; negative fills the view's thickness.
 class Corners(c:Context,val side:Int=Gravity.BOTTOM): View(c) {
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    var radius = -1f
+        set(v) { if(field!=v) { field=v; invalidate() } }
     override fun onDraw(canvas:Canvas) {
         when(side) {
             Gravity.RIGHT -> { canvas.translate(0f,height.toFloat()); canvas.rotate(-90f) }
@@ -42,7 +48,9 @@ class Corners(c:Context,val side:Int=Gravity.BOTTOM): View(c) {
         }
         val vertical = side!=Gravity.BOTTOM
         val length = (if(vertical) height else width).toFloat()
-        val r = min(if(vertical) width.toFloat() else height.toFloat(), length/2)
+        val thickness = if(vertical) width.toFloat() else height.toFloat()
+        val r = min(if(radius<0) thickness else radius, length/2)
+        canvas.translate(0f,thickness-r)
         val path = Path().apply {
             moveTo(0f,0f)
             arcTo(0f,-r,2*r,r,180f,-90f,false)
@@ -286,6 +294,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         windows.clear()
         drawn=null
         keys=listOf()
+        corners=null
         showing=null
     }
     // Touch areas over Chin's keys, each reaching halfway to its neighbours and the outer ones to the bar's ends, pressing the
@@ -407,7 +416,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     fun celebrate() {
         val (side,inset)=drawn?.let { (it[0] as Int) to (it[1] as Int) } ?: return
         if(showing!=true || !android.animation.ValueAnimator.areAnimatorsEnabled()) return
-        val d=(radius()+inset).toFloat()
+        val d=travel().toFloat()
         windows.forEachIndexed { i,v ->
             v.animate().cancel()
             if(side==Gravity.BOTTOM) v.translationY=d else v.translationX=if(side==Gravity.RIGHT) d else -d
@@ -423,11 +432,18 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             *listOf(0f to 1f,.2f to 1.3f,.4f to 1f,.6f to 1.22f,1f to 1f).map { (t,v) -> android.animation.Keyframe.ofFloat(t,v) }.toTypedArray())
         android.animation.ObjectAnimator.ofPropertyValuesHolder(home,scale(View.SCALE_X),scale(View.SCALE_Y)).setDuration(700).start()
     }
-    // Only the black slides: Chin's icons stay where Android's are, and the bar's moving edge (its clip) uncovers them.
+    // Only the black slides: Chin's icons stay where Android's are, and the bar's moving edge (its clip) uncovers them. The
+    // corners blend from the screen's radius, while Chin is out of view, to the chosen one, once in place, so a smaller
+    // radius isn't cut off by the screen's own rounded corners mid-slide.
     private fun pin() {
         val bar=windows.getOrNull(0) ?: return
         keys.forEach { it.translationX=-bar.translationX; it.translationY=-bar.translationY }
+        val shown=1-(abs(bar.translationX)+abs(bar.translationY))/travel()
+        corners?.radius=screenRadius()+(radius()-screenRadius())*shown.coerceIn(0f,1f)
     }
+    // How far the panels move to hide: the bar plus the corner panel's height.
+    private fun travel()=(drawn?.get(1) as? Int ?: 0)+max(radius(),screenRadius())
+    private var corners:Corners?=null
     // When an app hides Android's bar, its window stays in the window list for ~200 ms more, which would keep Chin up
     // for that long. Bounded, so a transient bar that replaces it at once still shows Chin.
     private var staleUntil=0L
@@ -473,13 +489,15 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 keys=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>()
                 var n=0
                 layer(n++,FrameLayout(this).apply { addView(bar,-1,-1); addView(zones(bar,side),-1,-1) },side,inset)
-                // The corner panel also spans the bar (it ignores touches) so both slide out as one piece.
-                if(r>0) layer(n++,FrameLayout(this).apply { addView(Corners(this@BarService,side),
-                    if(side==Gravity.BOTTOM) FrameLayout.LayoutParams(-1,r,Gravity.TOP) else FrameLayout.LayoutParams(r,-1,if(side==Gravity.RIGHT) Gravity.LEFT else Gravity.RIGHT)) },side,r+inset)
+                // The corner panel also spans the bar (it ignores touches) so both slide out as one piece. It is tall enough for the
+                // screen's radius too, which the corners start from while sliding (see pin()).
+                val tall=max(r,screenRadius())
+                corners=Corners(this,side).takeIf { tall>0 }?.also { c -> layer(n++,FrameLayout(this).apply { addView(c,
+                    if(side==Gravity.BOTTOM) FrameLayout.LayoutParams(-1,tall,Gravity.TOP) else FrameLayout.LayoutParams(tall,-1,if(side==Gravity.RIGHT) Gravity.LEFT else Gravity.RIGHT)) },side,tall+inset) }
                 while(windows.size>n) root.removeView(windows.removeAt(windows.size-1))
                 drawn=layout
                 // A new layout (a rotation) starts hidden, so Chin slides in along the new edge instead of moving with the rotation.
-                val d=(r+inset).toFloat()
+                val d=travel().toFloat()
                 windows.forEach { if(keep) { it.translationX=0f; it.translationY=0f }
                     else if(side==Gravity.BOTTOM) { it.translationX=0f; it.translationY=d } else { it.translationY=0f; it.translationX=if(side==Gravity.RIGHT) d else -d } }
                 pin()
@@ -487,7 +505,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 if(keep) touchable(true) else showing=false
             }
             back?.point(typing)
-            visible(show,side,inset,r+inset)
+            visible(show,side,inset,travel())
         } catch(e:RuntimeException) {
             clear()
             android.util.Log.w("Chin","Could not attach bar",e)

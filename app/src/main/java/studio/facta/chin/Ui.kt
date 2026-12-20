@@ -13,6 +13,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -130,7 +131,9 @@ fun ChinTheme(content:@Composable ()->Unit) {
 @Composable
 fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListScope.()->Unit) {
     val nav = LocalNav.current
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val list = rememberLazyListState()
+    // The title only collapses when the page is taller than the screen.
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(canScroll = { list.canScrollForward || list.canScrollBackward })
     val expanded by remember { derivedStateOf { scroll.state.collapsedFraction<0.5f } }
     val dir = LocalLayoutDirection.current
     val page = MaterialTheme.colorScheme.surfaceContainer
@@ -140,7 +143,9 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
         topBar = {
             LargeFlexibleTopAppBar(
                 title = { if(lockup && expanded) Lockup(48.dp,35.sp) else Text(title) },
-                navigationIcon = { if(LocalDeep.current) IconButton(nav::back) { Icon(painterResource(R.drawable.ic_arrow_back),string(R.string.back)) } },
+                // In a circle, like Android's own Settings.
+                navigationIcon = { if(LocalDeep.current) FilledTonalIconButton(onClick=nav::back,colors=IconButtonDefaults.filledTonalIconButtonColors(containerColor=MaterialTheme.colorScheme.surfaceContainerHighest)) {
+                    Icon(painterResource(R.drawable.ic_arrow_back),string(R.string.back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor=page,scrolledContainerColor=page),
                 scrollBehavior = scroll,
                 // Room for the 48 dp logo in the expanded row.
@@ -151,6 +156,7 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
         LazyColumn(
             // The keyboard shrinks the list instead of covering it; Scaffold's own insets are already in the padding.
             Modifier.consumeWindowInsets(padding).imePadding(),
+            list,
             // Side insets too: in landscape Android's bar sits at the side.
             // The bar aligns the lockup by its text baseline, so the gap below the logo comes from the list.
             contentPadding = PaddingValues(padding.calculateStartPadding(dir)+16.dp,padding.calculateTopPadding()+if(lockup) 24.dp else 0.dp,

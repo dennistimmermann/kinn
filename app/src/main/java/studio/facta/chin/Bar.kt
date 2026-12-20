@@ -597,9 +597,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // in the theme it hides in.
         // The keyboard counts from its insets (they report it first when it opens). Its window outlives them by 100-250 ms
         // when it closes, but during a drag that closes it (pulling the app drawer down) the insets drop while it is still
-        // on screen: right after a touch, the window keeps it counted until it goes.
+        // on screen: if they drop right after a touch, the window keeps it counted until it goes, however long the drag.
+        val open=ime
         ime=ins.isVisible(WindowInsets.Type.ime())
-        typing=ime || keyboard && now<watchUntil
+        if(open && !ime) dragged=now<watchUntil
+        if(!keyboard) dragged=false
+        typing=ime || keyboard && dragged
         val dark=resources.configuration.isNightModeActive
         val away=if(typing) prefs.getBoolean("typing",false)
             else (atHome && prefs.getBoolean("home",true)) || app in prefs.getStringSet("except",emptySet())!! ||
@@ -675,6 +678,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var atHome=false
     private var typing=false
     private var ime=false
+    private var dragged=false
     private var keyboard=false
     // Apps relayout, and report it, whenever the nav bar or the keyboard shows or hides.
     override fun onAccessibilityEvent(e:AccessibilityEvent?) {

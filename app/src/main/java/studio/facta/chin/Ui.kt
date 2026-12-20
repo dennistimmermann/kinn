@@ -412,7 +412,7 @@ fun Taps(direct:Boolean, modifier:Modifier=Modifier) = Art(modifier) { colors,da
 
 // "Burn-in protection": Kinn's bar up close. When on, the icons glide along Samsung's diagonal bounce, eased between
 // points, and leave a copy at each point that fades out smoothly (A1d). The bounce is shortened to a closed 16-step loop and drawn
-// about 3x the real distance so it reads at this size, 1.4 s a step. Off: still.
+// about 3x the real distance so it reads at this size, 0.7 s a step. Off: still.
 private val bounce = run {
     var h=0; var v=0; var dh=1; var dv=1
     List(16) { Offset(h*3f,v*3f).also {
@@ -429,7 +429,7 @@ fun Shift(on:Boolean, modifier:Modifier=Modifier) {
     var t by remember { mutableFloatStateOf(0f) }
     if(on) LaunchedEffect(Unit) {
         val start = withFrameNanos { it }
-        while(true) withFrameNanos { t = ((it-start)/1e9f/1.4f)%bounce.size }
+        while(true) withFrameNanos { t = ((it-start)/1e9f/0.7f)%bounce.size }
     } else t = 0f
     Art(modifier) { _,_ ->
         fun keys(at:Offset, alpha:Float) {

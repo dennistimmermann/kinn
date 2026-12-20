@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -127,15 +128,15 @@ fun ChinTheme(content:@Composable ()->Unit) {
     )
 }
 
-// The system's UI font: Google Sans Flex, as Android's Settings uses on Pixels; elsewhere Android falls back to the
-// phone's own default font for a family it doesn't have.
-private val system = FontFamily(android.graphics.Typeface.create("google-sans-flex",android.graphics.Typeface.NORMAL))
+// The system's type, as Android's Settings uses it: on Pixels one tuned Google Sans Flex family per Material style
+// ("variable-body-large" …); elsewhere Android falls back to the phone's own default font for a family it doesn't have.
+private fun TextStyle.system(name:String) = copy(fontFamily=FontFamily(android.graphics.Typeface.create("variable-$name",android.graphics.Typeface.NORMAL)))
 private val typography = Typography().run { Typography(
-    displayLarge.copy(fontFamily=system),displayMedium.copy(fontFamily=system),displaySmall.copy(fontFamily=system),
-    headlineLarge.copy(fontFamily=system),headlineMedium.copy(fontFamily=system),headlineSmall.copy(fontFamily=system),
-    titleLarge.copy(fontFamily=system),titleMedium.copy(fontFamily=system),titleSmall.copy(fontFamily=system),
-    bodyLarge.copy(fontFamily=system),bodyMedium.copy(fontFamily=system),bodySmall.copy(fontFamily=system),
-    labelLarge.copy(fontFamily=system),labelMedium.copy(fontFamily=system),labelSmall.copy(fontFamily=system),
+    displayLarge.system("display-large"),displayMedium.system("display-medium"),displaySmall.system("display-small"),
+    headlineLarge.system("headline-large"),headlineMedium.system("headline-medium"),headlineSmall.system("headline-small"),
+    titleLarge.system("title-large"),titleMedium.system("title-medium"),titleSmall.system("title-small"),
+    bodyLarge.system("body-large"),bodyMedium.system("body-medium"),bodySmall.system("body-small"),
+    labelLarge.system("label-large"),labelMedium.system("label-medium"),labelSmall.system("label-small"),
 ) }
 
 // A switch with Android's ✓ and ✕ in its knob, as in Settings.
@@ -143,6 +144,9 @@ private val typography = Typography().run { Typography(
 fun Switched(on:Boolean) = Switch(on,null,mute,thumbContent={
     Icon(painterResource(if(on) R.drawable.ic_check else R.drawable.ic_close),null,Modifier.size(SwitchDefaults.IconSize))
 })
+
+// Settings' collapsed bar: 8 dp lower than Material's.
+private val collapsed = 56.dp
 
 // A page with a collapsing large title and a back arrow when there is a page to go back to. With lockup the expanded
 // title is the logo and wordmark (S2); collapsed, a smaller one whose logo sits where sub-pages have the back button.
@@ -155,7 +159,7 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
     // Expanded titles sit as low as in Android's Settings (measured on a Pixel: 54 dp below Material's default); the logo's
     // wordmark shares their baseline.
     val expandedHeight = TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight+54.dp
-    val limit = with(LocalDensity.current) { (TopAppBarDefaults.LargeAppBarCollapsedHeight-expandedHeight).toPx() }
+    val limit = with(LocalDensity.current) { (collapsed-expandedHeight).toPx() }
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState(limit,if(deep) limit else 0f))
     val dir = LocalLayoutDirection.current
     val page = MaterialTheme.colorScheme.surfaceContainer
@@ -173,6 +177,7 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
                     Icon(painterResource(R.drawable.ic_arrow_back),string(R.string.back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor=page,scrolledContainerColor=page),
                 scrollBehavior = scroll,
+                collapsedHeight = collapsed,
                 expandedHeight = expandedHeight,
             )
         },
@@ -197,7 +202,8 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
 fun segment(i:Int, n:Int) = ListItemDefaults.segmentedShapes(i,n).let { it.copy(selectedShape=it.shape) }
 
 @Composable
-fun Heading(title:String) = Text(title,Modifier.padding(start=16.dp,top=16.dp,bottom=4.dp).semantics { heading() },
+// Starts 24 dp from the screen edge, like Settings' headings.
+fun Heading(title:String) = Text(title,Modifier.padding(start=8.dp,top=16.dp,bottom=4.dp).semantics { heading() },
     MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.titleSmall)
 
 // Pixel-Settings group: optional header, rows joined with segment shapes. Radio lists pass Modifier.selectableGroup().
@@ -222,14 +228,18 @@ fun Glyph(icon:Int) = Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).b
 @Composable
 fun rowColors() = MaterialTheme.colorScheme.surfaceBright.let { ListItemDefaults.segmentedColors(containerColor=it,selectedContainerColor=it) }
 
+// A row's title in Settings' weight (Material's title medium, one step heavier than list items' default).
+@Composable
+private fun Title(text:String) = Text(text,style=MaterialTheme.typography.titleMedium)
+
 @Composable
 private fun Summary(text:String?):(@Composable ()->Unit)? = text?.let { { Text(it) } }
 
 @Composable
 fun Item(shapes:ListItemShapes, icon:Int, title:String, summary:String?=null, onClick:(()->Unit)?=null, trailing:(@Composable ()->Unit)?=null) {
     val leading:@Composable ()->Unit = { Glyph(icon) }
-    if(onClick==null) SegmentedListItem(shapes,leadingContent=leading,supportingContent=Summary(summary),trailingContent=trailing,colors=rowColors()) { Text(title) }
-    else SegmentedListItem(onClick,shapes,leadingContent=leading,supportingContent=Summary(summary),trailingContent=trailing,colors=rowColors()) { Text(title) }
+    if(onClick==null) SegmentedListItem(shapes,leadingContent=leading,supportingContent=Summary(summary),trailingContent=trailing,colors=rowColors()) { Title(title) }
+    else SegmentedListItem(onClick,shapes,leadingContent=leading,supportingContent=Summary(summary),trailingContent=trailing,colors=rowColors()) { Title(title) }
 }
 
 // A row that opens another page.
@@ -246,7 +256,7 @@ fun PrefSwitch(shapes:ListItemShapes, icon:Int, title:String, key:String, summar
     val on = prefs.getBoolean(key,initial)
     val set = { v:Boolean -> prefs.edit().putBoolean(key,v).apply() }
     SegmentedListItem(on,set,shapes,switch,leadingContent={ Glyph(icon) },supportingContent=Summary(summary),
-        trailingContent={ Switched(on) },colors=rowColors()) { Text(title) }
+        trailingContent={ Switched(on) },colors=rowColors()) { Title(title) }
 }
 
 // Roles for whole rows and cards; their drawn Switch or RadioButton is muted, as Android only reports a row's role

@@ -84,7 +84,7 @@ fun Context.margin() = if(prefs.contains("margin")) prefs.getInt("margin",11).to
 // the right edge and at the top on the left.
 fun order(side:Int) = if(side==Gravity.RIGHT) listOf(2,1,0) else listOf(0,1,2)
 
-// What Chin draws; it takes no touches itself (see BarService.zones).
+// What Chin draws; BarService.zones lays the touch areas over it.
 fun Context.row(side:Int=Gravity.BOTTOM) = LinearLayout(this).apply {
     setBackgroundColor(Color.BLACK)
     if(side!=Gravity.BOTTOM) orientation = LinearLayout.VERTICAL
@@ -155,8 +155,6 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var hideAt=0L
     private val settle=Runnable { drawBar() }
     private val watch:Choreographer.FrameCallback = Choreographer.FrameCallback { drawBar() }
-    private val touches by lazy { View(this).apply {
-    } }
     override fun onServiceConnected() {
         if(live===this) return
         if(Tracker.live) navWindow=false
@@ -167,12 +165,6 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             addAction(Intent.ACTION_SCREEN_ON)
         })
         getSystemService(DisplayManager::class.java).registerDisplayListener(display,handler)
-        wm.addView(touches,LP(1,1,LP.TYPE_ACCESSIBILITY_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCH_MODAL or
-            LP.FLAG_WATCH_OUTSIDE_TOUCH or LP.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT).apply {
-            gravity=Gravity.TOP or Gravity.START
-            setFitInsetsTypes(0)
-            layoutInDisplayCutoutMode=LP.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-        })
         attachSensor()
         drawBar()
     }
@@ -193,26 +185,22 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
     private var drawn:List<Any>?=null
     private fun clear() {
-        (zones+root).forEach { runCatching {wm.removeViewImmediate(it)} }
+        runCatching {wm.removeViewImmediate(root)}
         root.removeAllViews()
         windows.clear()
-        zones.clear()
         drawn=null
         showing=null
     }
-    // Invisible touch zones over Chin's keys, pressing the drawn key for its ripple. Presses are forwarded to Android's
-    // own buttons with precise tracking, so holding Home starts Circle to Search with Android's own vibrations.
-    private val zones = mutableListOf<View>()
-    private fun zones(bar:LinearLayout,side:Int,inset:Int) {
+    // Touch areas over Chin's keys, spanning the margins too, pressing the drawn key for its ripple. Presses are forwarded
+    // to Android's own buttons with precise tracking, so holding Home starts Circle to Search with Android's own vibrations.
+    private fun zones(bar:LinearLayout,side:Int) = LinearLayout(this).apply {
         val vertical=side!=Gravity.BOTTOM
-        val length=wm.currentWindowMetrics.bounds.let { if(vertical) it.height() else it.width() }.toFloat()
-        val m=length*margin()/100; val slot=(length-2*m)/3
-        if(prefs.getBoolean("direct",false)) return
+        if(vertical) orientation=LinearLayout.VERTICAL
+        val m=margin(); val slot=(100-2*m)/3
         order(side).forEachIndexed { pos,i ->
             val key=bar.getChildAt(pos+1)
-            val a=if(pos==0) 0f else m+slot*pos
-            val b=if(pos==2) length else m+slot*(pos+1)
-            val zone=View(this).apply {
+            val w=if(pos==1) slot else slot+m
+            addView(View(context).apply {
                 contentDescription=key.contentDescription
                 // Haptics like Android's own buttons: a tick on touch down, and a long-press buzz only from whoever
                 // handles the long press (Android's Home when forwarded), never both.
@@ -223,16 +211,21 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 setOnClickListener { press(i) }
                 // Unhandled holds (no precise tracking) end as a plain tap, except Home, which opens the assistant.
                 setOnLongClickListener { v -> Tracker.instance?.press(i,true)==true || (i==1 && assist(v)) }
-            }
-            wm.addView(zone,LP(if(vertical) inset else (b-a).toInt(),if(vertical) (b-a).toInt() else inset,LP.TYPE_ACCESSIBILITY_OVERLAY,
-                LP.FLAG_NOT_FOCUSABLE or LP.FLAG_LAYOUT_IN_SCREEN or LP.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT).apply {
-                gravity=side or (if(vertical) Gravity.TOP else Gravity.LEFT)
-                if(vertical) y=a.toInt() else x=a.toInt()
-                setFitInsetsTypes(0)
-                layoutInDisplayCutoutMode=LP.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            })
-            zones.add(zone)
+            }, if(vertical) LinearLayout.LayoutParams(-1,0,w) else LinearLayout.LayoutParams(0,-1,w))
         }
+    }
+    // Only the bar takes touches, and only while shown and not in "straight to Android" mode.
+    private fun touchable(on:Boolean) {
+        val (side,inset)=drawn?.let { (it[0] as Int) to (it[1] as Int) } ?: return
+        val control=root.rootSurfaceControl ?: return
+        val b=wm.currentWindowMetrics.bounds; val w=b.width(); val h=b.height()
+        control.setTouchableRegion(if(!on || prefs.getBoolean("direct",false)) Region() else Region(when(side) {
+            Gravity.RIGHT -> Rect(w-inset,0,w,h)
+            Gravity.LEFT -> Rect(0,0,inset,h)
+            else -> Rect(0,h-inset,w,h)
+        }))
+        val p=root.layoutParams as LP
+        if(p.flags and LP.FLAG_NOT_TOUCHABLE!=0) wm.updateViewLayout(root,p.apply { flags=flags and LP.FLAG_NOT_TOUCHABLE.inv() })
     }
     // Without precise tracking a held Home can't reach Circle to Search (no app can start it), so it opens the default
     // assistant instead.
@@ -248,10 +241,18 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     // One full-screen, untouchable window holds Chin's panels. It never moves: a bar-sized window had to move to the new edge
     // on rotation, and Android animated that move across the screen.
-    private val root by lazy { FrameLayout(this) }
+    // Touchable only over the bar (setTouchableRegion); touches elsewhere reach apps, and arrive here as ACTION_OUTSIDE,
+    // which starts per-frame checks for 1 s, since a tap often makes an app show or hide Android's bar.
+    private val root by lazy { object:FrameLayout(this) {
+        override fun dispatchTouchEvent(e:MotionEvent):Boolean {
+                if(e.actionMasked==MotionEvent.ACTION_OUTSIDE || e.actionMasked==MotionEvent.ACTION_DOWN) { watchUntil=SystemClock.uptimeMillis()+1000; drawBar() }
+            return e.actionMasked!=MotionEvent.ACTION_OUTSIDE && super.dispatchTouchEvent(e)
+        }
+    } }
     private fun layer(i:Int,v:View,side:Int,size:Int) {
-        if(root.parent==null) wm.addView(root,LP(-1,-1,LP.TYPE_ACCESSIBILITY_OVERLAY,
-            LP.FLAG_NOT_FOCUSABLE or LP.FLAG_LAYOUT_IN_SCREEN or LP.FLAG_NOT_TOUCH_MODAL or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {
+        // Starts untouchable: the touchable region only applies once the window is attached (see touchable()).
+        if(root.parent==null) wm.addView(root,LP(-1,-1,LP.TYPE_ACCESSIBILITY_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_LAYOUT_IN_SCREEN or
+            LP.FLAG_NOT_TOUCH_MODAL or LP.FLAG_WATCH_OUTSIDE_TOUCH or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {
             setFitInsetsTypes(0)
             softInputMode=LP.SOFT_INPUT_ADJUST_NOTHING
             layoutInDisplayCutoutMode=LP.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
@@ -277,9 +278,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val first=showing==null
         showing=on
         val d=(if(on) 0 else distance).toFloat()
-        // Touchability changes relayout the window, which stalls a running slide, so they wait for its end.
-        val touch={ if(showing==on) zones.forEach { v -> if(v.isAttachedToWindow) wm.updateViewLayout(v,(v.layoutParams as LP).apply {
-            flags = if(on) flags and LP.FLAG_NOT_TOUCHABLE.inv() else flags or LP.FLAG_NOT_TOUCHABLE }) } }
+        // Touchability waits for the slide's end: a relayout mid-slide stalls it.
+        val touch={ if(showing==on) touchable(on) }
         windows.forEachIndexed { i,v ->
             v.animate().cancel()
             if(on && !first) { if(side==Gravity.BOTTOM) v.translationY=min(v.translationY,inset*.35f) else v.translationX=v.translationX.coerceIn(-inset*.35f,inset*.35f) }
@@ -330,16 +330,13 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             val r=radius()
             val layout=listOf(side,inset,r,prefs.getBoolean("direct",false))
             if(layout!=drawn) {
-                zones.forEach { runCatching {wm.removeViewImmediate(it)} }
-                zones.clear()
                 val bar=row(side)
                 var n=0
-                layer(n++,bar,side,inset)
-                // The corner window also spans the bar (it ignores touches) so both slide out as one piece.
+                layer(n++,FrameLayout(this).apply { addView(bar,-1,-1); addView(zones(bar,side),-1,-1) },side,inset)
+                // The corner panel also spans the bar (it ignores touches) so both slide out as one piece.
                 if(r>0) layer(n++,FrameLayout(this).apply { addView(Corners(this@BarService,side),
                     if(side==Gravity.BOTTOM) FrameLayout.LayoutParams(-1,r,Gravity.TOP) else FrameLayout.LayoutParams(r,-1,if(side==Gravity.RIGHT) Gravity.LEFT else Gravity.RIGHT)) },side,r+inset)
                 while(windows.size>n) root.removeView(windows.removeAt(windows.size-1))
-                zones(bar,side,inset)
                 drawn=layout
                 // A new layout (a rotation) starts hidden, so Chin slides in along the new edge instead of moving with the rotation.
                 val d=(r+inset).toFloat()
@@ -394,12 +391,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         live=null
         handler.removeCallbacksAndMessages(null)
         Choreographer.getInstance().removeFrameCallback(watch)
-        runCatching {wm.removeViewImmediate(touches)}
+        clear()
         if(sensor.parent!=null) appWm.removeViewImmediate(sensor)
         prefs.unregisterOnSharedPreferenceChangeListener(this)
         unregisterReceiver(receiver)
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(display)
-        clear()
     }
     override fun onUnbind(i:Intent?):Boolean { stop(); return super.onUnbind(i) }
     override fun onDestroy() {stop(); super.onDestroy()}

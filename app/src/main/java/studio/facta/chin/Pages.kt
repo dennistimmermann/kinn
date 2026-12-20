@@ -71,7 +71,7 @@ fun AppsPage() {
                 val a = shown[i]
                 val on = a.pkg in except
                 SegmentedListItem(checked=on,onCheckedChange={ v:Boolean -> hide(a.pkg,v) },shapes=segment(i,shown.size),modifier=switch,
-                    leadingContent={ Image(a.icon,null,Modifier.size(40.dp)) },trailingContent={ Switch(on,null,mute) },colors=rowColors()) { Text(a.name) }
+                    leadingContent={ Image(a.icon,null,Modifier.size(40.dp)) },trailingContent={ Switched(on) },colors=rowColors()) { Text(a.name) }
             }
         }
     }

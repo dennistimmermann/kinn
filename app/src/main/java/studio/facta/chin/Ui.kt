@@ -122,9 +122,27 @@ fun ChinTheme(content:@Composable ()->Unit) {
     MaterialExpressiveTheme(
         colorScheme = if(isSystemInDarkTheme()) dynamicDarkColorScheme(c) else dynamicLightColorScheme(c),
         motionScheme = MotionScheme.expressive(),
+        typography = typography,
         content = content,
     )
 }
+
+// The system's UI font: Google Sans Flex, as Android's Settings uses on Pixels; elsewhere Android falls back to the
+// phone's own default font for a family it doesn't have.
+private val system = FontFamily(android.graphics.Typeface.create("google-sans-flex",android.graphics.Typeface.NORMAL))
+private val typography = Typography().run { Typography(
+    displayLarge.copy(fontFamily=system),displayMedium.copy(fontFamily=system),displaySmall.copy(fontFamily=system),
+    headlineLarge.copy(fontFamily=system),headlineMedium.copy(fontFamily=system),headlineSmall.copy(fontFamily=system),
+    titleLarge.copy(fontFamily=system),titleMedium.copy(fontFamily=system),titleSmall.copy(fontFamily=system),
+    bodyLarge.copy(fontFamily=system),bodyMedium.copy(fontFamily=system),bodySmall.copy(fontFamily=system),
+    labelLarge.copy(fontFamily=system),labelMedium.copy(fontFamily=system),labelSmall.copy(fontFamily=system),
+) }
+
+// A switch with Android's ✓ and ✕ in its knob, as in Settings.
+@Composable
+fun Switched(on:Boolean) = Switch(on,null,mute,thumbContent={
+    Icon(painterResource(if(on) R.drawable.ic_check else R.drawable.ic_close),null,Modifier.size(SwitchDefaults.IconSize))
+})
 
 // A page with a collapsing large title and a back arrow when there is a page to go back to. With lockup the expanded
 // title is the logo and wordmark (S2); collapsed it is plain text.
@@ -132,8 +150,11 @@ fun ChinTheme(content:@Composable ()->Unit) {
 fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListScope.()->Unit) {
     val nav = LocalNav.current
     val list = rememberLazyListState()
-    // The title only collapses when the page is taller than the screen.
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(canScroll = { list.canScrollForward || list.canScrollBackward })
+    // Like Android's Settings, a sub-page opens with its title collapsed; pulling down expands it.
+    val deep = LocalDeep.current
+    val expandedHeight = if(lockup) 176.dp else TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight
+    val limit = with(LocalDensity.current) { (TopAppBarDefaults.LargeAppBarCollapsedHeight-expandedHeight).toPx() }
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState(limit,if(deep) limit else 0f))
     val expanded by remember { derivedStateOf { scroll.state.collapsedFraction<0.5f } }
     val dir = LocalLayoutDirection.current
     val page = MaterialTheme.colorScheme.surfaceContainer
@@ -144,12 +165,12 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
             LargeFlexibleTopAppBar(
                 title = { if(lockup && expanded) Lockup(48.dp,35.sp) else Text(title) },
                 // In a circle, like Android's own Settings.
-                navigationIcon = { if(LocalDeep.current) FilledTonalIconButton(onClick=nav::back,colors=IconButtonDefaults.filledTonalIconButtonColors(containerColor=MaterialTheme.colorScheme.surfaceContainerHighest)) {
+                navigationIcon = { if(deep) FilledTonalIconButton(onClick=nav::back,colors=IconButtonDefaults.filledTonalIconButtonColors(containerColor=MaterialTheme.colorScheme.surfaceContainerHighest)) {
                     Icon(painterResource(R.drawable.ic_arrow_back),string(R.string.back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor=page,scrolledContainerColor=page),
                 scrollBehavior = scroll,
                 // Room for the 48 dp logo in the expanded row.
-                expandedHeight = if(lockup) 176.dp else TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight,
+                expandedHeight = expandedHeight,
             )
         },
     ) { padding ->
@@ -221,7 +242,7 @@ fun PrefSwitch(shapes:ListItemShapes, icon:Int, title:String, key:String, summar
     val on = prefs.getBoolean(key,initial)
     val set = { v:Boolean -> prefs.edit().putBoolean(key,v).apply() }
     SegmentedListItem(on,set,shapes,switch,leadingContent={ Glyph(icon) },supportingContent=Summary(summary),
-        trailingContent={ Switch(on,null,mute) },colors=rowColors()) { Text(title) }
+        trailingContent={ Switched(on) },colors=rowColors()) { Text(title) }
 }
 
 // Roles for whole rows and cards; their drawn Switch or RadioButton is muted, as Android only reports a row's role

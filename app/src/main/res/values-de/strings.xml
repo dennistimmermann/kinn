@@ -110,6 +110,9 @@
  <string name="theme_light">Nur bei hellem Design</string>
  <string name="theme_dark">Nur bei dunklem Design</string>
  <string name="brightness_follow">Wie die Bildschirmhelligkeit</string>
+ <string name="shift">Einbrennschutz</string>
+ <string name="shift_range">Bereich</string>
+ <string name="shift_note">Verschiebt die Buttons von %1$s jedes Mal um ein paar Pixel, wenn sich das Display ausschaltet, damit nicht immer dieselben Pixel leuchten. Samsung-Smartphones machen das bei ihren eigenen Buttons, Pixel-Smartphones standardmäßig nicht.</string>
  <plurals name="apps">
   <item quantity="one">%d App</item>
   <item quantity="other">%d Apps</item>

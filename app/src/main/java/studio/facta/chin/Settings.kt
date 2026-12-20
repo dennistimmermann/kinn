@@ -29,6 +29,7 @@ fun Settings() {
     val apps = prefs.getStringSet("except",emptySet())!!.size
     val radius = prefs.getInt("radius",-2)
     val theme = prefs.getInt("theme",0)
+    val shift = prefs.getInt("shift",0)
 
     Screen(string(R.string.app_name),lockup=true) {
         // One problem at a time: navigation first, as Chin can't work under gestures even with its service on.
@@ -62,6 +63,7 @@ fun Settings() {
             Section(string(R.string.appearance),
                 { Link(it,R.drawable.ic_rounded_corner,string(R.string.radius),when(radius) { -1 -> string(R.string.radius_matches); -2 -> string(R.string.radius_half); 0 -> string(R.string.square); else -> stringResource(R.string.dp,radius) },Page.Radius) },
                 { Link(it,R.drawable.ic_brightness,string(R.string.icon_brightness),if(prefs.getInt("brightness",100)<0) string(R.string.brightness_follow) else stringResource(R.string.percent,c.brightness()),Page.Brightness) },
+                { Link(it,R.drawable.ic_open_with,string(R.string.shift),if(shift==0) onOff(false) else stringResource(R.string.percent,shift),Page.Shift) },
             )
         }
         item {

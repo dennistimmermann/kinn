@@ -110,6 +110,9 @@
  <string name="theme_light">Kun med lyst tema</string>
  <string name="theme_dark">Kun med mørkt tema</string>
  <string name="brightness_follow">Følg skærmens lysstyrke</string>
+ <string name="shift">Beskyttelse mod indbrænding</string>
+ <string name="shift_range">Område</string>
+ <string name="shift_note">Flytter knapperne i %1$s nogle få pixels, hver gang skærmen slukker, så det ikke altid er de samme pixels, der lyser. Samsung-telefoner gør det med deres egne knapper, Pixel-telefoner gør det ikke som standard.</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="other">%d apps</item>

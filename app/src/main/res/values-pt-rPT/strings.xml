@@ -110,6 +110,9 @@
  <string name="theme_light">Apenas com o tema claro</string>
  <string name="theme_dark">Apenas com o tema escuro</string>
  <string name="brightness_follow">Seguir o brilho do ecrã</string>
+ <string name="shift">Proteção contra retenção de imagem</string>
+ <string name="shift_range">Amplitude</string>
+ <string name="shift_note">Move os botões da app %1$s alguns píxeis sempre que o ecrã se desliga, para que não fiquem sempre acesos os mesmos píxeis. Os telemóveis Samsung fazem isto com os seus próprios botões; os telemóveis Pixel não o fazem por predefinição.</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="many">%d apps</item>

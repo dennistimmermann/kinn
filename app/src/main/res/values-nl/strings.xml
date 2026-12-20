@@ -110,6 +110,9 @@
  <string name="theme_light">Alleen bij licht thema</string>
  <string name="theme_dark">Alleen bij donker thema</string>
  <string name="brightness_follow">Schermhelderheid volgen</string>
+ <string name="shift">Inbrandbescherming</string>
+ <string name="shift_range">Bereik</string>
+ <string name="shift_note">Verschuift de knoppen van %1$s een paar pixels telkens als het scherm uitgaat, zodat niet steeds dezelfde pixels oplichten. Samsung-telefoons doen dit bij hun eigen knoppen; Pixel-telefoons standaard niet.</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="other">%d apps</item>

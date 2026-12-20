@@ -68,6 +68,7 @@ private fun App(start:Page) {
                 Page.Radius -> RadiusPage()
                 Page.Theme -> ThemePage()
                 Page.Brightness -> BrightnessPage()
+                Page.Shift -> ShiftPage()
                 Page.Bar,Page.Smooth -> PermissionPage(page.step!!)
                 Page.About -> AboutPage()
                 Page.AgreeBar -> StepPage(page.step!!)

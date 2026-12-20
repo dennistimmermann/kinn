@@ -31,7 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, one page per permission Step, Press, Theme and About.
+// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, Shift, one page per permission Step, Press, Theme and About.
 
 private class App(val name:String, val pkg:String, val icon:ImageBitmap)
 
@@ -87,9 +87,10 @@ private fun Choices(options:List<Pair<Int,Int>>, selected:Int, pick:(Int)->Unit)
             supportingContent=if(summary==0) null else { { Text(string(summary)) } },colors=rowColors()) { Text(string(title)) }
     } }.toTypedArray(),modifier=Modifier.selectableGroup())
 
-// A titled slider card (A9, Brightness) for an integer setting; unit is a string resource that formats the value.
+// A titled slider card (A9, Brightness) for an integer setting; unit is a string resource that formats the value; steps as
+// Slider's (stops between the ends).
 @Composable
-private fun Adjust(title:String, value:Int, range:IntRange, unit:Int, change:(Int)->Unit) {
+private fun Adjust(title:String, value:Int, range:IntRange, unit:Int, change:(Int)->Unit, steps:Int=0) {
     val colors = MaterialTheme.colorScheme
     val shown = stringResource(unit,value)
     Surface(shape=RoundedCornerShape(28.dp),color=colors.surfaceBright) {
@@ -103,7 +104,7 @@ private fun Adjust(title:String, value:Int, range:IntRange, unit:Int, change:(In
             var drag by remember { mutableStateOf<Float?>(null) }
             Slider(drag ?: value.toFloat(),{ drag=it; it.roundToInt().let { v -> if(v!=value) change(v) } },
                 Modifier.semantics { contentDescription=title; stateDescription=shown },
-                valueRange=range.first.toFloat()..range.last.toFloat(),onValueChangeFinished={ drag=null })
+                valueRange=range.first.toFloat()..range.last.toFloat(),steps=steps,onValueChangeFinished={ drag=null })
             Row {
                 Text(stringResource(unit,range.first),Modifier.weight(1f),colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
                 Text(stringResource(unit,range.last),color=colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
@@ -151,6 +152,20 @@ fun BrightnessPage() {
             }
         }
         if(!follow) item { Adjust(string(R.string.brightness),c.brightness(),20..100,R.string.percent,{ prefs.edit().putInt("brightness",it).apply() }) }
+    }
+}
+
+// Burn-in protection (pref "shift": % of Samsung's range, 0 off); turning it on starts at Samsung's full range.
+@Composable
+fun ShiftPage() {
+    val prefs = context().prefs
+    val shift = prefs.getInt("shift",0)
+    fun set(v:Int) = prefs.edit().putInt("shift",v).apply()
+
+    Screen(string(R.string.shift)) {
+        item { Choices(listOf(R.string.off to 0,R.string.on to 0),if(shift>0) 1 else 0) { set(it*100) } }
+        if(shift>0) item { Adjust(string(R.string.shift_range),shift,10..100,R.string.percent,{ set(it) },8) }
+        item { Note(string(R.string.shift_note)) }
     }
 }
 

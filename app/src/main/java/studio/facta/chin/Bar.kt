@@ -134,6 +134,9 @@ class Key(c:Context,val button:Button): View(c) {
         icon.alpha=255*context.brightness()/100
         val l=(width-icon.intrinsicWidth)/2; val t=(height-icon.intrinsicHeight)/2
         icon.setBounds(l,t,l+icon.intrinsicWidth,t+icon.intrinsicHeight)
+        // Only the icon moves; the touch zones and the press pill stay.
+        val (along,across)=context.shift()
+        if((parent as? LinearLayout)?.orientation==LinearLayout.VERTICAL) canvas.translate(across,along) else canvas.translate(along,across)
         canvas.rotate(turn,width/2f,height/2f)
         icon.draw(canvas)
     }
@@ -194,6 +197,32 @@ fun Context.brightness():Int {
     return (20+80*sqrt(screen)).roundToInt()
 }
 
+// Burn-in protection, Samsung's pattern (One UI SystemUI's marqueeNavigationBarIcon): a counter along the bar and one across
+// it, each moving 1 per step and bouncing within its range; a count is a quarter dp.
+private object Shift {
+    const val along=16
+    const val across=10
+}
+
+// Steps both counters (pref "shift" on only); kept in prefs so the position survives restarts.
+fun Context.step() {
+    if(prefs.getInt("shift",0)==0) return
+    val e=prefs.edit()
+    for((axis,range) in listOf("H" to Shift.along,"V" to Shift.across)) {
+        var dir=prefs.getInt("shiftDir$axis",1)
+        var at=prefs.getInt("shift$axis",0)+dir
+        if(abs(at)>range) { dir=-dir; at+=2*dir }
+        e.putInt("shift$axis",at).putInt("shiftDir$axis",dir)
+    }
+    e.apply()
+}
+
+// The icons' offset in px along and across the bar, scaled by pref "shift" (% of Samsung's range).
+fun Context.shift():Pair<Float,Float> {
+    val scale=prefs.getInt("shift",0)/100f*resources.displayMetrics.density/4
+    return ceil(prefs.getInt("shiftH",0)*scale) to ceil(prefs.getInt("shiftV",0)*scale)
+}
+
 // What Chin draws: Android's buttons where Android has them. BarService.zones lays the touch areas over it.
 // keep: a key to reuse for its button, so a rebuild (the keyboard switcher appearing) doesn't restart its animation.
 fun Context.row(side:Int,keep:Key?) = LinearLayout(this).apply {
@@ -237,6 +266,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private val refresh = Runnable { drawBar() }
     private val receiver = object: BroadcastReceiver() {
         override fun onReceive(c:Context,intent:Intent) {
+            if(intent.action==Intent.ACTION_SCREEN_OFF) step()
             drawBar()
         }
     }
@@ -246,7 +276,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private val display = object: DisplayManager.DisplayListener {
         override fun onDisplayChanged(id:Int) {
             val r = getSystemService(DisplayManager::class.java).getDisplay(id)?.rotation ?: return
-            if(id==Display.DEFAULT_DISPLAY && r!=rotation) { rotation=r; schedule() }
+            if(id==Display.DEFAULT_DISPLAY && r!=rotation) { rotation=r; step(); schedule() }
         }
         override fun onDisplayAdded(id:Int) {}
         override fun onDisplayRemoved(id:Int) {}
@@ -358,7 +388,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             addAction(Intent.ACTION_USER_PRESENT); addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
         })
-        getSystemService(DisplayManager::class.java).registerDisplayListener(display,handler)
+        getSystemService(DisplayManager::class.java).run { rotation=getDisplay(Display.DEFAULT_DISPLAY).rotation; registerDisplayListener(display,handler) }
         contentResolver.registerContentObserver(Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS),false,light)
         attachSensor()
         report()
@@ -611,6 +641,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {
         // Slider drags write these on every step; redraw at once rather than after the debounce, or the bar lags in steps.
         if(key=="radius" || key=="brightness" || key?.startsWith("buttons")==true) { handler.removeCallbacks(refresh); drawBar(); return }
+        if(key?.startsWith("shift")==true) { keys.forEach { it.invalidate() }; return }
         schedule()
     }
     private fun schedule() {

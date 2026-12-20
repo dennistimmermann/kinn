@@ -110,6 +110,9 @@
  <string name="theme_light">ライトモードのときのみ</string>
  <string name="theme_dark">ダークモードのときのみ</string>
  <string name="brightness_follow">画面の明るさに合わせる</string>
+ <string name="shift">焼き付き防止</string>
+ <string name="shift_range">範囲</string>
+ <string name="shift_note">画面がオフになるたびに %1$s のボタンを数ピクセル動かし、同じピクセルばかりが点灯しないようにします。Samsung のスマートフォンは自社のボタンでこれを行いますが、Pixel はデフォルトでは行いません。</string>
  <plurals name="apps">
   <item quantity="other">%d 個のアプリ</item>
  </plurals>

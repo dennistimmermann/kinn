@@ -84,8 +84,9 @@ fun Context.buttons(side:Int):List<Button> = prefs.getString("buttons$side",null
 fun Context.save(side:Int,list:List<Button>) =
     prefs.edit().putString("buttons$side",list.joinToString("\n") { listOf(it.id,it.name,it.start,it.end).joinToString("\t") }).apply()
 
-// Each button's icon is Android's own, from the launcher (Android itself for the keyboard switcher), so it follows system
-// updates; else, for Back, Home and Recents, copies bundled from a Pixel. Buttons Chin doesn't know get no icon.
+// Each button's icon is Android's own, from the package that draws the bar (the launcher on Pixels, SystemUI on One UI;
+// Android itself for the keyboard switcher), so it follows system updates; else, for Back, Home and Recents, copies
+// bundled from a Pixel. Buttons without an icon are left out (see read()).
 // One UI keeps its own icons under ic_samsung_sysbar_*; its ic_sysbar_* take their colour from a SystemUI theme Kinn can't load.
 private val icons=mapOf("back" to listOf("ic_samsung_sysbar_back","ic_sysbar_back"),"home" to listOf("ic_samsung_sysbar_home","ic_sysbar_home"),
     "recent_apps" to listOf("ic_samsung_sysbar_recent","ic_sysbar_recent"),"accessibility_button" to listOf("ic_sysbar_accessibility_button"),
@@ -372,7 +373,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             Button(n.viewIdResourceName?.substringAfter(":id/") ?: "",n.contentDescription?.toString() ?: "",s/length,e/length)
         // A button Kinn has no icon for (One UI's voice input, from the keyboard app) is left out: black, not an invisible key.
         }.filter { navIcon(it.id)!=null }.sortedBy { it.start }
-        if(list.zipWithNext().any { (a,b) -> a.end>b.start }) return
+        if(list.isEmpty() || list.zipWithNext().any { (a,b) -> a.end>b.start }) return
         val side=if(!vertical) Gravity.BOTTOM else if(r.left>0) Gravity.RIGHT else Gravity.LEFT
         if(list!=buttons(side)) save(side,list)
     }

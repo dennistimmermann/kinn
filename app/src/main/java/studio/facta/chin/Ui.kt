@@ -285,8 +285,7 @@ fun Notice(title:String, text:String, container:Color, content:Color, action:Str
         }
     }
 
-// The answers to "Show Kinn" (pref "theme").
-// By pref "theme": 0 never hidden, 1 hidden in dark theme, 2 hidden in light theme.
+// The answers to "Hide by theme" (pref "theme"): 0 never hidden, 1 hidden in dark theme, 2 hidden in light theme.
 val themes = listOf(R.string.theme_never,R.string.theme_hide_dark,R.string.theme_hide_light)
 
 // The two answers to "Button taps" (pref "direct", false = the first), each with its explanation.
@@ -448,7 +447,7 @@ fun Shift(on:Boolean, modifier:Modifier=Modifier) {
     }
 }
 
-// "Show Kinn" (pref theme): a light and a dark phone, each with Kinn's bar where it shows in that theme, else Android's.
+// "Hide by theme" (pref theme): a light and a dark phone, each with Kinn's bar where it shows in that theme, else Android's.
 @Composable
 fun Themes(theme:Int, modifier:Modifier=Modifier) {
     val c = context()

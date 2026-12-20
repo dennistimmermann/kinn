@@ -73,7 +73,10 @@ class DeviceProbe {
             step("Kinn on") {
                 app.prefs.edit().putBoolean("on",true).putBoolean("home",true).putInt("consent_Bar",Setup.disclosure).commit()
                 val me = ComponentName(app,BarService::class.java)
-                val others = sh("settings get secure enabled_accessibility_services").split(':')
+                val enabled = sh("settings get secure enabled_accessibility_services")
+                // Remembered before the delete below, which put() doesn't see, so the end restores it.
+                changed.getOrPut("secure enabled_accessibility_services") { enabled }
+                val others = enabled.split(':')
                     .filter { it!="null" && it.isNotEmpty() && ComponentName.unflattenFromString(it)!=me }
                 // am instrument restarts this process, which Android counts as a crash of the service: only a settings change rebinds it.
                 if(others.isEmpty()) sh("settings delete secure enabled_accessibility_services") else put("secure","enabled_accessibility_services",others.joinToString(":"))

@@ -67,13 +67,17 @@ class DeviceProbe {
             step("Kinn on") {
                 app.prefs.edit().putBoolean("on",true).putBoolean("home",true).putInt("consent_Bar",Setup.disclosure).commit()
                 val me = ComponentName(app,BarService::class.java)
-                val enabled = sh("settings get secure enabled_accessibility_services")
-                if(enabled.split(':').none { ComponentName.unflattenFromString(it)==me })
-                    put("secure","enabled_accessibility_services",listOf(enabled,me.flattenToString()).filter { it!="null" && it.isNotEmpty() }.joinToString(":"))
+                val others = sh("settings get secure enabled_accessibility_services").split(':')
+                    .filter { it!="null" && it.isNotEmpty() && ComponentName.unflattenFromString(it)!=me }
+                // am instrument restarts this process, which Android counts as a crash of the service: only a settings change rebinds it.
+                if(others.isEmpty()) sh("settings delete secure enabled_accessibility_services") else put("secure","enabled_accessibility_services",others.joinToString(":"))
+                Thread.sleep(1500)
+                put("secure","enabled_accessibility_services",(others+me.flattenToString()).joinToString(":"))
                 put("secure","accessibility_enabled","1")
                 val until = SystemClock.uptimeMillis()+10_000
                 while(BarService.live==null && SystemClock.uptimeMillis()<until) Thread.sleep(100)
                 note("BarService.live=${BarService.live}")
+                note(sh("dumpsys accessibility").lines().filter { "services:" in it }.joinToString("\n"))
             }
             step("windows") {
                 ui.windows.forEach { w -> note("window type=${w.type} layer=${w.layer} id=${w.id} title=${w.title} bounds=${bounds(w).toShortString()} " +
@@ -162,7 +166,7 @@ class DeviceProbe {
     }
     private fun bounds(w:AccessibilityWindowInfo) = Rect().also(w::getBoundsInScreen)
     // Windows are listed top first.
-    private fun top() = ui.windows.firstOrNull { it.type==AccessibilityWindowInfo.TYPE_APPLICATION }?.root?.packageName
+    private fun top() = ui.windows.firstOrNull { it.type==AccessibilityWindowInfo.TYPE_APPLICATION && !it.isInPictureInPictureMode }?.root?.packageName
     // Android's bar: titled so on AOSP, else a thin system window along the bottom or a side.
     private fun navWindows():List<AccessibilityWindowInfo> {
         val s = screen()

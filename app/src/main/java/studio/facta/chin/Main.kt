@@ -17,6 +17,7 @@ class Main:Activity() {
     private lateinit var status:TextView
     private lateinit var smooth:View
     private lateinit var exceptions:TextView
+    private lateinit var navMode:View
     private val lime=Color.rgb(189,247,135)
     private val grey=Color.rgb(184,192,190)
     private fun text(s:String,size:Int=15,color:Int=grey,top:Int=12) = TextView(this).apply {
@@ -74,7 +75,9 @@ class Main:Activity() {
         if(r>0) demo.addView(Corners(this),FrameLayout.LayoutParams(-1,r,Gravity.BOTTOM).apply {
             bottomMargin=bar
         })
-        status.text=if(BarService.live==null) "○   SERVICE OFF"
+        val gestures=windowManager.currentWindowMetrics.windowInsets.gestures()
+        navMode.visibility=if(gestures) View.VISIBLE else View.GONE
+        status.text=if(gestures) "○   GESTURE NAVIGATION IS ON" else if(BarService.live==null) "○   SERVICE OFF"
             else if(!prefs.getBoolean("on",true)) "○   BAR OFF"
             else if(Tracker.live) "●   CONNECTED  •  PRECISE TRACKING" else "●   SERVICE CONNECTED"
         smooth.visibility=if(Settings.canDrawOverlays(this)) View.GONE else View.VISIBLE
@@ -128,6 +131,9 @@ class Main:Activity() {
         text("Hold the square for 15 seconds of native navigation. Tap it normally for Recents.",14,grey,0)
         text("Accessibility lets Chin draw the bar and send navigation actions. Chin does not read screen content or connect to the internet.",14)
         text("Optional: allowing Display over other apps lets Chin react the instant an app shows or hides Android’s bar. Enabling Chin precise tracking in Accessibility also covers Android’s bar when it appears briefly, after swiping up in fullscreen apps or unlocking.",14)
+        // Pixel's System navigation page; other phones get the main Settings screen.
+        val nav=Intent("com.android.settings.NAVIGATION_MODE_SETTINGS")
+        navMode=button("Switch to 3-button navigation",if(nav.resolveActivity(packageManager)!=null) nav else Intent(Settings.ACTION_SETTINGS))
         button("Open Accessibility settings",Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         smooth=button("Smoother transitions",Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")))
         text("HIDE CHIN",12,lime,26)

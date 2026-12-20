@@ -17,6 +17,10 @@ import kotlin.math.*
 
 val Context.prefs get() = getSharedPreferences("chin", 0)
 val appearance = setOf("radius","icon","margin","buzz")
+private fun android.graphics.Insets.side() = maxOf(left,right,bottom)
+// Gesture navigation still reports a navigation inset (the handle) but nothing tappable in it.
+fun WindowInsets.gestures() = getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).side()>0 &&
+    getInsetsIgnoringVisibility(WindowInsets.Type.tappableElement()).side()==0
 fun Context.dp(n:Int) = (resources.displayMetrics.density*n).roundToInt()
 fun Context.radius():Int {
     val r = prefs.getInt("radius", -1)
@@ -251,7 +255,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 nav.left>0 -> Gravity.LEFT to nav.left
                 else -> Gravity.BOTTOM to nav.bottom
             }
-            if(inset==0) { clear(); return }
+            if(inset==0 || ins.gestures()) { clear(); return }
             val r=radius()
             val layout=listOf(side,inset,r)
             if(layout!=drawn) {

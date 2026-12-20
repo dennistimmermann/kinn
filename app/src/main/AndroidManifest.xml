@@ -3,6 +3,7 @@
  <queries>
   <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
   <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/></intent>
+  <intent><action android:name="com.android.settings.NAVIGATION_MODE_SETTINGS"/></intent>
  </queries>
  <application android:allowBackup="false" android:label="Chin" android:icon="@drawable/icon" android:theme="@style/Chin">
   <activity android:name=".Main" android:exported="true">

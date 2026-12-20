@@ -8,6 +8,12 @@ A standalone navigation overlay for Android 12 and later (built against API 36, 
 2. Tap the triangle, circle and square for Back, Home and Recents. Hold the square to hide Chin for 15 seconds (escape hatch for anything it covers). A failed action triggers the same pause.
 3. *Show navigation bar* off removes the overlay; disabling Chin in Accessibility stops the service. Android's navigation is never changed.
 
+## Navigation mode
+
+Chin needs 3-button navigation. With gesture navigation Android still reports a navigation inset (the handle) but no tappable element in it; Chin then draws nothing, and the app says so and offers *Switch to 3-button navigation* (Pixel: Settings' Navigation mode page, otherwise main Settings). Switching back restores Chin without restarting.
+
+Force-stopping Chin (Settings › Apps › Force stop, or `adb shell am start -S`) makes Android disable both of its accessibility services; they must be re-enabled.
+
 ## Hiding Chin (all optional, off by default)
 
 - *On the Home screen*: hides while the default launcher is in front (this includes the recent apps view, which belongs to the launcher).

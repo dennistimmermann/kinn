@@ -143,7 +143,6 @@ class Main:Activity() {
         text("APPEARANCE",12,lime,26)
         slider("Corner radius","radius",-1,68,-1)
         slider("Side margins","margin",0,23,(BarService.nativeMargin ?: 11f).roundToInt(),"%")
-        toggle("Haptic feedback","buzz")
         text("The leftmost radius setting follows the display, with a 32 dp fallback. Move one step right for square corners. Side margins follow Android’s own buttons when precise tracking is on, until you move the slider; Reset appearance matches them again.",14)
         text("Reset appearance",16,lime,20).setOnClickListener {
             prefs.edit().apply { appearance.forEach { remove(it) } }.apply()

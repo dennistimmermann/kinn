@@ -16,7 +16,7 @@ import android.widget.*
 import kotlin.math.*
 
 val Context.prefs get() = getSharedPreferences("chin", 0)
-val appearance = setOf("radius","margin","buzz")
+val appearance = setOf("radius","margin")
 private fun android.graphics.Insets.side() = maxOf(left,right,bottom)
 // Gesture navigation still reports a navigation inset (the handle) but nothing tappable in it.
 fun WindowInsets.gestures() = getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).side()>0 &&
@@ -88,9 +88,7 @@ fun Context.row(service:BarService?=null,side:Int=Gravity.BOTTOM) = LinearLayout
     space()
     for(i in if(side==Gravity.RIGHT) 2 downTo 0 else 0..2) {
         val key = Key(context,i)
-        if(service!=null) {
-            key.isHapticFeedbackEnabled = prefs.getBoolean("buzz",true)
-            key.setOnClickListener {
+        if(service!=null) {            key.setOnClickListener {
                 it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                 val action = intArrayOf(AccessibilityService.GLOBAL_ACTION_BACK,
                     AccessibilityService.GLOBAL_ACTION_HOME,AccessibilityService.GLOBAL_ACTION_RECENTS)[i]

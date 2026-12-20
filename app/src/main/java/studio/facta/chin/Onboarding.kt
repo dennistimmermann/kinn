@@ -141,7 +141,8 @@ private fun Flow(progress:List<Boolean>?, primary:String, onPrimary:()->Unit, se
         if(progress!=null) Row(Modifier.padding(top=8.dp),Arrangement.spacedBy(6.dp)) {
             progress.forEach { Box(Modifier.weight(1f).height(4.dp).background(if(it) colors.primary else colors.surfaceContainerHighest,CircleShape)) }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp),content=content)
+        // Full width, so centred content is centred on screen also in landscape.
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp),content=content)
         Button(onPrimary,Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(primary) }
         if(secondary!=null) TextButton(onSecondary,Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(secondary) }
     }

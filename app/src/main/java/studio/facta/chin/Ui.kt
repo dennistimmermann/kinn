@@ -144,7 +144,7 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
         containerColor = page,
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { if(lockup && expanded) Lockup(48.dp,35.sp,Modifier.padding(vertical=20.dp)) else Text(title) },
+                title = { if(lockup && expanded) Lockup(48.dp,35.sp) else Text(title) },
                 navigationIcon = { if(LocalDeep.current) IconButton(nav::back) { Icon(painterResource(R.drawable.ic_arrow_back),string(R.string.back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor=page,scrolledContainerColor=page),
                 scrollBehavior = scroll,
@@ -157,7 +157,8 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
             // The keyboard shrinks the list instead of covering it; Scaffold's own insets are already in the padding.
             Modifier.consumeWindowInsets(padding).imePadding(),
             // Side insets too: in landscape Android's bar sits at the side.
-            contentPadding = PaddingValues(padding.calculateStartPadding(dir)+16.dp,padding.calculateTopPadding(),
+            // The bar aligns the lockup by its text baseline, so the gap below the logo comes from the list.
+            contentPadding = PaddingValues(padding.calculateStartPadding(dir)+16.dp,padding.calculateTopPadding()+if(lockup) 24.dp else 0.dp,
                 padding.calculateEndPadding(dir)+16.dp,padding.calculateBottomPadding()+40.dp),
             verticalArrangement = Arrangement.spacedBy(gap),
             content = content,
@@ -329,6 +330,34 @@ fun Preview(modifier:Modifier=Modifier) {
     val corner = c.radius().toFloat()/screen
     val alpha = c.brightness()/100f
     Art(modifier) { colors,dark -> phone(70f,160f,218f,corner,Color.White,alpha,colors,dark) }
+}
+
+// "Button taps" (T3): Kinn's bar above Android's, side by side in section. Forwarded: the tap lands on Kinn, which presses
+// and hands it down; passed through: Kinn is faded and the tap drops straight to Android's bar.
+@Composable
+fun Taps(direct:Boolean, modifier:Modifier=Modifier) = Art(modifier) { colors,dark ->
+    fun keys(y:Float, color:Color, alpha:Float) {
+        val s = .75f
+        drawPath(Path().apply { moveTo(80f-6*s,y); lineTo(80f+6*s,y-7*s); lineTo(80f+6*s,y+7*s); close() },color,alpha=alpha)
+        drawCircle(color,7.5f*s,Offset(150f,y),alpha)
+        drawRoundRect(color,Offset(220f-6.5f*s,y-6.5f*s),Size(13*s,13*s),CornerRadius(2.5f*s),alpha=alpha)
+    }
+    fun pill(y:Float, color:Color, alpha:Float) = drawRoundRect(color,Offset(118f,y-12),Size(64f,24f),CornerRadius(12f),alpha=alpha)
+    fun arrow(from:Float, dashed:Boolean) {
+        drawLine(colors.primary,Offset(150f,from),Offset(150f,194f),3f,StrokeCap.Round,if(dashed) androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(5f,6f)) else null)
+        drawPath(Path().apply { moveTo(144f,188f); lineTo(150f,196f); lineTo(156f,188f) },colors.primary,style=Stroke(3f,cap=StrokeCap.Round,join=StrokeJoin.Round))
+    }
+    val android = if(dark) colors.surfaceContainerHighest else colors.surfaceContainerLowest
+    drawRoundRect(android,Offset(40f,198f),Size(220f,30f),CornerRadius(10f))
+    drawRoundRect(colors.outlineVariant,Offset(40f,198f),Size(220f,30f),CornerRadius(10f),style=Stroke(1.5f))
+    keys(213f,colors.onSurfaceVariant,1f)
+    val kinn = if(direct) .3f else 1f
+    drawRoundRect(Color.Black,Offset(40f,140f),Size(220f,30f),CornerRadius(10f),alpha=kinn)
+    keys(155f,Color.White,if(direct) .5f else 1f)
+    val finger = if(direct) 84f else 155f
+    if(direct) { pill(213f,colors.onSurfaceVariant,.18f); arrow(90f,true) } else { pill(155f,Color.White,.25f); arrow(172f,false) }
+    drawCircle(colors.primary,15f,Offset(150f,finger),.18f)
+    drawCircle(colors.primary,7f,Offset(150f,finger))
 }
 
 // "Show Kinn" (pref theme): a light and a dark phone, each with Kinn's bar where it shows in that theme, else Android's.

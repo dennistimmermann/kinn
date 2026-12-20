@@ -195,6 +195,7 @@ fun PressPage() {
     val direct = prefs.getBoolean("direct",false)
 
     Screen(string(R.string.taps)) {
+        item { Taps(direct,centred) }
         item { Choices(presses,if(direct) 1 else 0) { prefs.edit().putBoolean("direct",it==1).apply() } }
         item { Note(string(R.string.press_note)) }
     }

@@ -273,14 +273,15 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
     private var drawn:List<Any>?=null
-    // Chin's Back key, which turns while the keyboard is open.
-    private var back:Key?=null
+    // Chin's keys, and its Back, which turns while the keyboard is open.
+    private var keys=listOf<Key>()
+    private val back get()=keys.firstOrNull { it.button.id=="back" }
     private fun clear() {
         runCatching {wm.removeViewImmediate(root)}
         root.removeAllViews()
         windows.clear()
         drawn=null
-        back=null
+        keys=listOf()
         showing=null
     }
     // Touch areas over Chin's keys, each reaching halfway to its neighbours and the outer ones to the bar's ends, pressing the
@@ -384,12 +385,18 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             v.animate().cancel()
             if(on && !first) { if(side==Gravity.BOTTOM) v.translationY=min(v.translationY,inset*.35f) else v.translationX=v.translationX.coerceIn(-inset*.35f,inset*.35f) }
             if(first) { if(side==Gravity.BOTTOM) v.translationY=d else v.translationX=if(side==Gravity.RIGHT) d else -d }
-            else v.animate().setDuration(if(on) 80 else 340)
+            else v.animate().setDuration(if(on) 80 else 340).setUpdateListener(if(i==0) { _ -> pin() } else null)
                 .setInterpolator(if(on) android.view.animation.DecelerateInterpolator(2.5f) else android.view.animation.PathInterpolator(.4f,0f,.2f,1f))
                 .apply { if(side==Gravity.BOTTOM) translationY(d) else translationX(if(side==Gravity.RIGHT) d else -d) }
                 .withEndAction { if(i==0) touch() }
             if(first && i==0) touch()
         }
+        pin()
+    }
+    // Only the black slides: Chin's icons stay where Android's are, and the bar's moving edge (its clip) uncovers them.
+    private fun pin() {
+        val bar=windows.getOrNull(0) ?: return
+        keys.forEach { it.translationX=-bar.translationX; it.translationY=-bar.translationY }
     }
     // When an app hides Android's bar, its window stays in the window list for ~200 ms more, which would keep Chin up
     // for that long. Bounded, so a transient bar that replaces it at once still shows Chin.
@@ -432,7 +439,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 // Only the look changed on the same edge (a settings slider): stay in place instead of sliding in again.
                 val keep=showing==true && drawn?.take(2)==layout.take(2)
                 val bar=row(side,back)
-                back=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>().firstOrNull { it.button.id=="back" }
+                keys=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>()
                 var n=0
                 layer(n++,FrameLayout(this).apply { addView(bar,-1,-1); addView(zones(bar,side),-1,-1) },side,inset)
                 // The corner panel also spans the bar (it ignores touches) so both slide out as one piece.
@@ -444,6 +451,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 val d=(r+inset).toFloat()
                 windows.forEach { if(keep) { it.translationX=0f; it.translationY=0f }
                     else if(side==Gravity.BOTTOM) { it.translationX=0f; it.translationY=d } else { it.translationY=0f; it.translationX=if(side==Gravity.RIGHT) d else -d } }
+                pin()
                 // In place, the touch region must follow a switch of the tap mode now; otherwise the slide-in sets it.
                 if(keep) touchable(true) else showing=false
             }

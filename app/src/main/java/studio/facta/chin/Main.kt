@@ -1,6 +1,7 @@
 package studio.facta.chin
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.*
 import android.graphics.drawable.GradientDrawable
@@ -15,6 +16,7 @@ class Main:Activity() {
     private lateinit var demo:FrameLayout
     private lateinit var status:TextView
     private lateinit var smooth:View
+    private lateinit var exceptions:TextView
     private val lime=Color.rgb(189,247,135)
     private val grey=Color.rgb(184,192,190)
     private fun text(s:String,size:Int=15,color:Int=grey,top:Int=12) = TextView(this).apply {
@@ -25,13 +27,13 @@ class Main:Activity() {
         setLineSpacing(0f,1.08f)
         panel.addView(this,-1,-2)
     }
-    private fun toggle(title:String,key:String) {
+    private fun toggle(title:String,key:String,initial:Boolean=true) {
         panel.addView(Switch(this).apply {
             text=title
             textSize=17f
             setTextColor(Color.WHITE)
             minHeight=dp(56)
-            isChecked=prefs.getBoolean(key,true)
+            isChecked=prefs.getBoolean(key,initial)
             setOnCheckedChangeListener { _,v ->
                 prefs.edit().putBoolean(key,v).apply()
                 preview()
@@ -76,6 +78,18 @@ class Main:Activity() {
             else if(!prefs.getBoolean("on",true)) "○   BAR OFF"
             else if(Tracker.live) "●   CONNECTED  •  PRECISE TRACKING" else "●   SERVICE CONNECTED"
         smooth.visibility=if(Settings.canDrawOverlays(this)) View.GONE else View.VISIBLE
+        exceptions.text="App exceptions  (" + prefs.getStringSet("except",emptySet())!!.size + ")"
+    }
+    private fun pickExceptions() {
+        val apps=packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)
+            .map { it.activityInfo.packageName to it.loadLabel(packageManager).toString() }
+            .distinctBy { it.first }.filter { it.first!=packageName }.sortedBy { it.second.lowercase() }
+        val chosen=prefs.getStringSet("except",emptySet())!!.toMutableSet()
+        AlertDialog.Builder(this).setTitle("Hide Chin in")
+            .setMultiChoiceItems(apps.map { it.second }.toTypedArray(),apps.map { it.first in chosen }.toBooleanArray()) { _,i,on ->
+                if(on) chosen+=apps[i].first else chosen-=apps[i].first }
+            .setPositiveButton("Done") { _,_ -> prefs.edit().putStringSet("except",chosen).apply(); preview() }
+            .setNegativeButton("Cancel",null).show()
     }
     private fun button(label:String,intent:Intent) = Button(this).apply {
         text=label
@@ -116,6 +130,11 @@ class Main:Activity() {
         text("Optional: allowing Display over other apps lets Chin react the instant an app shows or hides Android’s bar. Enabling Chin precise tracking in Accessibility also covers Android’s bar when it appears briefly, after swiping up in fullscreen apps or unlocking.",14)
         button("Open Accessibility settings",Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         smooth=button("Smoother transitions",Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")))
+        text("HIDE CHIN",12,lime,26)
+        toggle("On the Home screen","home",false)
+        toggle("While typing","typing",false)
+        exceptions=text("",16,lime,12).apply { setOnClickListener { pickExceptions() } }
+        text("Chin slides away and Android’s own bar shows. On the Home screen this includes the recent apps view.",14,grey,0)
         text("APPEARANCE",12,lime,26)
         slider("Corner radius","radius",-1,68,-1)
         slider("Button size","icon",12,26,16)
@@ -123,8 +142,7 @@ class Main:Activity() {
         toggle("Haptic feedback","buzz")
         text("The leftmost radius setting follows the display, with a 32 dp fallback. Move one step right for square corners.",14)
         text("Reset appearance",16,lime,20).setOnClickListener {
-            val enabled=prefs.getBoolean("on",true)
-            prefs.edit().clear().putBoolean("on",enabled).apply()
+            prefs.edit().apply { appearance.forEach { remove(it) } }.apply()
             recreate()
         }
         text("CHIN    /    0.1.0    •    PROTOTYPE",11,grey,24)

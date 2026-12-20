@@ -3,6 +3,7 @@ package studio.facta.chin
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
 import android.content.*
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.hardware.display.DisplayManager
 import android.graphics.*
@@ -15,6 +16,7 @@ import android.widget.*
 import kotlin.math.*
 
 val Context.prefs get() = getSharedPreferences("chin", 0)
+val appearance = setOf("radius","icon","margin","buzz")
 fun Context.dp(n:Int) = (resources.displayMetrics.density*n).roundToInt()
 fun Context.radius():Int {
     val r = prefs.getInt("radius", -1)
@@ -234,7 +236,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
         if(wasLocked && !locked && navWindow==null) { transientUntil=now+3000; handler.postAtTime(refresh,transientUntil) }
         // Windows stay for lock, screen-off and pauses too: re-adding them on unlock waited for the whole unlock transition.
-        val want=(shown || navWindow==true || now<transientUntil || now<hintUntil) && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
+        typing=ins.isVisible(WindowInsets.Type.ime())
+        val away=(typing && prefs.getBoolean("typing",false)) || (atHome && prefs.getBoolean("home",false)) ||
+            app in prefs.getStringSet("except",emptySet())!!
+        val want=(shown || navWindow==true || now<transientUntil || now<hintUntil) && !away && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
         val hold=!want && showing==true && (hideAt==0L || now<hideAt)
         if(hold && hideAt==0L) { hideAt=now+120; handler.postAtTime(settle,hideAt) }
         if(!hold) hideAt=0L
@@ -266,7 +271,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {
         if(key=="on") until=0L
-        drawn=null
+        if(key in appearance) drawn=null
         schedule()
     }
     private fun schedule() {
@@ -277,9 +282,27 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         super.onConfigurationChanged(c)
         schedule()
     }
-    // Apps relayout, and report it, whenever the nav bar shows or hides.
+    // The foreground app comes from full-screen window-state events, so dialogs, the shade and the keyboard don't count.
+    private var app:String?=null
+    private var atHome=false
+    private var typing=false
+    // Apps relayout, and report it, whenever the nav bar or the keyboard shows or hides.
     override fun onAccessibilityEvent(e:AccessibilityEvent?) {
-        if(wm.currentWindowMetrics.windowInsets.isVisible(WindowInsets.Type.navigationBars())!=shown) drawBar()
+        val p=e?.packageName?.toString()
+        if(e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && e.isFullScreen && p!=null && p!=packageName && p!=app) {
+            app=p
+            atHome=p==packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+            return drawBar()
+        }
+        if(!checking) { checking=true; handler.postDelayed(check,50) }
+    }
+    // Android's own event throttle keeps only the last event of each type, which can drop an app switch, so content
+    // changes (scrolling, animations) are throttled here instead.
+    private var checking=false
+    private val check=Runnable {
+        checking=false
+        val ins=wm.currentWindowMetrics.windowInsets
+        if(ins.isVisible(WindowInsets.Type.navigationBars())!=shown || ins.isVisible(WindowInsets.Type.ime())!=typing) drawBar()
     }
     override fun onInterrupt() {}
     private fun stop() {

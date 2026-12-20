@@ -275,6 +275,13 @@ val switch = Modifier.semantics { role = Role.Switch }
 val radio = Modifier.semantics { role = Role.RadioButton }
 val mute = Modifier.clearAndSetSemantics {}
 
+// A notice that something is on, in a fixed success green: the theme has no green role.
+@Composable
+fun OnNotice(text:String) {
+    val dark = isSystemInDarkTheme()
+    Notice(onOff(true),text,Color(if(dark) 0xFF1E4D2B else 0xFFC4EED0),Color(if(dark) 0xFFB6F2C3 else 0xFF0B3D1E))
+}
+
 // A status or problem card, with an optional button that fixes it.
 @Composable
 fun Notice(title:String, text:String, container:Color, content:Color, action:String?=null, onAction:()->Unit={}) =

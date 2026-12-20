@@ -46,6 +46,8 @@
  <string name="button_navigation">Navigazione con tre pulsanti</string>
  <string name="needed">Necessaria</string>
  <string name="nav_hint">Nella schermata successiva, scegli Navigazione con tre pulsanti. %1$s rileva la modifica quando torni.</string>
+ <string name="nav_on">La navigazione con tre pulsanti è attiva</string>
+ <string name="next">Avanti</string>
  <string name="bar_title">Attiva %1$s</string>
  <string name="bar_text">%1$s usa il servizio di accessibilità di Android, l’unico modo in cui un’app può disegnare sopra la barra di navigazione.</string>
  <string name="bar_hint">Android indicherà che l’app può visualizzare e controllare lo schermo.</string>

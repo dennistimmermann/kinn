@@ -46,6 +46,8 @@
  <string name="button_navigation">Navigatie met 3 knoppen</string>
  <string name="needed">Nodig</string>
  <string name="nav_hint">Kies in het volgende scherm Navigatie met 3 knoppen. %1$s ziet de wijziging als je terugkomt.</string>
+ <string name="nav_on">Navigatie met 3 knoppen staat aan</string>
+ <string name="next">Volgende</string>
  <string name="bar_title">%1$s aanzetten</string>
  <string name="bar_text">%1$s gebruikt de toegankelijkheidsservice van Android, de enige manier waarop een app over de navigatiebalk kan tekenen.</string>
  <string name="bar_hint">Android meldt dat de app het scherm kan bekijken en bedienen.</string>

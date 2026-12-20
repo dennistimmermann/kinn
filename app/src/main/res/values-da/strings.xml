@@ -46,6 +46,8 @@
  <string name="button_navigation">Navigation med tre knapper</string>
  <string name="needed">Påkrævet</string>
  <string name="nav_hint">Vælg Navigation med tre knapper på næste skærm. %1$s registrerer ændringen, når du kommer tilbage.</string>
+ <string name="nav_on">Navigation med tre knapper er slået til</string>
+ <string name="next">Næste</string>
  <string name="bar_title">Aktivér %1$s</string>
  <string name="bar_text">%1$s bruger Androids hjælpefunktionstjeneste, den eneste måde en app kan tegne over navigationslinjen på.</string>
  <string name="bar_hint">Android vil sige, at appen kan se og styre skærmen.</string>

@@ -46,6 +46,8 @@
  <string name="button_navigation">Navigering med tre knappar</string>
  <string name="needed">Krävs</string>
  <string name="nav_hint">Välj Navigering med tre knappar på nästa skärm. %1$s märker ändringen när du kommer tillbaka.</string>
+ <string name="nav_on">Navigering med tre knappar är på</string>
+ <string name="next">Nästa</string>
  <string name="bar_title">Aktivera %1$s</string>
  <string name="bar_text">%1$s använder Androids tillgänglighetstjänst, det enda sättet för en app att rita över navigeringsfältet.</string>
  <string name="bar_hint">Android kommer att säga att appen kan se och styra skärmen.</string>

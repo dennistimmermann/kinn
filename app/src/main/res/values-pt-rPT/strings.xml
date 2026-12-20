@@ -46,6 +46,8 @@
  <string name="button_navigation">Navegação com 3 botões</string>
  <string name="needed">Necessária</string>
  <string name="nav_hint">No ecrã seguinte, escolha Navegação com 3 botões. A app %1$s deteta a alteração quando voltar.</string>
+ <string name="nav_on">A navegação com 3 botões está ativada</string>
+ <string name="next">Seguinte</string>
  <string name="bar_title">Ativar a app %1$s</string>
  <string name="bar_text">A app %1$s usa o serviço de acessibilidade do Android, a única forma de uma app desenhar sobre a barra de navegação.</string>
  <string name="bar_hint">O Android vai indicar que a app pode ver e controlar o ecrã.</string>

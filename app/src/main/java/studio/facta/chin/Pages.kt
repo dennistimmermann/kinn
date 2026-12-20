@@ -170,9 +170,9 @@ fun ShiftPage() {
 }
 
 // A permission page's status line for on and off, the button to Android's settings when on, and a footnote.
-private class Status(val on:Int, val off:Int, val action:Int, val note:Int)
+class Status(val on:Int, val off:Int, val action:Int, val note:Int)
 
-private val statuses = mapOf(
+val statuses = mapOf(
     Step.Bar to Status(R.string.bar_on,R.string.bar_off,R.string.open_accessibility,R.string.bar_note),
     Step.Smooth to Status(R.string.smooth_on,R.string.smooth_off,R.string.manage,R.string.smooth_note),
 )
@@ -184,13 +184,11 @@ fun PermissionPage(step:Step) {
     val colors = MaterialTheme.colorScheme
     val on = c.granted(step)
     val status = statuses.getValue(step)
-    val dark = isSystemInDarkTheme()
 
     Screen(string(permissions.getValue(step).title)) {
         item {
-            // Fixed success green when on, as the theme has no green role; red only while Chin can't work, neutral for
-            // an optional permission that is off.
-            if(on) Notice(onOff(true),string(status.on),Color(if(dark) 0xFF1E4D2B else 0xFFC4EED0),Color(if(dark) 0xFFB6F2C3 else 0xFF0B3D1E))
+            // Green when on; red only while Chin can't work, neutral for an optional permission that is off.
+            if(on) OnNotice(string(status.on))
             else (if(step.required) colors.errorContainer to colors.onErrorContainer else colors.secondaryContainer to colors.onSecondaryContainer)
                 .let { (bg,fg) -> Notice(onOff(false),string(status.off),bg,fg,string(R.string.turn_on)) { turnOn(c,nav,step) } }
         }

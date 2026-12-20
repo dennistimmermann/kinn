@@ -46,6 +46,8 @@
  <string name="button_navigation">Navegación con 3 botones</string>
  <string name="needed">Necesaria</string>
  <string name="nav_hint">En la siguiente pantalla, elige Navegación con 3 botones. %1$s detectará el cambio cuando vuelvas.</string>
+ <string name="nav_on">La navegación con 3 botones está activada</string>
+ <string name="next">Siguiente</string>
  <string name="bar_title">Activa %1$s</string>
  <string name="bar_text">%1$s usa el servicio de accesibilidad de Android, la única forma en que una aplicación puede dibujar sobre la barra de navegación.</string>
  <string name="bar_hint">Android indicará que la aplicación puede ver y controlar la pantalla.</string>

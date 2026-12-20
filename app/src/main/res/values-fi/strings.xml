@@ -46,6 +46,8 @@
  <string name="button_navigation">Kolmen painikkeen navigointi</string>
  <string name="needed">Pakollinen</string>
  <string name="nav_hint">Valitse seuraavassa näkymässä Kolmen painikkeen navigointi. %1$s huomaa muutoksen, kun palaat.</string>
+ <string name="nav_on">Kolmen painikkeen navigointi on käytössä</string>
+ <string name="next">Seuraava</string>
  <string name="bar_title">Ota %1$s käyttöön</string>
  <string name="bar_text">%1$s käyttää Androidin saavutettavuuspalvelua, joka on ainoa tapa, jolla sovellus voi piirtää navigointipalkin päälle.</string>
  <string name="bar_hint">Android kertoo, että sovellus voi nähdä ja hallita näyttöä.</string>

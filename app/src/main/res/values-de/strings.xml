@@ -46,6 +46,8 @@
  <string name="button_navigation">Bedienung über 3 Buttons</string>
  <string name="needed">Erforderlich</string>
  <string name="nav_hint">Wähle auf dem nächsten Bildschirm „Bedienung über 3 Buttons“. %1$s erkennt die Änderung, wenn du zurückkommst.</string>
+ <string name="nav_on">Bedienung über 3 Buttons ist aktiv</string>
+ <string name="next">Weiter</string>
  <string name="bar_title">%1$s aktivieren</string>
  <string name="bar_text">%1$s nutzt die Bedienungshilfen von Android, die einzige Möglichkeit für eine App, über der Navigationsleiste zu zeichnen.</string>
  <string name="bar_hint">Android weist darauf hin, dass die App den Bildschirm sehen und steuern kann.</string>

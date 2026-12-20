@@ -63,6 +63,8 @@
  <string name="button_navigation">3‑button navigation</string>
  <string name="needed">Needed</string>
  <string name="nav_hint">In the next screen, choose 3‑button navigation. %1$s notices the change when you come back.</string>
+ <string name="nav_on">3‑button navigation is on</string>
+ <string name="next">Next</string>
  <string name="bar_title">Turn on %1$s</string>
  <string name="bar_text">%1$s uses Android’s accessibility service, the only way an app can draw over the navigation bar.</string>
  <string name="bar_hint">Android will say it can view and control the screen.</string>

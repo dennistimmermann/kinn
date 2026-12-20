@@ -46,6 +46,8 @@
  <string name="button_navigation">Navigasjon med tre knapper</string>
  <string name="needed">Kreves</string>
  <string name="nav_hint">Velg Navigasjon med tre knapper på neste skjerm. %1$s merker endringen når du kommer tilbake.</string>
+ <string name="nav_on">Navigasjon med tre knapper er på</string>
+ <string name="next">Neste</string>
  <string name="bar_title">Slå på %1$s</string>
  <string name="bar_text">%1$s bruker Androids tilgjengelighetstjeneste, den eneste måten en app kan tegne over navigasjonsraden på.</string>
  <string name="bar_hint">Android kommer til å si at appen kan se og kontrollere skjermen.</string>

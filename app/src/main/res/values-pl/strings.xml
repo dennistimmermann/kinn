@@ -46,6 +46,8 @@
  <string name="button_navigation">Nawigacja przy użyciu 3 przycisków</string>
  <string name="needed">Wymagana</string>
  <string name="nav_hint">Na następnym ekranie wybierz Nawigacja przy użyciu 3 przycisków. %1$s wykryje zmianę, gdy wrócisz.</string>
+ <string name="nav_on">Nawigacja przy użyciu 3 przycisków jest włączona</string>
+ <string name="next">Dalej</string>
  <string name="bar_title">Włącz aplikację %1$s</string>
  <string name="bar_text">%1$s korzysta z usługi ułatwień dostępu Androida – to jedyny sposób, by aplikacja mogła rysować nad paskiem nawigacji.</string>
  <string name="bar_hint">Android poinformuje, że aplikacja może wyświetlać i kontrolować ekran.</string>

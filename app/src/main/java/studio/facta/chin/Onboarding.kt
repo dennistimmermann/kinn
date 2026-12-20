@@ -32,17 +32,18 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun Onboarding() {
     val c = context()
-    var started by rememberSaveable { mutableStateOf(false) }
-    val step = Setup.next(c)
-    BackHandler(started) { started = false }
+    // -1 Welcome, then each step in order, then Ready. Every step shows, done or not, and moves on only by its button.
+    var at by rememberSaveable { mutableIntStateOf(-1) }
+    BackHandler(at>=0) { at-- }
 
     // Right after an install or update Android rebinds the service a moment after Main starts, so Main may open here
     // although nothing is left to do; go to Settings once that shows.
     val nav = LocalNav.current
-    if(!started && step==null) LaunchedEffect(Unit) { nav.reset(Page.Settings) }
+    if(at<0 && Setup.next(c)==null) LaunchedEffect(Unit) { nav.reset(Page.Settings) }
+    val step = Step.entries.getOrNull(at)
     when {
-        !started -> Welcome { started = true }
-        step!=null -> StepPage(step,listOf(true)+Step.entries.map { Setup.done(c,it) || it<=step })
+        at<0 -> Welcome { at=0 }
+        step!=null -> StepPage(step,listOf(true)+Step.entries.map { it.ordinal<=at }) { at++ }
         else -> Ready()
     }
 }
@@ -53,12 +54,13 @@ fun turnOn(c:Context, nav:Nav, step:Step) {
     else Setup.open(c,step)
 }
 
-// One step, in onboarding with its progress, or standalone (progress null) from a permission page, which it returns to
-// once the step is done.
+// One step, in onboarding with its progress and next, or standalone (progress null) from a permission page, which it
+// returns to once the step is done. In onboarding a done step says so and waits for "Next".
 @Composable
-fun StepPage(step:Step, progress:List<Boolean>?=null) {
+fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
     val c = context()
     val nav = LocalNav.current
+    val done = Setup.done(c,step)
     val only = Setup.consentOnly(c,step)
     val open = { Setup.open(c,step) }
     val agree = { Setup.consent(c,step); if(!only) open() }
@@ -66,17 +68,24 @@ fun StepPage(step:Step, progress:List<Boolean>?=null) {
     val later = when {
         progress==null -> nav::back
         step.required -> { { nav.reset(Page.Settings) } }
-        else -> { { Setup.offered(c,step) } }
+        else -> { { Setup.offered(c,step); next() } }
     }
     val laterLabel = string(if(progress!=null && !step.required) R.string.skip else R.string.not_now)
-    if(progress==null) {
-        val done = Setup.done(c,step)
-        LaunchedEffect(done) { if(done) nav.back() }
+    if(progress==null) LaunchedEffect(done) { if(done) nav.back() }
+    if(progress!=null && done) {
+        val (title,on) = when(step) {
+            Step.Navigation -> string(R.string.button_navigation) to string(R.string.nav_on)
+            else -> string(permissions.getValue(step).title) to string(statuses.getValue(step).on)
+        }
+        return Flow(progress,string(R.string.next),{ if(!step.required) Setup.offered(c,step); next() },art={
+            Header(icons.getValue(step),title,null)
+            if(step!=Step.Navigation) Uses(step)
+        }) { OnNotice(on) }
     }
 
     when(step) {
         Step.Navigation -> Flow(progress,string(R.string.open_navigation),open,laterLabel,later,
-            { Header(R.drawable.ic_touch_app,string(R.string.nav_title),string(R.string.nav_text)) }) {
+            { Header(icons.getValue(step),string(R.string.nav_title),string(R.string.nav_text)) }) {
             Row(Modifier.padding(top=8.dp),Arrangement.spacedBy(12.dp)) {
                 Mode(Modifier.weight(1f),string(R.string.gesture_navigation),string(R.string.on_now),false) {
                     Box(Modifier.height(20.dp),Alignment.Center) { Box(Modifier.size(44.dp,4.dp).background(MaterialTheme.colorScheme.onSurface,CircleShape)) }
@@ -89,16 +98,17 @@ fun StepPage(step:Step, progress:List<Boolean>?=null) {
             }
             Note(string(R.string.nav_hint),8.dp)
         }
-        Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later,{ Header(R.drawable.ic_shield,string(R.string.bar_title),string(R.string.bar_text)) }) {
-            Uses(step)
+        // What Kinn uses a permission for sits with its title (left in landscape), the hint with the buttons.
+        Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later,{ Header(icons.getValue(step),string(R.string.bar_title),string(R.string.bar_text)); Uses(step) }) {
             Note(string(R.string.bar_hint),8.dp)
         }
-        Step.Smooth -> Flow(progress,string(R.string.open_settings),open,laterLabel,later,{ Header(R.drawable.ic_bolt,string(R.string.smooth),string(R.string.smooth_text)) }) {
-            Uses(step)
+        Step.Smooth -> Flow(progress,string(R.string.open_settings),open,laterLabel,later,{ Header(icons.getValue(step),string(R.string.smooth),string(R.string.smooth_text)); Uses(step) }) {
             Note(string(R.string.smooth_hint),8.dp)
         }
     }
 }
+
+private val icons = mapOf(Step.Navigation to R.drawable.ic_touch_app,Step.Bar to R.drawable.ic_shield,Step.Smooth to R.drawable.ic_bolt)
 
 @Composable
 private fun Welcome(start:()->Unit) = Flow(listOf(true)+Step.entries.map { false },string(R.string.get_started),start,art={

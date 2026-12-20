@@ -124,7 +124,7 @@ section h2 { margin-bottom: 24px; max-width: 16ch; }
 .coffee svg { fill: none; stroke: var(--coral); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The stage itself is hero.css's. */
-.stage-wrap { justify-self: end; }
+.stage-wrap { justify-self: end; width: min(28rem, 100%); }
 
 /* ---------- screenshots ---------- */
 
@@ -191,9 +191,9 @@ footer a:hover { color: var(--paper); }
 
 /* ---------- narrow screens ---------- */
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .split, .lists { grid-template-columns: minmax(0, 1fr); }
-  .stage-wrap { justify-self: center; }
+  .stage-wrap { justify-self: center; width: min(28rem, 100%); }
   section { padding-block: 88px 0; }
   .close { margin-top: 88px; }
   .table > div { grid-template-columns: minmax(0, 1fr); }

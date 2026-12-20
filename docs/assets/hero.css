@@ -4,7 +4,7 @@
 @font-face { font-family: Newsreader; src: url(newsreader.woff2) format('woff2'); font-weight: 400 500; font-display: block; }
 
 /* The scene was drawn on paper: a paper panel keeps the phone's black edge and bar readable on the black page. */
-.stage { box-sizing: border-box; width: min(28rem, calc(100vw - 48px)); padding: clamp(24px, 4vw, 44px); border-radius: 28px; background: #F3EEE6; }
+.stage { box-sizing: border-box; width: 100%; padding: clamp(24px, 4vw, 44px); border-radius: 28px; background: #F3EEE6; }
 .stage:empty::before { content: ""; display: block; aspect-ratio: 398 / 841; background: url(hero-still.webp) 0 0 / contain no-repeat; }
 
 .stage .phone-stage { --scale: 1; position: relative; width: 100%; aspect-ratio: 398 / 841; }

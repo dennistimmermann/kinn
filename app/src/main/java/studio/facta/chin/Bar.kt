@@ -204,9 +204,13 @@ private object Shift {
     const val across=10
 }
 
-// Steps both counters (pref "shift" on only); kept in prefs so the position survives restarts.
+// On by default where Android's own bar moves its icons too (One UI); pref "shift" keeps the range (% of Samsung's) while off.
+fun Context.shifting()=prefs.getBoolean("shiftOn",Build.MANUFACTURER.equals("samsung",true))
+fun Context.range()=prefs.getInt("shift",100).coerceIn(10,100)
+
+// Steps both counters (while on); kept in prefs so the position survives restarts.
 fun Context.step() {
-    if(prefs.getInt("shift",0)==0) return
+    if(!shifting()) return
     val e=prefs.edit()
     for((axis,range) in listOf("H" to Shift.along,"V" to Shift.across)) {
         var dir=prefs.getInt("shiftDir$axis",1)
@@ -217,9 +221,10 @@ fun Context.step() {
     e.apply()
 }
 
-// The icons' offset in px along and across the bar, scaled by pref "shift" (% of Samsung's range).
+// The icons' offset in px along and across the bar, scaled by the range.
 fun Context.shift():Pair<Float,Float> {
-    val scale=prefs.getInt("shift",0)/100f*resources.displayMetrics.density/4
+    if(!shifting()) return 0f to 0f
+    val scale=range()/100f*resources.displayMetrics.density/4
     return ceil(prefs.getInt("shiftH",0)*scale) to ceil(prefs.getInt("shiftV",0)*scale)
 }
 

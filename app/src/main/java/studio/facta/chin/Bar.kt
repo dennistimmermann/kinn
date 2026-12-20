@@ -347,6 +347,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(dashboard && !hinted && now<watchUntil) { hintUntil=now+Timing.hint; handler.postAtTime(refresh,hintUntil) }
         hinted=dashboard
         foreground(list)
+        // Back turns with the keyboard's window, as Android's does, not with its insets, which report it gone as soon as a
+        // drag starts to close it (pulling the app drawer down) while the keyboard is still on screen.
+        keyboard=list.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }
         navWindow=bar!=null
         // Buttons are re-read when Android's bar window appears or moves; changes inside it arrive as content changes.
         val bounds=bar?.let { Rect().also { r -> it.getBoundsInScreen(r) } }
@@ -639,7 +642,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 pin()
                 if(!keep) { showing=false; out=true } else if(windows[0].translationX==0f && windows[0].translationY==0f) touchable(true)
             }
-            back?.point(typing)
+            back?.point(keyboard)
             visible(show,side,inset,travel())
         } catch(e:RuntimeException) {
             clear()
@@ -666,6 +669,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var app:String?=null
     private var atHome=false
     private var typing=false
+    private var keyboard=false
     // Apps relayout, and report it, whenever the nav bar or the keyboard shows or hides.
     override fun onAccessibilityEvent(e:AccessibilityEvent?) {
         // Window changes and app switches re-read the window list, which decides the foreground app.

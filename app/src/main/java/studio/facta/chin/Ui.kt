@@ -152,7 +152,7 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
     val list = rememberLazyListState()
     // Like Android's Settings, a sub-page opens with its title collapsed; pulling down expands it.
     val deep = LocalDeep.current
-    val expandedHeight = if(lockup) 176.dp else TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight
+    val expandedHeight = if(lockup) 188.dp else TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight
     val limit = with(LocalDensity.current) { (TopAppBarDefaults.LargeAppBarCollapsedHeight-expandedHeight).toPx() }
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState(limit,if(deep) limit else 0f))
     val dir = LocalLayoutDirection.current
@@ -164,14 +164,14 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
             LargeFlexibleTopAppBar(
                 // The bar draws the title twice, large below and small on top, and crossfades them; the small one has the
                 // smaller text style. Each keeps its own size, so neither jumps mid-scroll.
-                title = { if(!lockup) Text(title) else if(LocalTextStyle.current.fontSize>MaterialTheme.typography.titleLarge.fontSize) Lockup(48.dp,35.sp)
+                title = { if(!lockup) Text(title) else if(LocalTextStyle.current.fontSize>MaterialTheme.typography.titleLarge.fontSize) Lockup(60.dp,44.sp)
                     else Lockup(40.dp,29.sp,Modifier.padding(start=8.dp)) },
                 // In a circle, like Android's own Settings, and spaced like it: 24 dp from the edge, about 20 dp to the title.
                 navigationIcon = { if(deep) FilledTonalIconButton(onClick=nav::back,Modifier.padding(start=16.dp,end=11.dp),colors=IconButtonDefaults.filledTonalIconButtonColors(containerColor=MaterialTheme.colorScheme.surfaceContainerHighest)) {
                     Icon(painterResource(R.drawable.ic_arrow_back),string(R.string.back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor=page,scrolledContainerColor=page),
                 scrollBehavior = scroll,
-                // Room for the 48 dp logo in the expanded row.
+                // Room for the 60 dp logo in the expanded row.
                 expandedHeight = expandedHeight,
             )
         },

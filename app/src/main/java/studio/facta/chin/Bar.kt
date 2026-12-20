@@ -94,7 +94,6 @@ fun Context.row(service:BarService?=null,side:Int=Gravity.BOTTOM) = LinearLayout
                 val action = intArrayOf(AccessibilityService.GLOBAL_ACTION_BACK,
                     AccessibilityService.GLOBAL_ACTION_HOME,AccessibilityService.GLOBAL_ACTION_RECENTS)[i]
                 val forwarded = Tracker.instance?.press(i,false)==true
-                android.util.Log.i("ChinDbg","tap $i forwarded=$forwarded")
                 if(!forwarded && !service.performGlobalAction(action)) service.pauseBar()
             }
             if(i==1) key.setOnLongClickListener { Tracker.instance?.press(1,true)==true }

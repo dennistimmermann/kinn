@@ -359,8 +359,8 @@ fun Taps(direct:Boolean, modifier:Modifier=Modifier) = Art(modifier) { colors,da
     drawCircle(colors.primary,7f,Offset(150f,finger))
 }
 
-// "Burn-in protection" (A1c): Kinn's bar up close. When on, the icons glide along Samsung's diagonal bounce, eased between
-// points, and leave a copy at each point that fades out in steps. The bounce is shortened to a closed 16-step loop and drawn
+// "Burn-in protection": Kinn's bar up close. When on, the icons glide along Samsung's diagonal bounce, eased between
+// points, and leave a copy at each point that fades out smoothly (A1d). The bounce is shortened to a closed 16-step loop and drawn
 // about 3x the real distance so it reads at this size, 1.4 s a step. Off: still.
 private val bounce = run {
     var h=0; var v=0; var dh=1; var dv=1
@@ -390,8 +390,10 @@ fun Shift(on:Boolean, modifier:Modifier=Modifier) {
         drawRoundRect(Color.Black,Offset(20f,120f),Size(260f,70f),CornerRadius(16f))
         val i = t.toInt()%bounce.size
         fun point(k:Int) = bounce[(k+bounce.size)%bounce.size]
-        if(on) listOf(.32f,.18f,.1f).forEachIndexed { k,alpha -> keys(point(i-k),alpha) }
-        keys(lerp(point(i),point(i+1),glide.transform(t-t.toInt())),1f)
+        val f = t-t.toInt()
+        // Each copy fades from 40 % to nothing over 3.5 steps after it is left.
+        if(on) for(k in 0..3) keys(point(i-k),(.4f*(1-(k+f)/3.5f)).coerceAtLeast(0f))
+        keys(lerp(point(i),point(i+1),glide.transform(f)),1f)
     }
 }
 

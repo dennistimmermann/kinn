@@ -164,16 +164,14 @@ fun MarginsPage() {
     }
 }
 
-// A12–A14: the status line for on and off, the button to Android's settings when on, and the footnote for on and off.
-private class Status(val on:String, val off:String, val action:String, val note:String?, val offNote:String?=note)
+// A12–A14: the status line for on and off, the button to Android's settings when on, and a footnote.
+private class Status(val on:String, val off:String, val action:String, val note:String)
 
 private val statuses = mapOf(
     Step.Bar to Status("Chin draws the bar and handles your taps","Chin can’t draw its bar","Open Accessibility settings",
         "If you force-stop Chin, Android turns this off. You can turn it on again here."),
     Step.Smooth to Status("Chin catches changes to Android’s bar sooner","Chin might catch changes to Android’s bar delayed","Manage permission",
         "Android calls this permission Display over other apps. Without it, Chin follows within a frame after taps, and up to 0.2 s later otherwise."),
-    Step.Tracking to Status("Chin uses the window list to detect the navigation bar more reliably","Android’s bar can show briefly when you swipe up in fullscreen apps","Open Accessibility settings",
-        null,"Turning it on asks you to agree first, then opens Accessibility settings. Android will say it can view and control the screen."),
 )
 
 @Composable
@@ -203,7 +201,7 @@ fun PermissionPage(step:Step) {
             if(on) FilledTonalButton({ c.startActivity(Setup.intent(c,step)) },wide) { Text(status.action) }
             else Button({ turnOn(c,nav,step) },wide) { Text("Turn on") }
         }
-        (if(on) status.note else status.offNote)?.let { item { Note(it) } }
+        item { Note(status.note) }
     }
 }
 
@@ -219,7 +217,7 @@ fun PressPage() {
                 { RadioItem(it,presses[1],direct) { choose(true) } },
             )
         }
-        item { Note("Straight to Android: everything Android’s buttons do works, like holding Home for Circle to Search without window list access. Chin shows no press.") }
+        item { Note("Straight to Android: everything Android’s buttons do works, like holding Home for Circle to Search. Chin shows no press.") }
     }
 }
 

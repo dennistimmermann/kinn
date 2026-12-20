@@ -12,6 +12,8 @@ import android.provider.Settings
 import android.view.*
 import android.view.WindowManager.LayoutParams as LP
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.*
 import kotlin.math.*
 
@@ -75,7 +77,7 @@ class Key(c:Context,val index:Int): View(c) {
     }
 }
 
-// A custom margin once the slider was moved; else Android's own spacing when precise tracking read it; else 11 %,
+// A custom margin once the slider was moved; else Android's own spacing once measured; else 11 %,
 // which matches the native buttons on a Pixel 11 Pro.
 fun Context.margin() = if(prefs.contains("margin")) prefs.getInt("margin",11).toFloat() else BarService.nativeMargin ?: 11f
 
@@ -98,10 +100,10 @@ fun Context.row(side:Int=Gravity.BOTTOM) = LinearLayout(this).apply {
 class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceChangeListener {
     companion object {
         var live:BarService?=null; private set
-        // Margin (%) that puts Chin's keys on Android's own, from the buttons precise tracking found.
+        // Margin (%) that puts Chin's keys on Android's own, measured from its buttons in the window list.
         var nativeMargin:Float?=null; private set
     }
-    fun native(margin:Float) {
+    private fun native(margin:Float) {
         if(nativeMargin?.let { kotlin.math.abs(it-margin)<0.2f }==true) return
         nativeMargin=margin
         if(!prefs.contains("margin")) schedule()
@@ -131,23 +133,54 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Apps mostly show Android's bar in response to a tap and only report it ~100 ms after it slid in,
     // so for a second after each touch (seen through a 1 px window in the screen's rounded corner) check every frame.
     private var watchUntil = 0L
-    // shortcut: Android reveals its bar transiently for ~3 s after unlocking into a fullscreen app (measured 2.8–3.2 s on a
-    // Pixel, Android 17; taps don't end it) and reports it hidden to everyone else, so Chin assumes it is shown that long.
-    // The Tracker sees transient bars directly, so this applies only without it. Replace if Android ever exposes them.
-    private var transientUntil = 0L
     private var locked = false
-    // From the optional Tracker service: whether Android's nav bar window is on screen, transient bars included; null when off.
-    private var navWindow:Boolean? = null
+    // Whether Android's nav bar window is in the window list. Android reports transient bars (swipe to peek, after
+    // unlock) as hidden to every app, but their window is still listed.
+    private var navWindow = false
     // Pixel's Game Dashboard button reaches the window list 20–60 ms (once 200 ms) before Android's bar on the same edge
     // swipe in games, so its appearance right after a touch shows Chin early; without the bar it lapses after 500 ms.
     private var hinted=false
     private var hintUntil=0L
-    fun tracked(visible:Boolean?,hint:Boolean=false) {
-        val now=SystemClock.uptimeMillis()
-        hinted=hint
-        navWindow=visible
-        if(visible!=true) staleUntil=0L
+    // Reads the window list; never what windows contain.
+    private fun report() {
+        val m=wm.currentWindowMetrics
+        val ins=m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
+        val b=m.bounds
+        val strip=when { ins.right>0 -> Rect(b.right-ins.right,b.top,b.right,b.bottom); ins.left>0 -> Rect(b.left,b.top,b.left+ins.left,b.bottom)
+            else -> Rect(b.left,b.bottom-ins.bottom,b.right,b.bottom) }
+        val r=Rect()
+        // The status bar and shade are system windows too: the nav bar is the one overlapping the strip and no larger than it.
+        val list=getWindows()
+        val bar=list.firstOrNull { w -> w.type==AccessibilityWindowInfo.TYPE_SYSTEM &&
+            w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } }
+        // The Game Dashboard button: a window type accessibility has no mapping for (-1), button-sized.
+        val limit=dp(64)
+        hinted=list.any { w -> w.type==-1 && w.getBoundsInScreen(r).let { r.width()<=limit && r.height()<=limit } }
+        navWindow=bar!=null
+        if(bar==null) staleUntil=0L
+        else { bar.getBoundsInScreen(r); if(r!=measured && measure(bar,r)) measured=Rect(r) }
         drawBar()
+    }
+    // Android's Back, Home and Recents: its bar's clickable children, in bar order. With the keyboard open Android adds its
+    // keyboard switcher after Recents; the first three keep their order.
+    private fun buttons(bar:AccessibilityWindowInfo,r:Rect):List<AccessibilityNodeInfo> {
+        val root=bar.root ?: return emptyList()
+        val vertical=r.height()>r.width()
+        return (0 until root.childCount).mapNotNull { root.getChild(it) }.filter { it.isClickable }
+            .sortedBy { n -> Rect().also { n.getBoundsInScreen(it) }.let { if(vertical) -it.centerY() else it.centerX() } }
+    }
+    private var measured:Rect?=null
+    // The buttons' centres give the margin; true once measured.
+    private fun measure(bar:AccessibilityWindowInfo,r:Rect):Boolean {
+        val vertical=r.height()>r.width()
+        val centres=buttons(bar,r).map { Rect().also { b -> it.getBoundsInScreen(b) }.let { b -> if(vertical) b.exactCenterY() else b.exactCenterX() } }.sorted()
+        val length=(if(vertical) r.height() else r.width()).toFloat()
+        val start=if(vertical) r.top else r.left
+        // Mid-transition the window can be listed with its buttons still off screen; only settled layouts count.
+        if(centres.size!=3 || centres.any { it<start || it>start+length }) return false
+        val spacing=(centres[2]-centres[0])/2
+        native((centres[0]-start-spacing/2)/length*100)
+        return true
     }
     // Android can swap its bar for a transient one within a few frames (51 ms after unlock); hides wait briefly so
     // Chin doesn't start sliding out and back in.
@@ -156,7 +189,6 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private val watch:Choreographer.FrameCallback = Choreographer.FrameCallback { drawBar() }
     override fun onServiceConnected() {
         if(live===this) return
-        if(Tracker.live) navWindow=false
         live=this
         prefs.registerOnSharedPreferenceChangeListener(this)
         registerReceiver(receiver, IntentFilter().apply {
@@ -165,7 +197,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         })
         getSystemService(DisplayManager::class.java).registerDisplayListener(display,handler)
         attachSensor()
-        drawBar()
+        report()
     }
     // Opt-in ("Display over other apps"): an app overlay sits below Android's bar, so Android pushes it the bar's
     // visibility the moment it changes. Without it, touches and accessibility events trigger the checks.
@@ -193,7 +225,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         showing=null
     }
     // Touch areas over Chin's keys, spanning the margins too, pressing the drawn key for its ripple. Presses are forwarded
-    // to Android's own buttons with precise tracking, so holding Home starts Circle to Search with Android's own vibrations.
+    // to Android's own buttons, so holding Home starts Circle to Search with Android's own vibrations.
     private fun zones(bar:LinearLayout,side:Int) = LinearLayout(this).apply {
         val vertical=side!=Gravity.BOTTOM
         if(vertical) orientation=LinearLayout.VERTICAL
@@ -210,8 +242,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                     MotionEvent.ACTION_DOWN -> { key.isPressed=true; v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING) }
                     MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> key.isPressed=false }; false }
                 setOnClickListener { press(i) }
-                // Unhandled holds (no precise tracking) end as a plain tap, except Home, which opens the assistant.
-                setOnLongClickListener { v -> Tracker.instance?.press(i,true)==true || (i==1 && assist(v)) }
+                // A hold that can't be forwarded ends as a plain tap, except Home, which opens the assistant.
+                setOnLongClickListener { v -> forward(i,true) || (i==1 && assist(v)) }
             }, if(vertical) LinearLayout.LayoutParams(-1,0,w) else LinearLayout.LayoutParams(0,-1,w))
         }
     }
@@ -228,15 +260,24 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val p=root.layoutParams as LP
         if(p.flags and LP.FLAG_NOT_TOUCHABLE!=0) wm.updateViewLayout(root,p.apply { flags=flags and LP.FLAG_NOT_TOUCHABLE.inv() })
     }
-    // Without precise tracking a held Home can't reach Circle to Search (no app can start it), so it opens the default
+    // When forwarding fails a held Home can't reach Circle to Search (no app can start it), so it opens the default
     // assistant instead.
     private fun assist(v:View):Boolean {
         v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
         return runCatching { startActivity(Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
     }
-    // Android's own button through precise tracking when possible, so it behaves exactly as Android's; else the global action.
+    // Clicks Android's own button (Back, Home, Recents by index), so long presses and anything Android attaches to them
+    // work as usual.
+    private fun forward(i:Int,long:Boolean):Boolean {
+        val r=Rect()
+        val bar=getWindows().firstOrNull { it.type==AccessibilityWindowInfo.TYPE_SYSTEM && it.root?.let { n -> n.childCount>=3 }==true } ?: return false
+        bar.getBoundsInScreen(r)
+        val keys=buttons(bar,r)
+        return keys.size>=3 && keys[i].performAction(if(long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK)
+    }
+    // Android's own button when found, so it behaves exactly as Android's; else the global action.
     private fun press(i:Int) {
-        if(Tracker.instance?.press(i,false)==true) return
+        if(forward(i,false)) return
         val action=intArrayOf(GLOBAL_ACTION_BACK,GLOBAL_ACTION_HOME,GLOBAL_ACTION_RECENTS)[i]
         if(!performGlobalAction(action)) pauseBar()
     }
@@ -292,21 +333,19 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             if(first && i==0) touch()
         }
     }
-    // When an app hides Android's bar, its window stays in the window list for ~200 ms more; precise tracking would
-    // keep Chin up for that long. Bounded, so a transient bar that replaces it at once still shows Chin.
+    // When an app hides Android's bar, its window stays in the window list for ~200 ms more, which would keep Chin up
+    // for that long. Bounded, so a transient bar that replaces it at once still shows Chin.
     private var staleUntil=0L
     private fun drawBar() {
         val ins=wm.currentWindowMetrics.windowInsets
         val was=shown
         shown=ins.isVisible(WindowInsets.Type.navigationBars())
-        if(was && !shown && navWindow==true) { staleUntil=SystemClock.uptimeMillis()+500; handler.postAtTime(refresh,staleUntil) }
+        if(was && !shown && navWindow) { staleUntil=SystemClock.uptimeMillis()+500; handler.postAtTime(refresh,staleUntil) }
         Choreographer.getInstance().removeFrameCallback(watch)
         if(live===this && SystemClock.uptimeMillis()<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
         if(live!==this || !prefs.getBoolean("on",true)) { clear(); return }
         val now=SystemClock.uptimeMillis()
-        val wasLocked=locked
         locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
-        if(wasLocked && !locked && navWindow==null) { transientUntil=now+3000; handler.postAtTime(refresh,transientUntil) }
         // Windows stay for lock, screen-off and pauses too: re-adding them on unlock waited for the whole unlock transition.
         typing=ins.isVisible(WindowInsets.Type.ime())
         val away=(typing && prefs.getBoolean("typing",false)) || (atHome && prefs.getBoolean("home",false)) ||
@@ -321,7 +360,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // Chin late once the bar was back, so they stay in the last layout and only hide.
         val usable=fresh.second>0 && !ins.gestures()
         val (side,inset)=drawn.takeIf { !usable && it!=null }?.let { (it[0] as Int) to (it[1] as Int) } ?: fresh
-        val want=usable && (shown || (navWindow==true && now>=staleUntil) || now<transientUntil || now<hintUntil) && !away && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
+        val want=usable && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && !away && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
         val hold=!want && showing==true && (hideAt==0L || now<hideAt)
         if(hold && hideAt==0L) { hideAt=now+120; handler.postAtTime(settle,hideAt) }
         if(!hold) hideAt=0L
@@ -374,6 +413,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var typing=false
     // Apps relayout, and report it, whenever the nav bar or the keyboard shows or hides.
     override fun onAccessibilityEvent(e:AccessibilityEvent?) {
+        if(e?.eventType==AccessibilityEvent.TYPE_WINDOWS_CHANGED) return report()
         val p=e?.packageName?.toString()
         if(e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && e.isFullScreen && p!=null && p!=packageName && p!=app) {
             app=p
@@ -404,61 +444,4 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onUnbind(i:Intent?):Boolean { stop(); return super.onUnbind(i) }
     override fun onDestroy() {stop(); super.onDestroy()}
-}
-
-// Optional second service with window access: Android reports transient bars (swipe to peek, after unlock) as hidden
-// to every app, but its nav bar window still shows up in the accessibility window list. Reads no window content.
-class Tracker: AccessibilityService() {
-    companion object { var live=false; private set; var instance:Tracker?=null; private set }
-    override fun onServiceConnected() { live=true; instance=this; report() }
-    // Forwards a press to Android's own button (Back, Home, Recents in bar order), so long presses and anything
-    // Android attaches to them work as usual.
-    fun press(index:Int,long:Boolean):Boolean {
-        val r=Rect()
-        val bar=windows.firstOrNull { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM && it.root?.let { n -> n.childCount>=3 }==true } ?: return false
-        val root=bar.root ?: return false
-        bar.getBoundsInScreen(r)
-        val vertical=r.height()>r.width()
-        val buttons=(0 until root.childCount).mapNotNull { root.getChild(it) }.filter { it.isClickable }
-            .sortedBy { n -> Rect().also { n.getBoundsInScreen(it) }.let { if(vertical) -it.centerY() else it.centerX() } }
-        // With the keyboard open Android adds its keyboard switcher after Recents; the first three keep their order.
-        if(buttons.size<3) return false
-        return buttons[index].performAction(if(long) android.view.accessibility.AccessibilityNodeInfo.ACTION_LONG_CLICK else android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
-    }
-    override fun onAccessibilityEvent(e:AccessibilityEvent?) = report()
-    private fun report() {
-        val m=getSystemService(WindowManager::class.java).currentWindowMetrics
-        val ins=m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
-        val b=m.bounds
-        val strip=when { ins.right>0 -> Rect(b.right-ins.right,b.top,b.right,b.bottom); ins.left>0 -> Rect(b.left,b.top,b.left+ins.left,b.bottom)
-            else -> Rect(b.left,b.bottom-ins.bottom,b.right,b.bottom) }
-        val r=Rect()
-        // The status bar and shade are system windows too: the nav bar is the one overlapping the strip and no larger than it.
-        val windows=getWindows()
-        val navW=windows.firstOrNull { w -> w.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM &&
-            w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } }
-        val nav=navW!=null
-        // The Game Dashboard button: a window type accessibility has no mapping for (-1), button-sized.
-        val limit=(64*resources.displayMetrics.density).toInt()
-        val dashboard=windows.any { w -> w.type==-1 && w.getBoundsInScreen(r).let { r.width()<=limit && r.height()<=limit } }
-        BarService.live?.tracked(nav,dashboard)
-        navW?.let { w -> w.getBoundsInScreen(r); if(r!=measured && margin(w,r)) measured=Rect(r) }
-    }
-    // Android's Back, Home and Recents are its bar's three clickable children; their centres give the margin.
-    private var measured:Rect?=null
-    // True once the bar service took the measurement (it may connect after this service).
-    private fun margin(w:android.view.accessibility.AccessibilityWindowInfo,bar:Rect):Boolean {
-        val root=w.root ?: return false
-        val vertical=bar.height()>bar.width()
-        val centres=(0 until root.childCount).mapNotNull { root.getChild(it) }.filter { it.isClickable }
-            .map { Rect().also { r -> it.getBoundsInScreen(r) }.let { r -> if(vertical) r.exactCenterY() else r.exactCenterX() } }.sorted()
-        val length=(if(vertical) bar.height() else bar.width()).toFloat()
-        val start=if(vertical) bar.top else bar.left
-        // Mid-transition the window can be listed with its buttons still off screen; only settled layouts count.
-        if(centres.size!=3 || centres.any { it<start || it>start+length }) return false
-        val spacing=(centres[2]-centres[0])/2
-        return BarService.live?.native((centres[0]-start-spacing/2)/length*100)!=null
-    }
-    override fun onInterrupt() {}
-    override fun onUnbind(i:Intent?):Boolean { live=false; instance=null; BarService.live?.tracked(null); return super.onUnbind(i) }
 }

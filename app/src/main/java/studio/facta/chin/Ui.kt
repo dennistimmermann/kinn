@@ -42,8 +42,8 @@ fun context():Context {
 
 // Every screen. Pages that differ only by permission carry their Setup step and share PermissionPage; the Agree pages
 // are the standalone disclosures (StepPage) and come last, so a step's first page is its PermissionPage.
-enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Radius, Margins, Bar(Step.Bar), Smooth(Step.Smooth), Tracking(Step.Tracking), About,
-    AgreeBar(Step.Bar), AgreeTracking(Step.Tracking) }
+enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Radius, Margins, Bar(Step.Bar), Smooth(Step.Smooth), About,
+    AgreeBar(Step.Bar) }
 
 class Nav(private val stack:MutableState<List<Page>>) {
     val page get() = stack.value.last()
@@ -69,15 +69,13 @@ val permissions = mapOf(
     Step.Bar to Permission("Accessibility",R.drawable.ic_shield,"Chin uses it to",listOf(
         R.drawable.ic_layers to "Draw its bar and corners over Android’s navigation bar",
         R.drawable.ic_adjust to "Go Back, Home or to Recents when you tap",
-        R.drawable.ic_web_asset to "See when apps go fullscreen, from window changes only"),
-        "Chin never",listOf(R.drawable.ic_visibility_off to "Reads text or what’s on your screen",offline)),
+        R.drawable.ic_web_asset to "See when apps go fullscreen, from window changes only",
+        R.drawable.ic_my_location to "See which system windows are on screen, and where"),
+        "Chin never",listOf(R.drawable.ic_visibility_off to "Reads what windows contain or what you type",offline)),
     Step.Smooth to Permission("Smoother transitions",R.drawable.ic_bolt,"Chin uses it to",listOf(
         R.drawable.ic_layers to "Place an invisible window under Android’s navigation bar",
         R.drawable.ic_adjust to "Get told right away when that bar shows or hides"),
         "Chin never",listOf(R.drawable.ic_visibility_off to "Shows anything over your apps or blocks your taps",offline)),
-    Step.Tracking to Permission("Window list access",R.drawable.ic_my_location,"It only checks",listOf(
-        R.drawable.ic_web_asset to "Which system windows are on screen, and where"),
-        "It never",listOf(R.drawable.ic_visibility_off to "Reads what windows contain or what you type",offline)),
 )
 
 @Composable

@@ -5,7 +5,6 @@ package studio.facta.chin
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
@@ -17,8 +16,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -29,7 +26,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -81,16 +77,7 @@ fun AppsPage() {
     }
 }
 
-// Chin's real bar and corners at full size on the bottom of a wallpaper-like card, redrawn on every preference change.
-@Composable
-private fun Preview() {
-    val colors = MaterialTheme.colorScheme
-    AndroidView(::preview,Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(28.dp))
-        .background(Brush.linearGradient(listOf(colors.primaryContainer,colors.tertiaryContainer)))) { frame ->
-        tick.intValue
-        frame.chin(frame.context.dp(48))
-    }
-}
+private val centred = Modifier.fillMaxWidth().wrapContentWidth()
 
 // Radio rows with a summary (A9).
 @Composable
@@ -135,7 +122,7 @@ fun RadiusPage() {
     fun set(dp:Int) = prefs.edit().putInt("radius",dp).apply()
 
     Screen(string(R.string.radius)) {
-        item { Preview() }
+        item { Preview(centred) }
         item {
             Choices(listOf(R.string.match to R.string.match_summary,R.string.half to R.string.half_summary,
                 R.string.custom to R.string.custom_summary,R.string.square to R.string.square_summary),mode) {
@@ -155,7 +142,7 @@ fun BrightnessPage() {
     val brightness = c.brightness()
 
     Screen(string(R.string.icon_brightness)) {
-        item { Preview() }
+        item { Preview(centred) }
         item { Adjust(string(R.string.brightness),brightness,20..100,R.string.percent,{ c.prefs.edit().putInt("brightness",it).apply() }) }
     }
 }
@@ -216,13 +203,15 @@ fun ThemePage() {
     }
 }
 
-// Third-party parts Chin ships, all Apache-2.0 (THIRD_PARTY_NOTICES.md); each opens its notice with the licence text.
-// Their texts stay English (legal notices), so they are untranslatable resources.
+// Third-party parts Chin ships (THIRD_PARTY_NOTICES.md): title, notice, and licence name and text; each opens its notice
+// with the licence text. Their texts stay English (legal notices), so they are untranslatable resources.
+private val apacheLicence = R.string.apache to R.raw.apache
 private val notices = listOf(
-    R.string.notice_icons to R.string.notice_icons_text,
-    R.string.notice_symbols to R.string.notice_symbols_text,
-    R.string.notice_androidx to R.string.notice_androidx_text,
-    R.string.notice_kotlin to R.string.notice_kotlin_text,
+    Triple(R.string.notice_icons,R.string.notice_icons_text,apacheLicence),
+    Triple(R.string.notice_symbols,R.string.notice_symbols_text,apacheLicence),
+    Triple(R.string.notice_androidx,R.string.notice_androidx_text,apacheLicence),
+    Triple(R.string.notice_kotlin,R.string.notice_kotlin_text,apacheLicence),
+    Triple(R.string.notice_unbounded,R.string.notice_unbounded_text,R.string.ofl to R.raw.ofl),
 )
 
 @Composable
@@ -233,7 +222,6 @@ fun AboutPage() {
     var taps by remember { mutableIntStateOf(0) }
     // Joins hard-wrapped lines so the text reflows; blank lines stay.
     fun raw(id:Int) = c.resources.openRawResource(id).bufferedReader().use { it.readText() }.replace(Regex("(?<!\\n)\\n(?!\\n)[ \\t]*")," ")
-    val apache = string(R.string.apache)
     val licence = string(R.string.licence)
 
     Screen(string(R.string.about)) {
@@ -246,10 +234,11 @@ fun AboutPage() {
             )
         }
         item {
-            Section(string(R.string.acknowledgements),*notices.map { (title,notice) -> @Composable { s:ListItemShapes ->
+            Section(string(R.string.acknowledgements),*notices.map { (title,notice,licence) -> @Composable { s:ListItemShapes ->
                 val name = string(title)
                 val text = string(notice)
-                Item(s,R.drawable.ic_license,name,apache,{ open = name to text+"\n\n"+apache+"\n"+raw(R.raw.apache) })
+                val kind = string(licence.first)
+                Item(s,R.drawable.ic_license,name,kind,{ open = name to text+"\n\n"+kind+"\n"+raw(licence.second) })
             } }.toTypedArray())
         }
     }

@@ -68,7 +68,8 @@ class Key(c:Context,val index:Int): View(c) {
     init {
         contentDescription = listOf("Back","Home","Recents")[index]
         isFocusable = true
-        setBackgroundResource(android.R.drawable.list_selector_background)
+        // Android's buttons' look: a borderless white ripple from the key's centre (pressed by the touch areas above it).
+        background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Color.argb(0x40,255,255,255)),null,null).apply { radius=c.dp(24) }
     }
     override fun onDraw(canvas:Canvas) {
         val l=(width-icon.intrinsicWidth)/2; val t=(height-icon.intrinsicHeight)/2
@@ -384,7 +385,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 val d=(r+inset).toFloat()
                 windows.forEach { if(keep) { it.translationX=0f; it.translationY=0f }
                     else if(side==Gravity.BOTTOM) { it.translationX=0f; it.translationY=d } else { it.translationY=0f; it.translationX=if(side==Gravity.RIGHT) d else -d } }
-                if(!keep) showing=false
+                // In place, the touch region must follow a switch of the tap mode now; otherwise the slide-in sets it.
+                if(keep) touchable(true) else showing=false
             }
             visible(show,side,inset,r+inset)
         } catch(e:RuntimeException) {

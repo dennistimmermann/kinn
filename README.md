@@ -20,6 +20,8 @@ Chin draws Android's own Back/Home/Recents icons from the current launcher (`ic_
 
 Presses: Chin's bar only draws; invisible touch zones sit over all three keys, so a tap never reaches whatever is underneath, even while Chin shows on a guess (hint, hide grace, unlock). With precise tracking, presses are forwarded to Android's own buttons (an accessibility click or long click), so holding Home starts Circle to Search or Assistant with Android's own vibrations. Without it, Back/Home/Recents use Android's global actions and holding Home opens the default assistant (no app can start Circle to Search). Haptics: Chin ticks on touch-down like Android's buttons (a forwarded click doesn't vibrate them); long presses only vibrate from whoever handles them. Holding Recents hides Chin for 15 s.
 
+Setting "When you press a button" (default: Chin presses Android's button for you): "Your press goes straight to Android's button" drops all touch zones, so every press lands on Android's real buttons, everything they do works (Circle to Search without precise tracking), but Chin shows no press, holding Recents doesn't hide Chin, and a press in the brief moments Chin shows before Android's bar can reach the app.
+
 ## Visibility (all optional, off by default)
 
 - *Hide on the Home screen*: hides while the default launcher is in front (this includes the recent apps view, which belongs to the launcher).

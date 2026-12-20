@@ -205,6 +205,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val vertical=side!=Gravity.BOTTOM
         val length=wm.currentWindowMetrics.bounds.let { if(vertical) it.height() else it.width() }.toFloat()
         val m=length*margin()/100; val slot=(length-2*m)/3
+        if(prefs.getBoolean("direct",false)) return
         order(side).forEachIndexed { pos,i ->
             val key=bar.getChildAt(pos+1)
             val a=if(pos==0) 0f else m+slot*pos
@@ -310,7 +311,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             }
             if(inset==0 || ins.gestures()) { clear(); return }
             val r=radius()
-            val layout=listOf(side,inset,r)
+            val layout=listOf(side,inset,r,prefs.getBoolean("direct",false))
             if(layout!=drawn) {
                 clear()
                 val bar=row(side)

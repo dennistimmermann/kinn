@@ -135,6 +135,17 @@ class Main:Activity() {
         navMode=button("Switch to 3-button navigation",Setup.intent(this,Step.Navigation))
         button("Open Accessibility settings",Setup.intent(this,Step.Bar))
         smooth=button("Smoother transitions",Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")))
+        text("WHEN YOU PRESS A BUTTON",12,lime,26)
+        panel.addView(RadioGroup(this).apply {
+            listOf("Chin presses Android’s button for you","Your press goes straight to Android’s button").forEachIndexed { i,s ->
+                addView(RadioButton(context).apply {
+                    id=i+1; text=s; textSize=17f; setTextColor(Color.WHITE); minHeight=dp(56)
+                })
+            }
+            check(if(prefs.getBoolean("direct",false)) 2 else 1)
+            setOnCheckedChangeListener { _,id -> prefs.edit().putBoolean("direct",id==2).apply() }
+        },-1,-2)
+        text("Straight to Android: everything Android’s buttons do works, like holding Home for Circle to Search without precise tracking. Chin shows no press, and holding the square no longer hides Chin.",14,grey,0)
         text("VISIBILITY",12,lime,26)
         toggle("Hide on the Home screen","home",false)
         toggle("Hide while typing","typing",false)

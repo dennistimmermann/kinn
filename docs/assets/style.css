@@ -45,10 +45,13 @@ a:hover { text-decoration-thickness: .18em; }
    under it is the size of the page (its longest line fills the width), then the download. */
 
 main, footer { container-type: inline-size; }
-.hero { --lh: .98; margin-top: clamp(2.5rem, 7vh, 5rem); }
+.hero { margin-top: clamp(2.5rem, 7vh, 5rem); }
 h1 { font-size: 11cqw; text-wrap: balance; }
 .lede { max-width: 30em; margin-top: clamp(1.5rem, 3vh, 2.25rem); font-size: clamp(1.25rem, 1rem + .6vw, 1.625rem); line-height: 1.4; }
-h1 { margin-left: -.02em; font-weight: 700; line-height: var(--lh); letter-spacing: -.028em; }
+/* The headline on black marker bands, one per line, in white; the lines are spaced so a band doesn't cover the
+   descenders above it, and the band hangs into the margin so the words keep the column's edge. */
+h1 { margin-left: -.22em; font-weight: 700; line-height: 1.27; letter-spacing: -.028em; }
+h1 span { padding: 0 .2em; background: var(--black); color: var(--white); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* Never narrower than --least, so its keys stay readable: on a narrow page its top end runs off the left edge. */
 .phone {
@@ -94,18 +97,19 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
 }
 .corner { transform: translate(var(--at)) translateY(var(--slide)) scale(calc(1 - .5 * var(--shown) * var(--shown))); }
 
-/* The app's poppers, lighter: --burst runs 0 to 1 in 3.5 s; up to the peak in the first 40 % on a sine ease-out (no hard
-   stop), then floating down like paper, slowly gathering speed, drifting inward and swaying, each streamer at its own
-   pace (from --spin); they fade in the last 20 % (Poppers in Bar.kt; distances in the phone's pixels). Done or off, they are invisible. */
+/* The app's poppers, lighter: --burst runs 0 to 1 in 3.5 s. Each streamer's height is one sine arc (up to its peak a
+   little before half time, then down past where it started, with no kink between); it spreads inward, easing out, and
+   sways as it falls, at its own pace (from --spin); they fade in the last 20 % (Poppers in Bar.kt; distances in the
+   phone's pixels). Done or off, they are invisible. */
 @property --burst { syntax: "<number>"; inherits: true; initial-value: 1; }
 .pop rect {
-  --rise: sin(min(var(--burst) / .4, 1) * pi / 2);
+  --arc: sin(var(--burst) * 1.15 * pi);   /* ends at sin(1.15 pi), about half the peak below the start */
   --fall: clamp(0, (var(--burst) - .4) / .6, 1);
-  --in: calc(var(--x) * (.8 * var(--rise) + .35 * var(--fall)));   /* along the bar's edge */
+  --in: calc(var(--x) * 1.15 * sin(var(--burst) * pi / 2));   /* along the bar's edge */
   --sway: sin((6 + var(--spin) / 150) * var(--fall) + var(--spin));
   transform:
     translate(calc((.866 * var(--in) + (70 + var(--spin) / 10) * var(--sway) * var(--fall)) * 1px),
-              calc((-.5 * var(--in) - var(--y) * var(--rise) + 380 * pow(var(--fall), 1.6)) * 1px))
+              calc((-.5 * var(--in) - var(--y) * var(--arc)) * 1px))
     rotate(calc((var(--spin) * var(--burst) + 30 * var(--sway)) * 1deg));
   opacity: calc(min(var(--burst) * 1000, 1) * (1 - pow(clamp(0, (var(--burst) - .8) / .2, 1), 2)));
 }
@@ -155,7 +159,6 @@ footer { margin-top: clamp(9rem, 22vw, 18rem); padding-bottom: 3rem; }
 .small nav { display: flex; gap: 1.75rem; }
 
 @media (min-width: 36rem) {
-  .hero { --lh: .94; }
   h1 { font-size: 7.2cqw; max-width: 15em; }
 }
 @media (min-width: 60rem) {

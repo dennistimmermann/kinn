@@ -12,7 +12,7 @@ const SW = 1280, SL = 2856, BAR = 122, DP = 3;
 const RS = 137, RK = RS/2;            // the display's corner radius, and Kinn's (half of it)
 const BEZEL = 64, RIM = 14, T = 166;  // glass border, frame seen from above, thickness (8.5 mm)
 const SHADOW = 100;
-const STATUS = 110, TOP = STATUS+64*DP;   // status bar, and the collapsed app bar below it
+const STATUS = RS, TOP = STATUS+64*DP;    // status bar, its row centred on the corners' middle; the collapsed app bar below it
 const END = SL-BAR+26;                // the list is scrolled so the Appearance rows end just inside Android's bar
 
 const E = BEZEL+RIM, uL = -E, uR = SW+E, vT = -E, B = SL+E, R = RS+E;
@@ -72,7 +72,7 @@ const bar =
   '<rect class="page" width="'+SW+'" height="'+TOP+'"/>'+
   '<g transform="translate('+24*DP+' '+(mid-LOGO/2)+') scale('+f(LOGO/108*1e4)/1e4+')"><circle cx="54" cy="54" r="54"/><g class="coral"><path clip-path="url(#disc)" d="'+rays+'"/><path d="'+base+'"/></g></g>'+
   '<text class="wordmark" x="'+(24*DP+LOGO*1.29)+'" y="'+(mid+10*DP)+'" font-size="'+29*DP+'">Kinn</text>'+
-  '<text class="clock" x="88" y="'+(STATUS/2+15)+'" font-size="42">9:30</text>'+
+  '<text class="clock" x="88" y="'+(STATUS/2+15)+'" font-size="42">10:04</text>'+
   '<path transform="translate(0 '+(STATUS/2-76)+')" d="M1034 96l-28-28a40 40 0 0 1 56 0ZM1082 96h40v-40ZM1140 57h54a9 9 0 0 1 9 9v20a9 9 0 0 1-9 9h-54a9 9 0 0 1-9-9v-20a9 9 0 0 1 9-9Z"/>'+
   '<circle cx="'+SW/2+'" cy="'+STATUS/2+'" r="34"/>';
 

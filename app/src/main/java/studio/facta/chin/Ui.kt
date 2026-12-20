@@ -65,6 +65,8 @@ class Nav(private val stack:MutableState<List<Page>>) {
 }
 
 val LocalNav = staticCompositionLocalOf<Nav> { error("No Nav") }
+// Per page, so a page sliding out keeps its own back arrow (or none) instead of the new page's.
+val LocalDeep = staticCompositionLocalOf { false }
 
 // Permission counts as on when granted, even before consent is recorded (onboarding asks for that).
 fun Context.granted(s:Step) = Setup.done(this,s) || Setup.consentOnly(this,s)
@@ -111,7 +113,7 @@ fun Screen(title:String, gap:Dp=12.dp, content:LazyListScope.()->Unit) {
         topBar = {
             LargeFlexibleTopAppBar(
                 title = { Text(title) },
-                navigationIcon = { if(nav.canBack) IconButton(nav::back) { Icon(painterResource(R.drawable.ic_arrow_back),"Back") } },
+                navigationIcon = { if(LocalDeep.current) IconButton(nav::back) { Icon(painterResource(R.drawable.ic_arrow_back),"Back") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor=page,scrolledContainerColor=page),
                 scrollBehavior = scroll,
             )

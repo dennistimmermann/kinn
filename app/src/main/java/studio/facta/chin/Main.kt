@@ -52,7 +52,7 @@ private fun App(start:Page) {
         AnimatedContent(nav.page to nav.depth,transitionSpec={
             val dir = if(targetState.second>=initialState.second) 1 else -1
             slideInHorizontally { it*dir } togetherWith slideOutHorizontally { -it*dir }
-        },contentKey={ it.first }) { (page,_) -> saved.SaveableStateProvider(page) {
+        },contentKey={ it.first }) { (page,depth) -> CompositionLocalProvider(LocalDeep provides (depth>1)) { saved.SaveableStateProvider(page) {
             when(page) {
                 Page.Welcome -> Onboarding()
                 Page.Settings -> Settings()
@@ -64,6 +64,6 @@ private fun App(start:Page) {
                 Page.About -> AboutPage()
                 Page.AgreeBar -> StepPage(page.step!!)
             }
-        } }
+        } } }
     }
 }

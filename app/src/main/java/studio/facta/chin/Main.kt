@@ -7,6 +7,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -45,7 +48,11 @@ private fun App(start:Page) {
     BackHandler(nav.canBack) { nav.back() }
 
     CompositionLocalProvider(LocalNav provides nav) {
-        AnimatedContent(nav.page) { page -> saved.SaveableStateProvider(page) {
+        // Pixel Settings' slide: a deeper page comes in from the right, going back brings the previous one from the left.
+        AnimatedContent(nav.page to nav.depth,transitionSpec={
+            val dir = if(targetState.second>=initialState.second) 1 else -1
+            slideInHorizontally { it*dir } togetherWith slideOutHorizontally { -it*dir }
+        },contentKey={ it.first }) { (page,_) -> saved.SaveableStateProvider(page) {
             when(page) {
                 Page.Welcome -> Onboarding()
                 Page.Settings -> Settings()

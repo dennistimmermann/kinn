@@ -10,7 +10,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -18,6 +17,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun Settings() {
     val c = context()
+    val nav = LocalNav.current
     val prefs = c.prefs
     val colors = MaterialTheme.colorScheme
     val gestures = !Setup.done(c,Step.Navigation)
@@ -28,20 +28,21 @@ fun Settings() {
     val radius = prefs.getInt("radius",-1)
 
     Screen("Chin") {
+        // One problem at a time: navigation first, as Chin can't work under gestures even with its service on.
         if(gestures) item {
             Notice("Gesture navigation is on","Chin replaces the Back, Home and Recents buttons, so it needs 3‑button navigation.",
-                "Open navigation settings",Step.Navigation,colors.secondaryContainer,colors.onSecondaryContainer)
+                colors.secondaryContainer,colors.onSecondaryContainer,"Open navigation settings") { c.startActivity(Setup.intent(c,Step.Navigation)) }
         }
-        if(!service) item {
-            Notice("Chin is turned off","Android switched off Chin’s accessibility service, for example after a force stop. Your settings are kept.",
-                "Turn on again",Step.Bar,colors.errorContainer,colors.onErrorContainer)
+        else if(!service) item {
+            Notice("Chin is off","Chin’s accessibility service is off. Android also turns it off after a force stop. Your settings are kept.",
+                colors.errorContainer,colors.onErrorContainer,"Turn on") { turnOn(c,nav,Step.Bar) }
         }
         // The switch only means something while Chin can run; the notices above say how to fix that first.
         if(!gestures && service) item {
-            Surface(checked=on,onCheckedChange={ prefs.edit().putBoolean("on",it).apply() },shape=RoundedCornerShape(28.dp),color=colors.primaryContainer) {
+            Surface(checked=on,onCheckedChange={ prefs.edit().putBoolean("on",it).apply() },modifier=switch,shape=RoundedCornerShape(28.dp),color=colors.primaryContainer) {
                 Row(Modifier.heightIn(min=80.dp).padding(20.dp,16.dp),verticalAlignment=Alignment.CenterVertically) {
                     Text("Use Chin",Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
-                    Switch(on,null)
+                    Switch(on,null,mute)
                 }
             }
         }
@@ -52,11 +53,11 @@ fun Settings() {
                 { Link(it,R.drawable.ic_grid_view,"Hide in selected apps",when(apps) { 0 -> "None"; 1 -> "1 app"; else -> "$apps apps" },Page.Apps) },
             )
         }
-        item { Section("Behaviour",{ Link(it,R.drawable.ic_touch_app,"When you press a button",presses[if(direct) 1 else 0],Page.Press) }) }
+        item { Section("Behaviour",{ Link(it,R.drawable.ic_touch_app,"When you tap a button",presses[if(direct) 1 else 0],Page.Press) }) }
         item {
             Section("Appearance",
                 { Link(it,R.drawable.ic_rounded_corner,"Corner radius",when { radius<0 -> "Matches system"; radius==0 -> "Square"; else -> "$radius dp" },Page.Radius) },
-                { Link(it,R.drawable.ic_width,"Side margins",if(prefs.contains("margin")) "${prefs.getInt("margin",11)} %" else "Matches system",Page.Margins) },
+                { Link(it,R.drawable.ic_width,"Side margins",if(prefs.contains("margin")) "${prefs.getInt("margin",11)}%" else "Matches system",Page.Margins) },
             )
         }
         item {
@@ -66,23 +67,10 @@ fun Settings() {
         }
         item {
             Section("About",
-                { Item(it,R.drawable.ic_coffee,"Chin is free — buy me a coffee",onClick={ c.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://ko-fi.com/tmrmn"))) }) },
-                { Link(it,R.drawable.ic_info,"About Chin",c.version,Page.About) },
+                { Item(it,R.drawable.ic_coffee,"Buy me a coffee","Chin is free. Support it on Ko-fi.",{ c.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://ko-fi.com/tmrmn"))) }) },
+                { Link(it,R.drawable.ic_info,"About Chin","Version ${c.version}",Page.About) },
             )
         }
     }
 }
 
-
-// Why Chin can't work right now, with the Settings screen that fixes it.
-@Composable
-private fun Notice(title:String, text:String, action:String, step:Step, container:Color, content:Color) {
-    val c = context()
-    Surface(shape=RoundedCornerShape(28.dp),color=container,contentColor=content) {
-        Column(Modifier.padding(20.dp,18.dp),Arrangement.spacedBy(10.dp)) {
-            Text(title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-            Text(text,style=MaterialTheme.typography.bodyMedium)
-            Button({ c.startActivity(Setup.intent(c,step)) },colors=ButtonDefaults.buttonColors(content,container)) { Text(action) }
-        }
-    }
-}

@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -20,6 +21,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -30,6 +33,7 @@ fun Onboarding() {
     val c = context()
     var started by rememberSaveable { mutableStateOf(false) }
     val step = Setup.next(c)
+    BackHandler(started) { started = false }
 
     when {
         !started -> Welcome { started = true }
@@ -86,11 +90,11 @@ fun StepPage(step:Step, progress:List<Boolean>?=null) {
             Uses(step)
             Hint("Android will say it can view and control the screen.")
         }
-        Step.Smooth -> Flow(progress,"Allow",open,laterLabel,later) {
+        Step.Smooth -> Flow(progress,"Open settings",open,laterLabel,later) {
             Header(R.drawable.ic_bolt,"Smoother transitions",
-                "Optional. With Display over other apps, Android tells Chin as soon as an app shows or hides its bar.")
+                "Optional. With Display over other apps, Android tells Chin as soon as an app shows or hides Android’s navigation bar.")
             Uses(step)
-            Hint("Without it, Chin follows within a frame after taps, and up to 0.2 s later otherwise.")
+            Hint("Without it, Chin can be up to 0.2 seconds behind Android’s navigation bar.")
         }
     }
 }
@@ -98,7 +102,7 @@ fun StepPage(step:Step, progress:List<Boolean>?=null) {
 @Composable
 private fun Welcome(start:()->Unit) = Flow(listOf(true)+Step.entries.map { false },"Get started",start) {
     Phone(150.dp,Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
-    Header(null,"Give your Pixel a chin","A black bar with Back, Home and Recents, drawn over Android’s own navigation bar. Apps keep their space.")
+    Header(null,"Give your Pixel a chin","A black bar with Back, Home and Recents, drawn over Android’s navigation bar. Apps keep their space.")
 }
 
 @Composable
@@ -115,7 +119,7 @@ private fun Ready() {
         Header(null,"Chin is ready",null)
         Section("Good to know",
             { Item(it,R.drawable.ic_touch_app,"Tap the triangle, circle and square as usual") },
-            { Item(it,R.drawable.tile,"Turn Chin on or off from its Quick Settings tile") { FilledTonalButton(tile) { Text("Add tile") } } },
+            { Item(it,R.drawable.tile,"Add the Quick Settings tile","Turn Chin on or off from Quick Settings",tile) },
         )
         Section("Permissions",*permissions.map { (step,p) ->
             @Composable { s:ListItemShapes -> Item(s,p.icon,p.title,onOff(c.granted(step))) }
@@ -134,8 +138,8 @@ private fun Flow(progress:List<Boolean>?, primary:String, onPrimary:()->Unit, se
             progress.forEach { Box(Modifier.weight(1f).height(4.dp).background(if(it) colors.primary else colors.surfaceContainerHighest,CircleShape)) }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp),content=content)
-        Button(onPrimary,Modifier.fillMaxWidth().height(56.dp)) { Text(primary) }
-        if(secondary!=null) TextButton(onSecondary,Modifier.fillMaxWidth().height(48.dp)) { Text(secondary) }
+        Button(onPrimary,Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(primary) }
+        if(secondary!=null) TextButton(onSecondary,Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(secondary) }
     }
 }
 
@@ -145,7 +149,7 @@ private fun Header(icon:Int?, title:String, text:String?) = Column(Modifier.padd
     if(icon!=null) Box(Modifier.size(64.dp).background(colors.secondaryContainer,RoundedCornerShape(20.dp)),Alignment.Center) {
         Icon(painterResource(icon),null,Modifier.size(32.dp),colors.onSecondaryContainer)
     }
-    Text(title,style=MaterialTheme.typography.displaySmall)
+    Text(title,Modifier.semantics { heading() },style=MaterialTheme.typography.displaySmall)
     if(text!=null) Text(text,color=colors.onSurfaceVariant,style=MaterialTheme.typography.bodyLarge)
 }
 

@@ -2,6 +2,8 @@
 
 package studio.facta.chin
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -51,7 +53,7 @@ fun Settings() {
                 { Link(it,R.drawable.ic_grid_view,"Hide in selected apps",when(apps) { 0 -> "None"; 1 -> "1 app"; else -> "$apps apps" },Page.Apps) },
             )
         }
-        item { Section(null,{ Link(it,R.drawable.ic_touch_app,"When you press a button",presses[if(direct) 1 else 0],Page.Press) }) }
+        item { Section("Behaviour",{ Link(it,R.drawable.ic_touch_app,"When you press a button",presses[if(direct) 1 else 0],Page.Press) }) }
         item {
             Section("Appearance",
                 { Link(it,R.drawable.ic_rounded_corner,"Corner radius",when { radius<0 -> "Matches your display"; radius==0 -> "Square"; else -> "$radius dp" },Page.Radius) },
@@ -63,7 +65,12 @@ fun Settings() {
                 @Composable { s:ListItemShapes -> Link(s,p.icon,p.title,onOff(c.granted(step)),Page.entries.first { it.step==step }) }
             }.toTypedArray())
         }
-        item { Section(null,{ Link(it,R.drawable.ic_info,"About",c.version,Page.About) }) }
+        item {
+            Section(null,
+                { Link(it,R.drawable.ic_info,"About",c.version,Page.About) },
+                { Item(it,R.drawable.ic_coffee,"Chin is free — buy me a coffee",onClick={ c.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://ko-fi.com/tmrmn"))) }) },
+            )
+        }
     }
 }
 

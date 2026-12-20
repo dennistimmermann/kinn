@@ -295,6 +295,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         drawn=null
         keys=listOf()
         corners=null
+        out=true
         showing=null
     }
     // Touch areas over Chin's keys, each reaching halfway to its neighbours and the outer ones to the bar's ends, pressing the
@@ -388,10 +389,13 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // ahead of it (slower lets Android's bar show near the end: 125 ms leaked up to 12 % of the bar). Hiding starts after
     // Android's bar is gone, so it leaves at the calm pace on Material's accelerating curve. All follow the animator scale.
     private var showing:Boolean?=null
+    // Chin's panels are fully out of view: hidden and done sliding.
+    private var out=true
     private fun visible(on:Boolean,side:Int,inset:Int,distance:Int) {
         if(on==showing) return
         val first=showing==null
         showing=on
+        out=!on && first
         val d=(if(on) 0 else distance).toFloat()
         // Android's bar already showing for a while (leaving the Home screen or an excluded app, the keyboard closing):
         // nothing to catch up with, so Chin slides in calmly from fully hidden (Material's standard curve).
@@ -406,7 +410,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 .setInterpolator(when { calm -> android.view.animation.PathInterpolator(.2f,0f,0f,1f); on -> android.view.animation.DecelerateInterpolator(2.5f)
                     else -> android.view.animation.PathInterpolator(.3f,0f,1f,1f) })
                 .apply { if(side==Gravity.BOTTOM) translationY(d) else translationX(if(side==Gravity.RIGHT) d else -d) }
-                .withEndAction { if(i==0) touch() }
+                .withEndAction { if(i==0) { touch(); if(!on && showing==false) { out=true; handler.post(refresh) } } }
             if(first && i==0) touch()
         }
         pin()
@@ -455,7 +459,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(was && !shown && navWindow) { staleUntil=SystemClock.uptimeMillis()+500; handler.postAtTime(refresh,staleUntil) }
         Choreographer.getInstance().removeFrameCallback(watch)
         if(live===this && SystemClock.uptimeMillis()<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
-        if(live!==this || !prefs.getBoolean("on",true)) { clear(); return }
+        // Switched off: Chin slides out like any hide, and its windows go once it is out of view.
+        val off=!prefs.getBoolean("on",true)
+        if(live!==this || (off && out)) { clear(); return }
         val now=SystemClock.uptimeMillis()
         locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
         // Windows stay for lock, screen-off and pauses too: re-adding them on unlock waited for the whole unlock transition.
@@ -473,7 +479,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // Chin late once the bar was back, so they stay in the last layout and only hide.
         val usable=fresh.second>0 && !ins.gestures()
         val (side,inset)=drawn.takeIf { !usable && it!=null }?.let { (it[0] as Int) to (it[1] as Int) } ?: fresh
-        val want=usable && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && !away && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
+        val want=!off && usable && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && !away && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
         val hold=!want && showing==true && (hideAt==0L || now<hideAt)
         if(hold && hideAt==0L) { hideAt=now+120; handler.postAtTime(settle,hideAt) }
         if(!hold) hideAt=0L

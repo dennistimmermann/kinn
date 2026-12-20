@@ -2,8 +2,6 @@
 
 package studio.facta.chin
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -76,7 +74,7 @@ fun Settings() {
         }
         item {
             Section(string(R.string.about),
-                { Item(it,R.drawable.ic_coffee,string(R.string.coffee),string(R.string.coffee_summary),{ c.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://ko-fi.com/tmrmn"))) }) },
+                { Support(it) },
                 { Link(it,R.drawable.ic_info,string(R.string.about_app),stringResource(R.string.version_summary,c.version),Page.About) },
             )
         }

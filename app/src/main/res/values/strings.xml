@@ -43,6 +43,11 @@
  <string name="about">About</string>
  <string name="coffee">Buy me a coffee</string>
  <string name="coffee_summary">%1$s is free. Support it on Ko-fi.</string>
+ <string name="tip">Leave a tip</string>
+ <string name="tip_summary">%1$s is free. A tip through Google Play helps.</string>
+ <string name="tip_thanks">Thank you for the tip!</string>
+ <string name="tip_pending">Your tip is pending. Google Play completes it once the payment goes through.</string>
+ <string name="tip_failed">Google Play couldn’t complete the tip. Please try again later.</string>
  <string name="about_app">About %1$s</string>
  <string name="version">Version</string>
  <string name="version_summary">Version %1$s</string>

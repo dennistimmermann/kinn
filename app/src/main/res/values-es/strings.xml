@@ -26,6 +26,11 @@
  <string name="about">Información</string>
  <string name="coffee">Invítame a un café</string>
  <string name="coffee_summary">%1$s es gratis. Apóyalo en Ko-fi.</string>
+ <string name="tip">Deja una propina</string>
+ <string name="tip_summary">%1$s es gratis. Una propina a través de Google Play ayuda.</string>
+ <string name="tip_thanks">¡Gracias por la propina!</string>
+ <string name="tip_pending">Tu propina está pendiente. Google Play la completará cuando se procese el pago.</string>
+ <string name="tip_failed">Google Play no ha podido completar la propina. Inténtalo de nuevo más tarde.</string>
  <string name="about_app">Información de %1$s</string>
  <string name="version">Versión</string>
  <string name="version_summary">Versión %1$s</string>

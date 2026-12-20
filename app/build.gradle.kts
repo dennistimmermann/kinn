@@ -15,11 +15,18 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
+    // Same app either way; only the Settings tip row differs (src/play: Google Play Billing, src/github: Ko-fi link).
+    flavorDimensions += "store"
+    productFlavors {
+        create("play") { dimension = "store" }
+        create("github") { dimension = "store" }
+    }
 }
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.13.1")
+    "playImplementation"("com.android.billingclient:billing:9.2.1")
     androidTestImplementation("androidx.test:runner:1.7.0")
 }

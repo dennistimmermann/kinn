@@ -26,6 +26,11 @@
  <string name="about">Über</string>
  <string name="coffee">Spendier mir einen Kaffee</string>
  <string name="coffee_summary">%1$s ist kostenlos. Unterstütze es auf Ko-fi.</string>
+ <string name="tip">Trinkgeld geben</string>
+ <string name="tip_summary">%1$s ist kostenlos. Ein Trinkgeld über Google Play hilft.</string>
+ <string name="tip_thanks">Danke für das Trinkgeld!</string>
+ <string name="tip_pending">Dein Trinkgeld ist ausstehend. Google Play schließt es ab, sobald die Zahlung durch ist.</string>
+ <string name="tip_failed">Google Play konnte das Trinkgeld nicht abschließen. Versuche es später noch einmal.</string>
  <string name="about_app">Über %1$s</string>
  <string name="version">Version</string>
  <string name="version_summary">Version %1$s</string>

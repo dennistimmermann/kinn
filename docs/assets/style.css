@@ -1,203 +1,160 @@
-/* Kinn's site: coral on true black, the logo's colours. Unbounded for the wordmark and
-   headings only (too wide for running text), IBM Plex Sans for reading, Plex Mono for
-   kickers and setting names, as on Momentary's site. The logo's hatch is the one texture. */
+/* Kinn's site. Four flat colours, each with one job, and two type sizes.
+   Unbounded is the wordmark's face and nothing else's; the rest is Jost. */
 
-@font-face { font-family: Unbounded; src: url("unbounded.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
-@font-face { font-family: "IBM Plex Sans"; src: url("plex-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "IBM Plex Sans"; src: url("plex-sans-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; src: url("plex-mono.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Unbounded; src: url("unbounded.woff2") format("woff2"); font-weight: 500 700; font-display: block; }
+@font-face { font-family: Jost; src: url("jost.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+/* Registered so the corner radius can animate. */
+@property --r { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
 :root {
-  --black: #000;                 /* the same black as Kinn's bar */
-  --coral: #FF6B57;              /* 7.5:1 on black */
-  --paper: #F2EFEA;              /* headings */
-  --grey: #A3A3A3;               /* body text, 8.3:1 */
-  --line: rgb(242 239 234 / 0.14);
+  --black: #000;     /* the ground, and Kinn's bar */
+  --coral: #FF6B57;  /* everything written, 7.6:1 on black */
+  --ice: #B4E0F2;    /* the phone and its switches */
+  --white: #fff;     /* Back, Home and Recents on Kinn */
 
-  --display: Unbounded, "Arial Black", sans-serif;
-  --sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-
-  --gutter: clamp(20px, 4vw, 40px);
-  --drop: 10px;                  /* how far the hatched shadow sits down and right */
-  --screen: 26px;                /* the phone's corner radius on a 300 px screenshot */
+  --pad: max(clamp(1.375rem, 6vw, 6rem), calc((100vw - 78rem) / 2));
+  --big: clamp(1.7rem, 1rem + 2.3vw, 3rem);
+  --text: 1.25rem;
+  --column: 24rem;
+  --gutter: 3rem;
+  --ease: cubic-bezier(.2, 0, 0, 1);
 }
+@media (max-width: 40rem) { :root { --text: 1.125rem; } }
 
 * { box-sizing: border-box; }
-
+html { background: var(--black); }
 body {
   margin: 0;
-  overflow-x: clip;
-  background: var(--black);
-  color: var(--grey);
-  font: 17px/26px var(--sans);
-  -webkit-font-smoothing: antialiased;
+  padding: 0 var(--pad);
+  font: 500 var(--text)/1.5 Jost, Futura, "Century Gothic", sans-serif;
+  letter-spacing: .005em;
+  color: var(--coral);
+  -webkit-text-size-adjust: 100%;
+}
+p, h1, h2, figure { margin: 0; }
+b { font-weight: 700; }
+a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: .16em; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+::selection { background: var(--coral); color: var(--black); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nw { white-space: nowrap; }
+
+.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: clamp(1.5rem, 4vh, 2.75rem); }
+.top > :last-child { font-weight: 700; }
+.lockup { display: flex; align-items: center; gap: .7rem; text-decoration: none; }
+.lockup img { display: block; width: 2.5rem; height: 2.5rem; }
+.name { font: 700 1.5rem/1 Unbounded, sans-serif; letter-spacing: -.02em; }
+
+.big { font-size: var(--big); line-height: 1.16; letter-spacing: -.012em; font-weight: 500; max-width: 22em; text-wrap: balance; }
+h1.big { margin-top: clamp(3.5rem, 11vh, 6.5rem); }
+section { margin-top: clamp(5.5rem, 12vw, 9.5rem); }
+
+/* Notes hang right, on two columns. */
+.hung {
+  display: grid; grid-template-columns: repeat(2, minmax(0, var(--column)));
+  gap: 1.4rem var(--gutter); justify-content: end;
+  margin-top: 2.75rem;
 }
 
-.page { max-width: 1200px; margin: 0 auto; padding-inline: var(--gutter); }
+/* ---------- the phone ----------
+   The bottom edge of a phone, in dp: a 412 dp screen with 44 dp corners in a 10 dp bezel, and a
+   48 dp navigation bar. The body is black like the page, so only its outline and screen show. */
 
-a { color: var(--paper); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
-a:hover { color: var(--coral); text-decoration-color: currentColor; }
-:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 4px; }
-
-p { margin: 0; }
-b, strong { color: var(--paper); font-weight: 600; }
-
-h1, h2 { margin: 0; color: var(--paper); font-family: var(--display); }
-h1 { font-weight: 600; font-size: clamp(40px, 5vw, 68px); line-height: 1.02; letter-spacing: -0.03em; }
-h2 { font-weight: 500; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; }
-
-.kicker {
-  margin-bottom: 20px;
-  font: 13px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+.try { display: grid; grid-template-columns: minmax(0, 1fr) var(--column); gap: 2.5rem var(--gutter); margin-top: clamp(2.5rem, 6vh, 3.75rem); }
+.phone { container-type: inline-size; }
+.body {
+  --dp: calc(100cqw / 432);
+  --screen: calc(44 * var(--dp));
+  --r: calc(22 * var(--dp));      /* Kinn's corners; Half is the app's default */
+  position: relative;
+  padding: 0 calc(10 * var(--dp)) calc(10 * var(--dp));
+  border-radius: 0 0 calc(54 * var(--dp)) calc(54 * var(--dp));
 }
-.kicker b { margin-right: 1em; color: var(--coral); font-weight: 400; }
+/* The outline, drawn last: the screen's square corner masks reach past the body's curve. */
+.body::after { content: ""; position: absolute; inset: 0; border: solid var(--ice); border-width: 0 2px 2px; border-radius: inherit; pointer-events: none; }
+.try:has(#match:checked) .body { --r: var(--screen); }
+.try:has(#square:checked) .body { --r: 0px; }
+.glass { position: relative; overflow: hidden; height: calc(190 * var(--dp)); background: var(--ice); }
 
-.mono { font-family: var(--mono); font-size: 14px; }
+.keys { position: absolute; inset: auto 0 0; height: calc(48 * var(--dp)); display: flex; padding: 0 11%; }
+.keys svg { flex: 1; align-self: center; height: calc(30 * var(--dp)); fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
+.native { color: rgb(0 0 0 / .62); }   /* Android's own keys over a light app */
+.chin { background: var(--black); color: var(--white); }
 
-/* The logo's hatch as a drop shadow: a copy of the box, offset, filled with coral lines. */
-.hatched { position: relative; isolation: isolate; }
-.hatched::before {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  translate: var(--drop) var(--drop);
-  border-radius: inherit;
-  background: url("hatch.svg");
+/* Black quarter masks: Kinn's corners above its bar, and the screen's own two at the bottom.
+   A rounded clip on the screen instead would leave an ice fringe around Kinn's bar. */
+.corner {
+  --s: var(--r);
+  position: absolute; bottom: 100%; width: var(--s); height: var(--s);
+  background: radial-gradient(circle at var(--at), #0000 calc(var(--s) - .6px), #000 var(--s));
 }
+.glass > .corner { --s: var(--screen); bottom: 0; }
+.corner.left { left: 0; --at: 100% 0; }
+.corner.right { right: 0; --at: 0 0; }
 
-/* ---------- banner ---------- */
+.try:has(#off:checked) .chin, .try:has(#full:checked) .keys { transform: translateY(calc(100% + var(--screen))); }
 
-.banner { background: var(--paper); color: var(--black); font-size: 13.5px; line-height: 20px; }
-.banner .page { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding-block: 10px; }
-.banner a { color: var(--black); font-weight: 600; text-decoration-color: rgb(0 0 0 / 0.35); }
-.banner a:hover { text-decoration-color: currentColor; }
-.banner a:focus-visible { outline-color: var(--black); }
-.tag {
-  padding: 0 9px; border-radius: 999px; background: var(--black); color: var(--paper);
-  font: 11px/20px var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+.controls { display: grid; gap: 1.4rem; align-content: start; color: var(--ice); }
+.controls [role=radiogroup] { display: flex; width: fit-content; gap: 2px; margin-top: .35rem; padding: 3px; border: 2px solid; border-radius: 2em; }
+.controls label { cursor: pointer; white-space: nowrap; }
+.controls label span { display: block; padding: .3em .85em .34em; border-radius: 2em; line-height: 1.2; text-underline-offset: .18em; }
+.controls label:hover span { text-decoration: underline; }
+.controls input:checked + span { background: var(--ice); color: var(--black); text-decoration: none; }
+.controls input:focus-visible + span { outline: 3px solid var(--ice); outline-offset: 6px; }
+.controls p { color: var(--coral); margin-top: .6rem; }
+
+/* The only motion is Kinn's: it arrives as it does when you finish setting up the app (1.25 s, then
+   Home beats twice), and afterwards moves when switched, 250 ms as in the app. */
+@media (prefers-reduced-motion: no-preference) {
+  .body { transition: --r .25s; }
+  .keys { transition: transform .25s var(--ease); }
+  .chin { animation: arrive 1.25s .3s var(--ease) backwards; }
+  .beat { transform-box: fill-box; transform-origin: center; animation: beat .28s 1.6s 2; }
 }
+@keyframes arrive { from { transform: translateY(calc(100% + var(--screen))); } }
+@keyframes beat { 50% { transform: scale(1.4); } }
 
-/* ---------- nav ---------- */
+/* ---------- download, footer ---------- */
 
-nav { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 22px; }
-nav a { text-decoration: none; }
-.wordmark { display: flex; align-items: center; gap: 10px; color: var(--paper); font: 700 22px/1 var(--display); letter-spacing: -0.02em; }
-.wordmark img { display: block; }
-.links { display: flex; gap: 28px; font-size: 15px; }
-.links a { color: var(--grey); }
-.links a:hover { color: var(--paper); }
-
-/* ---------- sections ----------
-   Copy in a 34rem column, the picture beside it in whatever is left. Tight inside a
-   group, wide between groups. */
-
-.split {
-  display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
-  gap: 48px clamp(40px, 6vw, 96px); align-items: start;
-}
-section { padding-block: 120px 0; }
-section h2 { margin-bottom: 24px; max-width: 16ch; }
-.copy > p + p { margin-top: 16px; }
-.narrow { max-width: 40rem; }
-
-/* ---------- hero ---------- */
-
-.hero { padding-block: 56px 0; }
-.hero h1 { margin-bottom: 28px; max-width: 10ch; }
-.lede { max-width: 30em; color: var(--paper); font-size: 19px; line-height: 29px; }
-
-.get { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 36px; }
-
-/* Pressing drops the button into its shadow, which stays where it was. */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 2.25rem; }
 .download {
-  display: inline-flex; align-items: center; gap: 12px;
-  height: 54px; padding: 0 26px; border-radius: 12px;
-  background: var(--coral); color: var(--black);
-  font: 600 17px/1 var(--sans); text-decoration: none;
+  font-weight: 700; font-size: 1.375rem; line-height: 1.2;
+  color: var(--black); background: var(--coral);
+  padding: .8em 1.25em; border-radius: 1.375rem;
+  text-decoration: none;
 }
-.download:hover { color: var(--black); background: #FF8270; }
-.download:active { translate: 6px 6px; }
-.download:active::before { translate: calc(var(--drop) - 6px) calc(var(--drop) - 6px); }
-.download svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.download:hover { background: #ff8272; }
+.download:focus-visible { border-radius: 1.375rem; }
 
-.note { margin-top: 22px; font-size: 15px; }
-.coffee { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 15px; }
-.coffee svg { fill: none; stroke: var(--coral); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-
-/* The stage itself is hero.css's. */
-.stage-wrap { justify-self: end; width: min(28rem, 100%); }
-
-/* ---------- screenshots ---------- */
-
-figure { margin: 0; }
-figcaption { margin-top: 18px; font: 13px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
-.shot { width: 300px; max-width: 100%; border-radius: var(--screen); }
-.shot img { display: block; width: 100%; height: auto; border-radius: inherit; outline: 1px solid var(--line); }
-.shot.crop { border-radius: 0 0 var(--screen) var(--screen); }
-
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 40px 36px; }
-.pair .shot { width: 100%; }
-
-/* ---------- settings rows, as Android's Settings lists them ---------- */
-
-.rows { margin: 32px 0 0; }
-.rows div { padding-block: 14px; border-top: 1px solid var(--line); }
-.rows dt { color: var(--paper); }
-.rows dd { margin: 2px 0 0; font-size: 15px; line-height: 22px; }
-
-.aside { margin-top: 28px; font-size: 15px; line-height: 23px; }
-
-/* ---------- permissions ---------- */
-
-.table { margin: 40px 0 0; }
-.table > div {
-  display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 4px 32px;
-  padding-block: 22px; border-top: 1px solid var(--line);
-}
-.table dt { font: 13px/26px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--coral); }
-.table dd { margin: 0; max-width: 40rem; }
-.table .claim { display: block; margin-bottom: 4px; color: var(--paper); font-weight: 600; }
-
-/* ---------- before you install ---------- */
-
-.lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(40px, 6vw, 96px); margin-top: 40px; }
-.lists h3 { margin: 0 0 12px; color: var(--paper); font: 13px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
-.lists ul { margin: 0; padding: 0; list-style: none; }
-.lists li { padding-block: 12px; border-top: 1px solid var(--line); }
-
-.close { margin-top: 120px; padding-block: 48px; border-top: 1px solid var(--line); color: var(--paper); font-size: 19px; }
-.close a { margin-left: 10px; }
-
-/* ---------- footer ---------- */
-
-footer {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px;
-  padding-block: 28px 40px; border-top: 1px solid var(--line); font-size: 14px;
-}
-footer a { color: var(--grey); }
-footer a:hover { color: var(--paper); }
-.legal-links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+footer { margin-top: clamp(7rem, 16vw, 13rem); padding-bottom: 2.5rem; }
+footer .lockup { margin-bottom: 2.25rem; }
+footer .lockup img { width: 3rem; height: 3rem; }
+footer .name { font-size: 1.75rem; }
+.small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.75rem; margin-top: clamp(4rem, 9vw, 6rem); font-size: 1rem; }
+.small nav { display: flex; gap: 1.75rem; }
 
 /* ---------- legal pages ---------- */
 
-.legal { max-width: 44rem; padding-block: 48px 96px; }
-.legal h1 { font-size: clamp(32px, 4vw, 44px); }
-.legal .sub { margin: 14px 0 40px; font: 13px/1.5 var(--mono); letter-spacing: 0.04em; }
-.legal h2 { margin: 40px 0 12px; font-size: 20px; }
-.legal p + p { margin-top: 14px; }
+.legal { max-width: 38rem; }
+.legal h2 { margin: 2.5rem 0 .5rem; font-size: inherit; font-weight: 700; }
+.legal .big + p { margin-top: 1rem; }
+.legal p + p { margin-top: .9rem; }
 .legal address { font-style: normal; }
-.legal code { font: 14px var(--mono); color: var(--paper); overflow-wrap: anywhere; }
-.legal ul { padding-left: 20px; }
-.legal li + li { margin-top: 6px; }
+.legal code { font: .85em ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.legal ul { padding-left: 1.25rem; }
+.legal li + li { margin-top: .4rem; }
+.legal + footer { margin-top: 0; }
 
 /* ---------- narrow screens ---------- */
 
-@media (max-width: 1000px) {
-  .split, .lists { grid-template-columns: minmax(0, 1fr); }
-  .stage-wrap { justify-self: center; width: min(28rem, 100%); }
-  section { padding-block: 88px 0; }
-  .close { margin-top: 88px; }
-  .table > div { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 62rem) {
+  .hung { grid-template-columns: minmax(0, 34rem); justify-content: start; }
+  .try { grid-template-columns: minmax(0, 1fr); }
+  .controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), max-content)); gap: 1.4rem var(--gutter); }
+  .controls p { grid-column: 1 / -1; max-width: 34rem; margin-top: 0; }
 }
-@media (max-width: 560px) {
-  .pair { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 40rem) {
+  .glass { height: calc(232 * var(--dp)); }
 }

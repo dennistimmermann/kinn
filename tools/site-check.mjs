@@ -1,7 +1,7 @@
 // node tools/site-check.mjs [out-dir]: serves docs/ under /kinn/ (its GitHub Pages path) on
 // localhost and checks every page at 1440 and 390 px wide in headless Chrome. Full-page
 // screenshots go to out-dir (default: $TMPDIR/kinn-site). Exits 1 on any failure.
-// Needs the global @playwright/cli (its playwright-core) and Chrome, like the hero renders.
+// Needs the global @playwright/cli (its playwright-core) and Chrome.
 import { createServer } from 'node:http';
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -34,14 +34,6 @@ const server = createServer((req, res) => {
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}${PREFIX}`;
-
-// ---------------------------------------------------------------- strings.xml
-// Kinn's own strings, unescaped the way Android does, with %1$s read as the app's name.
-const strings = Object.fromEntries([...readFileSync(join(root, 'app/src/main/res/values/strings.xml'), 'utf8')
-  .matchAll(/<string name="([^"]+)"[^>]*>([\s\S]*?)<\/string>/g)]
-  .map(([, name, value]) => [name, value.replace(/^"|"$/g, '').replace(/\\(['"])/g, '$1').replace(/\\n/g, ' ')
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/%1\$s/g, 'Kinn')]));
-const same = s => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 
 // ---------------------------------------------------------------- pages
 const failures = [];
@@ -82,8 +74,7 @@ for (const name of pages) {
         unnamed: [...document.querySelectorAll('button')].filter(b => visible(b) && !(b.getAttribute('aria-label') || b.textContent.trim())).length,
         headings: [...document.querySelectorAll('h2,h3')].map(h => h.textContent.trim()),
         text: document.body.innerText,
-        data: [...document.querySelectorAll('[data-string]')].map(e => [e.dataset.string, e.textContent]),
-        links: [...document.querySelectorAll('[href],[src]')].map(e => e.href || e.src).filter(Boolean),
+        links: [...document.querySelectorAll(':is([href],[src]):not(use)')].map(e => e.href || e.src).filter(Boolean),
       };
     });
 
@@ -104,11 +95,6 @@ for (const name of pages) {
       if (words.length >= 2 && words.every(w => /^\p{Lu}/u.test(w))) fail(name, `Title Case heading: "${h}"`);
     }
 
-    for (const [key, text] of facts.data) {
-      if (!(key in strings)) fail(name, `data-string="${key}" isn't in strings.xml`);
-      else if (same(text) !== same(strings[key])) fail(name, `data-string="${key}": "${same(text)}" vs strings.xml "${same(strings[key])}"`);
-    }
-
     for (const link of facts.links) {
       const url = new URL(link);
       if (!url.protocol.startsWith('http')) continue;
@@ -121,19 +107,35 @@ for (const name of pages) {
   }
 }
 
-// ---------------------------------------------------------------- the hero under reduced motion
-// The still frame: Kinn and Android's bar shown, nothing tapped, no pause button.
+// ---------------------------------------------------------------- the phone's switches
+// CSS only (:has() on radios), checked under reduced motion, where every change is instant.
 if (pages.includes('index.html')) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await page.goto(base + 'index.html', { waitUntil: 'networkidle' });
-  const hero = await page.evaluate(() => {
-    const s = document.querySelector('.stage');
-    return s && { built: !!s.querySelector('.kinn'), kinn: s.querySelector('.kinn')?.style.transform,
-      android: s.querySelector('.android')?.style.opacity, pause: document.querySelector('.stage + .pause')?.hidden };
+
+  // [Kinn's keys, Android's keys]: inside the screen or slid out below it.
+  const shown = () => page.evaluate(() => {
+    const bottom = document.querySelector('.glass').getBoundingClientRect().bottom;
+    return ['.chin', '.native'].map(s => document.querySelector(s).getBoundingClientRect().top < bottom).join();
   });
-  if (hero && !hero.built) fail('index.html', 'hero not built');
-  else if (hero && (hero.kinn !== 'translateY(0px)' || hero.android !== '1' || hero.pause !== true))
-    fail('index.html', `reduced motion isn't the still: ${JSON.stringify(hero)}`);
+  const radius = () => page.evaluate(() => document.querySelector('.chin .corner').getBoundingClientRect().width);
+  const expect = async (what, want) => { const got = await shown(); if (got !== want) fail('index.html', `${what}: Kinn,Android shown ${got}, expected ${want}`); };
+  const pick = id => page.locator(`label:has(#${id})`).click();
+
+  await expect('on load', 'true,true');
+  const half = await radius();
+  await pick('match');
+  if (!(await radius() > half)) fail('index.html', 'Match system is not rounder than Half');
+  await pick('square');
+  if (await radius() !== 0) fail('index.html', 'Square still has a radius');
+  await pick('off');
+  await expect('Kinn off', 'false,true');
+  await pick('full');
+  await expect('fullscreen, Kinn off', 'false,false');
+  await pick('on');
+  await expect('fullscreen, Kinn on', 'false,false');
+  await pick('app');
+  await expect('back on', 'true,true');
   await page.close();
 }
 

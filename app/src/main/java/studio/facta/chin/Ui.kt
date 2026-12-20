@@ -130,7 +130,8 @@ fun ChinTheme(content:@Composable ()->Unit) {
 
 // The system's type, as Android's Settings uses it: on Pixels one tuned Google Sans Flex family per Material style
 // ("variable-body-large" …); elsewhere Android falls back to the phone's own default font for a family it doesn't have.
-private fun TextStyle.system(name:String) = copy(fontFamily=FontFamily(android.graphics.Typeface.create("variable-$name",android.graphics.Typeface.NORMAL)))
+private fun family(name:String) = FontFamily(android.graphics.Typeface.create("variable-$name",android.graphics.Typeface.NORMAL))
+private fun TextStyle.system(name:String) = copy(fontFamily=family(name))
 private val typography = Typography().run { Typography(
     displayLarge.system("display-large"),displayMedium.system("display-medium"),displaySmall.system("display-small"),
     headlineLarge.system("headline-large"),headlineMedium.system("headline-medium"),headlineSmall.system("headline-small"),
@@ -170,8 +171,16 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
             LargeFlexibleTopAppBar(
                 // The bar draws the title twice, large below and small on top, and crossfades them; the small one has the
                 // smaller text style. Each keeps its own size, so neither jumps mid-scroll.
-                title = { if(!lockup) Text(title) else if(LocalTextStyle.current.fontSize>MaterialTheme.typography.titleLarge.fontSize) Lockup(60.dp,44.sp)
-                    else Lockup(40.dp,29.sp,Modifier.padding(start=8.dp)) },
+                title = {
+                    val big = LocalTextStyle.current.fontSize>MaterialTheme.typography.titleLarge.fontSize
+                    // As in Settings: titles in the emphasized faces, expanded ones 24 dp from the edge (8 dp more than Material's).
+                    when {
+                        lockup && big -> Lockup(60.dp,44.sp,Modifier.padding(start=8.dp))
+                        lockup -> Lockup(40.dp,29.sp,Modifier.padding(start=8.dp))
+                        big -> Text(title,Modifier.padding(start=8.dp),style=LocalTextStyle.current.copy(fontFamily=family("display-small-emphasized"),fontWeight=FontWeight.Medium))
+                        else -> Text(title,style=LocalTextStyle.current.copy(fontFamily=family("title-large-emphasized"),fontWeight=FontWeight.Medium))
+                    }
+                },
                 // In a circle, like Android's own Settings, and spaced like it: 24 dp from the edge, about 20 dp to the title.
                 navigationIcon = { if(deep) FilledTonalIconButton(onClick=nav::back,Modifier.padding(start=16.dp,end=11.dp),colors=IconButtonDefaults.filledTonalIconButtonColors(containerColor=MaterialTheme.colorScheme.surfaceContainerHighest)) {
                     Icon(painterResource(R.drawable.ic_arrow_back),string(R.string.back)) } },

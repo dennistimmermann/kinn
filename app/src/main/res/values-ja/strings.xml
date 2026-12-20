@@ -105,10 +105,10 @@
  <string name="overlay">アプリの上に何かを表示したり、タップをブロックしたりする</string>
  <string name="attach_failed">%1$s を開始できませんでした。Android のナビゲーションは引き続き有効です。</string>
  <string name="explain">Kinn は Android のユーザー補助サービスを使用します。アプリがナビゲーション バーの上に描画できる唯一の方法です。システム ウィンドウの位置を確認して、Android のナビゲーション バーが一時的に表示されたときにも覆えるようにします。ウィンドウの内容を読み取ることはありません。</string>
- <string name="theme_show">%1$s を表示</string>
- <string name="theme_always">常に表示</string>
- <string name="theme_light">ライトモードのときのみ</string>
- <string name="theme_dark">ダークモードのときのみ</string>
+ <string name="theme_hide">テーマに応じて非表示にする</string>
+ <string name="theme_never">非表示にしない</string>
+ <string name="theme_hide_dark">ダークモードのとき</string>
+ <string name="theme_hide_light">ライトモードのとき</string>
  <string name="brightness_follow">画面の明るさに合わせる</string>
  <string name="shift">焼き付き防止</string>
  <string name="shift_range">範囲</string>

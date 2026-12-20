@@ -105,10 +105,10 @@
  <string name="overlay">Vise noget over dine apps eller blokere dine tryk</string>
  <string name="attach_failed">%1$s kunne ikke starte. Androids navigation er stadig aktiv.</string>
  <string name="explain">Kinn bruger Androids hjælpefunktionstjeneste, den eneste måde en app kan tegne over navigationslinjen på. Den tjekker, hvor systemvinduer er, så den også kan dække Androids navigationslinje, når den vises kortvarigt, og læser aldrig, hvad de indeholder.</string>
- <string name="theme_show">Vis %1$s</string>
- <string name="theme_always">Altid</string>
- <string name="theme_light">Kun med lyst tema</string>
- <string name="theme_dark">Kun med mørkt tema</string>
+ <string name="theme_hide">Skjul efter tema</string>
+ <string name="theme_never">Aldrig</string>
+ <string name="theme_hide_dark">Med mørkt tema</string>
+ <string name="theme_hide_light">Med lyst tema</string>
  <string name="brightness_follow">Følg skærmens lysstyrke</string>
  <string name="shift">Beskyttelse mod indbrænding</string>
  <string name="shift_range">Område</string>

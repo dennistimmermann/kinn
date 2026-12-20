@@ -8,7 +8,7 @@ A standalone navigation overlay for Android 14 and later (compileSdk 37.2, targe
 
 1. Keep Android's three-button navigation on. Install the APK and open Kinn: onboarding walks through 3-button navigation, Kinn's accessibility service (with a disclosure to agree to) and the optional *Smoother transitions* (Display over other apps). Steps already done show ticked; "Kinn is ready" shows a preview, lists what's on and offers to add the Quick Settings tile. *Done* celebrates: Kinn slides in slowly (1.25 s), Home beats twice and two party poppers fire from the bar's corners (bottom bar only; skipped when Android's animations are off). Five taps on Version in About repeat it.
 2. Tap the triangle, circle and square for Back, Home and Recents. The *Kinn* Quick Settings tile turns Kinn on and off, like *Use Kinn* in the app; switching off slides Kinn out, then removes its window.
-3. Settings: Use Kinn; Visibility (Hide on the Home screen, Hide while typing, Hide in selected apps, *Show Kinn*: always / only in light theme / only in dark theme); Behaviour (*Button taps*); Appearance (corner radius: Match system / Half (default) / Custom / Square; icon brightness: Follow screen brightness or Custom 20–100 %); Permissions (one page each, with what Kinn uses it for and never does); About (version, credits, MIT licence, acknowledgements); a Ko-fi link. Corner radius, icon brightness, Show Kinn and Button taps pages show a Canvas-drawn preview in theme colours. Disabling Kinn in Accessibility stops the service; Android's navigation is never changed.
+3. Settings: Use Kinn; Visibility (Hide on the Home screen, Hide while typing, Hide in selected apps, *Hide by theme*: never / in dark theme / in light theme); Behaviour (*Button taps*, *Burn-in protection*); Appearance (corner radius: Match system / Half (default) / Custom / Square; icon brightness: Follow screen brightness or Custom 20–100 %); Permissions (one page each, with what Kinn uses it for and never does); About (version, credits, MIT licence, acknowledgements); a Ko-fi link. Corner radius, icon brightness, Hide by theme, Button taps and Burn-in protection pages show a Canvas-drawn preview in theme colours. Disabling Kinn in Accessibility stops the service; Android's navigation is never changed.
 
 ## Navigation mode
 
@@ -29,7 +29,7 @@ Setting *Button taps*: *Forwards taps* (default, as above) or *Pass through taps
 - *Hide on the Home screen* (on by default): hides while the default launcher is in front (this includes the recent apps view, which belongs to the launcher).
 - *Hide while typing* (off by default): hides while the keyboard is open. While the keyboard is open only this option counts: Kinn shows over the keyboard even on the Home screen, in a hidden app or in the theme it hides in, unless it is on.
 - *Hide in selected apps*: hides while any ticked app is in front.
-- *Show Kinn*: always (default), only in light theme or only in dark theme.
+- *Hide by theme*: never (default), in dark theme or in light theme.
 
 The foreground app is the owner of the topmost application window in the window list (picture-in-picture aside), re-read whenever windows change; Kinn reads only that window's package name.
 

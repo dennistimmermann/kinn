@@ -105,10 +105,10 @@
  <string name="overlay">Mostrar algo sobre as suas apps ou bloquear os seus toques</string>
  <string name="attach_failed">Não foi possível iniciar a app %1$s. A navegação do Android continua ativa.</string>
  <string name="explain">A app Kinn usa o serviço de acessibilidade do Android, a única forma de uma app desenhar sobre a barra de navegação. Verifica onde estão as janelas do sistema para também poder tapar a barra de navegação do Android quando esta aparece brevemente, e nunca lê o seu conteúdo.</string>
- <string name="theme_show">Mostrar a app %1$s</string>
- <string name="theme_always">Sempre</string>
- <string name="theme_light">Apenas com o tema claro</string>
- <string name="theme_dark">Apenas com o tema escuro</string>
+ <string name="theme_hide">Ocultar consoante o tema</string>
+ <string name="theme_never">Nunca</string>
+ <string name="theme_hide_dark">Com o tema escuro</string>
+ <string name="theme_hide_light">Com o tema claro</string>
  <string name="brightness_follow">Seguir o brilho do ecrã</string>
  <string name="shift">Proteção contra retenção de imagem</string>
  <string name="shift_range">Amplitude</string>

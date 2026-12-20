@@ -105,10 +105,10 @@
  <string name="overlay">Wyświetlanie czegokolwiek nad aplikacjami lub blokowanie dotknięć</string>
  <string name="attach_failed">Nie udało się uruchomić aplikacji %1$s. Nawigacja Androida jest nadal aktywna.</string>
  <string name="explain">Kinn korzysta z usługi ułatwień dostępu Androida – to jedyny sposób, by aplikacja mogła rysować nad paskiem nawigacji. Sprawdza, gdzie znajdują się okna systemowe, aby móc zasłonić pasek nawigacji Androida także wtedy, gdy na chwilę się pojawi, i nigdy nie odczytuje ich zawartości.</string>
- <string name="theme_show">Pokazuj aplikację %1$s</string>
- <string name="theme_always">Zawsze</string>
- <string name="theme_light">Tylko w jasnym motywie</string>
- <string name="theme_dark">Tylko w ciemnym motywie</string>
+ <string name="theme_hide">Ukryj zależnie od motywu</string>
+ <string name="theme_never">Nigdy</string>
+ <string name="theme_hide_dark">W ciemnym motywie</string>
+ <string name="theme_hide_light">W jasnym motywie</string>
  <string name="brightness_follow">Dopasuj do jasności ekranu</string>
  <string name="shift">Ochrona przed wypaleniem</string>
  <string name="shift_range">Zakres</string>

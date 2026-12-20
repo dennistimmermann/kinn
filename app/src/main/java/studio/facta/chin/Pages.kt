@@ -216,13 +216,13 @@ fun PressPage() {
     }
 }
 
-// When Kinn shows by the system theme (pref "theme": 0 always, 1 only light, 2 only dark).
+// "Hide by theme": Kinn hides in the dark or the light system theme, or never (pref "theme", see themes).
 @Composable
 fun ThemePage() {
     val prefs = context().prefs
     val theme = prefs.getInt("theme",0)
 
-    Screen(string(R.string.theme_show)) {
+    Screen(string(R.string.theme_hide)) {
         item { Themes(theme,centred) }
         item { Choices(themes.map { it to 0 },theme) { prefs.edit().putInt("theme",it).apply() } }
     }

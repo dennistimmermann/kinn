@@ -264,7 +264,8 @@ fun Notice(title:String, text:String, container:Color, content:Color, action:Str
     }
 
 // The answers to "Show Kinn" (pref "theme").
-val themes = listOf(R.string.theme_always,R.string.theme_light,R.string.theme_dark)
+// By pref "theme": 0 never hidden, 1 hidden in dark theme, 2 hidden in light theme.
+val themes = listOf(R.string.theme_never,R.string.theme_hide_dark,R.string.theme_hide_light)
 
 // The two answers to "Button taps" (pref "direct", false = the first), each with its explanation.
 val presses = listOf(R.string.forward to R.string.forward_summary,R.string.through to R.string.through_summary)

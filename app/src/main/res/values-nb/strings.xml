@@ -105,10 +105,10 @@
  <string name="overlay">Vise noe over appene dine eller blokkere trykkene dine</string>
  <string name="attach_failed">%1$s kunne ikke starte. Androids navigasjon er fortsatt aktiv.</string>
  <string name="explain">Kinn bruker Androids tilgjengelighetstjeneste, den eneste måten en app kan tegne over navigasjonsraden på. Den sjekker hvor systemvinduene er, slik at den også kan dekke Androids navigasjonsrad når den vises kort, og leser aldri hva de inneholder.</string>
- <string name="theme_show">Vis %1$s</string>
- <string name="theme_always">Alltid</string>
- <string name="theme_light">Bare med lyst tema</string>
- <string name="theme_dark">Bare med mørkt tema</string>
+ <string name="theme_hide">Skjul etter tema</string>
+ <string name="theme_never">Aldri</string>
+ <string name="theme_hide_dark">Med mørkt tema</string>
+ <string name="theme_hide_light">Med lyst tema</string>
  <string name="brightness_follow">Følg lysstyrken på skjermen</string>
  <string name="shift">Beskyttelse mot innbrenning</string>
  <string name="shift_range">Område</string>

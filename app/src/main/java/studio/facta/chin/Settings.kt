@@ -54,7 +54,7 @@ fun Settings() {
                 { PrefSwitch(it,R.drawable.ic_home,string(R.string.hide_home),"home",string(R.string.hide_home_summary),initial=true) },
                 { PrefSwitch(it,R.drawable.ic_keyboard,string(R.string.hide_typing),"typing") },
                 { Link(it,R.drawable.ic_grid_view,string(R.string.hide_apps),if(apps==0) string(R.string.none) else pluralStringResource(R.plurals.apps,apps,apps),Page.Apps) },
-                { Link(it,R.drawable.ic_contrast,string(R.string.theme_show),string(themes[theme]),Page.Theme) },
+                { Link(it,R.drawable.ic_contrast,string(R.string.theme_hide),string(themes[theme]),Page.Theme) },
             )
         }
         item {

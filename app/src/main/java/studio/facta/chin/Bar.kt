@@ -347,8 +347,6 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(dashboard && !hinted && now<watchUntil) { hintUntil=now+Timing.hint; handler.postAtTime(refresh,hintUntil) }
         hinted=dashboard
         foreground(list)
-        // Back turns with the keyboard's window, as Android's does, not with its insets, which report it gone as soon as a
-        // drag starts to close it (pulling the app drawer down) while the keyboard is still on screen.
         keyboard=list.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }
         navWindow=bar!=null
         // Buttons are re-read when Android's bar window appears or moves; changes inside it arrive as content changes.
@@ -595,9 +593,13 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val now=SystemClock.uptimeMillis()
         val locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
         // Windows stay for lock and screen-off too: re-adding them on unlock waited for the whole unlock transition.
-        typing=ins.isVisible(WindowInsets.Type.ime())
         // While typing only "Hide while typing" counts: the keyboard brings Chin back even on the Home screen, in a hidden app or
         // in the theme it hides in.
+        // The keyboard counts from its insets (they report it first when it opens) until its window is gone: the insets
+        // report it closed as soon as a drag starts to close it (pulling the app drawer down) while it is still on screen,
+        // and Android's Back stays turned until the window goes.
+        ime=ins.isVisible(WindowInsets.Type.ime())
+        typing=ime || keyboard
         val dark=resources.configuration.isNightModeActive
         val away=if(typing) prefs.getBoolean("typing",false)
             else (atHome && prefs.getBoolean("home",true)) || app in prefs.getStringSet("except",emptySet())!! ||
@@ -642,7 +644,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 pin()
                 if(!keep) { showing=false; out=true } else if(windows[0].translationX==0f && windows[0].translationY==0f) touchable(true)
             }
-            back?.point(keyboard)
+            back?.point(typing)
             visible(show,side,inset,travel())
         } catch(e:RuntimeException) {
             clear()
@@ -669,6 +671,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var app:String?=null
     private var atHome=false
     private var typing=false
+    private var ime=false
     private var keyboard=false
     // Apps relayout, and report it, whenever the nav bar or the keyboard shows or hides.
     override fun onAccessibilityEvent(e:AccessibilityEvent?) {
@@ -685,7 +688,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         checking=false
         if(changed()) drawBar()
     }
-    private fun changed()=wm.currentWindowMetrics.windowInsets.let { it.isVisible(WindowInsets.Type.navigationBars())!=shown || it.isVisible(WindowInsets.Type.ime())!=typing }
+    private fun changed()=wm.currentWindowMetrics.windowInsets.let { it.isVisible(WindowInsets.Type.navigationBars())!=shown || it.isVisible(WindowInsets.Type.ime())!=ime }
     override fun onInterrupt() {}
     private fun stop() {
         if(live!==this) return

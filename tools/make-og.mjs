@@ -14,9 +14,9 @@ const share = join(root, 'docs/share');
 const FPS = 30;
 const STILL = { shown: 1 };   // the card: Kinn on
 
-// The clip loops: off, the slow arrival (as on load), a hold, switched off (450 ms), a hold. Seconds. No confetti.
-const LENGTH = 5.5;
-const ARRIVE = [.4, 2.2], LEAVE = [4.3, 4.75];
+// The clip plays once and ends on Kinn on: off, the slow arrival (as on load), a hold. Seconds. No confetti, no loop.
+const LENGTH = 4;
+const ARRIVE = [.4, 2.2];
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(execSync('npm root -g').toString().trim() + '/@playwright/cli/node_modules/playwright-core');
@@ -41,22 +41,21 @@ await page.evaluate(() => document.fonts.ready);
 await page.addStyleTag({ content: '.pop { display: none; }' });
 
 // One paused animation per property over the whole loop; keyframe offsets are the cues above.
-await page.evaluate(({ LENGTH, ARRIVE, LEAVE }) => {
+await page.evaluate(({ LENGTH, ARRIVE }) => {
   const at = s => s / LENGTH, ease = 'cubic-bezier(.2, 0, 0, 1)';
   const run = (el, frames) => el.animate(frames, { duration: LENGTH * 1000, fill: 'both' }).pause();
   run(document.querySelector('.iso'), [
-    { offset: 0, '--shown': 0 }, { offset: at(ARRIVE[0]), '--shown': 0, easing: ease }, { offset: at(ARRIVE[1]), '--shown': 1 },
-    { offset: at(LEAVE[0]), '--shown': 1, easing: ease }, { offset: at(LEAVE[1]), '--shown': 0 }, { offset: 1, '--shown': 0 },
+    { offset: 0, '--shown': 0 }, { offset: at(ARRIVE[0]), '--shown': 0, easing: ease }, { offset: at(ARRIVE[1]), '--shown': 1 }, { offset: 1, '--shown': 1 },
   ]);
-}, { LENGTH, ARRIVE, LEAVE });
+}, { LENGTH, ARRIVE });
 
 // One frame: the timeline at ms, or the still's values; the switch flips when the bar starts to move, as if clicked.
-const show = (ms, still) => page.evaluate(({ ms, still, ARRIVE, LEAVE }) => {
+const show = (ms, still) => page.evaluate(({ ms, still, ARRIVE }) => {
   const s = ms / 1000;
   document.getAnimations().forEach(a => still ? a.cancel() : a.currentTime = ms);
   if (still) document.querySelector('.iso').style.setProperty('--shown', still.shown);
-  document.getElementById(still || s >= ARRIVE[0] && s < LEAVE[0] ? 'on' : 'off').checked = true;
-}, { ms, still, ARRIVE, LEAVE });
+  document.getElementById(still || s >= ARRIVE[0] ? 'on' : 'off').checked = true;
+}, { ms, still, ARRIVE });
 
 const frames = mkdtempSync(join(tmpdir(), 'kinn-og-'));
 for (let i = 0; i < LENGTH * FPS; i++) {

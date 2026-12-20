@@ -1,6 +1,6 @@
 // Draws the hero's isometric phone (true isometric: axes 30 degrees off horizontal) and prints the SVG.
 // Units are the Pixel 11 Pro's own pixels: screen 1280 x 2856, Android's bar 122 tall, 3 px per dp.
-// Texts and icons are read from the app, so the screen shows Kinn's real settings: node phone.mjs [repo]
+// Texts and icons are read from the app, so the screen shows Kinn's real pages: node phone.mjs [repo] [page] (pages below)
 import { readFileSync } from 'node:fs';
 const res = (process.argv[2] || '/Users/dennis/Documents/Projects/private/Chin')+'/app/src/main/res/';
 const strings = readFileSync(res+'values/strings.xml','utf8');
@@ -33,7 +33,7 @@ const round = (x,y,w,h,[a,b]) => 'M'+(x+a)+' '+y+'h'+(w-2*a)+'a'+a+' '+a+' 0 0 1
 const toggle = (x,cy,on,cls) => '<g class="'+cls+'"><rect class="'+(on?'':'track')+'" x="'+(on?x:x+3)+'" y="'+(on?cy-48:cy-45)+'" width="'+(on?156:150)+'" height="'+(on?96:90)+'" rx="'+(on?48:45)+'"/>'+
   '<circle class="'+(on?'white':'dim')+'" cx="'+(on?x+108:x+48)+'" cy="'+cy+'" r="36"/>'+icon(on?'check':'close',(on?x+108:x+48)-24,cy-24,48,on?'':'page')+'</g>';
 
-// Kinn's settings: the real sections, rows, texts and icons. A row is icon, title, summary, switch.
+// Kinn's pages, as groups of rows: the real sections, texts and icons. A row is icon (or radio), title, summary, switch.
 const sections = [
   [t('visibility'),[['home',t('hide_home'),t('hide_home_summary'),true],['keyboard',t('hide_typing'),null,false],['grid_view',t('hide_apps'),t('none')],['contrast',t('theme_hide'),t('theme_never')]]],
   [t('behaviour'),[['touch_app',t('taps'),t('forward')],['animation',t('shift'),t('off')]]],
@@ -41,40 +41,100 @@ const sections = [
   [t('permissions'),[['shield',t('accessibility'),t('on')],['bolt',t('smooth'),t('on')]]],
   [t('about'),[['coffee',t('coffee'),t('coffee_summary')],['info',t('about_app'),t('version_summary').replace('Kinn','0.1.0-alpha')]]],
 ];
-const GAP = 2*DP, PAD = 16*DP, OUT = 20*DP, IN = 4*DP, TEXT = 2*PAD+56*DP;
-let rows = '', chips = '', marks = '', text = '', y = 0, anchor;
-const card = y; y += 80*DP+12*DP;
-for(const [title,list] of sections) {
-  text += '<text class="head" x="'+2*PAD+'" y="'+(y+31*DP)+'" font-size="'+14*DP+'">'+title+'</text>';
-  y += 40*DP+GAP;
-  list.forEach(([name,label,summary,on],i) => {
-    const h = (summary?72:56)*DP, mid = y+h/2;
-    rows += round(PAD,y,SW-2*PAD,h,[i?IN:OUT,i==list.length-1?OUT:IN]);
-    chips += round(2*PAD,mid-20*DP,40*DP,40*DP,[13*DP,13*DP]);
-    marks += icon(name,2*PAD+9*DP,mid-11*DP,22*DP);
-    text += '<text x="'+TEXT+'" y="'+(summary?y+32*DP:mid+6*DP)+'" font-size="'+16*DP+'">'+label+'</text>';
-    if(summary) text += '<text class="dim" x="'+TEXT+'" y="'+(y+53*DP)+'" font-size="'+14*DP+'">'+summary+'</text>';
-    if(on!=null) marks += toggle(SW-2*PAD-52*DP,mid,on,'');
-    y += h+GAP;
-  });
-  y += 12*DP-GAP;
-  if(title==t('appearance')) anchor = y-12*DP;
-}
-const use = card+40*DP, list =
-  '<path class="row" d="'+rows+'"/><path class="chip" d="'+chips+'"/>'+marks+text+
-  '<rect class="card" x="'+PAD+'" y="'+card+'" width="'+(SW-2*PAD)+'" height="'+80*DP+'" rx="'+28*DP+'"/>'+
-  '<text class="use-kinn" x="'+(PAD+20*DP)+'" y="'+(use+8*DP)+'" font-size="'+22*DP+'">'+t('use')+'</text>'+
-  toggle(SW-PAD-20*DP-52*DP,use,true,'on')+toggle(SW-PAD-20*DP-52*DP,use,false,'off');
+const GAP = 2*DP, PAD = 16*DP, OUT = 20*DP, IN = 4*DP, TEXT = 2*PAD+56*DP, LINE = 20*DP;
+// shortcut: wraps by character count (about 34 of Jost at 16 dp fit a row), not by measured width.
+const wrap = (s,n=34) => s.split(' ').reduce((l,w) => (l.at(-1)+' '+w).length>n ? [...l,w] : [...l.slice(0,-1),(l.at(-1)+' '+w).trim()],['']);
+const lines = (list,x,y,size,cls) => list.map((l,i) => '<text'+(cls?' class="'+cls+'"':'')+' x="'+x+'" y="'+(y+i*LINE)+'" font-size="'+size+'">'+l+'</text>').join('');
+const radio = (cx,cy,on) => '<circle class="'+(on?'ring':'ring idle')+'" cx="'+cx+'" cy="'+cy+'" r="'+9*DP+'"/>'+(on?'<circle cx="'+cx+'" cy="'+cy+'" r="'+5*DP+'"/>':'');
+// Quick Settings tile's drawable: the mark cropped to its disc.
+const tile = (x,y,size) => '<g transform="translate('+x+' '+y+') scale('+f(size/64*1e4)/1e4+') translate(-22 -22)"><path clip-path="url(#disc)" d="'+paths('mark')[1]+'"/><path d="'+paths('mark')[2]+'"/></g>';
 
-// The app bar, collapsed: the logo on its black disc and the wordmark; above it the status bar and the camera.
+// Groups of rows from y down, as Settings' sections; returns the drawing and the y below them.
+function group(list,y,x=PAD,w=SW-2*PAD) {
+  let rows = '', chips = '', marks = '', text = '';
+  for(const [title,items] of list) {
+    if(title) { text += '<text class="head" x="'+(x+PAD)+'" y="'+(y+31*DP)+'" font-size="'+14*DP+'">'+title+'</text>'; y += 40*DP+GAP; }
+    items.forEach(([name,label,summary,on],i) => {
+      const words = wrap(label), h = (summary?72:56)*DP+(words.length-1)*LINE, mid = y+h/2, cx = x+PAD+20*DP;
+      rows += round(x,y,w,h,[i?IN:OUT,i==items.length-1?OUT:IN]);
+      if(on=='radio' || on=='picked') marks += radio(cx,mid,on=='picked');
+      else {
+        chips += round(x+PAD,mid-20*DP,40*DP,40*DP,[13*DP,13*DP]);
+        marks += name=='tile' ? tile(cx-11*DP,mid-11*DP,22*DP) : icon(name,cx-11*DP,mid-11*DP,22*DP);
+      }
+      text += lines(words,x+TEXT-PAD,summary?y+32*DP:mid+6*DP-(words.length-1)*LINE/2,16*DP);
+      if(summary) text += lines([summary],x+TEXT-PAD,y+53*DP+(words.length-1)*LINE,14*DP,'dim');
+      if(typeof on=='boolean') marks += toggle(x+w-PAD-52*DP,mid,on,'');
+      y += h+GAP;
+    });
+    y += 12*DP-GAP;
+  }
+  return { svg: '<path class="row" d="'+rows+'"/><path class="chip" d="'+chips+'"/>'+marks+text, y };
+}
+
+// The status bar and the camera; below them the collapsed app bar: Settings' logo and wordmark, or a sub-page's back button and title.
 const [disc,rays,base] = paths('mark'), LOGO = 40*DP, mid = STATUS+32*DP;
-const bar =
-  '<rect class="page" width="'+SW+'" height="'+TOP+'"/>'+
-  '<g transform="translate('+24*DP+' '+(mid-LOGO/2)+') scale('+f(LOGO/108*1e4)/1e4+')"><circle cx="54" cy="54" r="54"/><g class="coral"><path clip-path="url(#disc)" d="'+rays+'"/><path d="'+base+'"/></g></g>'+
-  '<text class="wordmark" x="'+(24*DP+LOGO*1.29)+'" y="'+(mid+10*DP)+'" font-size="'+29*DP+'">Kinn</text>'+
+const status =
   '<text class="clock" x="88" y="'+(STATUS/2+15)+'" font-size="42">10:04</text>'+
   '<path transform="translate(0 '+(STATUS/2-76)+')" d="M1034 96l-28-28a40 40 0 0 1 56 0ZM1082 96h40v-40ZM1140 57h54a9 9 0 0 1 9 9v20a9 9 0 0 1-9 9h-54a9 9 0 0 1-9-9v-20a9 9 0 0 1 9-9Z"/>'+
   '<circle cx="'+SW/2+'" cy="'+STATUS/2+'" r="34"/>';
+const lockup =
+  '<g transform="translate('+24*DP+' '+(mid-LOGO/2)+') scale('+f(LOGO/108*1e4)/1e4+')"><circle cx="54" cy="54" r="54"/><g class="coral"><path clip-path="url(#disc)" d="'+rays+'"/><path d="'+base+'"/></g></g>'+
+  '<text class="wordmark" x="'+(24*DP+LOGO*1.29)+'" y="'+(mid+10*DP)+'" font-size="'+29*DP+'">Kinn</text>';
+const back = title =>
+  '<circle class="raised" cx="'+44*DP+'" cy="'+mid+'" r="'+20*DP+'"/>'+icon('arrow_back',32*DP,mid-12*DP,24*DP)+
+  '<text class="title" x="'+84*DP+'" y="'+(mid+8*DP)+'" font-size="'+22*DP+'">'+title+'</text>';
+const bar = head => '<rect class="page" width="'+SW+'" height="'+TOP+'"/>'+head+status;
+
+// The app's Preview (Art and phone() in Ui.kt): one small phone with Kinn's bar at Half radius, in 300 units of 1 dp, centred at y.
+function preview(y) {
+  const k = 160/116, left = 70, w = 160, inner = w-12*k, r = RK/SW*inner, x = left+w/2, ky = 231;
+  const foot = (l,rt,b,rr) => 'M'+l+' 0H'+rt+'V'+f(b-rr)+'A'+f(rr)+' '+f(rr)+' 0 0 1 '+f(rt-rr)+' '+b+'H'+f(l+rr)+'A'+f(rr)+' '+f(rr)+' 0 0 1 '+l+' '+f(b-rr)+'Z';
+  return '<g transform="translate('+(SW-300*DP)/2+' '+y+') scale('+DP+')"><clipPath id="art"><rect y="20" width="300" height="260" rx="40"/></clipPath><g clip-path="url(#art)">'+
+    '<rect class="raised" y="20" width="300" height="260"/><path d="'+foot(left,left+w,250,26*k)+'"/>'+
+    '<path class="coral" d="'+foot(f(left+6*k),f(left+w-6*k),218,r)+'"/>'+
+    [[56,46],[110,30],[148,30]].map(([cy,h]) => '<rect class="row" x="'+f(left+10*k)+'" y="'+cy+'" width="'+f(w-20*k)+'" height="'+h+'" rx="10"/>').join('')+
+    '<g class="white"><path d="M'+f(x-32.5*k)+' '+ky+'L'+f(x-24.4*k)+' '+f(ky-4.68*k)+'V'+f(ky+4.68*k)+'Z"/><circle cx="'+x+'" cy="'+ky+'" r="'+f(4.95*k)+'"/>'+
+    '<rect x="'+f(x+23.5*k)+'" y="'+f(ky-4.5*k)+'" width="'+f(9*k)+'" height="'+f(9*k)+'" rx="'+f(1.62*k)+'"/></g></g></g>';
+}
+// A filled button across the page (Material's 56 dp), and a status card (Notice in Ui.kt).
+const button = (y,label,cls) => '<rect class="'+cls+'" x="'+PAD+'" y="'+y+'" width="'+(SW-2*PAD)+'" height="'+56*DP+'" rx="'+28*DP+'"/>'+
+  '<text class="'+cls+'-text" x="'+SW/2+'" y="'+(y+33*DP)+'" font-size="'+14*DP+'" text-anchor="middle">'+label+'</text>';
+const notice = (y,title,text) => '<rect class="card" x="'+PAD+'" y="'+y+'" width="'+(SW-2*PAD)+'" height="'+92*DP+'" rx="'+28*DP+'"/>'+
+  '<text class="use-kinn" x="'+(PAD+20*DP)+'" y="'+(y+40*DP)+'" font-size="'+22*DP+'">'+title+'</text>'+lines([text],PAD+20*DP,y+68*DP,14*DP);
+
+// The pages to draw: node phone.mjs [repo] [settings|radius|access|ready]
+const pages = {
+  // Settings, scrolled so the Appearance rows end just inside Android's bar; with the Use Kinn switch both ways (style.css picks one).
+  settings() {
+    const card = 0, use = card+40*DP, top = 80*DP+12*DP;
+    const anchor = group(sections.slice(0,3),top).y-12*DP, list = group(sections,top).svg+
+      '<rect class="card" x="'+PAD+'" y="'+card+'" width="'+(SW-2*PAD)+'" height="'+80*DP+'" rx="'+28*DP+'"/>'+
+      '<text class="use-kinn" x="'+(PAD+20*DP)+'" y="'+(use+8*DP)+'" font-size="'+22*DP+'">'+t('use')+'</text>'+
+      toggle(SW-PAD-20*DP-52*DP,use,true,'on')+toggle(SW-PAD-20*DP-52*DP,use,false,'off');
+    return '<g transform="translate(0 '+(END-anchor)+')">'+list+'</g>\n      '+bar(lockup);
+  },
+  // Corner radius (RadiusPage): the preview and the four choices, Half picked.
+  radius: () => preview(TOP+12*DP)+group([[null,[[0,t('match'),t('match_summary'),'radio'],[0,t('half'),t('half_summary'),'picked'],
+    [0,t('custom'),t('custom_summary'),'radio'],[0,t('square'),t('square_summary'),'radio']]]],TOP+12*DP+300*DP+12*DP).svg+bar(back(t('radius'))),
+  // The accessibility permission page (PermissionPage, Uses): on, what Kinn uses it for and what it never does.
+  access() {
+    const y = TOP+92*DP+12*DP, g = group([[t('uses'),[['layers',t('draw')],['touch_app',t('act')],['web_asset',t('fullscreen')],['select_window',t('windows')]]],
+      [t('never'),[['visibility_off',t('content')],['cloud_off',t('offline')]]]],y);
+    return notice(TOP,t('on'),t('bar_on'))+g.svg+button(g.y,t('open_accessibility'),'raised')+bar(back(t('accessibility')));
+  },
+  // "Kinn is ready", the end of onboarding (Ready in Onboarding.kt); the list scrolls under the Done button.
+  ready() {
+    const P = 20*DP, y = STATUS+24*DP+8*DP, head = y+316*DP+12*DP, done = SL-BAR-20*DP-56*DP;
+    const g = group([[t('good_to_know'),[['touch_app',t('tap_hint')],['tile',t('tile_add'),t('tile_summary')]]],
+      [t('permissions'),[['shield',t('accessibility'),t('on')],['bolt',t('smooth'),t('on')]]]],head+60*DP,P,SW-2*P);
+    return '<clipPath id="flow"><rect width="'+SW+'" height="'+(done-12*DP)+'"/></clipPath><g clip-path="url(#flow)">'+preview(y)+
+      '<text class="title" x="'+(P+4*DP)+'" y="'+(head+38*DP)+'" font-size="'+36*DP+'">'+t('ready')+'</text>'+g.svg+'</g>'+
+      button(done,t('done'),'primary')+status;
+  },
+};
+const page = pages[process.argv[3] || 'settings'];
+if(!page) throw new Error('unknown page: '+process.argv[3]);
 
 const key = (id,x) => '<use href="#'+id+'" x="'+(x*SW-10*DP)+'" y="'+(SL-BAR/2-10*DP)+'" width="'+20*DP+'" height="'+20*DP+'"/>';
 const nav = n => '<symbol id="'+n+'" viewBox="0 0 20 20"><path d="'+paths('nav_'+(n=='recents'?'recent':n))[0]+'"/></symbol>';
@@ -130,8 +190,7 @@ console.log(
 '    '+slab(0,'rim')+slab(RIM,'front')+'\n'+
 '    <g clip-path="url(#screen)">\n'+
 '      <rect class="page" width="'+SW+'" height="'+SL+'"/>\n'+
-'      <g transform="translate(0 '+(END-anchor)+')">'+list+'</g>\n'+
-'      '+bar+'\n'+
+'      '+page()+'\n'+
 '      <g class="native">'+key('back',.24)+key('home',.5)+key('recents',.76)+'</g>\n'+
 '    </g>\n'+
 '    <g clip-path="url(#glass)">'+kinn+'</g>\n'+

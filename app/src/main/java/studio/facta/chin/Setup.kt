@@ -29,6 +29,14 @@ object Setup {
     fun next(c:Context):Step? = Step.entries.firstOrNull { it.required && !done(c,it) }
         ?: Step.entries.firstOrNull { !it.required && !done(c,it) && !c.prefs.getBoolean("offered_${it.name}",false) }
 
+    // Permission already on but no consent to the current text (e.g. enabled over adb, or the text changed):
+    // onboarding asks for consent only ("Agree and continue"), without a trip to Settings.
+    fun consentOnly(c:Context,s:Step) = !consented(c,s) && when(s) {
+        Step.Bar -> enabled(c,BarService::class.java)
+        Step.Tracking -> enabled(c,Tracker::class.java)
+        else -> false
+    }
+
     fun offered(c:Context,s:Step) = c.prefs.edit().putBoolean("offered_${s.name}",true).apply()
     fun consented(c:Context,s:Step) = c.prefs.getInt("consent_${s.name}",0)>=disclosure
     fun consent(c:Context,s:Step) = c.prefs.edit().putInt("consent_${s.name}",disclosure).apply()

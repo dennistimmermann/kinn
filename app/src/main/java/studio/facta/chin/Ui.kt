@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -67,6 +68,9 @@ val tick = mutableIntStateOf(0)
 @Composable
 fun context():Context {
     tick.intValue
+    // The navigation mode can change while Kinn is open (Setup reads it from the window metrics): tappable insets
+    // appear or vanish with 3-button navigation, and reading them recomposes on that change.
+    androidx.compose.foundation.layout.WindowInsets.tappableElement.let { val d=LocalDensity.current; it.getBottom(d)+it.getLeft(d,LayoutDirection.Ltr)+it.getRight(d,LayoutDirection.Ltr) }
     return LocalContext.current
 }
 

@@ -117,10 +117,10 @@ h1 { margin-left: -.02em; font-weight: 700; line-height: var(--lh); letter-spaci
 
 .print { display: grid; gap: 2.5rem var(--gutter); }
 .why p { max-width: 30em; margin-top: 1.75rem; }
-.why { margin-top: clamp(7rem, 16vw, 13rem); }
+.why { margin-top: clamp(9rem, 22vw, 18rem); }
 h2 { font-size: var(--mid); font-weight: 700; line-height: 1.1; letter-spacing: -.012em; max-width: 24em; text-wrap: balance; }
 
-footer { margin-top: clamp(7rem, 16vw, 13rem); padding-bottom: 3rem; }
+footer { margin-top: clamp(9rem, 22vw, 18rem); padding-bottom: 3rem; }
 .small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.75rem; margin-top: clamp(5rem, 10vw, 8rem); font-size: 1rem; }
 .small nav { display: flex; gap: 1.75rem; }
 

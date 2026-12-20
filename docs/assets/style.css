@@ -100,13 +100,11 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
 .use [role=radiogroup]:has(:focus-visible) { outline: 3px solid var(--black); outline-offset: 3px; }
 
 /* The only motion is Kinn's, and it is the app's: the bar slides up into the screen when the page opens
-   (1.8 s, then Home beats twice, as when you finish setting up the app), and in 450 ms when switched. */
+   (1.8 s, as when you finish setting up the app), and in 450 ms when switched. */
 @media (prefers-reduced-motion: no-preference) {
   .kinn { transition: transform .45s var(--ease); animation: arrive 1.8s .3s var(--ease) backwards; }
-  .beat { transform-box: fill-box; transform-origin: center; animation: beat .28s 2.15s 2; }
 }
 @keyframes arrive { from { transform: translateY(var(--out)); } }
-@keyframes beat { 50% { transform: scale(1.4); } }
 
 .download {
   display: inline-block; margin-top: clamp(2.5rem, 6vh, 4rem);

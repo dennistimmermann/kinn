@@ -13,7 +13,6 @@ import android.graphics.drawable.Drawable
 import android.os.*
 import android.provider.Settings
 import android.util.Log
-import android.util.Property
 import android.view.*
 import android.view.WindowManager.LayoutParams as LP
 import android.view.accessibility.AccessibilityEvent
@@ -258,7 +257,6 @@ private object Timing {
     const val steady=250L    // Android's bar shown this long has nothing to race
     const val calm=250L      // the other slides
     const val arrival=1250L  // celebration slide-in
-    const val beat=700L
     const val poppers=3000L
 }
 
@@ -537,7 +535,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         }
         pin()
     }
-    // After onboarding: Chin slides in slowly, then Home beats twice and two small poppers fire from the bar's corners.
+    // After onboarding: Chin slides in slowly, then two small poppers fire from the bar's corners.
     // Skipped while Chin is hidden or Android's animations are off.
     fun celebrate() {
         val (side,inset)=drawn ?: return
@@ -547,16 +545,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             v.animate().cancel()
             v.translationX=x; v.translationY=y
             v.animate().setDuration(Timing.arrival).setInterpolator(PathInterpolator(.2f,0f,0f,1f)).translationX(0f).translationY(0f)
-                .setUpdateListener(if(i==0) { _ -> pin() } else null).withEndAction { if(i==0) { beat(); if(side==Gravity.BOTTOM) root.addView(Poppers(this,inset),-1,-1) } }
+                .setUpdateListener(if(i==0) { _ -> pin() } else null).withEndAction { if(i==0 && side==Gravity.BOTTOM) root.addView(Poppers(this,inset),-1,-1) }
         }
         pin()
-    }
-    // Home's lub-dub.
-    private fun beat() {
-        val home=keys.firstOrNull { it.button.id=="home" } ?: return
-        fun scale(p:Property<View,Float>) = PropertyValuesHolder.ofKeyframe(p,
-            *listOf(0f to 1f,.2f to 1.3f,.4f to 1f,.6f to 1.22f,1f to 1f).map { (t,v) -> Keyframe.ofFloat(t,v) }.toTypedArray())
-        ObjectAnimator.ofPropertyValuesHolder(home,scale(View.SCALE_X),scale(View.SCALE_Y)).setDuration(Timing.beat).start()
     }
     // Only the black slides: Chin's icons stay where Android's are, and the bar's moving edge (its clip) uncovers them. The
     // corners blend from the screen's radius, while Chin is out of view, to the chosen one, once in place, so a smaller

@@ -112,6 +112,6 @@ console.log(
 '      <g class="native">'+key('back',.24)+key('home',.5)+key('recents',.76)+'</g>\n'+
 '    </g>\n'+
 '    <g clip-path="url(#glass)"><path class="kinn" d="'+kinn+'"/></g>\n'+
-'    <g clip-path="url(#reveal)"><g class="white">'+key('back',.24)+'<g class="beat">'+key('home',.5)+'</g>'+key('recents',.76)+'</g></g>\n'+
+'    <g clip-path="url(#reveal)"><g class="white">'+key('back',.24)+key('home',.5)+key('recents',.76)+'</g></g>\n'+
 '  </g>\n'+
 '</svg>');

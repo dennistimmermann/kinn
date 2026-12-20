@@ -23,9 +23,9 @@ private fun android.graphics.Insets.side() = maxOf(left,right,bottom)
 fun WindowInsets.gestures() = getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).side()>0 &&
     getInsetsIgnoringVisibility(WindowInsets.Type.tappableElement()).side()==0
 fun Context.dp(n:Int) = (resources.displayMetrics.density*n).roundToInt()
-// Pref "radius": -1 the screen's own corner radius, -2 half of it, else dp.
+// Pref "radius": -1 the screen's own corner radius, -2 (default) half of it, else dp.
 fun Context.radius():Int {
-    val r = prefs.getInt("radius", -1)
+    val r = prefs.getInt("radius", -2)
     if (r >= 0) return dp(r)
     val ins = getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
     val screen = ins.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: dp(32)
@@ -425,7 +425,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         typing=ins.isVisible(WindowInsets.Type.ime())
         // While typing only "Hide while typing" counts: the keyboard brings Chin back even on the Home screen or in a hidden app.
         val away=if(typing) prefs.getBoolean("typing",false)
-            else (atHome && prefs.getBoolean("home",false)) || app in prefs.getStringSet("except",emptySet())!!
+            else (atHome && prefs.getBoolean("home",true)) || app in prefs.getStringSet("except",emptySet())!!
         val nav=ins.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
         val fresh=when {
             nav.right>0 -> Gravity.RIGHT to nav.right

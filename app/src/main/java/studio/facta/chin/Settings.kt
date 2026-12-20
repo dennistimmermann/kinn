@@ -25,7 +25,7 @@ fun Settings() {
     val on = prefs.getBoolean("on",true)
     val direct = prefs.getBoolean("direct",false)
     val apps = prefs.getStringSet("except",emptySet())!!.size
-    val radius = prefs.getInt("radius",-1)
+    val radius = prefs.getInt("radius",-2)
 
     Screen("Chin") {
         // One problem at a time: navigation first, as Chin can't work under gestures even with its service on.
@@ -48,7 +48,7 @@ fun Settings() {
         }
         item {
             Section("Visibility",
-                { PrefSwitch(it,R.drawable.ic_home,"Hide on the Home screen","home","Includes recent apps") },
+                { PrefSwitch(it,R.drawable.ic_home,"Hide on the Home screen","home","Includes recent apps",initial=true) },
                 { PrefSwitch(it,R.drawable.ic_keyboard,"Hide while typing","typing") },
                 { Link(it,R.drawable.ic_grid_view,"Hide in selected apps",when(apps) { 0 -> "None"; 1 -> "1 app"; else -> "$apps apps" },Page.Apps) },
             )

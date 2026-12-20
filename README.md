@@ -24,7 +24,7 @@ Setting "When you press a button" (default: Chin presses Android's button for yo
 
 ## Visibility (all optional, off by default)
 
-- *Hide on the Home screen*: hides while the default launcher is in front (this includes the recent apps view, which belongs to the launcher).
+- *Hide on the Home screen* (on by default): hides while the default launcher is in front (this includes the recent apps view, which belongs to the launcher).
 - *Hide while typing*: hides while the keyboard is open, so Android's keyboard buttons (hide, switch keyboard) are usable. While the keyboard is open only this option counts: Chin shows over the keyboard even on the Home screen or in a hidden app unless it is on.
 - *Hide in selected apps*: hides while any ticked app is in front.
 
@@ -47,7 +47,7 @@ The foreground app is the owner of the topmost application window in the window 
 - `adb shell screencap` may miss Chin's overlays while they are on screen; `screenrecord` captures them.
 - The corner masks reach above the bar and paint over the two bottom corners of the app (touches pass through).
 - Chin's bar intercepts taps in its rectangle; the corner masks pass touches through. It can cover system surfaces that sit over the nav area (e.g. the native keyboard switcher).
-- Corner radius follows the display's bottom-left corner (32 dp fallback).
+- Corner radius: by default half the display's bottom-left corner radius; Match system uses all of it (32 dp fallback).
 
 ## Permissions
 

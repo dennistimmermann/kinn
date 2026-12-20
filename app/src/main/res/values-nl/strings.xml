@@ -99,12 +99,13 @@
  <string name="act">Teruggaan of naar het startscherm of recente apps gaan als je tikt</string>
  <string name="fullscreen">Zien wanneer apps schermvullend worden, alleen aan de hand van vensterwijzigingen</string>
  <string name="windows">Zien welke systeemvensters op het scherm staan, en waar</string>
- <string name="content">Lezen wat vensters bevatten of wat je typt</string>
+ <string name="front">Zien welke app op de voorgrond is, zodat %1$s zich kan verbergen in geselecteerde apps</string>
+ <string name="content">Lezen wat apps tonen of wat je typt</string>
  <string name="place">Een onzichtbaar venster onder de navigatiebalk van Android plaatsen</string>
  <string name="told">Direct een melding ontvangen wanneer de navigatiebalk van Android verschijnt of verdwijnt</string>
  <string name="overlay">Iets over je apps tonen of je tikken blokkeren</string>
  <string name="attach_failed">%1$s kan niet worden gestart. De navigatie van Android blijft actief.</string>
- <string name="explain">Kinn gebruikt de toegankelijkheidsservice van Android, de enige manier waarop een app over de navigatiebalk kan tekenen. Kinn controleert waar systeemvensters staan, zodat het de navigatiebalk van Android ook kan bedekken als die even verschijnt, en leest nooit wat erin staat.</string>
+ <string name="explain">Kinn gebruikt de toegankelijkheidsservice van Android, de enige manier waarop een app over de navigatiebalk kan tekenen. Kinn controleert waar systeemvensters staan, zodat het de navigatiebalk van Android ook kan bedekken als die even verschijnt, en welke app op de voorgrond is, zodat het zich kan verbergen in geselecteerde apps. Het leest nooit wat apps tonen of wat je typt.</string>
  <string name="theme_hide">Verbergen per thema</string>
  <string name="theme_never">Nooit</string>
  <string name="theme_hide_dark">Bij donker thema</string>

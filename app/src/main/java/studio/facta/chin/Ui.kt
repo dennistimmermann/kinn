@@ -109,7 +109,8 @@ val permissions = mapOf(
         R.drawable.ic_layers to R.string.draw,
         R.drawable.ic_touch_app to R.string.act,
         R.drawable.ic_web_asset to R.string.fullscreen,
-        R.drawable.ic_select_window to R.string.windows),
+        R.drawable.ic_select_window to R.string.windows,
+        R.drawable.ic_grid_view to R.string.front),
         listOf(R.drawable.ic_visibility_off to R.string.content,offline)),
     Step.Smooth to Permission(R.string.smooth,R.drawable.ic_bolt,listOf(
         R.drawable.ic_layers to R.string.place,

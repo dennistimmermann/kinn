@@ -99,12 +99,13 @@
  <string name="act">Retroceder, ir para o ecrã principal ou para as apps recentes quando toca</string>
  <string name="fullscreen">Ver quando as apps passam para ecrã inteiro, apenas a partir de alterações de janelas</string>
  <string name="windows">Ver que janelas do sistema estão no ecrã e onde</string>
- <string name="content">Ler o conteúdo das janelas ou o que escreve</string>
+ <string name="front">Ver que app está em primeiro plano, para que a app %1$s se possa ocultar nas apps selecionadas</string>
+ <string name="content">Ler o conteúdo das apps ou o que escreve</string>
  <string name="place">Colocar uma janela invisível sob a barra de navegação do Android</string>
  <string name="told">Saber de imediato quando a barra de navegação do Android aparece ou desaparece</string>
  <string name="overlay">Mostrar algo sobre as suas apps ou bloquear os seus toques</string>
  <string name="attach_failed">Não foi possível iniciar a app %1$s. A navegação do Android continua ativa.</string>
- <string name="explain">A app Kinn usa o serviço de acessibilidade do Android, a única forma de uma app desenhar sobre a barra de navegação. Verifica onde estão as janelas do sistema para também poder tapar a barra de navegação do Android quando esta aparece brevemente, e nunca lê o seu conteúdo.</string>
+ <string name="explain">A app Kinn usa o serviço de acessibilidade do Android, a única forma de uma app desenhar sobre a barra de navegação. Verifica onde estão as janelas do sistema para também poder tapar a barra de navegação do Android quando esta aparece brevemente, e que app está em primeiro plano para se poder ocultar nas apps selecionadas. Nunca lê o conteúdo das apps nem o que escreve.</string>
  <string name="theme_hide">Ocultar consoante o tema</string>
  <string name="theme_never">Nunca</string>
  <string name="theme_hide_dark">Com o tema escuro</string>

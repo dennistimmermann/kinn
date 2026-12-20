@@ -99,12 +99,13 @@
  <string name="act">Tornare indietro, alla schermata Home o alle app recenti quando tocchi</string>
  <string name="fullscreen">Capire quando le app passano a schermo intero, solo dalle modifiche delle finestre</string>
  <string name="windows">Vedere quali finestre di sistema sono sullo schermo e dove</string>
- <string name="content">Leggere il contenuto delle finestre o ciò che scrivi</string>
+ <string name="front">Vedere quale app è in primo piano, così %1$s può nascondersi nelle app selezionate</string>
+ <string name="content">Leggere il contenuto delle app o ciò che scrivi</string>
  <string name="place">Posizionare una finestra invisibile sotto la barra di navigazione di Android</string>
  <string name="told">Sapere subito quando la barra di navigazione di Android viene mostrata o nascosta</string>
  <string name="overlay">Mostrare qualcosa sopra le tue app o bloccare i tuoi tocchi</string>
  <string name="attach_failed">Impossibile avviare %1$s. La navigazione di Android resta attiva.</string>
- <string name="explain">Kinn usa il servizio di accessibilità di Android, l’unico modo in cui un’app può disegnare sopra la barra di navigazione. Controlla dove si trovano le finestre di sistema, così può coprire anche la barra di navigazione di Android quando compare per un attimo, e non legge mai il loro contenuto.</string>
+ <string name="explain">Kinn usa il servizio di accessibilità di Android, l’unico modo in cui un’app può disegnare sopra la barra di navigazione. Controlla dove si trovano le finestre di sistema, così può coprire anche la barra di navigazione di Android quando compare per un attimo, e quale app è in primo piano, così può nascondersi nelle app selezionate. Non legge mai il contenuto delle app o ciò che scrivi.</string>
  <string name="theme_hide">Nascondi in base al tema</string>
  <string name="theme_never">Mai</string>
  <string name="theme_hide_dark">Con il tema scuro</string>

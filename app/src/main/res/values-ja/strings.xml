@@ -99,12 +99,13 @@
  <string name="act">タップに応じて、前の画面、ホーム画面、最近使ったアプリに移動する</string>
  <string name="fullscreen">ウィンドウの変化だけから、アプリが全画面表示になったことを検知する</string>
  <string name="windows">画面上にあるシステム ウィンドウとその位置を確認する</string>
- <string name="content">ウィンドウの内容や入力内容を読み取る</string>
+ <string name="front">前面にあるアプリを確認して、選択したアプリで %1$s を非表示にする</string>
+ <string name="content">アプリの表示内容や入力内容を読み取る</string>
  <string name="place">Android のナビゲーション バーの下に透明なウィンドウを配置する</string>
  <string name="told">Android のナビゲーション バーの表示と非表示をすぐに検知する</string>
  <string name="overlay">アプリの上に何かを表示したり、タップをブロックしたりする</string>
  <string name="attach_failed">%1$s を開始できませんでした。Android のナビゲーションは引き続き有効です。</string>
- <string name="explain">Kinn は Android のユーザー補助サービスを使用します。アプリがナビゲーション バーの上に描画できる唯一の方法です。システム ウィンドウの位置を確認して、Android のナビゲーション バーが一時的に表示されたときにも覆えるようにします。ウィンドウの内容を読み取ることはありません。</string>
+ <string name="explain">Kinn は Android のユーザー補助サービスを使用します。アプリがナビゲーション バーの上に描画できる唯一の方法です。システム ウィンドウの位置を確認して、Android のナビゲーション バーが一時的に表示されたときにも覆えるようにします。また、前面にあるアプリを確認して、選択したアプリでは非表示になるようにします。アプリの表示内容や入力内容を読み取ることはありません。</string>
  <string name="theme_hide">テーマに応じて非表示にする</string>
  <string name="theme_never">非表示にしない</string>
  <string name="theme_hide_dark">ダークモードのとき</string>

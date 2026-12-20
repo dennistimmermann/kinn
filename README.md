@@ -55,7 +55,7 @@ The foreground app is the owner of the topmost application window in the window 
 
 ## Permissions
 
-- *Kinn* (accessibility, required): draws the bar, presses Android's Back/Home/Recents, and reads the window list (`canRetrieveWindowContent`, needed to see it) to find Android's bar and its buttons; it reads no window content. Android's enable dialog is the same generic one for every accessibility service ("View and control screen", "View and perform actions"), whatever the service actually requests.
+- *Kinn* (accessibility, required): draws the bar, presses Android's Back/Home/Recents, and reads the window list (`canRetrieveWindowContent`, needed to see it) to find Android's bar and its buttons, and the package name of the app in front (for Hide in selected apps); it reads no app content or typing. The in-app disclosure lists both. Android's enable dialog is the same generic one for every accessibility service ("View and control screen", "View and perform actions"), whatever the service actually requests.
 - *Display over other apps* (optional): an invisible 1 px sensor below Android's bar that is told the instant it shows or hides.
 
 ## Build

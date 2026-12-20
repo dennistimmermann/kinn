@@ -99,12 +99,13 @@
  <string name="act">Gå tillbaka, till startskärmen eller till senaste appar när du trycker</string>
  <string name="fullscreen">Se när appar går över till helskärm, enbart utifrån fönsterändringar</string>
  <string name="windows">Se vilka systemfönster som visas på skärmen, och var</string>
- <string name="content">Läsa vad fönster innehåller eller vad du skriver</string>
+ <string name="front">Se vilken app som är i förgrunden, så att %1$s kan döljas i valda appar</string>
+ <string name="content">Läsa vad appar visar eller vad du skriver</string>
  <string name="place">Placera ett osynligt fönster under Androids navigeringsfält</string>
  <string name="told">Få veta direkt när Androids navigeringsfält visas eller döljs</string>
  <string name="overlay">Visa något över dina appar eller blockera dina tryck</string>
  <string name="attach_failed">%1$s kunde inte starta. Androids navigering är fortfarande aktiv.</string>
- <string name="explain">Kinn använder Androids tillgänglighetstjänst, det enda sättet för en app att rita över navigeringsfältet. Den kontrollerar var systemfönster finns, så att den även kan täcka Androids navigeringsfält när det visas kort, och läser aldrig vad de innehåller.</string>
+ <string name="explain">Kinn använder Androids tillgänglighetstjänst, det enda sättet för en app att rita över navigeringsfältet. Den kontrollerar var systemfönster finns, så att den även kan täcka Androids navigeringsfält när det visas kort, och vilken app som är i förgrunden, så att den kan döljas i valda appar. Den läser aldrig vad appar visar eller vad du skriver.</string>
  <string name="theme_hide">Dölj efter tema</string>
  <string name="theme_never">Aldrig</string>
  <string name="theme_hide_dark">Med mörkt tema</string>

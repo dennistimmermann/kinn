@@ -99,12 +99,13 @@
  <string name="act">Gå tilbake, til startskjermen eller til nylige apper når du trykker</string>
  <string name="fullscreen">Se når apper går til fullskjerm, bare ut fra vindusendringer</string>
  <string name="windows">Se hvilke systemvinduer som er på skjermen, og hvor</string>
- <string name="content">Lese hva vinduer inneholder eller hva du skriver</string>
+ <string name="front">Se hvilken app som er i forgrunnen, slik at %1$s kan skjules i valgte apper</string>
+ <string name="content">Lese hva apper viser eller hva du skriver</string>
  <string name="place">Plassere et usynlig vindu under Androids navigasjonsrad</string>
  <string name="told">Få beskjed med en gang når Androids navigasjonsrad vises eller skjules</string>
  <string name="overlay">Vise noe over appene dine eller blokkere trykkene dine</string>
  <string name="attach_failed">%1$s kunne ikke starte. Androids navigasjon er fortsatt aktiv.</string>
- <string name="explain">Kinn bruker Androids tilgjengelighetstjeneste, den eneste måten en app kan tegne over navigasjonsraden på. Den sjekker hvor systemvinduene er, slik at den også kan dekke Androids navigasjonsrad når den vises kort, og leser aldri hva de inneholder.</string>
+ <string name="explain">Kinn bruker Androids tilgjengelighetstjeneste, den eneste måten en app kan tegne over navigasjonsraden på. Den sjekker hvor systemvinduene er, slik at den også kan dekke Androids navigasjonsrad når den vises kort, og hvilken app som er i forgrunnen, slik at den kan skjules i valgte apper. Den leser aldri hva apper viser eller hva du skriver.</string>
  <string name="theme_hide">Skjul etter tema</string>
  <string name="theme_never">Aldri</string>
  <string name="theme_hide_dark">Med mørkt tema</string>

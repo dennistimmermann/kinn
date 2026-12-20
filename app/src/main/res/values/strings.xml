@@ -116,12 +116,13 @@
  <string name="act">Go Back, Home or to recent apps when you tap</string>
  <string name="fullscreen">See when apps go fullscreen, from window changes only</string>
  <string name="windows">See which system windows are on screen, and where</string>
- <string name="content">Reads what windows contain or what you type</string>
+ <string name="front">See which app is in front, so %1$s can hide in apps you pick</string>
+ <string name="content">Reads what apps show or what you type</string>
  <string name="place">Place an invisible window under Android’s navigation bar</string>
  <string name="told">Get told right away when Android’s navigation bar shows or hides</string>
  <string name="overlay">Shows anything over your apps or blocks your taps</string>
  <string name="attach_failed">%1$s could not start. Android navigation is still active.</string>
- <string name="explain">Kinn uses Android’s accessibility service, the only way an app can draw over the navigation bar. It checks where system windows are, so it can also cover Android’s navigation bar when it shows briefly, and never reads what they contain.</string>
+ <string name="explain">Kinn uses Android’s accessibility service, the only way an app can draw over the navigation bar. It checks where system windows are, so it can also cover Android’s navigation bar when it shows briefly, and which app is in front, so it can hide in apps you pick. It never reads what apps show or what you type.</string>
  <string name="theme_hide">Hide by theme</string>
  <string name="theme_never">Never</string>
  <string name="theme_hide_dark">In dark theme</string>

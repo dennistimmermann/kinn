@@ -26,6 +26,11 @@
  <string name="about">Informacje</string>
  <string name="coffee">Postaw mi kawę</string>
  <string name="coffee_summary">Aplikacja %1$s jest bezpłatna. Wesprzyj ją w serwisie Ko-fi.</string>
+ <string name="tip">Daj napiwek</string>
+ <string name="tip_summary">Aplikacja %1$s jest bezpłatna. Napiwek przez Google Play pomaga.</string>
+ <string name="tip_thanks">Dziękuję za napiwek!</string>
+ <string name="tip_pending">Twój napiwek oczekuje. Google Play sfinalizuje go po zrealizowaniu płatności.</string>
+ <string name="tip_failed">Google Play nie mógł sfinalizować napiwku. Spróbuj ponownie później.</string>
  <string name="about_app">Informacje o aplikacji %1$s</string>
  <string name="version">Wersja</string>
  <string name="version_summary">Wersja %1$s</string>

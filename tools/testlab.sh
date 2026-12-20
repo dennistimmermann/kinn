@@ -7,7 +7,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 results=kinn-$(date +%Y%m%d-%H%M%S)
 log=$(mktemp)
 # A failed test still leaves results to fetch.
-gcloud firebase test android run --type instrumentation --app "$root/dist/chin-debug.apk" --test "$root/dist/chin-test-debug.apk" \
+gcloud firebase test android run --type instrumentation --app "$root/dist/kinn-github-debug.apk" --test "$root/dist/chin-test-debug.apk" \
     --device "model=$1,version=$2,locale=en,orientation=portrait" --timeout 5m --record-video \
     --directories-to-pull /sdcard/Download/kinn --results-dir "$results" 2>&1 | tee "$log" || true
 bucket=$(sed -n 's|.*storage/browser/\([^/]*\)/.*|\1|p' "$log" | head -1)

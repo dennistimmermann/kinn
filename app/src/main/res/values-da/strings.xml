@@ -26,6 +26,11 @@
  <string name="about">Om</string>
  <string name="coffee">Giv mig en kop kaffe</string>
  <string name="coffee_summary">%1$s er gratis. Støt appen på Ko-fi.</string>
+ <string name="tip">Giv drikkepenge</string>
+ <string name="tip_summary">%1$s er gratis. Drikkepenge via Google Play hjælper.</string>
+ <string name="tip_thanks">Tak for drikkepengene!</string>
+ <string name="tip_pending">Dine drikkepenge afventer. Google Play gennemfører dem, når betalingen er gået igennem.</string>
+ <string name="tip_failed">Google Play kunne ikke gennemføre drikkepengene. Prøv igen senere.</string>
  <string name="about_app">Om %1$s</string>
  <string name="version">Version</string>
  <string name="version_summary">Version %1$s</string>

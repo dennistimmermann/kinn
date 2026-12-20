@@ -26,6 +26,11 @@
  <string name="about">Acerca de</string>
  <string name="coffee">Pague-me um café</string>
  <string name="coffee_summary">A app %1$s é gratuita. Apoie-a no Ko-fi.</string>
+ <string name="tip">Deixar uma gorjeta</string>
+ <string name="tip_summary">A app %1$s é gratuita. Uma gorjeta através do Google Play ajuda.</string>
+ <string name="tip_thanks">Obrigado pela gorjeta!</string>
+ <string name="tip_pending">A sua gorjeta está pendente. O Google Play conclui-a quando o pagamento for processado.</string>
+ <string name="tip_failed">O Google Play não conseguiu concluir a gorjeta. Tente novamente mais tarde.</string>
  <string name="about_app">Acerca da app %1$s</string>
  <string name="version">Versão</string>
  <string name="version_summary">Versão %1$s</string>

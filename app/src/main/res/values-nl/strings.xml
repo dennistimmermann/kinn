@@ -26,6 +26,11 @@
  <string name="about">Over</string>
  <string name="coffee">Trakteer me op koffie</string>
  <string name="coffee_summary">%1$s is gratis. Steun het via Ko-fi.</string>
+ <string name="tip">Geef een fooi</string>
+ <string name="tip_summary">%1$s is gratis. Een fooi via Google Play helpt.</string>
+ <string name="tip_thanks">Bedankt voor de fooi!</string>
+ <string name="tip_pending">Je fooi is in behandeling. Google Play rondt hem af zodra de betaling is verwerkt.</string>
+ <string name="tip_failed">Google Play kon de fooi niet afronden. Probeer het later opnieuw.</string>
  <string name="about_app">Over %1$s</string>
  <string name="version">Versie</string>
  <string name="version_summary">Versie %1$s</string>

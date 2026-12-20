@@ -1,0 +1,82 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+package studio.facta.chin
+
+import android.app.Activity
+import android.content.Context
+import android.widget.Toast
+import androidx.activity.compose.LocalActivity
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ListItemShapes
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import com.android.billingclient.api.*
+import com.android.billingclient.api.BillingClient.BillingResponseCode.OK
+import com.android.billingclient.api.BillingClient.BillingResponseCode.USER_CANCELED
+import com.android.billingclient.api.BillingClient.ProductType.INAPP
+
+// Play build: one optional tip, the consumable one-time product "tip" from Play Console. Until Play knows it (not set
+// up yet, or a sideloaded build) the row shows no price and does nothing.
+@Composable
+fun Support(shapes:ListItemShapes) {
+    val c = context()
+    val activity = LocalActivity.current
+    val tip = remember { Tip(c.applicationContext) }
+    DisposableEffect(tip) { tip.start(); onDispose { tip.end() } }
+
+    val price = tip.product.value?.oneTimePurchaseOfferDetails?.formattedPrice
+    Item(shapes,R.drawable.ic_coffee,string(R.string.tip),string(R.string.tip_summary),
+        if(price==null || activity==null) null else {{ tip.buy(activity) }},price?.let { {Text(it)} })
+}
+
+// shortcut: no server-side verification, since a tip unlocks nothing; add it if a tip ever grants something.
+private class Tip(private val context:Context):PurchasesUpdatedListener,BillingClientStateListener {
+    val product = mutableStateOf<ProductDetails?>(null)
+    private val client = BillingClient.newBuilder(context).setListener(this).enableAutoServiceReconnection()
+        .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()).build()
+
+    fun start() = client.startConnection(this)
+
+    fun end() = client.endConnection()
+
+    fun buy(activity:Activity) {
+        val details = product.value ?: return
+        client.launchBillingFlow(activity,BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(details).build())).build())
+    }
+
+    override fun onBillingSetupFinished(result:BillingResult) {
+        if(result.responseCode!=OK) return
+
+        val query = QueryProductDetailsParams.Product.newBuilder().setProductId("tip").setProductType(INAPP).build()
+        client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(listOf(query)).build()) { _,details ->
+            product.value = details.productDetailsList.firstOrNull()
+        }
+        // A tip still pending when Kinn closed may have gone through since: consume it, or Play refunds it after three days.
+        client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(INAPP).build()) { _,purchases -> consume(purchases,false) }
+    }
+
+    override fun onBillingServiceDisconnected() {}
+
+    override fun onPurchasesUpdated(result:BillingResult, purchases:List<Purchase>?) = when(result.responseCode) {
+        OK -> consume(purchases.orEmpty(),true)
+        USER_CANCELED -> {}
+        else -> say(R.string.tip_failed)
+    }
+
+    // Consumed, so the same tip can be given again.
+    private fun consume(purchases:List<Purchase>, fresh:Boolean) = purchases.forEach { p ->
+        when(p.purchaseState) {
+            Purchase.PurchaseState.PURCHASED -> client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { r,_ ->
+                if(r.responseCode==OK) say(R.string.tip_thanks)
+            }
+            Purchase.PurchaseState.PENDING -> if(fresh) say(R.string.tip_pending)
+        }
+    }
+
+    // Billing callbacks may come on a background thread.
+    private fun say(id:Int) = context.mainExecutor.execute { Toast.makeText(context,context.getString(id),Toast.LENGTH_LONG).show() }
+}

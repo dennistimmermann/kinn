@@ -8,7 +8,7 @@ A standalone navigation overlay for Android 14 and later (compileSdk 37.2, targe
 
 1. Keep Android's three-button navigation on. Install the APK and open Kinn: onboarding walks through 3-button navigation, Kinn's accessibility service (with a disclosure to agree to) and the optional *Smoother transitions* (Display over other apps). Steps already done show ticked; "Kinn is ready" shows a preview, lists what's on and offers to add the Quick Settings tile. *Done* celebrates: Kinn slides in slowly (1.25 s) and two party poppers fire from the bar's corners (bottom bar only; skipped when Android's animations are off). Five taps on Version in About repeat it.
 2. Tap the triangle, circle and square for Back, Home and Recents. The *Kinn* Quick Settings tile turns Kinn on and off, like *Use Kinn* in the app; switching off slides Kinn out, then removes its window.
-3. Settings: Use Kinn; Visibility (Hide on the Home screen, Hide while typing, Hide in selected apps, *Hide by theme*: never / in dark theme / in light theme); Behaviour (*Button taps*, *Burn-in protection*); Appearance (corner radius: Match system / Half (default) / Custom / Square; icon brightness: Follow screen brightness or Custom 20–100 %); Permissions (one page each, with what Kinn uses it for and never does); About (version, credits, MIT licence, acknowledgements); a Ko-fi link. Corner radius, icon brightness, Hide by theme, Button taps and Burn-in protection pages show a Canvas-drawn preview in theme colours. Disabling Kinn in Accessibility stops the service; Android's navigation is never changed.
+3. Settings: Use Kinn; Visibility (Hide on the Home screen, Hide while typing, Hide in selected apps, *Hide by theme*: never / in dark theme / in light theme); Behaviour (*Button taps*, *Burn-in protection*); Appearance (corner radius: Match system / Half (default) / Custom / Square; icon brightness: Follow screen brightness or Custom 20–100 %); Permissions (one page each, with what Kinn uses it for and never does); About (version, credits, MIT licence, acknowledgements); a tip row (Play build: one optional tip through Google Play; GitHub build: a Ko-fi link). Corner radius, icon brightness, Hide by theme, Button taps and Burn-in protection pages show a Canvas-drawn preview in theme colours. Disabling Kinn in Accessibility stops the service; Android's navigation is never changed.
 
 ## Navigation mode
 
@@ -60,9 +60,9 @@ The foreground app is the owner of the topmost application window in the window 
 
 ## Build
 
-`tools/build.sh` builds on the VM (`ssh compute`: JDK 25, Android SDK platform 37.2 in ~/android-sdk), puts `chin-debug.apk` and `chin-probe-debug.apk` in `dist/` and always removes its VM folder. Anywhere else with a JDK 17–25 and `ANDROID_HOME` set (platform 37.2): `./gradlew assembleDebug`. Gradle 9.9.4 (wrapper), AGP 9.5.3 with built-in Kotlin.
+`tools/build.sh` builds on the VM (`ssh compute`: JDK 25, Android SDK platform 37.2 in ~/android-sdk), puts both flavors' APKs (`kinn-play-debug.apk`: Google Play build with the tip through Google Play Billing; `kinn-github-debug.apk`: GitHub build with the Ko-fi link, no INTERNET permission), `chin-probe-debug.apk` and the instrumentation test `chin-test-debug.apk` (against the github flavor) in `dist/` and always removes its VM folder. Anywhere else with a JDK 17–25 and `ANDROID_HOME` set (platform 37.2): `./gradlew assembleDebug` (or `assemblePlayDebug` / `assembleGithubDebug`). Gradle 9.9.4 (wrapper), AGP 9.5.3 with built-in Kotlin.
 
-Debug builds are signed with `~/.android/debug.keystore` (persistent on this Mac); keep it to install updates over existing installs. Install with `adb install -r dist/chin-debug.apk`; adb installs passed with Play Protect left on (the Play Protect block applies to the browser/Files install path).
+Debug builds are signed with `~/.android/debug.keystore` (persistent on this Mac); keep it to install updates over existing installs. Install with `adb install -r dist/kinn-github-debug.apk`; adb installs passed with Play Protect left on (the Play Protect block applies to the browser/Files install path).
 
 ## Probe
 

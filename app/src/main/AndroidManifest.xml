@@ -12,11 +12,11 @@
     <category android:name="android.intent.category.LAUNCHER"/>
    </intent-filter>
   </activity>
-  <service android:name=".Tracker" android:exported="true" android:label="Chin window list access" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+  <service android:name=".Tracker" android:exported="true" android:label="Chin – Window list access" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
    <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
    <meta-data android:name="android.accessibilityservice" android:resource="@xml/tracker"/>
   </service>
-  <service android:name=".BarService" android:exported="true" android:label="Chin" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+  <service android:name=".BarService" android:exported="true" android:label="Chin – Draws the bar" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
    <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
    <meta-data android:name="android.accessibilityservice" android:resource="@xml/service"/>
   </service>

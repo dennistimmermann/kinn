@@ -57,8 +57,8 @@ fun Settings() {
         item { Section("Behaviour",{ Link(it,R.drawable.ic_touch_app,"When you press a button",presses[if(direct) 1 else 0],Page.Press) }) }
         item {
             Section("Appearance",
-                { Link(it,R.drawable.ic_rounded_corner,"Corner radius",when { radius<0 -> "Matches your display"; radius==0 -> "Square"; else -> "$radius dp" },Page.Radius) },
-                { Link(it,R.drawable.ic_width,"Side margins",if(prefs.contains("margin")) "${prefs.getInt("margin",11)} %" else "Matches Android",Page.Margins) },
+                { Link(it,R.drawable.ic_rounded_corner,"Corner radius",when { radius<0 -> "Matches system"; radius==0 -> "Square"; else -> "$radius dp" },Page.Radius) },
+                { Link(it,R.drawable.ic_width,"Side margins",if(prefs.contains("margin")) "${prefs.getInt("margin",11)} %" else "Matches system",Page.Margins) },
             )
         }
         item {

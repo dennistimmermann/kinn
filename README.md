@@ -4,7 +4,7 @@ A standalone navigation overlay for Android 14 and later (built against API 36, 
 
 ## Use
 
-1. Keep Android's three-button navigation on. Install the APK and open Chin: onboarding walks through 3-button navigation, Chin's accessibility service (with a disclosure to agree to), the optional *Smoother transitions* (Display over other apps) and the optional *Window list access* (a second accessibility service, *Chin window list access*). Steps already done show ticked; "Chin is ready" lists what's on and offers to add the Quick Settings tile.
+1. Keep Android's three-button navigation on. Install the APK and open Chin: onboarding walks through 3-button navigation, Chin's accessibility service (with a disclosure to agree to), the optional *Smoother transitions* (Display over other apps) and the optional *Window list access* (a second accessibility service, *Chin – Window list access*). Steps already done show ticked; "Chin is ready" lists what's on and offers to add the Quick Settings tile.
 2. Tap the triangle, circle and square for Back, Home and Recents. A failed action hides Chin for 15 seconds. The *Chin* Quick Settings tile turns Chin on and off, like *Use Chin* in the app.
 3. Settings: Use Chin; Visibility (Home screen, typing, selected apps); Behaviour (*When you press a button*); Appearance (corner radius, side margins: match or custom; the bar goes 50 % transparent while the margin slider is held); Permissions (one page each, with what Chin uses it for and never does); About (version, credits, MIT licence, acknowledgements); a Ko-fi link. Disabling Chin in Accessibility stops the service; Android's navigation is never changed.
 
@@ -32,7 +32,7 @@ The foreground app comes from full-screen window-state accessibility events (pac
 
 ## Behaviour (verified on the Pixel)
 
-- Shown exactly when Android's bar is shown, hidden in immersive apps (portrait and landscape). Chin slides in from 65 % (80 ms) to stay ahead of Android's bar, which it notices 1–3 frames late, and slides out over 340 ms, no faster than Android's, so the bar stays covered; both follow the animator duration scale. Transient bars (swipe up to peek in a fullscreen app, and ~3 s after unlocking into one) are reported as hidden to every app; only the optional *Chin window list access* service sees them (Android's nav bar window appears in the accessibility window list), and then Chin covers them too, apart from a 2–3 px sliver for 2 frames. Without it, Chin assumes the bar is shown for 3 s after unlock (measured 2.8–3.2 s on the Pixel; a heuristic that can briefly cover app content or leave Android's bar showing) and cannot cover swipe-to-peek.
+- Shown exactly when Android's bar is shown, hidden in immersive apps (portrait and landscape). Chin slides in from 65 % (80 ms) to stay ahead of Android's bar, which it notices 1–3 frames late, and slides out over 340 ms, no faster than Android's, so the bar stays covered; both follow the animator duration scale. Transient bars (swipe up to peek in a fullscreen app, and ~3 s after unlocking into one) are reported as hidden to every app; only the optional *Chin – Window list access* service sees them (Android's nav bar window appears in the accessibility window list), and then Chin covers them too, apart from a 2–3 px sliver for 2 frames. Without it, Chin assumes the bar is shown for 3 s after unlock (measured 2.8–3.2 s on the Pixel; a heuristic that can briefly cover app content or leave Android's bar showing) and cannot cover swipe-to-peek.
 - Portrait: bar covers the native 122 px bar exactly, button positions match the native ones within a few pixels; native buttons are hidden underneath (no duplicates).
 - Landscape: follows the native bar to the right (rotation 90°, keys Recents/Home/Back top to bottom) or left edge (270°), including direct 90°↔270° flips.
 - Keyboard: lays out above the bar; Chin's Back hides it. The native IME buttons (hide keyboard, switch keyboard) are covered; use the keyboard's own globe/space-bar switcher.
@@ -53,7 +53,7 @@ The foreground app comes from full-screen window-state accessibility events (pac
 
 - *Chin* (accessibility, required): draws the bar and sends Back/Home/Recents. No window content access.
 - *Display over other apps* (optional): an invisible 1 px sensor below Android's bar that is told the instant it shows or hides.
-- *Chin window list access* (accessibility, optional): the only part with window access (`canRetrieveWindowContent`, needed to see the window list); it only checks where system windows are and reads no content. Android shows the stronger "View and control screen" consent for it.
+- *Chin – Window list access* (accessibility, optional): the only part with window access (`canRetrieveWindowContent`, needed to see the window list); it only checks where system windows are and reads no content. Android's enable dialog is the same generic one for every accessibility service ("View and control screen", "View and perform actions"), whatever the service actually requests.
 
 ## Build
 

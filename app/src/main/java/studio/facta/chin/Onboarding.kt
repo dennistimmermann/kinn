@@ -2,7 +2,6 @@
 
 package studio.facta.chin
 
-import android.app.Activity
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Context
@@ -119,7 +118,7 @@ private fun Ready() {
             android.graphics.drawable.Icon.createWithResource(c,R.drawable.tile),c.mainExecutor) {}
     }
 
-    Flow(null,"Done",{ (c as Activity).finish() },"Open settings",{ nav.reset(Page.Settings) }) {
+    Flow(null,"Done",{ nav.reset(Page.Settings) }) {
         Phone(140.dp,Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
         Header(null,"Chin is ready",null)
         Section("Good to know",

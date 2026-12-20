@@ -122,7 +122,7 @@ fun RadiusPage() {
     Screen("Corner radius") {
         item { Preview() }
         item {
-            Choices(listOf("Match your display" to "Uses the system’s corner radius","Custom" to "Pick a radius below","Square" to "No rounded corners"),mode) {
+            Choices(listOf("Match system" to "Uses the system’s corner radius","Custom" to "Pick a radius below","Square" to "No rounded corners"),mode) {
                 // Custom starts from the radius shown now.
                 if(it==1 && mode!=1) set((c.radius()/c.resources.displayMetrics.density).roundToInt())
                 if(it!=1) set(if(it==0) null else 0)
@@ -144,7 +144,7 @@ fun MarginsPage() {
     Screen("Side margins") {
         item { Preview() }
         item {
-            Choices(listOf("Match Android" to "Uses the spacing of Android’s own buttons","Custom" to "Pick a margin below"),if(custom) 1 else 0) {
+            Choices(listOf("Match system" to "Uses the spacing of Android’s own buttons","Custom" to "Pick a margin below"),if(custom) 1 else 0) {
                 prefs.edit().apply { if(it==0) remove("margin") else if(!custom) putInt("margin",c.margin().roundToInt()) }.apply()
             }
         }
@@ -155,7 +155,6 @@ fun MarginsPage() {
                     prefs.edit().putInt("margin",it).apply()
                 }) { BarService.live?.dim(false) }
             }
-            item { Note("At 11 % the buttons sit where Android’s own do on this Pixel.") }
         }
     }
 }

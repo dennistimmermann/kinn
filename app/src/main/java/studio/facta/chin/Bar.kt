@@ -356,6 +356,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {
         if(key=="on") until=0L
+        // Slider drags write these on every step; redraw at once rather than after the debounce, or the bar lags in steps.
+        if(key=="radius" || key=="margin") { handler.removeCallbacks(refresh); drawBar(); return }
         schedule()
     }
     private fun schedule() {

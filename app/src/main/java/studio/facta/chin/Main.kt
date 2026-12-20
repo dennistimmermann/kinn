@@ -24,6 +24,8 @@ class Main:ComponentActivity() {
     override fun onCreate(state:Bundle?) {
         super.onCreate(state)
         enableEdgeToEdge()
+        // No scrim behind Android's buttons: while Chin slides, Android's bar shows over the page's own background.
+        window.isNavigationBarContrastEnforced = false
         prefs.registerOnSharedPreferenceChangeListener(changed)
         getSystemService(AccessibilityManager::class.java).addAccessibilityServicesStateChangeListener(mainExecutor,services)
         val start = if(Setup.next(this)!=null) Page.Welcome else Page.Settings

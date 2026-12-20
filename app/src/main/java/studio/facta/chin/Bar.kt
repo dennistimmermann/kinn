@@ -83,10 +83,25 @@ fun Context.navIcon(id:String):android.graphics.drawable.Drawable? {
         ?: bundled[id]?.let { getDrawable(it) }
 }
 
-// typing: Android turns Back into "hide keyboard" while the keyboard is open, pointing it down.
-class Key(c:Context,val button:Button,typing:Boolean): View(c) {
+class Key(c:Context,val button:Button): View(c) {
     private val icon = c.navIcon(button.id)?.mutate()?.apply { setTint(Color.WHITE); alpha=255*c.brightness()/100 }
-    private val turn = if(typing && button.id=="back") -90f else 0f
+    // While the keyboard is open Android turns Back into "hide keyboard": three quarters clockwise, so it points down, in
+    // ~450 ms, and back in ~210 ms (measured on a Pixel 11 Pro; Android's animator scale applies to both).
+    private var turn = 0f
+    private var target = 0f
+    private var spin:android.animation.ValueAnimator?=null
+    fun point(down:Boolean) {
+        val to=if(down) 270f else 0f
+        if(to==target) return
+        target=to
+        spin?.cancel()
+        spin=android.animation.ValueAnimator.ofFloat(turn,to).apply {
+            duration=if(down) 450 else 210
+            interpolator=android.view.animation.PathInterpolator(.4f,0f,.2f,1f)
+            addUpdateListener { turn=it.animatedValue as Float; invalidate() }
+            start()
+        }
+    }
     init {
         contentDescription = button.name
         isFocusable = true
@@ -106,14 +121,15 @@ class Key(c:Context,val button:Button,typing:Boolean): View(c) {
 fun Context.brightness() = prefs.getInt("brightness",100)
 
 // What Chin draws: Android's buttons where Android has them. BarService.zones lays the touch areas over it.
-fun Context.row(side:Int=Gravity.BOTTOM,typing:Boolean=false) = LinearLayout(this).apply {
+// keep: a key to reuse for its button, so a rebuild (the keyboard switcher appearing) doesn't restart its animation.
+fun Context.row(side:Int=Gravity.BOTTOM,keep:Key?=null) = LinearLayout(this).apply {
     setBackgroundColor(Color.BLACK)
     if(side!=Gravity.BOTTOM) orientation = LinearLayout.VERTICAL
     fun weight(w:Float) = if(side==Gravity.BOTTOM) LinearLayout.LayoutParams(0,-1,w) else LinearLayout.LayoutParams(-1,0,w)
     var at=0f
     for(b in buttons(side)) {
         addView(Space(context),weight(b.start-at))
-        addView(Key(context,b,typing),weight(b.end-b.start))
+        addView(keep?.takeIf { it.button==b }?.also { (it.parent as? ViewGroup)?.removeView(it) } ?: Key(context,b),weight(b.end-b.start))
         at=b.end
     }
     addView(Space(context),weight(1-at))
@@ -169,6 +185,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } }
     }
     private var navId=-1
+    private var navBounds:Rect?=null
+    // Opening the keyboard sends a burst of changes from Android's bar, and each read takes several calls to Android
+    // (up to 30 ms), which stalled Chin's animations; the buttons are read once the burst is over.
+    private val reread=Runnable { navBar(getWindows())?.let(::read) }
     // Reads the window list, and Android's buttons from its bar.
     private fun report() {
         val list=getWindows()
@@ -182,8 +202,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         hinted=dashboard
         foreground(list)
         navWindow=bar!=null
+        // Buttons are re-read when Android's bar window appears or moves; changes inside it arrive as content changes.
+        val bounds=bar?.let { Rect().also { r -> it.getBoundsInScreen(r) } }
+        if(bar==null) staleUntil=0L else if(bar.id!=navId || bounds!=navBounds) read(bar)
         navId=bar?.id ?: -1
-        if(bar==null) staleUntil=0L else read(bar)
+        navBounds=bounds
         drawBar()
     }
     // The foreground app is the owner of the topmost application window (the list is in z-order), picture-in-picture aside.
@@ -250,11 +273,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
     private var drawn:List<Any>?=null
+    // Chin's Back key, which turns while the keyboard is open.
+    private var back:Key?=null
     private fun clear() {
         runCatching {wm.removeViewImmediate(root)}
         root.removeAllViews()
         windows.clear()
         drawn=null
+        back=null
         showing=null
     }
     // Touch areas over Chin's keys, each reaching halfway to its neighbours and the outer ones to the bar's ends, pressing the
@@ -401,11 +427,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         try {
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
-            val layout=listOf(side,inset,r,prefs.getBoolean("direct",false),buttons(side),brightness(),typing)
+            val layout=listOf(side,inset,r,prefs.getBoolean("direct",false),buttons(side),brightness())
             if(layout!=drawn) {
                 // Only the look changed on the same edge (a settings slider): stay in place instead of sliding in again.
                 val keep=showing==true && drawn?.take(2)==layout.take(2)
-                val bar=row(side,typing)
+                val bar=row(side,back)
+                back=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>().firstOrNull { it.button.id=="back" }
                 var n=0
                 layer(n++,FrameLayout(this).apply { addView(bar,-1,-1); addView(zones(bar,side),-1,-1) },side,inset)
                 // The corner panel also spans the bar (it ignores touches) so both slide out as one piece.
@@ -420,6 +447,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 // In place, the touch region must follow a switch of the tap mode now; otherwise the slide-in sets it.
                 if(keep) touchable(true) else showing=false
             }
+            back?.point(typing)
             visible(show,side,inset,r+inset)
         } catch(e:RuntimeException) {
             clear()
@@ -448,9 +476,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Apps relayout, and report it, whenever the nav bar or the keyboard shows or hides.
     override fun onAccessibilityEvent(e:AccessibilityEvent?) {
         // Window changes and app switches re-read the window list, which decides the foreground app.
-        // So do changes inside Android's bar: its keyboard switcher, accessibility or rotate button coming and going.
-        if(e?.eventType==AccessibilityEvent.TYPE_WINDOWS_CHANGED || e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
-            (e?.eventType==AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && e.windowId==navId)) return report()
+        if(e?.eventType==AccessibilityEvent.TYPE_WINDOWS_CHANGED || e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return report()
+        // Changes inside Android's bar: its keyboard switcher, accessibility or rotate button coming and going.
+        if(e?.eventType==AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && e.windowId==navId) { handler.removeCallbacks(reread); handler.postDelayed(reread,50); return }
         if(!checking) { checking=true; handler.postDelayed(check,50) }
     }
     // Android's own event throttle keeps only the last event of each type, which can drop an app switch, so content

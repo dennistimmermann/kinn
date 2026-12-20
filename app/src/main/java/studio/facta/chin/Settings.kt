@@ -34,7 +34,7 @@ fun Settings() {
         // One problem at a time: navigation first, as Chin can't work under gestures even with its service on.
         if(gestures) item {
             Notice(string(R.string.gestures_title),string(R.string.gestures_text),
-                colors.secondaryContainer,colors.onSecondaryContainer,string(R.string.open_navigation)) { c.startActivity(Setup.intent(c,Step.Navigation)) }
+                colors.secondaryContainer,colors.onSecondaryContainer,string(R.string.open_navigation)) { Setup.open(c,Step.Navigation) }
         }
         else if(!service) item {
             Notice(string(R.string.off_title),string(R.string.off_text),

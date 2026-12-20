@@ -10,7 +10,7 @@ import android.provider.Settings
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
 
-// What Chin needs and what the user agreed to, without any UI, so the redesign can present it however it likes.
+// What Chin needs and what the user agreed to, without any UI.
 // Required steps come first; optional ones are offered once and stay reachable from settings.
 enum class Step(val required:Boolean) { Navigation(true), Bar(true), Smooth(false) }
 
@@ -48,6 +48,7 @@ object Setup {
         }
         Step.Smooth -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:${c.packageName}"))
     }
+    fun open(c:Context,s:Step) = c.startActivity(intent(c,s))
 
     private fun enabled(c:Context) = c.getSystemService(AccessibilityManager::class.java)
         .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)

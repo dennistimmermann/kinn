@@ -1,20 +1,28 @@
 package studio.facta.chin
 
 import android.accessibilityservice.AccessibilityService
+import android.animation.*
 import android.app.KeyguardManager
 import android.content.*
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.database.ContentObserver
 import android.hardware.display.DisplayManager
 import android.graphics.*
+import android.graphics.drawable.Drawable
 import android.os.*
 import android.provider.Settings
+import android.util.Log
+import android.util.Property
 import android.view.*
 import android.view.WindowManager.LayoutParams as LP
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.PathInterpolator
 import android.widget.*
+import java.util.Random
 import kotlin.math.*
 
 val Context.prefs get() = getSharedPreferences("chin", 0)
@@ -36,10 +44,10 @@ fun Context.radius():Int {
 }
 
 // Drawn for a bottom bar; side bars rotate the canvas so the bar edge stays at the bottom.
-// radius: the corners' radius in px, drawn against the bar edge; negative fills the view's thickness.
-class Corners(c:Context,val side:Int=Gravity.BOTTOM): View(c) {
+// radius: the corners' radius in px, drawn against the bar edge.
+class Corners(c:Context,val side:Int): View(c) {
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    var radius = -1f
+    var radius = 0f
         set(v) { if(field!=v) { field=v; invalidate() } }
     override fun onDraw(canvas:Canvas) {
         when(side) {
@@ -49,7 +57,7 @@ class Corners(c:Context,val side:Int=Gravity.BOTTOM): View(c) {
         val vertical = side!=Gravity.BOTTOM
         val length = (if(vertical) height else width).toFloat()
         val thickness = if(vertical) width.toFloat() else height.toFloat()
-        val r = min(if(radius<0) thickness else radius, length/2)
+        val r = min(radius, length/2)
         canvas.translate(0f,thickness-r)
         val path = Path().apply {
             moveTo(0f,0f)
@@ -69,45 +77,44 @@ class Corners(c:Context,val side:Int=Gravity.BOTTOM): View(c) {
 data class Button(val id:String, val name:String, val start:Float, val end:Float)
 
 // Android's buttons as last read from its bar on this edge, kept for the next start; until then Back, Home and Recents
-// at 11 % margins, as on a Pixel 11 Pro.
+// at 11 % margins, as on a Pixel 11 Pro. Side bars stack keys like the native bar: Back at the bottom on the right edge.
 fun Context.buttons(side:Int):List<Button> = prefs.getString("buttons$side",null)?.lines()?.map { it.split('\t').let { (id,name,s,e) -> Button(id,name,s.toFloat(),e.toFloat()) } }
-    ?: order(side).mapIndexed { pos,i -> Button(listOf("back","home","recent_apps")[i],getString(listOf(R.string.back,R.string.home,R.string.recents)[i]),.11f+pos*.26f,.11f+(pos+1)*.26f) }
+    ?: listOf("back" to R.string.back,"home" to R.string.home,"recent_apps" to R.string.recents).let { if(side==Gravity.RIGHT) it.reversed() else it }
+        .mapIndexed { pos,(id,name) -> Button(id,getString(name),.11f+pos*.26f,.11f+(pos+1)*.26f) }
 fun Context.save(side:Int,list:List<Button>) =
     prefs.edit().putString("buttons$side",list.joinToString("\n") { listOf(it.id,it.name,it.start,it.end).joinToString("\t") }).apply()
-
-// Key order of the default buttons along the bar, from its top or left end: side bars stack keys like the native bar, Back
-// at the bottom on the right edge and at the top on the left.
-fun order(side:Int) = if(side==Gravity.RIGHT) listOf(2,1,0) else listOf(0,1,2)
 
 // Each button's icon is Android's own, from the launcher (Android itself for the keyboard switcher), so it follows system
 // updates; else, for Back, Home and Recents, copies bundled from a Pixel. Buttons Chin doesn't know get no icon.
 private val icons=mapOf("back" to "ic_sysbar_back","home" to "ic_sysbar_home","recent_apps" to "ic_sysbar_recent",
-    "accessibility_button" to "ic_sysbar_accessibility_button","rotate_suggestion" to "ic_sysbar_rotate_button_ccw_start_0")
+    "accessibility_button" to "ic_sysbar_accessibility_button","rotate_suggestion" to "ic_sysbar_rotate_button_ccw_start_0",
+    "ime_switcher" to "ic_ime_switcher")
 private val bundled=mapOf("back" to R.drawable.nav_back,"home" to R.drawable.nav_home,"recent_apps" to R.drawable.nav_recent)
-fun Context.navIcon(id:String):android.graphics.drawable.Drawable? {
-    val (res,pkg)=if(id=="ime_switcher") android.content.res.Resources.getSystem() to "android"
-        else packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
-            .let { runCatching { packageManager.getResourcesForApplication(it!!) }.getOrNull() to it }
-    val name=if(id=="ime_switcher") "ic_ime_switcher" else icons[id]
-    return runCatching { res!!.getDrawable(res.getIdentifier(name,"drawable",pkg).also { require(it!=0) },null) }.getOrNull()
+fun Context.navIcon(id:String):Drawable? {
+    val pkg=if(id=="ime_switcher") "android" else launcher()
+    return runCatching { packageManager.getResourcesForApplication(pkg!!).let { r ->
+        r.getDrawable(r.getIdentifier(icons.getValue(id),"drawable",pkg).also { require(it!=0) },null) } }.getOrNull()
         ?: bundled[id]?.let { getDrawable(it) }
 }
 
+// The default launcher's package.
+fun Context.launcher() = packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+
 class Key(c:Context,val button:Button): View(c) {
-    private val icon = c.navIcon(button.id)?.mutate()?.apply { setTint(Color.WHITE); alpha=255*c.brightness()/100 }
+    private val icon = c.navIcon(button.id)?.mutate()?.apply { setTint(Color.WHITE) }
     // While the keyboard is open Android turns Back into "hide keyboard": three quarters clockwise, so it points down, in
     // ~450 ms, and back in ~210 ms (measured on a Pixel 11 Pro; Android's animator scale applies to both).
     private var turn = 0f
     private var target = 0f
-    private var spin:android.animation.ValueAnimator?=null
+    private var spin:ValueAnimator?=null
     fun point(down:Boolean) {
         val to=if(down) 270f else 0f
         if(to==target) return
         target=to
         spin?.cancel()
-        spin=android.animation.ValueAnimator.ofFloat(turn,to).apply {
+        spin=ValueAnimator.ofFloat(turn,to).apply {
             duration=if(down) 450 else 210
-            interpolator=android.view.animation.PathInterpolator(.4f,0f,.2f,1f)
+            interpolator=PathInterpolator(.4f,0f,.2f,1f)
             addUpdateListener { turn=it.animatedValue as Float; invalidate() }
             start()
         }
@@ -120,6 +127,8 @@ class Key(c:Context,val button:Button): View(c) {
     }
     override fun onDraw(canvas:Canvas) {
         val icon=icon ?: return
+        // Read at each draw: Back outlives rebuilds (for its turn), so a brightness change must reach it too.
+        icon.alpha=255*context.brightness()/100
         val l=(width-icon.intrinsicWidth)/2; val t=(height-icon.intrinsicHeight)/2
         icon.setBounds(l,t,l+icon.intrinsicWidth,t+icon.intrinsicHeight)
         canvas.rotate(turn,width/2f,height/2f)
@@ -129,7 +138,7 @@ class Key(c:Context,val button:Button): View(c) {
 
 // A dimension from the current launcher's resources, in px, or null when it has none.
 fun Context.launcherDimen(name:String):Int? {
-    val home=packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+    val home=launcher()
     return runCatching { packageManager.getResourcesForApplication(home!!).let { r ->
         r.getDimensionPixelSize(r.getIdentifier(name,"dimen",home).also { require(it!=0) }) } }.getOrNull()
 }
@@ -137,13 +146,13 @@ fun Context.launcherDimen(name:String):Int? {
 // Android's own nav-button press (SystemUI's KeyButtonRipple): a faint white pill at the button's centre, as tall as the
 // button (the bar less inset each side), growing to 1.35 times the button's length (at most max), fading out on release.
 // Sizes, timings and alpha from AOSP, checked against a recording on a Pixel 11 Pro.
-class Pill(private val max:Int, private val inset:Int): android.graphics.drawable.Drawable() {
+class Pill(private val max:Int, private val inset:Int): Drawable() {
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.WHITE }
     private var grow=0f
     private var glow=0f
     private var pressed=false
-    private var anim:android.animation.ValueAnimator?=null
-    private var fade:android.animation.ValueAnimator?=null
+    private var anim:ValueAnimator?=null
+    private var fade:ValueAnimator?=null
     override fun isStateful()=true
     override fun onStateChange(state:IntArray):Boolean {
         val p=android.R.attr.state_pressed in state
@@ -152,9 +161,9 @@ class Pill(private val max:Int, private val inset:Int): android.graphics.drawabl
         if(p) {
             fade?.cancel(); anim?.cancel()
             glow=.2f
-            anim=android.animation.ValueAnimator.ofFloat(0f,1.35f).apply { duration=350; interpolator=android.view.animation.PathInterpolator(0f,0f,.2f,1f)
+            anim=ValueAnimator.ofFloat(0f,1.35f).apply { duration=350; interpolator=PathInterpolator(0f,0f,.2f,1f)
                 addUpdateListener { grow=it.animatedValue as Float; invalidateSelf() }; start() }
-        } else fade=android.animation.ValueAnimator.ofFloat(glow,0f).apply { duration=450; interpolator=android.view.animation.PathInterpolator(0f,0f,.8f,1f)
+        } else fade=ValueAnimator.ofFloat(glow,0f).apply { duration=450; interpolator=PathInterpolator(0f,0f,.8f,1f)
             addUpdateListener { glow=it.animatedValue as Float; invalidateSelf() }; start() }
         return true
     }
@@ -184,7 +193,7 @@ fun Context.brightness():Int {
 
 // What Chin draws: Android's buttons where Android has them. BarService.zones lays the touch areas over it.
 // keep: a key to reuse for its button, so a rebuild (the keyboard switcher appearing) doesn't restart its animation.
-fun Context.row(side:Int=Gravity.BOTTOM,keep:Key?=null) = LinearLayout(this).apply {
+fun Context.row(side:Int,keep:Key?) = LinearLayout(this).apply {
     setBackgroundColor(Color.BLACK)
     // Android's press pill can be wider than its button; the bar's own bounds still clip it.
     clipChildren=false
@@ -199,6 +208,22 @@ fun Context.row(side:Int=Gravity.BOTTOM,keep:Key?=null) = LinearLayout(this).app
     addView(Space(context),weight(1-at))
 }
 
+// BarService's timings in ms, in one place; slides follow Android's animator scale.
+private object Timing {
+    const val grace=120L     // a hide waits this long for a transient bar replacing Android's
+    const val hint=500L      // the Game Dashboard hint lapses without Android's bar
+    const val stale=500L     // at most this long, Android's bar window outlives a hide
+    const val watch=1000L    // per-frame checks after a touch
+    const val throttle=50L   // content-change checks and button re-reads
+    const val debounce=80L   // redraw after preference, configuration and rotation changes
+    const val catchup=80L    // slide-in racing Android's bar
+    const val steady=250L    // Android's bar shown this long has nothing to race
+    const val calm=250L      // the other slides
+    const val arrival=1250L  // celebration slide-in
+    const val beat=700L
+    const val poppers=3000L
+}
+
 class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceChangeListener {
     companion object {
         var live:BarService?=null; private set
@@ -206,7 +231,6 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private val windows = mutableListOf<View>()
     private val handler = Handler(Looper.getMainLooper())
     private val wm by lazy { getSystemService(WindowManager::class.java) }
-    private var until = 0L
     private val refresh = Runnable { drawBar() }
     private val receiver = object: BroadcastReceiver() {
         override fun onReceive(c:Context,intent:Intent) {
@@ -226,15 +250,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     private var shown = true
     // The screen's brightness, for icons that follow it.
-    private val light = object: android.database.ContentObserver(handler) {
+    private val light = object: ContentObserver(handler) {
         override fun onChange(self:Boolean) { if(prefs.getInt("brightness",100)<0) drawBar() }
     }
     // When Android last reported its bar shown.
     private var shownAt = 0L
     // Apps mostly show Android's bar in response to a tap and only report it ~100 ms after it slid in,
-    // so for a second after each touch (seen through a 1 px window in the screen's rounded corner) check every frame.
+    // so for a second after each touch (seen as ACTION_OUTSIDE or a touch on Chin's window) check every frame.
     private var watchUntil = 0L
-    private var locked = false
     // Whether Android's nav bar window is in the window list. Android reports transient bars (swipe to peek, after
     // unlock) as hidden to every app, but their window is still listed.
     private var navWindow = false
@@ -254,6 +277,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         return list.firstOrNull { w -> w.type==AccessibilityWindowInfo.TYPE_SYSTEM &&
             w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } }
     }
+    private fun AccessibilityNodeInfo.children()=(0 until childCount).mapNotNull { getChild(it) }
     private var navId=-1
     private var navBounds:Rect?=null
     // Opening the keyboard sends a burst of changes from Android's bar, and each read takes several calls to Android
@@ -268,7 +292,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val limit=dp(64)
         val dashboard=list.any { w -> w.type==-1 && w.getBoundsInScreen(r).let { r.width()<=limit && r.height()<=limit } }
         val now=SystemClock.uptimeMillis()
-        if(dashboard && !hinted && now<watchUntil) { hintUntil=now+500; handler.postAtTime(refresh,hintUntil) }
+        if(dashboard && !hinted && now<watchUntil) { hintUntil=now+Timing.hint; handler.postAtTime(refresh,hintUntil) }
         hinted=dashboard
         foreground(list)
         navWindow=bar!=null
@@ -289,7 +313,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val p=w.root?.packageName?.toString() ?: return
         appWindow=w.id
         app=p
-        atHome=p==packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+        atHome=p==launcher()
     }
     // Android's buttons: its bar's clickable children, saved per edge when they change (which redraws Chin). Mid-transition
     // (rotation) they can be listed outside the bar or laid out for the other edge; only settled layouts count: every button
@@ -299,7 +323,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val r=Rect().also { bar.getBoundsInScreen(it) }
         val vertical=r.height()>r.width()
         val length=(if(vertical) r.height() else r.width()).toFloat()
-        val nodes=(0 until root.childCount).mapNotNull { root.getChild(it) }.filter { it.isClickable }
+        val nodes=root.children().filter { it.isClickable }
         if(nodes.isEmpty() || nodes.any { !r.contains(Rect().also { b -> it.getBoundsInScreen(b) }) }) return
         val list=nodes.map { n ->
             val b=Rect().also { n.getBoundsInScreen(it) }
@@ -336,14 +360,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(sensor.parent==null && Settings.canDrawOverlays(this))
             appWm.addView(sensor,LP(1,1,LP.TYPE_APPLICATION_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {alpha=0f})
     }
-    fun pauseBar() {
-        until=SystemClock.uptimeMillis()+15000
-        drawBar()
-        handler.removeCallbacks(refresh)
-        handler.postAtTime(refresh,until)
-    }
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
-    private var drawn:List<Any>?=null
+    private data class Layout(val side:Int, val inset:Int, val radius:Int, val direct:Boolean, val buttons:List<Button>, val brightness:Int)
+    private var drawn:Layout?=null
     // Chin's keys, and its Back, which turns while the keyboard is open.
     private var keys=listOf<Key>()
     private val back get()=keys.firstOrNull { it.button.id=="back" }
@@ -355,15 +374,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         keys=listOf()
         corners=null
         out=true
-        showing=null
+        showing=false
     }
     // Touch areas over Chin's keys, each reaching halfway to its neighbours and the outer ones to the bar's ends, pressing the
-    // drawn key for its ripple. Presses are forwarded to Android's own buttons, so holding Home starts Circle to Search with
+    // drawn key for its pill. Presses are forwarded to Android's own buttons, so holding Home starts Circle to Search with
     // Android's own vibrations.
-    private fun zones(bar:LinearLayout,side:Int) = LinearLayout(this).apply {
+    private fun zones(side:Int) = LinearLayout(this).apply {
         val vertical=side!=Gravity.BOTTOM
         if(vertical) orientation=LinearLayout.VERTICAL
-        val keys=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>()
         keys.forEachIndexed { i,key ->
             val b=key.button
             val from=if(i==0) 0f else (keys[i-1].button.end+b.start)/2
@@ -382,9 +400,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             }, if(vertical) LinearLayout.LayoutParams(-1,0,to-from) else LinearLayout.LayoutParams(0,-1,to-from))
         }
     }
-    // Only the bar takes touches, and only while shown and not in "straight to Android" mode.
+    // Only the bar takes touches, and only while shown and not passing taps through.
     private fun touchable(on:Boolean) {
-        val (side,inset)=drawn?.let { (it[0] as Int) to (it[1] as Int) } ?: return
+        val (side,inset)=drawn ?: return
         val control=root.rootSurfaceControl ?: return
         val b=wm.currentWindowMetrics.bounds; val w=b.width(); val h=b.height()
         control.setTouchableRegion(if(!on || prefs.getBoolean("direct",false)) Region() else Region(when(side) {
@@ -404,14 +422,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Clicks Android's own button, so long presses and anything Android attaches to them work as usual.
     private fun forward(b:Button,long:Boolean):Boolean {
         val root=navBar(getWindows())?.root ?: return false
-        val node=(0 until root.childCount).mapNotNull { root.getChild(it) }.firstOrNull { it.viewIdResourceName?.substringAfter(":id/")==b.id }
+        val node=root.children().firstOrNull { it.viewIdResourceName?.substringAfter(":id/")==b.id }
         return node?.performAction(if(long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK)==true
     }
     // Android's own button when found, so it behaves exactly as Android's; else the global action for Back, Home and Recents.
     private fun press(b:Button) {
         if(forward(b,false)) return
         val action=mapOf("back" to GLOBAL_ACTION_BACK,"home" to GLOBAL_ACTION_HOME,"recent_apps" to GLOBAL_ACTION_RECENTS)[b.id] ?: return
-        if(!performGlobalAction(action)) pauseBar()
+        performGlobalAction(action)
     }
     // One full-screen, untouchable window holds Chin's panels. It never moves: a bar-sized window had to move to the new edge
     // on rotation, and Android animated that move across the screen.
@@ -419,7 +437,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // which starts per-frame checks for 1 s, since a tap often makes an app show or hide Android's bar.
     private val root by lazy { object:FrameLayout(this) {
         override fun dispatchTouchEvent(e:MotionEvent):Boolean {
-                if(e.actionMasked==MotionEvent.ACTION_OUTSIDE || e.actionMasked==MotionEvent.ACTION_DOWN) { watchUntil=SystemClock.uptimeMillis()+1000; drawBar() }
+            if(e.actionMasked==MotionEvent.ACTION_OUTSIDE || e.actionMasked==MotionEvent.ACTION_DOWN) { watchUntil=SystemClock.uptimeMillis()+Timing.watch; drawBar() }
             return e.actionMasked!=MotionEvent.ACTION_OUTSIDE && super.dispatchTouchEvent(e)
         }
     } }
@@ -447,43 +465,41 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Showing starts a frame or two after Android's bar, so it slides in from 35 % shown in 80 ms, decelerating, to stay
     // ahead of it (slower lets Android's bar show near the end: 125 ms leaked up to 12 % of the bar). Hiding starts after
     // Android's bar is gone, so it leaves at the calm pace on Material's accelerating curve. All follow the animator scale.
-    private var showing:Boolean?=null
+    private var showing=false
     // Chin's panels are fully out of view: hidden and done sliding.
     private var out=true
+    // A panel's translation for being d px towards (positive) or off its edge.
+    private fun offset(side:Int,d:Float) = when(side) { Gravity.BOTTOM -> 0f to d; Gravity.RIGHT -> d to 0f; else -> -d to 0f }
     private fun visible(on:Boolean,side:Int,inset:Int,distance:Int) {
         if(on==showing) return
-        val first=showing==null
         showing=on
-        out=!on && first
-        val d=(if(on) 0 else distance).toFloat()
+        out=false
+        val (x,y)=offset(side,(if(on) 0 else distance).toFloat())
         // Android's bar already showing for a while (leaving the Home screen or an excluded app, the keyboard closing):
         // nothing to catch up with, so Chin slides in calmly from fully hidden (Material's standard curve).
-        val calm=on && shown && SystemClock.uptimeMillis()-shownAt>=250
+        val calm=on && shown && SystemClock.uptimeMillis()-shownAt>=Timing.steady
         // Touchability waits for the slide's end: a relayout mid-slide stalls it.
         val touch={ if(showing==on) touchable(on) }
         windows.forEachIndexed { i,v ->
             v.animate().cancel()
-            if(on && !first && !calm) { if(side==Gravity.BOTTOM) v.translationY=min(v.translationY,inset*.65f) else v.translationX=v.translationX.coerceIn(-inset*.65f,inset*.65f) }
-            if(first) { if(side==Gravity.BOTTOM) v.translationY=d else v.translationX=if(side==Gravity.RIGHT) d else -d }
-            else v.animate().setDuration(when { calm -> 250; on -> 80; else -> 250 }).setUpdateListener(if(i==0) { _ -> pin() } else null)
-                .setInterpolator(when { calm -> android.view.animation.PathInterpolator(.2f,0f,0f,1f); on -> android.view.animation.DecelerateInterpolator(2.5f)
-                    else -> android.view.animation.PathInterpolator(.3f,0f,1f,1f) })
-                .apply { if(side==Gravity.BOTTOM) translationY(d) else translationX(if(side==Gravity.RIGHT) d else -d) }
-                .withEndAction { if(i==0) { touch(); if(!on && showing==false) { out=true; handler.post(refresh) } } }
-            if(first && i==0) touch()
+            if(on && !calm) { if(side==Gravity.BOTTOM) v.translationY=min(v.translationY,inset*.65f) else v.translationX=v.translationX.coerceIn(-inset*.65f,inset*.65f) }
+            v.animate().setDuration(if(on && !calm) Timing.catchup else Timing.calm).setUpdateListener(if(i==0) { _ -> pin() } else null)
+                .setInterpolator(when { calm -> PathInterpolator(.2f,0f,0f,1f); on -> DecelerateInterpolator(2.5f); else -> PathInterpolator(.3f,0f,1f,1f) })
+                .translationX(x).translationY(y)
+                .withEndAction { if(i==0) { touch(); if(!on && !showing) { out=true; handler.post(refresh) } } }
         }
         pin()
     }
     // After onboarding: Chin slides in slowly, then Home beats twice and two small poppers fire from the bar's corners.
     // Skipped while Chin is hidden or Android's animations are off.
     fun celebrate() {
-        val (side,inset)=drawn?.let { (it[0] as Int) to (it[1] as Int) } ?: return
-        if(showing!=true || !android.animation.ValueAnimator.areAnimatorsEnabled()) return
-        val d=travel().toFloat()
+        val (side,inset)=drawn ?: return
+        if(!showing || !ValueAnimator.areAnimatorsEnabled()) return
+        val (x,y)=offset(side,travel().toFloat())
         windows.forEachIndexed { i,v ->
             v.animate().cancel()
-            if(side==Gravity.BOTTOM) v.translationY=d else v.translationX=if(side==Gravity.RIGHT) d else -d
-            v.animate().setDuration(1250).setInterpolator(android.view.animation.PathInterpolator(.2f,0f,0f,1f)).translationX(0f).translationY(0f)
+            v.translationX=x; v.translationY=y
+            v.animate().setDuration(Timing.arrival).setInterpolator(PathInterpolator(.2f,0f,0f,1f)).translationX(0f).translationY(0f)
                 .setUpdateListener(if(i==0) { _ -> pin() } else null).withEndAction { if(i==0) { beat(); if(side==Gravity.BOTTOM) root.addView(Poppers(this,inset),-1,-1) } }
         }
         pin()
@@ -491,9 +507,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Home's lub-dub.
     private fun beat() {
         val home=keys.firstOrNull { it.button.id=="home" } ?: return
-        fun scale(p:android.util.Property<View,Float>) = android.animation.PropertyValuesHolder.ofKeyframe(p,
-            *listOf(0f to 1f,.2f to 1.3f,.4f to 1f,.6f to 1.22f,1f to 1f).map { (t,v) -> android.animation.Keyframe.ofFloat(t,v) }.toTypedArray())
-        android.animation.ObjectAnimator.ofPropertyValuesHolder(home,scale(View.SCALE_X),scale(View.SCALE_Y)).setDuration(700).start()
+        fun scale(p:Property<View,Float>) = PropertyValuesHolder.ofKeyframe(p,
+            *listOf(0f to 1f,.2f to 1.3f,.4f to 1f,.6f to 1.22f,1f to 1f).map { (t,v) -> Keyframe.ofFloat(t,v) }.toTypedArray())
+        ObjectAnimator.ofPropertyValuesHolder(home,scale(View.SCALE_X),scale(View.SCALE_Y)).setDuration(Timing.beat).start()
     }
     // Only the black slides: Chin's icons stay where Android's are, and the bar's moving edge (its clip) uncovers them. The
     // corners blend from the screen's radius, while Chin is out of view, to the chosen one, once in place, so a smaller
@@ -506,7 +522,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         corners?.radius=screenRadius()+(radius()-screenRadius())*shown*shown
     }
     // How far the panels move to hide: the bar plus the corner panel's height.
-    private fun travel()=(drawn?.get(1) as? Int ?: 0)+max(radius(),screenRadius())
+    private fun travel()=(drawn?.inset ?: 0)+max(radius(),screenRadius())
     private var corners:Corners?=null
     // When an app hides Android's bar, its window stays in the window list for ~200 ms more, which would keep Chin up
     // for that long. Bounded, so a transient bar that replaces it at once still shows Chin.
@@ -516,15 +532,15 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val was=shown
         shown=ins.isVisible(WindowInsets.Type.navigationBars())
         if(shown && !was) shownAt=SystemClock.uptimeMillis()
-        if(was && !shown && navWindow) { staleUntil=SystemClock.uptimeMillis()+500; handler.postAtTime(refresh,staleUntil) }
+        if(was && !shown && navWindow) { staleUntil=SystemClock.uptimeMillis()+Timing.stale; handler.postAtTime(refresh,staleUntil) }
         Choreographer.getInstance().removeFrameCallback(watch)
         if(live===this && SystemClock.uptimeMillis()<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
         // Switched off: Chin slides out like any hide, and its windows go once it is out of view.
         val off=!prefs.getBoolean("on",true)
         if(live!==this || (off && out)) { clear(); return }
         val now=SystemClock.uptimeMillis()
-        locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
-        // Windows stay for lock, screen-off and pauses too: re-adding them on unlock waited for the whole unlock transition.
+        val locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
+        // Windows stay for lock and screen-off too: re-adding them on unlock waited for the whole unlock transition.
         typing=ins.isVisible(WindowInsets.Type.ime())
         // While typing only "Hide while typing" counts: the keyboard brings Chin back even on the Home screen, in a hidden app or
         // in the theme it hides in.
@@ -541,23 +557,23 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // Mid-rotation (unlocking into a landscape game) Android briefly reports no bar. Removing the windows then made
         // Chin late once the bar was back, so they stay in the last layout and only hide.
         val usable=fresh.second>0 && !ins.gestures()
-        val (side,inset)=drawn.takeIf { !usable && it!=null }?.let { (it[0] as Int) to (it[1] as Int) } ?: fresh
-        val want=!off && usable && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && !away && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
-        val hold=!want && showing==true && (hideAt==0L || now<hideAt)
-        if(hold && hideAt==0L) { hideAt=now+120; handler.postAtTime(settle,hideAt) }
+        val (side,inset)=drawn?.takeIf { !usable }?.let { it.side to it.inset } ?: fresh
+        val want=!off && usable && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && !away && !locked && getSystemService(PowerManager::class.java).isInteractive
+        val hold=!want && showing && (hideAt==0L || now<hideAt)
+        if(hold && hideAt==0L) { hideAt=now+Timing.grace; handler.postAtTime(settle,hideAt) }
         if(!hold) hideAt=0L
         val show=want || hold
         try {
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
-            val layout=listOf(side,inset,r,prefs.getBoolean("direct",false),buttons(side),brightness())
+            val layout=Layout(side,inset,r,prefs.getBoolean("direct",false),buttons(side),brightness())
             if(layout!=drawn) {
                 // Only the look changed on the same edge (a settings slider): stay in place instead of sliding in again.
-                val keep=showing==true && drawn?.take(2)==layout.take(2)
+                val keep=showing && drawn?.side==side && drawn?.inset==inset
                 val bar=row(side,back)
                 keys=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>()
                 var n=0
-                layer(n++,FrameLayout(this).apply { addView(bar,-1,-1); addView(zones(bar,side),-1,-1) },side,inset)
+                layer(n++,FrameLayout(this).apply { addView(bar,-1,-1); addView(zones(side),-1,-1) },side,inset)
                 // The corner panel also spans the bar (it ignores touches) so both slide out as one piece. It is tall enough for the
                 // screen's radius too, which the corners start from while sliding (see pin()).
                 val tall=max(r,screenRadius())
@@ -566,30 +582,28 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 while(windows.size>n) root.removeView(windows.removeAt(windows.size-1))
                 drawn=layout
                 // A new layout (a rotation) starts hidden, so Chin slides in along the new edge instead of moving with the rotation.
-                val d=travel().toFloat()
-                windows.forEach { if(keep) { it.translationX=0f; it.translationY=0f }
-                    else if(side==Gravity.BOTTOM) { it.translationX=0f; it.translationY=d } else { it.translationY=0f; it.translationX=if(side==Gravity.RIGHT) d else -d } }
+                val (x,y)=offset(side,if(keep) 0f else travel().toFloat())
+                windows.forEach { it.translationX=x; it.translationY=y }
                 pin()
                 // In place, the touch region must follow a switch of the tap mode now; otherwise the slide-in sets it.
-                if(keep) touchable(true) else showing=false
+                if(keep) touchable(true) else { showing=false; out=true }
             }
             back?.point(typing)
             visible(show,side,inset,travel())
         } catch(e:RuntimeException) {
             clear()
-            android.util.Log.w("Chin","Could not attach bar",e)
+            Log.w("Chin","Could not attach bar",e)
             Toast.makeText(this,getString(R.string.attach_failed,getString(R.string.app_name)),Toast.LENGTH_LONG).show()
         }
     }
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {
-        if(key=="on") until=0L
         // Slider drags write these on every step; redraw at once rather than after the debounce, or the bar lags in steps.
         if(key=="radius" || key=="brightness" || key?.startsWith("buttons")==true) { handler.removeCallbacks(refresh); drawBar(); return }
         schedule()
     }
     private fun schedule() {
         handler.removeCallbacks(refresh)
-        handler.postAtTime(refresh,max(until,SystemClock.uptimeMillis()+80))
+        handler.postDelayed(refresh,Timing.debounce)
     }
     override fun onConfigurationChanged(c:Configuration) {
         super.onConfigurationChanged(c)
@@ -604,8 +618,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // Window changes and app switches re-read the window list, which decides the foreground app.
         if(e?.eventType==AccessibilityEvent.TYPE_WINDOWS_CHANGED || e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return report()
         // Changes inside Android's bar: its keyboard switcher, accessibility or rotate button coming and going.
-        if(e?.eventType==AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && e.windowId==navId) { handler.removeCallbacks(reread); handler.postDelayed(reread,50); return }
-        if(!checking) { checking=true; handler.postDelayed(check,50) }
+        if(e?.eventType==AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && e.windowId==navId) { handler.removeCallbacks(reread); handler.postDelayed(reread,Timing.throttle); return }
+        if(!checking) { checking=true; handler.postDelayed(check,Timing.throttle) }
     }
     // Android's own event throttle keeps only the last event of each type, which can drop an app switch, so content
     // changes (scrolling, animations) are throttled here instead.
@@ -637,7 +651,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
 class Poppers(c:Context,inset:Int): View(c) {
     private class Bit(val left:Boolean,val x:Float,val y:Float,val spin:Float,val w:Float,val h:Float,val color:Int)
     private val colors=listOf(0xFFF5532E,0xFF415F91,0xFFE8B400,0xFF8E4A63,0xFFFFFFFF).map { it.toInt() }
-    private val bits=java.util.Random(7).let { r -> List(40) { i ->
+    private val bits=Random(7).let { r -> List(40) { i ->
         fun f(a:Float,b:Float)=a+(b-a)*r.nextFloat()
         Bit(i%2==0,c.dp(30)+f(0f,1f)*c.dp(170),c.dp(120)+f(0f,1f)*c.dp(200),f(180f,900f),f(6f,9f)*c.resources.displayMetrics.density,
             f(12f,18f)*c.resources.displayMetrics.density,colors[i%colors.size]) } }
@@ -645,11 +659,11 @@ class Poppers(c:Context,inset:Int): View(c) {
     private val edge=c.dp(14).toFloat(); private val bottom=inset.toFloat(); private val drop=c.dp(160).toFloat(); private val flutter=c.dp(10).toFloat()
     private var t=0f
     init {
-        android.animation.ValueAnimator.ofFloat(0f,1f).apply {
-            duration=3000
+        ValueAnimator.ofFloat(0f,1f).apply {
+            duration=Timing.poppers
             addUpdateListener { t=it.animatedValue as Float; invalidate() }
-            addListener(object:android.animation.AnimatorListenerAdapter() {
-                override fun onAnimationEnd(a:android.animation.Animator) { (parent as? ViewGroup)?.removeView(this@Poppers) }
+            addListener(object:AnimatorListenerAdapter() {
+                override fun onAnimationEnd(a:Animator) { (parent as? ViewGroup)?.removeView(this@Poppers) }
             })
             start()
         }

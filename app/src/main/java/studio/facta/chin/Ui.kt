@@ -3,12 +3,6 @@
 package studio.facta.chin
 
 import android.content.Context
-import android.view.Gravity
-import android.view.View
-import android.view.ViewGroup
-import android.view.WindowInsets
-import android.view.WindowManager
-import android.widget.FrameLayout
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -28,16 +22,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -59,7 +52,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 
 // Bumped by Main on any preference change and on resume. Composables call context(), which reads it, and then read
 // prefs and Setup directly, so they recompose whenever either may have changed.
@@ -70,12 +62,12 @@ fun context():Context {
     tick.intValue
     // The navigation mode can change while Kinn is open (Setup reads it from the window metrics): tappable insets
     // appear or vanish with 3-button navigation, and reading them recomposes on that change.
-    androidx.compose.foundation.layout.WindowInsets.tappableElement.let { val d=LocalDensity.current; it.getBottom(d)+it.getLeft(d,LayoutDirection.Ltr)+it.getRight(d,LayoutDirection.Ltr) }
+    WindowInsets.tappableElement.let { val d=LocalDensity.current; it.getBottom(d)+it.getLeft(d,LayoutDirection.Ltr)+it.getRight(d,LayoutDirection.Ltr) }
     return LocalContext.current
 }
 
-// Every screen. Pages that differ only by permission carry their Setup step and share PermissionPage; the Agree pages
-// are the standalone disclosures (StepPage) and come last, so a step's first page is its PermissionPage.
+// Every screen. Pages that differ only by permission carry their Setup step and share PermissionPage; AgreeBar, the
+// standalone disclosure (StepPage), comes last, so a step's first page is its PermissionPage.
 enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Radius, Brightness, Theme, Bar(Step.Bar), Smooth(Step.Smooth), About,
     AgreeBar(Step.Bar) }
 
@@ -99,25 +91,25 @@ val Context.version get() = packageManager.getPackageInfo(packageName,0).version
 @Composable
 fun onOff(on:Boolean) = string(if(on) R.string.on else R.string.off)
 
-// Every text gets the app's name as %1$s (texts without it ignore it), so a rename is one edit to app_name.
+// Every text gets the app's name as %1$s (texts without it ignore it).
 @Composable
 fun string(id:Int, vararg args:Any) = stringResource(id,stringResource(R.string.app_name),*args)
 
-// How each permission is presented, shared by its Settings row, its page (A12–A14) and onboarding (A3–A5).
-class Permission(val title:Int, val icon:Int, val uses:Int, val does:List<Pair<Int,Int>>, val never:Int, val nevers:List<Pair<Int,Int>>)
+// How each permission is presented, shared by its Settings row, its page and onboarding.
+class Permission(val title:Int, val icon:Int, val does:List<Pair<Int,Int>>, val nevers:List<Pair<Int,Int>>)
 
 private val offline = R.drawable.ic_cloud_off to R.string.offline
 val permissions = mapOf(
-    Step.Bar to Permission(R.string.accessibility,R.drawable.ic_shield,R.string.uses,listOf(
+    Step.Bar to Permission(R.string.accessibility,R.drawable.ic_shield,listOf(
         R.drawable.ic_layers to R.string.draw,
         R.drawable.ic_touch_app to R.string.act,
         R.drawable.ic_web_asset to R.string.fullscreen,
         R.drawable.ic_select_window to R.string.windows),
-        R.string.never,listOf(R.drawable.ic_visibility_off to R.string.content,offline)),
-    Step.Smooth to Permission(R.string.smooth,R.drawable.ic_bolt,R.string.uses,listOf(
+        listOf(R.drawable.ic_visibility_off to R.string.content,offline)),
+    Step.Smooth to Permission(R.string.smooth,R.drawable.ic_bolt,listOf(
         R.drawable.ic_layers to R.string.place,
         R.drawable.ic_adjust to R.string.told),
-        R.string.never,listOf(R.drawable.ic_visibility_off to R.string.overlay,offline)),
+        listOf(R.drawable.ic_visibility_off to R.string.overlay,offline)),
 )
 
 @Composable
@@ -184,7 +176,7 @@ fun Section(title:String?, vararg rows:@Composable (ListItemShapes)->Unit, modif
 }
 
 @Composable
-fun Note(text:String) = Text(text,Modifier.padding(horizontal=16.dp),MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodyMedium)
+fun Note(text:String, inset:Dp=16.dp) = Text(text,Modifier.padding(horizontal=inset),MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodyMedium)
 
 @Composable
 fun Glyph(icon:Int) = Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(MaterialTheme.colorScheme.secondaryContainer),
@@ -240,10 +232,10 @@ fun Notice(title:String, text:String, container:Color, content:Color, action:Str
         }
     }
 
-// The two answers to "Button taps" (pref "direct", false = the first), each with its explanation.
 // The answers to "Show Kinn" (pref "theme").
 val themes = listOf(R.string.theme_always,R.string.theme_light,R.string.theme_dark)
 
+// The two answers to "Button taps" (pref "direct", false = the first), each with its explanation.
 val presses = listOf(R.string.forward to R.string.forward_summary,R.string.through to R.string.through_summary)
 
 // What a permission is used for and what Chin never does with it.
@@ -252,8 +244,8 @@ fun Uses(step:Step) {
     val p = permissions.getValue(step)
     fun rows(list:List<Pair<Int,Int>>) = list.map { (icon,text) -> @Composable { s:ListItemShapes -> Item(s,icon,string(text)) } }.toTypedArray()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Section(string(p.uses),*rows(p.does))
-        Section(string(p.never),*rows(p.nevers))
+        Section(string(R.string.uses),*rows(p.does))
+        Section(string(R.string.never),*rows(p.nevers))
     }
 }
 
@@ -312,11 +304,15 @@ private fun DrawScope.phone(left:Float, width:Float, screen:Float, corner:Float,
     drawRoundRect(keys,Offset(x+23.5f*k,y-4.5f*k),Size(9*k,9*k),CornerRadius(1.62f*k),alpha=alpha)
 }
 
+// A small phone of graphic A, with Kinn's bar or only Android's.
+private fun DrawScope.small(left:Float, kinn:Boolean, colors:ColorScheme, dark:Boolean) =
+    if(kinn) phone(left,116f,218f,16f/104,Color.White,1f,colors,dark) else phone(left,116f,244f,20f/104,colors.onSurfaceVariant,1f,colors,dark)
+
 // Welcome graphic A: Android's own bar, then Kinn's black bar with rounded corners above it.
 @Composable
 fun Graphic(modifier:Modifier=Modifier) = Art(modifier) { colors,dark ->
-    phone(22f,116f,244f,20f/104,colors.onSurfaceVariant,1f,colors,dark)
-    phone(162f,116f,218f,16f/104,Color.White,1f,colors,dark)
+    small(22f,false,colors,dark)
+    small(162f,true,colors,dark)
     drawCircle(colors.primary,14f,Offset(150f,150f))
     drawPath(Path().apply { moveTo(144f,150f); lineTo(156f,150f); moveTo(151.5f,145f); lineTo(156.5f,150f); lineTo(151.5f,155f) },colors.onPrimary,
         style=Stroke(2.2f,cap=StrokeCap.Round,join=StrokeJoin.Round))
@@ -344,7 +340,7 @@ fun Taps(direct:Boolean, modifier:Modifier=Modifier) = Art(modifier) { colors,da
     }
     fun pill(y:Float, color:Color, alpha:Float) = drawRoundRect(color,Offset(118f,y-12),Size(64f,24f),CornerRadius(12f),alpha=alpha)
     fun arrow(from:Float, dashed:Boolean) {
-        drawLine(colors.primary,Offset(150f,from),Offset(150f,194f),3f,StrokeCap.Round,if(dashed) androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(5f,6f)) else null)
+        drawLine(colors.primary,Offset(150f,from),Offset(150f,194f),3f,StrokeCap.Round,if(dashed) PathEffect.dashPathEffect(floatArrayOf(5f,6f)) else null)
         drawPath(Path().apply { moveTo(144f,188f); lineTo(150f,196f); lineTo(156f,188f) },colors.primary,style=Stroke(3f,cap=StrokeCap.Round,join=StrokeJoin.Round))
     }
     val android = if(dark) colors.surfaceContainerHighest else colors.surfaceContainerLowest
@@ -367,47 +363,7 @@ fun Themes(theme:Int, modifier:Modifier=Modifier) {
     val light = dynamicLightColorScheme(c)
     val dark = dynamicDarkColorScheme(c)
     Art(modifier) { _,_ ->
-        listOf(Triple(22f,light,theme!=2),Triple(162f,dark,theme!=1)).forEach { (left,colors,kinn) ->
-            if(kinn) phone(left,116f,218f,16f/104,Color.White,1f,colors,colors===dark)
-            else phone(left,116f,244f,20f/104,colors.onSurfaceVariant,1f,colors,colors===dark)
-        }
+        small(22f,theme!=2,light,false)
+        small(162f,theme!=1,dark,true)
     }
-}
-
-// Chin's real bar and corners (the same views BarService draws) on a scaled-down copy of this screen.
-@Composable
-fun Phone(width:Dp, modifier:Modifier=Modifier) {
-    val c = context()
-    val metrics = c.getSystemService(WindowManager::class.java).currentWindowMetrics
-    val screen = metrics.bounds
-    val bar = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).let { maxOf(it.left,it.right,it.bottom) }.takeIf { it>0 } ?: c.dp(48)
-    val density = LocalDensity.current
-    val scale = with(density) { width.toPx() }/screen.width()
-    val colors = MaterialTheme.colorScheme
-    Box(modifier.background(Color.Black,RoundedCornerShape(16.dp)).padding(5.dp)) {
-        Box(Modifier.size(width,width*screen.height()/screen.width()).clip(RoundedCornerShape(12.dp))
-            .background(Brush.linearGradient(listOf(colors.primaryContainer,colors.tertiaryContainer))),
-            Alignment.Center) {
-            AndroidView(::preview,
-                with(density) { Modifier.requiredSize(screen.width().toDp(),screen.height().toDp()) }.graphicsLayer { scaleX=scale; scaleY=scale },
-            ) { frame ->
-                tick.intValue
-                frame.chin(bar)
-            }
-        }
-    }
-}
-
-// A frame for previews of Chin's bar, whose keys look real but can't be pressed, so accessibility and focus skip them.
-fun preview(c:Context) = FrameLayout(c).apply {
-    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-    descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
-}
-
-// Chin's real bar and corners at the bottom of a preview frame.
-fun FrameLayout.chin(bar:Int) {
-    removeAllViews()
-    addView(context.row(),FrameLayout.LayoutParams(-1,bar,Gravity.BOTTOM))
-    val r = context.radius()
-    if(r>0) addView(Corners(context),FrameLayout.LayoutParams(-1,r,Gravity.BOTTOM).apply { bottomMargin=bar })
 }

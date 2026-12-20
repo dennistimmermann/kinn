@@ -31,7 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, A12–A14 as one page per permission Step, Press and About.
+// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, one page per permission Step, Press, Theme and About.
 
 private class App(val name:String, val pkg:String, val icon:ImageBitmap)
 
@@ -154,7 +154,7 @@ fun BrightnessPage() {
     }
 }
 
-// A12–A14: the status line for on and off, the button to Android's settings when on, and a footnote.
+// A permission page's status line for on and off, the button to Android's settings when on, and a footnote.
 private class Status(val on:Int, val off:Int, val action:Int, val note:Int)
 
 private val statuses = mapOf(
@@ -182,7 +182,7 @@ fun PermissionPage(step:Step) {
         item { Uses(step) }
         // The big button stays in both states (Dennis): "Turn on" repeats the card's action, filled, where people look for it.
         item {
-            if(on) FilledTonalButton({ c.startActivity(Setup.intent(c,step)) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(string(status.action)) }
+            if(on) FilledTonalButton({ Setup.open(c,step) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(string(status.action)) }
             else Button({ turnOn(c,nav,step) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(string(R.string.turn_on)) }
         }
         item { Note(string(status.note)) }
@@ -205,7 +205,6 @@ fun PressPage() {
 @Composable
 fun ThemePage() {
     val prefs = context().prefs
-
     val theme = prefs.getInt("theme",0)
 
     Screen(string(R.string.theme_show)) {

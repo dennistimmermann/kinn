@@ -3,7 +3,7 @@ package studio.facta.chin
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
-// Quick Settings tile for the same on/off switch as the app's "Use Chin".
+// Quick Settings tile for the same on/off switch as the app's "Use Kinn".
 class Toggle: TileService() {
     override fun onStartListening() = sync()
     override fun onClick() {

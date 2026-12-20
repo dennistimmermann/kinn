@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
- <!-- The name stays the same in every language. %1$s in any text is the name, so a rename is one edit here. -->
+ <!-- The name stays the same in every language. %1$s in any text is the name; only "explain", which Android shows without
+  arguments, spells it out, so a rename is this and "explain" in every language. -->
  <string name="app_name" translatable="false">Kinn</string>
  <string name="dp" translatable="false">%1$d dp</string>
  <string name="mit" translatable="false">MIT</string>

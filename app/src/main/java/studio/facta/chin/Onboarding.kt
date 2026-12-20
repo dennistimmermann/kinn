@@ -50,7 +50,7 @@ fun Onboarding() {
 // "Turn on" on a permission page: the disclosure first while consent is missing, else straight to Android's settings.
 fun turnOn(c:Context, nav:Nav, step:Step) {
     if(step==Step.Bar && !Setup.consented(c,step)) nav.open(Page.AgreeBar)
-    else c.startActivity(Setup.intent(c,step))
+    else Setup.open(c,step)
 }
 
 // One step, in onboarding with its progress, or standalone (progress null) from a permission page, which it returns to
@@ -60,7 +60,7 @@ fun StepPage(step:Step, progress:List<Boolean>?=null) {
     val c = context()
     val nav = LocalNav.current
     val only = Setup.consentOnly(c,step)
-    val open = { c.startActivity(Setup.intent(c,step)) }
+    val open = { Setup.open(c,step) }
     val agree = { Setup.consent(c,step); if(!only) open() }
     val agreeLabel = string(if(only) R.string.agree_continue else R.string.agree_open)
     val later = when {
@@ -87,17 +87,17 @@ fun StepPage(step:Step, progress:List<Boolean>?=null) {
                     }
                 }
             }
-            Hint(string(R.string.nav_hint))
+            Note(string(R.string.nav_hint),8.dp)
         }
         Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later) {
             Header(R.drawable.ic_shield,string(R.string.bar_title),string(R.string.bar_text))
             Uses(step)
-            Hint(string(R.string.bar_hint))
+            Note(string(R.string.bar_hint),8.dp)
         }
         Step.Smooth -> Flow(progress,string(R.string.open_settings),open,laterLabel,later) {
             Header(R.drawable.ic_bolt,string(R.string.smooth),string(R.string.smooth_text))
             Uses(step)
-            Hint(string(R.string.smooth_hint))
+            Note(string(R.string.smooth_hint),8.dp)
         }
     }
 }
@@ -119,7 +119,7 @@ private fun Ready() {
     }
 
     Flow(null,string(R.string.done),{ nav.reset(Page.Settings); BarService.live?.celebrate() }) {
-        Phone(140.dp,Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
+        Preview(Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
         Header(null,string(R.string.ready),null)
         Section(string(R.string.good_to_know),
             { Item(it,R.drawable.ic_touch_app,string(R.string.tap_hint)) },
@@ -156,9 +156,6 @@ private fun Header(icon:Int?, title:String, text:String?) = Column(Modifier.padd
     Text(title,Modifier.semantics { heading() },style=MaterialTheme.typography.displaySmall)
     if(text!=null) Text(text,color=colors.onSurfaceVariant,style=MaterialTheme.typography.bodyLarge)
 }
-
-@Composable
-private fun Hint(text:String) = Text(text,Modifier.padding(horizontal=8.dp),MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodyMedium)
 
 // A navigation mode as a picture only: Android's settings make the choice, so nothing here looks tappable.
 @Composable

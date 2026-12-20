@@ -76,31 +76,23 @@ class Key(c:Context,val index:Int): View(c) {
     }
 }
 
-// Side bars stack keys like the native bar: Back at the bottom on the right edge, at the top on the left.
-fun Context.row(service:BarService?=null,side:Int=Gravity.BOTTOM) = LinearLayout(this).apply {
+// A custom margin once the slider was moved; else Android's own spacing when precise tracking read it; else 11 %,
+// which matches the native buttons on a Pixel 11 Pro.
+fun Context.margin() = if(prefs.contains("margin")) prefs.getInt("margin",11).toFloat() else BarService.nativeMargin ?: 11f
+
+// Key order along the bar, from its top or left end: side bars stack keys like the native bar, Back at the bottom on
+// the right edge and at the top on the left.
+fun order(side:Int) = if(side==Gravity.RIGHT) listOf(2,1,0) else listOf(0,1,2)
+
+// What Chin draws; it takes no touches itself (see BarService.zones).
+fun Context.row(side:Int=Gravity.BOTTOM) = LinearLayout(this).apply {
     setBackgroundColor(Color.BLACK)
     if(side!=Gravity.BOTTOM) orientation = LinearLayout.VERTICAL
-    // A custom margin once the slider was moved; else Android's own spacing when precise tracking read it; else 11 %,
-    // which matches the native buttons on a Pixel 11 Pro.
-    val margin = if(prefs.contains("margin")) prefs.getInt("margin",11).toFloat() else BarService.nativeMargin ?: 11f
+    val margin = margin()
     fun weight(w:Float) = if(side==Gravity.BOTTOM) LinearLayout.LayoutParams(0,-1,w) else LinearLayout.LayoutParams(-1,0,w)
     fun space() = addView(Space(context), weight(margin))
     space()
-    for(i in if(side==Gravity.RIGHT) 2 downTo 0 else 0..2) {
-        val key = Key(context,i)
-        if(service!=null) {
-            key.setOnClickListener {
-                it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                val action = intArrayOf(AccessibilityService.GLOBAL_ACTION_BACK,
-                    AccessibilityService.GLOBAL_ACTION_HOME,AccessibilityService.GLOBAL_ACTION_RECENTS)[i]
-                val forwarded = Tracker.instance?.press(i,false)==true
-                if(!forwarded && !service.performGlobalAction(action)) service.pauseBar()
-            }
-            if(i==1) key.setOnLongClickListener { Tracker.instance?.press(1,true)==true }
-            if(i==2) key.setOnLongClickListener {service.pauseBar(); true}
-        }
-        addView(key, weight((100-2*margin)/3f))
-    }
+    for(i in order(side)) addView(Key(context,i), weight((100-2*margin)/3f))
     space()
 }
 
@@ -202,8 +194,45 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private fun clear() {
         windows.forEach { runCatching {wm.removeViewImmediate(it)} }
         windows.clear()
+        zones.clear()
         drawn=null
         showing=null
+    }
+    // Invisible touch zones over Chin's keys, pressing the drawn key for its ripple. Without precise tracking there's no
+    // zone over Home, so taps there reach Android's own Home button, its long press (Assistant, Circle to Search) included.
+    private val zones = mutableListOf<View>()
+    private fun zones(bar:LinearLayout,side:Int,inset:Int) {
+        val vertical=side!=Gravity.BOTTOM
+        val length=wm.currentWindowMetrics.bounds.let { if(vertical) it.height() else it.width() }.toFloat()
+        val m=length*margin()/100; val slot=(length-2*m)/3
+        order(side).forEachIndexed { pos,i ->
+            if(i==1 && Tracker.instance==null) return@forEachIndexed
+            val key=bar.getChildAt(pos+1)
+            val a=if(pos==0) 0f else m+slot*pos
+            val b=if(pos==2) length else m+slot*(pos+1)
+            val zone=View(this).apply {
+                contentDescription=key.contentDescription
+                setOnTouchListener { _,e -> when(e.actionMasked) { MotionEvent.ACTION_DOWN -> key.isPressed=true
+                    MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> key.isPressed=false }; false }
+                setOnClickListener { performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); press(i) }
+                if(i==1) setOnLongClickListener { Tracker.instance?.press(1,true)==true }
+                if(i==2) setOnLongClickListener { pauseBar(); true }
+            }
+            wm.addView(zone,LP(if(vertical) inset else (b-a).toInt(),if(vertical) (b-a).toInt() else inset,LP.TYPE_ACCESSIBILITY_OVERLAY,
+                LP.FLAG_NOT_FOCUSABLE or LP.FLAG_LAYOUT_IN_SCREEN or LP.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT).apply {
+                gravity=side or (if(vertical) Gravity.TOP else Gravity.LEFT)
+                if(vertical) y=a.toInt() else x=a.toInt()
+                setFitInsetsTypes(0)
+                layoutInDisplayCutoutMode=LP.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            })
+            windows.add(zone); zones.add(zone)
+        }
+    }
+    // Android's own button through precise tracking when possible, so it behaves exactly as Android's; else the global action.
+    private fun press(i:Int) {
+        if(Tracker.instance?.press(i,false)==true) return
+        val action=intArrayOf(GLOBAL_ACTION_BACK,GLOBAL_ACTION_HOME,GLOBAL_ACTION_RECENTS)[i]
+        if(!performGlobalAction(action)) pauseBar()
     }
     private fun layer(v:View,side:Int,size:Int,offset:Int,touch:Boolean) {
         val vertical=side!=Gravity.BOTTOM
@@ -231,8 +260,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         showing=on
         val d=(if(on) 0 else distance).toFloat()
         // Touchability changes relayout the window, which stalls a running slide, so they wait for its end.
-        val touch={ val v=windows[0]; if(v.isAttachedToWindow && showing==on) wm.updateViewLayout(v,(v.layoutParams as LP).apply {
-            flags = if(on) flags and LP.FLAG_NOT_TOUCHABLE.inv() else flags or LP.FLAG_NOT_TOUCHABLE }) }
+        val touch={ if(showing==on) zones.forEach { v -> if(v.isAttachedToWindow) wm.updateViewLayout(v,(v.layoutParams as LP).apply {
+            flags = if(on) flags and LP.FLAG_NOT_TOUCHABLE.inv() else flags or LP.FLAG_NOT_TOUCHABLE }) } }
         windows.forEachIndexed { i,v ->
             v.animate().cancel()
             if(on && !first) { if(side==Gravity.BOTTOM) v.translationY=min(v.translationY,inset*.35f) else v.translationX=v.translationX.coerceIn(-inset*.35f,inset*.35f) }
@@ -272,13 +301,15 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             }
             if(inset==0 || ins.gestures()) { clear(); return }
             val r=radius()
-            val layout=listOf(side,inset,r)
+            val layout=listOf(side,inset,r,Tracker.instance!=null)
             if(layout!=drawn) {
                 clear()
-                layer(row(this,side),side,inset,0,true)
+                val bar=row(side)
+                layer(bar,side,inset,0,false)
                 // The corner window also spans the bar (it ignores touches) so both slide out as one piece.
                 if(r>0) layer(FrameLayout(this).apply { addView(Corners(this@BarService,side),
                     if(side==Gravity.BOTTOM) FrameLayout.LayoutParams(-1,r,Gravity.TOP) else FrameLayout.LayoutParams(r,-1,if(side==Gravity.RIGHT) Gravity.LEFT else Gravity.RIGHT)) },side,r+inset,0,false)
+                zones(bar,side,inset)
                 drawn=layout
             }
             visible(show,side,inset,r+inset)

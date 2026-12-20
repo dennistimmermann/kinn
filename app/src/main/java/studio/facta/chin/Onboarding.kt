@@ -35,6 +35,10 @@ fun Onboarding() {
     val step = Setup.next(c)
     BackHandler(started) { started = false }
 
+    // Right after an install or update Android rebinds the service a moment after Main starts, so Main may open here
+    // although nothing is left to do; go to Settings once that shows.
+    val nav = LocalNav.current
+    if(!started && step==null) LaunchedEffect(Unit) { nav.reset(Page.Settings) }
     when {
         !started -> Welcome { started = true }
         step!=null -> StepPage(step,listOf(true)+Step.entries.map { Setup.done(c,it) || it<=step })

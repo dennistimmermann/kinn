@@ -113,8 +113,8 @@ if (pages.includes('index.html')) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await page.goto(base + 'index.html', { waitUntil: 'networkidle' });
 
-  // Kinn's bar: in place (no transform) or slid down out of the screen.
-  const shown = () => page.evaluate(() => getComputedStyle(document.querySelector('.kinn')).transform === 'none');
+  // Kinn's bar: in place (not moved) or slid down out of the screen.
+  const shown = () => page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.kinn')).transform).f === 0);
   const pick = id => page.locator(`label:has(#${id})`).click();
   const expect = async (what, want) => { const got = await shown(); if (got !== want) fail('index.html', `${what}: Kinn shown ${got}, expected ${want}`); };
 

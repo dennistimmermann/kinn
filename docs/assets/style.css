@@ -81,23 +81,32 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
 .iso .use-kinn, .iso .clock { font-weight: 600; }
 .iso .wordmark { font-family: Unbounded, sans-serif; font-weight: 700; letter-spacing: -1.5px; }
 
-/* Off: Kinn's bar slides down out of the screen, as in the app; its keys stay put and are revealed or covered by the bar (a clip path that moves with it). */
-.phone:has(#off:checked) .kinn { transform: translateY(var(--out)); }
+/* Off: Kinn's bar slides down out of the screen, as in the app; its keys stay put and are revealed or covered by the bar
+   (a clip path that moves with it). --shown runs 0 (out) to 1 (in) and drives it all, like pin() in Bar.kt: the corners
+   blend from the screen's radius, out of view, to Kinn's (half of it) with shown², so they settle as the bar arrives. */
+@property --shown { syntax: "<number>"; inherits: true; initial-value: 1; }
+.phone:has(#off:checked) .iso { --shown: 0; }
 .phone:has(#off:checked) .on, .phone:not(:has(#off:checked)) .off { display: none; }
-.kinn { --out: 191px; }   /* the bar and its corners, in the phone's pixels */
+.kinn {
+  --out: 259px;   /* the bar and the screen's corner radius, in the phone's pixels */
+  transform: translateY(calc((1 - var(--shown)) * var(--out))) scale(var(--round, 1));
+}
+.corner { --round: calc(1 - .5 * var(--shown) * var(--shown)); }
 
-/* The app's poppers: --burst runs 0 to 1 in 3 s; up to the peak in the first 30 %, decelerating, then drifting down
-   with a flutter and fading out (Poppers in Bar.kt; distances in the phone's pixels). Done or off, they are invisible. */
+/* The app's poppers, lighter: --burst runs 0 to 1 in 3.5 s; up to the peak in the first 40 % on a sine ease-out (no hard
+   stop), then floating down like paper, slowly gathering speed, drifting inward and swaying, each streamer at its own
+   pace (from --spin); they fade in the last 20 % (Poppers in Bar.kt; distances in the phone's pixels). Done or off, they are invisible. */
 @property --burst { syntax: "<number>"; inherits: true; initial-value: 1; }
 .pop rect {
-  --rise: calc(1 - pow(1 - min(var(--burst) / .3, 1), 2));
-  --fall: clamp(0, (var(--burst) - .3) / .7, 1);
-  --in: calc(var(--x) * (.8 * var(--rise) + .2 * var(--fall)));   /* along the bar's edge */
+  --rise: sin(min(var(--burst) / .4, 1) * pi / 2);
+  --fall: clamp(0, (var(--burst) - .4) / .6, 1);
+  --in: calc(var(--x) * (.8 * var(--rise) + .35 * var(--fall)));   /* along the bar's edge */
+  --sway: sin((6 + var(--spin) / 150) * var(--fall) + var(--spin));
   transform:
-    translate(calc((.866 * var(--in) + 30 * sin(12 * var(--fall) + var(--spin)) * var(--fall)) * 1px),
-              calc((-.5 * var(--in) - var(--y) * var(--rise) + 480 * var(--fall) * var(--fall)) * 1px))
-    rotate(calc(var(--spin) * var(--burst) * 1deg));
-  opacity: calc(min(var(--burst) * 1000, 1) * (1 - pow(var(--fall), 3)));
+    translate(calc((.866 * var(--in) + (70 + var(--spin) / 10) * var(--sway) * var(--fall)) * 1px),
+              calc((-.5 * var(--in) - var(--y) * var(--rise) + 380 * pow(var(--fall), 1.6)) * 1px))
+    rotate(calc((var(--spin) * var(--burst) + 30 * var(--sway)) * 1deg));
+  opacity: calc(min(var(--burst) * 1000, 1) * (1 - pow(clamp(0, (var(--burst) - .8) / .2, 1), 2)));
 }
 .phone:has(#off:checked) .pop { --burst: 0; visibility: hidden; }
 
@@ -118,11 +127,11 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
    (1.8 s, as when you finish setting up the app), and in 450 ms when switched; the poppers fire once it is in.
    On load that is an animation; switched on, a transition of --burst from the 0 that Off snaps it to. */
 @media (prefers-reduced-motion: no-preference) {
-  .kinn { transition: transform .45s var(--ease); animation: arrive 1.8s .3s var(--ease) backwards; }
-  .pop { transition: --burst 3s linear .45s; animation: burst 3s 2.1s linear backwards; }
+  .iso { transition: --shown .45s var(--ease); animation: arrive 1.8s .3s var(--ease) backwards; }
+  .pop { transition: --burst 3.5s linear .45s; animation: burst 3.5s 2.1s linear backwards; }
   .phone:has(#off:checked) .pop { transition: none; }
 }
-@keyframes arrive { from { transform: translateY(var(--out)); } }
+@keyframes arrive { from { --shown: 0; } }
 @keyframes burst { from { --burst: 0; } }
 
 .download {

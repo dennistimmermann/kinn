@@ -79,8 +79,12 @@ const bar =
 const key = (id,x) => '<use href="#'+id+'" x="'+(x*SW-10*DP)+'" y="'+(SL-BAR/2-10*DP)+'" width="'+20*DP+'" height="'+20*DP+'"/>';
 const nav = n => '<symbol id="'+n+'" viewBox="0 0 20 20"><path d="'+paths('nav_'+(n=='recents'?'recent':n))[0]+'"/></symbol>';
 // Kinn's layer: the bar and its two round corners above. The bar slides inside the glass, black over the black
-// bezel and a little wider than the screen, so no seam of the app shows at the screen's edge; its keys slide inside the screen.
-const OVER = 20, kinn = 'M'+(-OVER)+' '+(SL-BAR-RK)+'H0a'+RK+' '+RK+' 0 0 0 '+RK+' '+RK+'H'+(SW-RK)+'a'+RK+' '+RK+' 0 0 0 '+RK+' '+(-RK)+'h'+OVER+'V'+(SL+OVER)+'H'+(-OVER)+'Z';
+// bezel and a little wider than the screen, so no seam of the app shows at the screen's edge. Each corner is drawn
+// with the screen's radius and its own origin, so style.css can scale it down to Kinn's (as pin() in Bar.kt does);
+// the corners reach 4 px into the bar so no hairline shows where they meet it.
+const OVER = 20, corner = (x,d) => '<path class="kinn corner" style="transform-origin:'+x+'px '+(SL-BAR)+'px" d="M'+(x-d*OVER)+' '+(SL-BAR-RS)+'H'+x+
+  'a'+RS+' '+RS+' 0 0 '+(d<0?0:1)+' '+(-d*RS)+' '+RS+'v4H'+(x-d*OVER)+'Z"/>';
+const kinn = '<path class="kinn" d="M'+(-OVER)+' '+(SL-BAR)+'H'+(SW+OVER)+'V'+(SL+OVER)+'H'+(-OVER)+'Z"/>'+corner(0,-1)+corner(SW,1);
 
 // The walls' own planes (length along the edge, depth down) for the port, the slots and the antenna seams.
 const endPlane = 'matrix('+[c,-s,0,1,f(c*B),f(s*B)]+')', sidePlane = 'matrix('+[c,s,0,1,f(c*uL),f(-s*uL)]+')';
@@ -113,7 +117,7 @@ console.log(
 '<svg class="iso" viewBox="'+box.join(' ')+'" aria-hidden="true">\n'+
 '  <defs>\n'+
 '    <clipPath id="screen"><rect width="'+SW+'" height="'+SL+'" rx="'+RS+'"/></clipPath>\n'+
-'    <clipPath id="reveal"><path class="kinn" d="'+kinn+'"/></clipPath>\n'+
+'    <clipPath id="reveal">'+kinn+'</clipPath>\n'+
 '    <clipPath id="glass">'+slab(RIM,'')+'</clipPath>\n'+
 '    <clipPath id="disc"><path d="'+disc+'"/></clipPath>\n'+
 '    '+nav('back')+nav('home')+nav('recents')+'\n'+
@@ -130,7 +134,7 @@ console.log(
 '      '+bar+'\n'+
 '      <g class="native">'+key('back',.24)+key('home',.5)+key('recents',.76)+'</g>\n'+
 '    </g>\n'+
-'    <g clip-path="url(#glass)"><path class="kinn" d="'+kinn+'"/></g>\n'+
+'    <g clip-path="url(#glass)">'+kinn+'</g>\n'+
 '    <g clip-path="url(#reveal)"><g class="white">'+key('back',.24)+key('home',.5)+key('recents',.76)+'</g></g>\n'+
 '  </g>\n'+
 '  <g class="pop">'+popper(EDGE,bits[0])+popper(SW-EDGE,bits[1])+'</g>\n'+

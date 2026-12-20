@@ -335,7 +335,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             val b=Rect().also { n.getBoundsInScreen(it) }
             val (s,e)=if(vertical) (b.top-r.top) to (b.bottom-r.top) else (b.left-r.left) to (b.right-r.left)
             Button(n.viewIdResourceName?.substringAfter(":id/") ?: "",n.contentDescription?.toString() ?: "",s/length,e/length)
-        }.sortedBy { it.start }
+        // A button Kinn has no icon for (One UI's voice input, from the keyboard app) is left out: black, not an invisible key.
+        }.filter { navIcon(it.id)!=null }.sortedBy { it.start }
         if(list.zipWithNext().any { (a,b) -> a.end>b.start }) return
         val side=if(!vertical) Gravity.BOTTOM else if(r.left>0) Gravity.RIGHT else Gravity.LEFT
         if(list!=buttons(side)) save(side,list)

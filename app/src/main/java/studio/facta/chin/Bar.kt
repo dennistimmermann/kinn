@@ -276,6 +276,9 @@ private object Timing {
 class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceChangeListener {
     companion object {
         var live:BarService?=null; private set
+        // Onboarding is open: Chin stays out of view until "Done" reveals it (celebrate()).
+        var held=false
+            set(v) { field=v; live?.let { it.handler.post(it.refresh) } }
     }
     private val windows = mutableListOf<View>()
     private val handler = Handler(Looper.getMainLooper())
@@ -551,6 +554,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // After onboarding: Chin slides in slowly, then two small poppers fire from the bar's corners.
     // Skipped while Chin is hidden or Android's animations are off.
     fun celebrate() {
+        held=false
+        drawBar()
         val (side,inset)=drawn ?: return
         if(!showing || !ValueAnimator.areAnimatorsEnabled()) return
         val (x,y)=offset(side,travel().toFloat())
@@ -617,10 +622,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // Chin late once the bar was back, so they stay in the last layout and only hide.
         val usable=fresh.second>0 && !ins.gestures()
         val (side,inset)=drawn?.takeIf { !usable }?.let { it.side to it.inset } ?: fresh
-        val want=!off && usable && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && !away && !locked && getSystemService(PowerManager::class.java).isInteractive
+        val want=!off && usable && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && !away && !held && !locked && getSystemService(PowerManager::class.java).isInteractive
         // Only a hide because Android's bar went waits out the grace time; hiding on the Home screen, in a hidden app or
         // when switched off starts at once.
-        val hold=!want && showing && !away && !off && (hideAt==0L || now<hideAt)
+        val hold=!want && showing && !away && !held && !off && (hideAt==0L || now<hideAt)
         if(hold && hideAt==0L) { hideAt=now+Timing.grace; handler.postAtTime(settle,hideAt) }
         if(!hold) hideAt=0L
         val show=want || hold

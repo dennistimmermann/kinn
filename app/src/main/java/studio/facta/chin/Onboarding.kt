@@ -35,6 +35,7 @@ fun Onboarding() {
     // -1 Welcome, then each step in order, then Ready. Every step shows, done or not, and moves on only by its button.
     var at by rememberSaveable { mutableIntStateOf(-1) }
     BackHandler(at>=0) { at-- }
+    DisposableEffect(Unit) { BarService.held=true; onDispose { BarService.held=false } }
 
     // Right after an install or update Android rebinds the service a moment after Main starts, so Main may open here
     // although nothing is left to do; go to Settings once that shows.

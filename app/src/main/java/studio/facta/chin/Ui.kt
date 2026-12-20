@@ -145,7 +145,7 @@ fun Switched(on:Boolean) = Switch(on,null,mute,thumbContent={
 })
 
 // A page with a collapsing large title and a back arrow when there is a page to go back to. With lockup the expanded
-// title is the logo and wordmark (S2); collapsed it is plain text.
+// title is the logo and wordmark (S2); collapsed, a smaller one.
 @Composable
 fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListScope.()->Unit) {
     val nav = LocalNav.current
@@ -163,7 +163,7 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
         containerColor = page,
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { if(lockup && expanded) Lockup(48.dp,35.sp) else Text(title) },
+                title = { if(!lockup) Text(title) else if(expanded) Lockup(48.dp,35.sp) else Lockup(28.dp,20.sp) },
                 // In a circle, like Android's own Settings, and spaced like it: 24 dp from the edge, about 20 dp to the title.
                 navigationIcon = { if(deep) FilledTonalIconButton(onClick=nav::back,Modifier.padding(start=16.dp,end=11.dp),colors=IconButtonDefaults.filledTonalIconButtonColors(containerColor=MaterialTheme.colorScheme.surfaceContainerHighest)) {
                     Icon(painterResource(R.drawable.ic_arrow_back),string(R.string.back)) } },

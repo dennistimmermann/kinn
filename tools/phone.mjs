@@ -86,6 +86,7 @@ const OVER = 20, kinn = 'M'+(-OVER)+' '+(SL-BAR-RK)+'H0a'+RK+' '+RK+' 0 0 0 '+RK
 const endPlane = 'matrix('+[c,-s,0,1,f(c*B),f(s*B)]+')', sidePlane = 'matrix('+[c,s,0,1,f(c*uL),f(-s*uL)]+')';
 const pill = (cx,w,h) => '<rect x="'+(cx-w/2)+'" y="'+(T/2-h/2)+'" width="'+w+'" height="'+h+'" rx="'+h/2+'"/>';
 
+const BIG = 2.5;   // the streamers, larger than the app's so they read at page size
 // The app's two party poppers (Poppers in Bar.kt): the same 40 streamers from Kotlin's Random(7), in the phone's pixels.
 // They fly upright in the page, like a real popper held over the phone lying flat: up is up, and inward is along the
 // bar's edge. style.css moves them from --burst (0 to 1) with the app's curve.
@@ -99,7 +100,7 @@ const rnd = kotlinRandom(7), between = (a,b) => a+(b-a)*rnd(), EDGE = 14*DP;
 const colors = ['#F5532E','#415F91','#E8B400','#8E4A63','#FFFFFF'];
 const bits = [[],[]];
 for(let i = 0; i < 40; i++) {
-  const left = i%2==0, x = 30*DP+between(0,1)*170*DP, y = 120*DP+between(0,1)*200*DP, spin = between(180,900), w = between(6,9)*DP, h = between(12,18)*DP;
+  const left = i%2==0, x = 30*DP+between(0,1)*170*DP, y = 120*DP+between(0,1)*200*DP, spin = between(180,900), w = between(6,9)*DP*BIG, h = between(12,18)*DP*BIG;
   bits[left?0:1].push('<rect style="--x:'+f(left?x:-x)+';--y:'+f(y)+';--spin:'+f(spin)+'" x="'+f(-w/2)+'" y="'+f(-h/2)+'" width="'+f(w)+'" height="'+f(h)+'" rx="'+f(w/2)+'" fill="'+colors[i%5]+'"/>');
 }
 const popper = (u,list) => '<g transform="translate('+P(u,SL-BAR).join(' ')+')">'+list.join('')+'</g>';

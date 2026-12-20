@@ -148,7 +148,7 @@ private fun Flow(progress:List<Boolean>?, primary:String, onPrimary:()->Unit, se
                 progress.forEach { Box(Modifier.weight(1f).height(4.dp).background(if(it) colors.primary else colors.surfaceContainerHighest,CircleShape)) }
             }
             if(wide) Row(Modifier.weight(1f),Arrangement.spacedBy(32.dp)) {
-                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp,Alignment.CenterVertically),content=art)
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp),content=art)
                 Column(Modifier.weight(1f).fillMaxHeight(),Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp,Alignment.CenterVertically),content=content)
                     buttons()

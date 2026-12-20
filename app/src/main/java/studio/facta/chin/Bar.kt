@@ -126,14 +126,22 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var locked = false
     // From the optional Tracker service: whether Android's nav bar window is on screen, transient bars included; null when off.
     private var navWindow:Boolean? = null
-    fun tracked(visible:Boolean?) { navWindow=visible; drawBar() }
+    // Pixel's Game Dashboard button reaches the window list 20–60 ms (once 200 ms) before Android's bar on the same edge
+    // swipe in games, so its appearance right after a touch shows Chin early; without the bar it lapses after 500 ms.
+    private var hinted=false
+    private var hintUntil=0L
+    fun tracked(visible:Boolean?,hint:Boolean=false) {
+        val now=SystemClock.uptimeMillis()
+        hinted=hint
+        navWindow=visible
+        drawBar()
+    }
     // Android can swap its bar for a transient one within a few frames (51 ms after unlock); hides wait briefly so
     // Chin doesn't start sliding out and back in.
     private var hideAt=0L
     private val settle=Runnable { drawBar() }
     private val watch:Choreographer.FrameCallback = Choreographer.FrameCallback { drawBar() }
     private val touches by lazy { View(this).apply {
-        setOnTouchListener { _,_ -> watchUntil=SystemClock.uptimeMillis()+1000; drawBar(); false }
     } }
     override fun onServiceConnected() {
         if(live===this) return
@@ -226,7 +234,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
         if(wasLocked && !locked && navWindow==null) { transientUntil=now+3000; handler.postAtTime(refresh,transientUntil) }
         // Windows stay for lock, screen-off and pauses too: re-adding them on unlock waited for the whole unlock transition.
-        val want=(shown || navWindow==true || now<transientUntil) && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
+        val want=(shown || navWindow==true || now<transientUntil || now<hintUntil) && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
         val hold=!want && showing==true && (hideAt==0L || now<hideAt)
         if(hold && hideAt==0L) { hideAt=now+120; handler.postAtTime(settle,hideAt) }
         if(!hold) hideAt=0L
@@ -298,14 +306,19 @@ class Tracker: AccessibilityService() {
     override fun onAccessibilityEvent(e:AccessibilityEvent?) = report()
     private fun report() {
         val m=getSystemService(WindowManager::class.java).currentWindowMetrics
-        val nav=m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
+        val ins=m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
         val b=m.bounds
-        val strip=when { nav.right>0 -> Rect(b.right-nav.right,b.top,b.right,b.bottom); nav.left>0 -> Rect(b.left,b.top,b.left+nav.left,b.bottom)
-            else -> Rect(b.left,b.bottom-nav.bottom,b.right,b.bottom) }
+        val strip=when { ins.right>0 -> Rect(b.right-ins.right,b.top,b.right,b.bottom); ins.left>0 -> Rect(b.left,b.top,b.left+ins.left,b.bottom)
+            else -> Rect(b.left,b.bottom-ins.bottom,b.right,b.bottom) }
         val r=Rect()
         // The status bar and shade are system windows too: the nav bar is the one overlapping the strip and no larger than it.
-        BarService.live?.tracked(getWindows().any { w -> w.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM &&
-            w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } })
+        val windows=getWindows()
+        val nav=windows.any { w -> w.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM &&
+            w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } }
+        // The Game Dashboard button: a window type accessibility has no mapping for (-1), button-sized.
+        val limit=(64*resources.displayMetrics.density).toInt()
+        val dashboard=windows.any { w -> w.type==-1 && w.getBoundsInScreen(r).let { r.width()<=limit && r.height()<=limit } }
+        BarService.live?.tracked(nav,dashboard)
     }
     override fun onInterrupt() {}
     override fun onUnbind(i:Intent?):Boolean { live=false; BarService.live?.tracked(null); return super.onUnbind(i) }

@@ -147,6 +147,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val now=SystemClock.uptimeMillis()
         hinted=hint
         navWindow=visible
+        if(visible!=true) staleUntil=0L
         drawBar()
     }
     // Android can swap its bar for a transient one within a few frames (51 ms after unlock); hides wait briefly so
@@ -190,9 +191,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         handler.postAtTime(refresh,until)
     }
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
-    private var drawn:Any?=null
+    private var drawn:List<Any>?=null
     private fun clear() {
-        windows.forEach { runCatching {wm.removeViewImmediate(it)} }
+        (zones+root).forEach { runCatching {wm.removeViewImmediate(it)} }
+        root.removeAllViews()
         windows.clear()
         zones.clear()
         drawn=null
@@ -219,8 +221,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                     MotionEvent.ACTION_DOWN -> { key.isPressed=true; v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING) }
                     MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> key.isPressed=false }; false }
                 setOnClickListener { press(i) }
-                if(i==1) setOnLongClickListener { v -> Tracker.instance?.press(1,true)==true || assist(v) }
-                if(i==2) setOnLongClickListener { v -> v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING); pauseBar(); true }
+                // Unhandled holds (no precise tracking) end as a plain tap, except Home, which opens the assistant.
+                setOnLongClickListener { v -> Tracker.instance?.press(i,true)==true || (i==1 && assist(v)) }
             }
             wm.addView(zone,LP(if(vertical) inset else (b-a).toInt(),if(vertical) (b-a).toInt() else inset,LP.TYPE_ACCESSIBILITY_OVERLAY,
                 LP.FLAG_NOT_FOCUSABLE or LP.FLAG_LAYOUT_IN_SCREEN or LP.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT).apply {
@@ -229,7 +231,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 setFitInsetsTypes(0)
                 layoutInDisplayCutoutMode=LP.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             })
-            windows.add(zone); zones.add(zone)
+            zones.add(zone)
         }
     }
     // Without precise tracking a held Home can't reach Circle to Search (no app can start it), so it opens the default
@@ -244,21 +246,27 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val action=intArrayOf(GLOBAL_ACTION_BACK,GLOBAL_ACTION_HOME,GLOBAL_ACTION_RECENTS)[i]
         if(!performGlobalAction(action)) pauseBar()
     }
-    private fun layer(v:View,side:Int,size:Int,offset:Int,touch:Boolean) {
-        val vertical=side!=Gravity.BOTTOM
-        val flags = LP.FLAG_NOT_FOCUSABLE or LP.FLAG_LAYOUT_IN_SCREEN or LP.FLAG_NOT_TOUCH_MODAL or
-            (if(touch) 0 else LP.FLAG_NOT_TOUCHABLE)
-        val params=LP(if(vertical) size else -1,if(vertical) -1 else size,LP.TYPE_ACCESSIBILITY_OVERLAY,flags,PixelFormat.TRANSLUCENT).apply {
-            gravity=side
-            if(vertical) x=offset else y=offset
+    // One full-screen, untouchable window holds Chin's panels. It never moves: a bar-sized window had to move to the new edge
+    // on rotation, and Android animated that move across the screen.
+    private val root by lazy { FrameLayout(this) }
+    private fun layer(i:Int,v:View,side:Int,size:Int) {
+        if(root.parent==null) wm.addView(root,LP(-1,-1,LP.TYPE_ACCESSIBILITY_OVERLAY,
+            LP.FLAG_NOT_FOCUSABLE or LP.FLAG_LAYOUT_IN_SCREEN or LP.FLAG_NOT_TOUCH_MODAL or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {
             setFitInsetsTypes(0)
             softInputMode=LP.SOFT_INPUT_ADJUST_NOTHING
             layoutInDisplayCutoutMode=LP.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        })
+        val panel=windows.getOrNull(i) as FrameLayout? ?: FrameLayout(this).also {
+            // Slides are only a few frames long; ask for the high refresh rate instead of Android's 60 Hz default for views.
+            if(Build.VERSION.SDK_INT>=35) it.requestedFrameRate=View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
+            windows.add(it)
+            root.addView(it)
         }
-        // Slides are only a few frames long; ask for the high refresh rate instead of Android's 60 Hz default for views.
-        if(Build.VERSION.SDK_INT>=35) v.requestedFrameRate=View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
-        wm.addView(v,params)
-        windows.add(v)
+        panel.animate().cancel()
+        panel.removeAllViews()
+        panel.addView(v,-1,-1)
+        val vertical=side!=Gravity.BOTTOM
+        panel.layoutParams=FrameLayout.LayoutParams(if(vertical) size else -1,if(vertical) -1 else size,side)
     }
     // Windows stay on screen and only their content slides: re-adding or hiding a window makes it wait for Android's transition.
     // Showing starts a frame or two after Android's bar, so it slides in from 65 % in, decelerating, to stay ahead of it;
@@ -283,9 +291,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             if(first && i==0) touch()
         }
     }
+    // When an app hides Android's bar, its window stays in the window list for ~200 ms more; precise tracking would
+    // keep Chin up for that long. Bounded, so a transient bar that replaces it at once still shows Chin.
+    private var staleUntil=0L
     private fun drawBar() {
         val ins=wm.currentWindowMetrics.windowInsets
+        val was=shown
         shown=ins.isVisible(WindowInsets.Type.navigationBars())
+        if(was && !shown && navWindow==true) { staleUntil=SystemClock.uptimeMillis()+500; handler.postAtTime(refresh,staleUntil) }
         Choreographer.getInstance().removeFrameCallback(watch)
         if(live===this && SystemClock.uptimeMillis()<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
         if(live!==this || !prefs.getBoolean("on",true)) { clear(); return }
@@ -297,30 +310,41 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         typing=ins.isVisible(WindowInsets.Type.ime())
         val away=(typing && prefs.getBoolean("typing",false)) || (atHome && prefs.getBoolean("home",false)) ||
             app in prefs.getStringSet("except",emptySet())!!
-        val want=(shown || navWindow==true || now<transientUntil || now<hintUntil) && !away && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
+        val nav=ins.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
+        val fresh=when {
+            nav.right>0 -> Gravity.RIGHT to nav.right
+            nav.left>0 -> Gravity.LEFT to nav.left
+            else -> Gravity.BOTTOM to nav.bottom
+        }
+        // Mid-rotation (unlocking into a landscape game) Android briefly reports no bar. Removing the windows then made
+        // Chin late once the bar was back, so they stay in the last layout and only hide.
+        val usable=fresh.second>0 && !ins.gestures()
+        val (side,inset)=drawn.takeIf { !usable && it!=null }?.let { (it[0] as Int) to (it[1] as Int) } ?: fresh
+        val want=usable && (shown || (navWindow==true && now>=staleUntil) || now<transientUntil || now<hintUntil) && !away && now>=until && !locked && getSystemService(PowerManager::class.java).isInteractive
         val hold=!want && showing==true && (hideAt==0L || now<hideAt)
         if(hold && hideAt==0L) { hideAt=now+120; handler.postAtTime(settle,hideAt) }
         if(!hold) hideAt=0L
         val show=want || hold
         try {
-            val nav=ins.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
-            val (side,inset)=when {
-                nav.right>0 -> Gravity.RIGHT to nav.right
-                nav.left>0 -> Gravity.LEFT to nav.left
-                else -> Gravity.BOTTOM to nav.bottom
-            }
-            if(inset==0 || ins.gestures()) { clear(); return }
+            if(!usable && drawn==null) { clear(); return }
             val r=radius()
             val layout=listOf(side,inset,r,prefs.getBoolean("direct",false))
             if(layout!=drawn) {
-                clear()
+                zones.forEach { runCatching {wm.removeViewImmediate(it)} }
+                zones.clear()
                 val bar=row(side)
-                layer(bar,side,inset,0,false)
+                var n=0
+                layer(n++,bar,side,inset)
                 // The corner window also spans the bar (it ignores touches) so both slide out as one piece.
-                if(r>0) layer(FrameLayout(this).apply { addView(Corners(this@BarService,side),
-                    if(side==Gravity.BOTTOM) FrameLayout.LayoutParams(-1,r,Gravity.TOP) else FrameLayout.LayoutParams(r,-1,if(side==Gravity.RIGHT) Gravity.LEFT else Gravity.RIGHT)) },side,r+inset,0,false)
+                if(r>0) layer(n++,FrameLayout(this).apply { addView(Corners(this@BarService,side),
+                    if(side==Gravity.BOTTOM) FrameLayout.LayoutParams(-1,r,Gravity.TOP) else FrameLayout.LayoutParams(r,-1,if(side==Gravity.RIGHT) Gravity.LEFT else Gravity.RIGHT)) },side,r+inset)
+                while(windows.size>n) root.removeView(windows.removeAt(windows.size-1))
                 zones(bar,side,inset)
                 drawn=layout
+                // A new layout (a rotation) starts hidden, so Chin slides in along the new edge instead of moving with the rotation.
+                val d=(r+inset).toFloat()
+                windows.forEach { if(side==Gravity.BOTTOM) { it.translationX=0f; it.translationY=d } else { it.translationY=0f; it.translationX=if(side==Gravity.RIGHT) d else -d } }
+                showing=false
             }
             visible(show,side,inset,r+inset)
         } catch(e:RuntimeException) {

@@ -129,7 +129,7 @@ class Main:Activity() {
         }
         panel.addView(demo,-1,dp(152))
         toggle("Show navigation bar","on")
-        text("Hold the square for 15 seconds of native navigation. Tap it normally for Recents.",14,grey,0)
+        text("Add the Chin tile to Quick Settings to turn Chin on or off from anywhere.",14,grey,0)
         text("Accessibility lets Chin draw the bar and send navigation actions. Chin does not read screen content or connect to the internet.",14)
         text("Optional: allowing Display over other apps lets Chin react the instant an app shows or hides Android’s bar. Enabling Chin precise tracking in Accessibility also covers Android’s bar when it appears briefly, after swiping up in fullscreen apps or unlocking.",14)
         navMode=button("Switch to 3-button navigation",Setup.intent(this,Step.Navigation))
@@ -145,7 +145,7 @@ class Main:Activity() {
             check(if(prefs.getBoolean("direct",false)) 2 else 1)
             setOnCheckedChangeListener { _,id -> prefs.edit().putBoolean("direct",id==2).apply() }
         },-1,-2)
-        text("Straight to Android: everything Android’s buttons do works, like holding Home for Circle to Search without precise tracking. Chin shows no press, and holding the square no longer hides Chin.",14,grey,0)
+        text("Straight to Android: everything Android’s buttons do works, like holding Home for Circle to Search without precise tracking. Chin shows no press.",14,grey,0)
         text("VISIBILITY",12,lime,26)
         toggle("Hide on the Home screen","home",false)
         toggle("Hide while typing","typing",false)

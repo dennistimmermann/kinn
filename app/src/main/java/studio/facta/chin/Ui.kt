@@ -152,7 +152,7 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
     val list = rememberLazyListState()
     // Like Android's Settings, a sub-page opens with its title collapsed; pulling down expands it.
     val deep = LocalDeep.current
-    val expandedHeight = if(lockup) 188.dp else TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight
+    val expandedHeight = if(lockup) 160.dp else TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight
     val limit = with(LocalDensity.current) { (TopAppBarDefaults.LargeAppBarCollapsedHeight-expandedHeight).toPx() }
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState(limit,if(deep) limit else 0f))
     val dir = LocalLayoutDirection.current
@@ -183,7 +183,7 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
             list,
             // Side insets too: in landscape Android's bar sits at the side.
             // The bar aligns the lockup by its text baseline, so the gap below the logo comes from the list.
-            contentPadding = PaddingValues(padding.calculateStartPadding(dir)+16.dp,padding.calculateTopPadding()+if(lockup) 24.dp else 0.dp,
+            contentPadding = PaddingValues(padding.calculateStartPadding(dir)+16.dp,padding.calculateTopPadding()+if(lockup) 40.dp else 0.dp,
                 padding.calculateEndPadding(dir)+16.dp,padding.calculateBottomPadding()+40.dp),
             verticalArrangement = Arrangement.spacedBy(gap),
             content = content,

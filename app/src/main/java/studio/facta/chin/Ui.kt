@@ -152,7 +152,9 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
     val list = rememberLazyListState()
     // Like Android's Settings, a sub-page opens with its title collapsed; pulling down expands it.
     val deep = LocalDeep.current
-    val expandedHeight = if(lockup) 160.dp else TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight
+    // Expanded titles sit as low as in Android's Settings (measured on a Pixel: 54 dp below Material's default); the logo's
+    // wordmark shares their baseline.
+    val expandedHeight = TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight+54.dp
     val limit = with(LocalDensity.current) { (TopAppBarDefaults.LargeAppBarCollapsedHeight-expandedHeight).toPx() }
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState(limit,if(deep) limit else 0f))
     val dir = LocalLayoutDirection.current
@@ -171,7 +173,6 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
                     Icon(painterResource(R.drawable.ic_arrow_back),string(R.string.back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor=page,scrolledContainerColor=page),
                 scrollBehavior = scroll,
-                // Room for the 60 dp logo in the expanded row.
                 expandedHeight = expandedHeight,
             )
         },

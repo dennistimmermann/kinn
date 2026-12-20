@@ -11,12 +11,15 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.Display
+import android.view.Choreographer
 import android.view.Gravity
+import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Test
 import java.io.File
+import java.util.concurrent.ConcurrentLinkedQueue
 
 // Evidence of how Kinn behaves on other brands' Android (Firebase Test Lab, or any phone over adb): device facts, Android's
 // nav bar windows and nodes, screenshots and a short recording, all in /sdcard/Download/kinn. A probe, not a check: a
@@ -52,6 +55,9 @@ class DeviceProbe {
                 overlay = Regex("""\[x] (\S+)""").find(sh("cmd overlay list",navbar))?.groupValues?.get(1)
                 sh("wm size")
                 sh("wm density")
+                sh("settings list global",Regex("animator|animation_scale"))
+                // Test Lab turns animations off, which makes Kinn's slides instant too; 1x shows them as users see them.
+                for(scale in listOf("animator_duration_scale","transition_animation_scale","window_animation_scale")) put("global",scale,"1")
             }
             step("3-button navigation") {
                 sh("cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton")
@@ -101,8 +107,7 @@ class DeviceProbe {
                 settings()
                 after("settings")
                 put("system","accelerometer_rotation","0")
-                put("system","user_rotation","1")
-                Thread.sleep(2500)
+                frames("rotate") { put("system","user_rotation","1"); Thread.sleep(2500) }
                 shot("landscape")
                 note("top: ${top()}")
                 dumpNav()
@@ -118,11 +123,14 @@ class DeviceProbe {
             step("recording") {
                 // Runs on until its time limit; reading its output waits for that.
                 val recording = ui.executeShellCommand("screenrecord --time-limit 6 ${dir.path}/slide.mp4")
-                key("HOME")
-                Thread.sleep(1500)
-                settings()
-                Thread.sleep(1500)
-                key("HOME")
+                frames("slides") {
+                    key("HOME")
+                    Thread.sleep(1500)
+                    settings()
+                    Thread.sleep(1500)
+                    key("HOME")
+                    Thread.sleep(1000)
+                }
                 note("screenrecord: ${read(recording)}")
             }
             step("logcat") { File(dir,"logcat.txt").writeText(read("logcat -d -t 2000").grep(Regex("chin|kinn|AndroidRuntime",RegexOption.IGNORE_CASE))) }
@@ -164,6 +172,28 @@ class DeviceProbe {
         shot(name)
         note("top: ${top()}")
         if(nav) dumpNav()
+        note("kinn: ${state()}")
+    }
+    // BarService's own fields (it keeps them private), so a run shows why Kinn is up, hidden or late.
+    private fun state():String {
+        val s = BarService.live ?: return "not running"
+        return BarService::class.java.declaredFields.filter { f -> f.type.isPrimitive || f.type==String::class.java || f.name=="drawn" }
+            .joinToString(" ") { f -> f.isAccessible=true; "${f.name}=${f.get(s)}" } + " windows=" + windows().joinToString { "${it.translationX},${it.translationY}" }
+    }
+    @Suppress("UNCHECKED_CAST")
+    private fun windows() = BarService.live?.let { s -> BarService::class.java.getDeclaredField("windows").apply { isAccessible=true }.get(s) as List<View> }.orEmpty().toList()
+    // Kinn's slide, frame by frame: the bar panel's offset on each frame while block runs, written to frames-<name>.txt.
+    private fun frames(name:String, block:()->Unit) {
+        val rows = ConcurrentLinkedQueue<String>()
+        val t0 = SystemClock.uptimeMillis()
+        var on = true
+        val frame = object: Choreographer.FrameCallback { override fun doFrame(n:Long) {
+            rows.add("%5d %s".format(SystemClock.uptimeMillis()-t0,windows().firstOrNull()?.let { "${it.translationX} ${it.translationY}" } ?: "-"))
+            if(on) Choreographer.getInstance().postFrameCallback(this)
+        } }
+        instrumentation.runOnMainSync { Choreographer.getInstance().postFrameCallback(frame) }
+        try { block() } finally { on=false }
+        File(dir,"frames-$name.txt").writeText(rows.joinToString("\n"))
     }
 
     private fun screen() = Point().also {

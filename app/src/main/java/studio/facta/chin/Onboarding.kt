@@ -75,8 +75,8 @@ fun StepPage(step:Step, progress:List<Boolean>?=null) {
     }
 
     when(step) {
-        Step.Navigation -> Flow(progress,string(R.string.open_navigation),open,laterLabel,later) {
-            Header(R.drawable.ic_touch_app,string(R.string.nav_title),string(R.string.nav_text))
+        Step.Navigation -> Flow(progress,string(R.string.open_navigation),open,laterLabel,later,
+            { Header(R.drawable.ic_touch_app,string(R.string.nav_title),string(R.string.nav_text)) }) {
             Row(Modifier.padding(top=8.dp),Arrangement.spacedBy(12.dp)) {
                 Mode(Modifier.weight(1f),string(R.string.gesture_navigation),string(R.string.on_now),false) {
                     Box(Modifier.height(20.dp),Alignment.Center) { Box(Modifier.size(44.dp,4.dp).background(MaterialTheme.colorScheme.onSurface,CircleShape)) }
@@ -89,13 +89,11 @@ fun StepPage(step:Step, progress:List<Boolean>?=null) {
             }
             Note(string(R.string.nav_hint),8.dp)
         }
-        Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later) {
-            Header(R.drawable.ic_shield,string(R.string.bar_title),string(R.string.bar_text))
+        Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later,{ Header(R.drawable.ic_shield,string(R.string.bar_title),string(R.string.bar_text)) }) {
             Uses(step)
             Note(string(R.string.bar_hint),8.dp)
         }
-        Step.Smooth -> Flow(progress,string(R.string.open_settings),open,laterLabel,later) {
-            Header(R.drawable.ic_bolt,string(R.string.smooth),string(R.string.smooth_text))
+        Step.Smooth -> Flow(progress,string(R.string.open_settings),open,laterLabel,later,{ Header(R.drawable.ic_bolt,string(R.string.smooth),string(R.string.smooth_text)) }) {
             Uses(step)
             Note(string(R.string.smooth_hint),8.dp)
         }
@@ -103,9 +101,10 @@ fun StepPage(step:Step, progress:List<Boolean>?=null) {
 }
 
 @Composable
-private fun Welcome(start:()->Unit) = Flow(listOf(true)+Step.entries.map { false },string(R.string.get_started),start) {
+private fun Welcome(start:()->Unit) = Flow(listOf(true)+Step.entries.map { false },string(R.string.get_started),start,art={
     Lockup(44.dp,32.sp,Modifier.align(Alignment.CenterHorizontally).padding(top=28.dp))
     Graphic(Modifier.align(Alignment.CenterHorizontally).padding(top=8.dp,bottom=4.dp))
+}) {
     Header(null,string(R.string.welcome_title),string(R.string.welcome_text))
 }
 
@@ -118,8 +117,9 @@ private fun Ready() {
             android.graphics.drawable.Icon.createWithResource(c,R.drawable.tile),c.mainExecutor) {}
     }
 
-    Flow(null,string(R.string.done),{ nav.reset(Page.Settings); BarService.live?.celebrate() }) {
+    Flow(null,string(R.string.done),{ nav.reset(Page.Settings); BarService.live?.celebrate() },art={
         Preview(Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
+    }) {
         Header(null,string(R.string.ready),null)
         Section(string(R.string.good_to_know),
             { Item(it,R.drawable.ic_touch_app,string(R.string.tap_hint)) },
@@ -131,20 +131,35 @@ private fun Ready() {
     }
 }
 
-// Full-screen step layout (A1–A6): progress segments, scrolling content, buttons at the bottom.
+// Full-screen step layout (A1–A6): progress segments, scrolling content, buttons at the bottom. art (the graphic, or the
+// title) leads the content; in landscape it takes the left half and the content with the buttons the right.
 @Composable
 private fun Flow(progress:List<Boolean>?, primary:String, onPrimary:()->Unit, secondary:String?=null, onSecondary:()->Unit={},
-                 content:@Composable ColumnScope.()->Unit) {
+                 art:@Composable ColumnScope.()->Unit, content:@Composable ColumnScope.()->Unit) {
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize().background(colors.surfaceContainer).safeDrawingPadding().padding(20.dp,24.dp,20.dp,20.dp),
-        Arrangement.spacedBy(12.dp)) {
-        if(progress!=null) Row(Modifier.padding(top=8.dp),Arrangement.spacedBy(6.dp)) {
-            progress.forEach { Box(Modifier.weight(1f).height(4.dp).background(if(it) colors.primary else colors.surfaceContainerHighest,CircleShape)) }
-        }
-        // Full width, so centred content is centred on screen also in landscape.
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp),content=content)
+    val buttons:@Composable ColumnScope.()->Unit = {
         Button(onPrimary,Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(primary) }
         if(secondary!=null) TextButton(onSecondary,Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(secondary) }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize().background(colors.surfaceContainer).safeDrawingPadding().padding(20.dp,24.dp,20.dp,20.dp)) {
+        val wide = maxWidth>maxHeight
+        Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            if(progress!=null) Row(Modifier.padding(top=8.dp),Arrangement.spacedBy(6.dp)) {
+                progress.forEach { Box(Modifier.weight(1f).height(4.dp).background(if(it) colors.primary else colors.surfaceContainerHighest,CircleShape)) }
+            }
+            if(wide) Row(Modifier.weight(1f),Arrangement.spacedBy(32.dp)) {
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp,Alignment.CenterVertically),content=art)
+                Column(Modifier.weight(1f).fillMaxHeight(),Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp,Alignment.CenterVertically),content=content)
+                    buttons()
+                }
+            }
+            else {
+                // Full width, so centred content is centred on screen.
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp)) { art(); content() }
+                buttons()
+            }
+        }
     }
 }
 

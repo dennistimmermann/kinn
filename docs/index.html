@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kinn, a black navigation bar for Android</title>
 <meta name="description" content="Kinn swaps Android’s navigation bar for a black chin that blends into the bezel around your screen. Free and MIT-licensed, for Android 14 or later.">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FF6B57">
 <link rel="canonical" href="https://dennistimmermann.github.io/kinn/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="favicon.png">
@@ -63,49 +63,41 @@
 
 <main>
 
-  <h1 class="big">Kinn swaps Android’s navigation bar for a black chin.</h1>
+  <div class="hero">
+    <h1><span>Kinn swaps</span> <span>Android’s</span> <span>navigation bar</span> <span>for a black chin.</span></h1>
 
-  <!-- The switches are radios that style.css reads with :has(); there is no script. -->
-  <div class="try">
-    <figure class="phone" role="img" aria-label="The bottom edge of a phone. With Kinn on, the screen ends in rounded corners above a black bar with white Back, Home and Recents keys. With Kinn off, Android’s grey keys sit on the app.">
+    <!-- The switch is two radios that the CSS reads with :has(); there is no script. -->
+    <div class="phone">
+      <p class="sr">A drawing of the bottom edge of a phone. With Kinn on, the screen ends in rounded corners above a black bar with white Back, Home and Recents keys. With Kinn off, Android’s grey keys sit on the app.</p>
       <div class="body"><div class="glass">
-        <div class="keys native"><svg><use href="#back"/></svg><svg><use href="#home"/></svg><svg><use href="#recents"/></svg></div>
-        <div class="keys chin">
+        <div class="use">
+          <span id="l-use">Use Kinn</span>
+          <div role="radiogroup" aria-labelledby="l-use">
+            <label><input class="sr" type="radio" name="use" id="on" checked><span>On</span></label>
+            <label><input class="sr" type="radio" name="use" id="off"><span>Off</span></label>
+          </div>
+        </div>
+        <div class="keys native" aria-hidden="true"><svg><use href="#back"/></svg><svg><use href="#home"/></svg><svg><use href="#recents"/></svg></div>
+        <div class="keys chin" aria-hidden="true">
           <i class="corner left"></i><i class="corner right"></i>
           <svg><use href="#back"/></svg><svg viewBox="0 0 24 24"><circle class="beat" cx="12" cy="12" r="6.6"/></svg><svg><use href="#recents"/></svg>
         </div>
         <i class="corner left"></i><i class="corner right"></i>
       </div></div>
-    </figure>
-
-    <div class="controls">
-      <div>
-        <span id="l-use">Use Kinn</span>
-        <div role="radiogroup" aria-labelledby="l-use">
-          <label><input class="sr" type="radio" name="use" id="on" checked><span>On</span></label>
-          <label><input class="sr" type="radio" name="use" id="off"><span>Off</span></label>
-        </div>
-      </div>
     </div>
+    <a class="download" href="https://github.com/dennistimmermann/kinn/releases/latest">Download the APK</a>
   </div>
 
-  <p class="actions">
-    <a class="download" href="https://github.com/dennistimmermann/kinn/releases/latest">Download the APK</a>
-  </p>
-
-  <section>
-    <h2 class="big">Kinn allows your navigation bar to blend into your bezel, so it looks like part of the phone.</h2>
-    <div class="hung">
-      <p>Phones used to have a chin below the screen, with the buttons on it. Kinn brings that look back.</p>
-    </div>
+  <section class="why">
+    <h2>Kinn allows your navigation bar to blend into your bezel, so it looks like part of the phone.</h2>
+    <p>Phones used to have a chin below the screen, with the buttons on it. Kinn brings that look back.</p>
   </section>
 
 </main>
 
 <footer>
-  <p class="big">Kinn is free and <span class="nw">MIT-licensed</span>, and the source is <a href="https://github.com/dennistimmermann/kinn">on GitHub</a>.</p>
-
-  <div class="hung">
+  <div class="print">
+    <p>Kinn is free and <span class="nw">MIT-licensed</span>, and the source is <a href="https://github.com/dennistimmermann/kinn">on GitHub</a>.</p>
     <p>If Kinn ends up staying on your phone, you can <a href="https://ko-fi.com/tmrmn">buy me a coffee on Ko-fi</a>.</p>
     <p>I also make two Mac apps. <a href="https://keychange.dev">Keychange</a> switches the layout to the keyboard you type on, and <a href="https://dennistimmermann.github.io/momentary/">Momentary</a> gives each modifier key a shortcut for a tap.</p>
   </div>

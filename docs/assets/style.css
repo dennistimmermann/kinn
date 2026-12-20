@@ -1,87 +1,74 @@
-/* Kinn's site. Four flat colours, each with one job, and two type sizes.
-   Unbounded is the wordmark's face and nothing else's; the rest is Jost. */
+/* Kinn's site, a coral poster. Three flat colours: the coral ground, black for everything written and for
+   the phone, white for the phone's screen and Kinn's keys. Unbounded is the wordmark's face only. */
 
 @font-face { font-family: Unbounded; src: url("unbounded.woff2") format("woff2"); font-weight: 500 700; font-display: block; }
 @font-face { font-family: Jost; src: url("jost.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 
 :root {
-  --ground: #15120F; /* the page: a warm black, so the phone's true black reads as an object */
-  --black: #000;     /* the phone and Kinn's bar */
-  --coral: #FF6B57;  /* everything written, 7.6:1 on black */
-  --white: #fff;     /* the phone's screen, its switch, and Kinn's keys */
+  --coral: #FF6B57;
+  --black: #000;   /* 7.6:1 on coral */
+  --white: #fff;
 
-  --pad: max(clamp(1.375rem, 6vw, 6rem), calc((100vw - 78rem) / 2));
-  --big: clamp(1.7rem, 1rem + 2.3vw, 3rem);
+  --pad: max(clamp(1.375rem, 6vw, 6rem), calc((100vw - 84rem) / 2));
   --text: 1.25rem;
-  --column: 24rem;
-  --gutter: 3rem;
+  --mid: clamp(1.5rem, 1rem + 1.7vw, 2.5rem);
+  --gutter: clamp(1.5rem, 3.4cqw, 3rem);
   --ease: cubic-bezier(.2, 0, 0, 1);
 }
 @media (max-width: 40rem) { :root { --text: 1.125rem; } }
 
 * { box-sizing: border-box; }
-html { background: var(--ground); }
+html { background: var(--coral); }
 body {
   margin: 0;
   padding: 0 var(--pad);
-  font: 500 var(--text)/1.5 Jost, Futura, "Century Gothic", sans-serif;
-  letter-spacing: .005em;
-  color: var(--coral);
+  font: 500 var(--text)/1.45 Jost, Futura, "Century Gothic", sans-serif;
+  color: var(--black);
   -webkit-text-size-adjust: 100%;
 }
-p, h1, h2, figure { margin: 0; }
-b { font-weight: 700; }
-a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .18em; }
-a:hover { text-decoration-thickness: .16em; }
-:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 2px; }
-::selection { background: var(--coral); color: var(--ground); }
+p, h1, h2 { margin: 0; }
+a { color: inherit; text-decoration-thickness: .09em; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: .18em; }
+:focus-visible { outline: 3px solid var(--black); outline-offset: 4px; border-radius: 2px; }
+::selection { background: var(--black); color: var(--coral); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .nw { white-space: nowrap; }
 
-.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: clamp(1.5rem, 4vh, 2.75rem); }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: clamp(1.25rem, 3.6vh, 2.25rem); }
 .top > :last-child { font-weight: 700; }
 .lockup { display: flex; align-items: center; gap: .7rem; text-decoration: none; }
 .lockup img { display: block; width: 2.5rem; height: 2.5rem; }
 .name { font: 700 1.5rem/1 Unbounded, sans-serif; letter-spacing: -.02em; }
 
-.big { font-size: var(--big); line-height: 1.16; letter-spacing: -.012em; font-weight: 500; max-width: 22em; text-wrap: balance; }
-h1.big { margin-top: clamp(3.5rem, 11vh, 6.5rem); }
-section { margin-top: clamp(5.5rem, 12vw, 9.5rem); }
+/* ---------- the poster ----------
+   The headline is the size of the page: its longest line fills the width. From 60rem up the phone hangs
+   in the space right of the two short lines, from the first line's cap height to the second's baseline,
+   measured in the headline's em so the two stay locked. */
 
-/* Notes hang right, on two columns. */
-.hung {
-  display: grid; grid-template-columns: repeat(2, minmax(0, var(--column)));
-  gap: 1.4rem var(--gutter); justify-content: end;
-  margin-top: 2.75rem;
-}
+main, footer { container-type: inline-size; }
+.hero { --lh: .98; margin-top: clamp(2rem, 6vh, 3.25rem); }
+h1 { font-size: 19cqw; }
+h1 { margin-left: -.02em; font-weight: 700; line-height: var(--lh); letter-spacing: -.028em; }
 
-/* ---------- the phone ----------
-   The bottom edge of a phone, in dp: a 412 dp screen with 44 dp corners in a 10 dp bezel, and a
-   48 dp navigation bar. The body is true black, like Kinn's bar. */
-
-.try { display: grid; grid-template-columns: minmax(0, 1fr) var(--column); gap: 2.5rem var(--gutter); margin-top: clamp(2.5rem, 6vh, 3.75rem); }
-.phone { container-type: inline-size; }
+.phone { container-type: inline-size; margin-top: 2.25rem; max-width: 22rem; }
 .body {
-  --dp: calc(100cqw / 432);
+  --dp: calc(100cqw / 432);       /* a 412 dp screen in a 10 dp bezel */
   --screen: calc(44 * var(--dp));
-  --r: calc(22 * var(--dp));      /* Kinn's corners; Half is the app's default */
-  position: relative;
+  --r: calc(22 * var(--dp));      /* Kinn's corners */
+  --glass: calc(232 * var(--dp));
   padding: 0 calc(10 * var(--dp)) calc(10 * var(--dp));
   border-radius: 0 0 calc(54 * var(--dp)) calc(54 * var(--dp));
   background: var(--black);
   overflow: hidden; /* the screen's square corner masks stop at the body's curve */
 }
-/* The outline, drawn last: the screen's square corner masks reach past the body's curve. */
-.body::after { content: ""; position: absolute; inset: 0; border: solid var(--white); border-width: 0 2px 2px; border-radius: inherit; pointer-events: none; }
-.glass { position: relative; overflow: hidden; height: calc(190 * var(--dp)); background: var(--white); }
+.glass { position: relative; overflow: hidden; height: var(--glass); background: var(--white); }
 
 .keys { position: absolute; inset: auto 0 0; height: calc(48 * var(--dp)); display: flex; padding: 0 11%; }
 .keys svg { flex: 1; align-self: center; height: calc(30 * var(--dp)); fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
 .native { color: rgb(0 0 0 / .62); }   /* Android's own keys over a light app */
 .chin { background: var(--black); color: var(--white); }
 
-/* Black quarter masks: Kinn's corners above its bar, and the screen's own two at the bottom.
-   A rounded clip on the screen instead would leave a white fringe around Kinn's bar. */
+/* Black quarter masks: Kinn's corners above its bar, and the screen's own two at the bottom. */
 .corner {
   --s: var(--r);
   position: absolute; bottom: 100%; width: var(--s); height: var(--s);
@@ -91,15 +78,21 @@ section { margin-top: clamp(5.5rem, 12vw, 9.5rem); }
 .corner.left { left: 0; --at: 100% 0; }
 .corner.right { right: 0; --at: 0 0; }
 
-.try:has(#off:checked) .chin { transform: translateY(calc(100% + var(--screen))); }
+.phone:has(#off:checked) .chin { transform: translateY(calc(100% + var(--screen))); }
 
-.controls { display: grid; gap: 1.4rem; align-content: start; color: var(--white); }
-.controls [role=radiogroup] { display: flex; width: fit-content; gap: 2px; margin-top: .35rem; padding: 3px; border: 2px solid; border-radius: 2em; }
-.controls label { cursor: pointer; white-space: nowrap; }
-.controls label span { display: block; padding: .3em .85em .34em; border-radius: 2em; line-height: 1.2; text-underline-offset: .18em; }
-.controls label:hover span { text-decoration: underline; }
-.controls input:checked + span { background: var(--white); color: var(--black); text-decoration: none; }
-.controls input:focus-visible + span { outline: 3px solid var(--white); outline-offset: 6px; }
+/* The one switch sits on the phone's screen, where Kinn's own is. */
+.use {
+  position: absolute; inset: 0 0 calc(70 * var(--dp)); /* the space above Kinn's bar and corners */
+  display: flex; justify-content: space-between; align-items: center; gap: .75rem;
+  padding: 0 1.1rem;
+  font: 700 clamp(1.0625rem, 5.6cqw, 1.375rem)/1.2 Jost, Futura, sans-serif; letter-spacing: 0;
+}
+.use [role=radiogroup] { display: flex; gap: 2px; padding: 3px; border: 2px solid; border-radius: 2em; }
+.use label { cursor: pointer; }
+.use label span { display: block; padding: .28em .8em .32em; border-radius: 2em; text-underline-offset: .18em; }
+.use label:hover span { text-decoration: underline; }
+.use input:checked + span { background: var(--black); color: var(--white); text-decoration: none; }
+.use [role=radiogroup]:has(:focus-visible) { outline: 3px solid var(--black); outline-offset: 3px; }
 
 /* The only motion is Kinn's: it arrives as it does when you finish setting up the app (1.25 s, then
    Home beats twice), and afterwards moves when switched, 250 ms as in the app. */
@@ -111,45 +104,49 @@ section { margin-top: clamp(5.5rem, 12vw, 9.5rem); }
 @keyframes arrive { from { transform: translateY(calc(100% + var(--screen))); } }
 @keyframes beat { 50% { transform: scale(1.4); } }
 
-/* ---------- download, footer ---------- */
-
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 2.25rem; }
 .download {
-  font-weight: 700; font-size: 1.375rem; line-height: 1.2;
-  color: var(--black); background: var(--coral);
-  padding: .8em 1.25em; border-radius: 1.375rem;
+  display: inline-block; justify-self: start; margin-top: 2rem;
+  font-weight: 700; font-size: 1.5rem; line-height: 1.2;
+  color: var(--white); background: var(--black);
+  padding: .85em 1.3em .9em; border-radius: 1.5rem;
   text-decoration: none;
 }
-.download:hover { background: #ff8272; }
-.download:focus-visible { border-radius: 1.375rem; }
+.download:hover { background: var(--white); color: var(--black); }
+.download:focus-visible { border-radius: 1.5rem; }
 
-footer { margin-top: clamp(7rem, 16vw, 13rem); padding-bottom: 2.5rem; }
-footer .lockup { margin-bottom: 2.25rem; }
-footer .lockup img { width: 3rem; height: 3rem; }
-footer .name { font-size: 1.75rem; }
-.small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.75rem; margin-top: clamp(4rem, 9vw, 6rem); font-size: 1rem; }
+/* ---------- the small print: three columns, the third under the phone ---------- */
+
+.print { display: grid; gap: 1.5rem var(--gutter); }
+.why p { max-width: 30em; margin-top: 1.25rem; }
+.why { margin-top: clamp(5rem, 11vw, 9rem); }
+h2 { font-size: var(--mid); font-weight: 700; line-height: 1.1; letter-spacing: -.012em; max-width: 24em; text-wrap: balance; }
+
+footer { margin-top: clamp(5rem, 11vw, 9rem); padding-bottom: 2.25rem; }
+.small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.75rem; margin-top: clamp(3.5rem, 8vw, 5.5rem); font-size: 1rem; }
 .small nav { display: flex; gap: 1.75rem; }
+
+@media (min-width: 36rem) {
+  .hero { --lh: .94; }
+  h1 { font-size: 13cqw; }
+  h1 span { display: block; white-space: nowrap; }
+  /* The phone hangs under the headline on the right, the download beside it on the left. */
+  .hero { display: grid; grid-template-columns: 1fr minmax(16rem, 24rem); grid-template-areas: "title title" "get phone"; column-gap: var(--gutter); align-items: end; }
+  h1 { grid-area: title; }
+  .phone { grid-area: phone; max-width: none; }
+  .download { grid-area: get; }
+}
+@media (min-width: 60rem) {
+  .print { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 /* ---------- legal pages ---------- */
 
+.big { font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem); font-weight: 700; line-height: 1; letter-spacing: -.02em; margin: clamp(2rem, 6vh, 3.25rem) 0 1.5rem; }
 .legal { max-width: 38rem; }
-.legal h2 { margin: 2.5rem 0 .5rem; font-size: inherit; font-weight: 700; }
-.legal .big + p { margin-top: 1rem; }
+.legal h2 { margin: 2.5rem 0 .5rem; font-size: inherit; letter-spacing: 0; }
 .legal p + p { margin-top: .9rem; }
 .legal address { font-style: normal; }
 .legal code { font: .85em ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 .legal ul { padding-left: 1.25rem; }
 .legal li + li { margin-top: .4rem; }
-.legal + footer { margin-top: 0; }
-
-/* ---------- narrow screens ---------- */
-
-@media (max-width: 62rem) {
-  .hung { grid-template-columns: minmax(0, 34rem); justify-content: start; }
-  .try { grid-template-columns: minmax(0, 1fr); }
-  .controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), max-content)); gap: 1.4rem var(--gutter); }
-  .controls p { grid-column: 1 / -1; max-width: 34rem; margin-top: 0; }
-}
-@media (max-width: 40rem) {
-  .glass { height: calc(232 * var(--dp)); }
-}
+.legal + footer { margin-top: clamp(3rem, 8vw, 5rem); }

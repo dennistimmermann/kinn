@@ -113,19 +113,16 @@ if (pages.includes('index.html')) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await page.goto(base + 'index.html', { waitUntil: 'networkidle' });
 
-  // [Kinn's keys, Android's keys]: inside the screen or slid out below it.
-  const shown = () => page.evaluate(() => {
-    const bottom = document.querySelector('.glass').getBoundingClientRect().bottom;
-    return ['.chin', '.native'].map(s => document.querySelector(s).getBoundingClientRect().top < bottom).join();
-  });
-  const expect = async (what, want) => { const got = await shown(); if (got !== want) fail('index.html', `${what}: Kinn,Android shown ${got}, expected ${want}`); };
+  // Kinn's bar: in place (no transform) or slid down out of the screen.
+  const shown = () => page.evaluate(() => getComputedStyle(document.querySelector('.kinn')).transform === 'none');
   const pick = id => page.locator(`label:has(#${id})`).click();
+  const expect = async (what, want) => { const got = await shown(); if (got !== want) fail('index.html', `${what}: Kinn shown ${got}, expected ${want}`); };
 
-  await expect('on load', 'true,true');
+  await expect('on load', true);
   await pick('off');
-  await expect('Kinn off', 'false,true');
+  await expect('Kinn off', false);
   await pick('on');
-  await expect('back on', 'true,true');
+  await expect('back on', true);
   await page.close();
 }
 

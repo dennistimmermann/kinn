@@ -1,0 +1,116 @@
+// Draws the hero's isometric phone (true isometric: axes 30 degrees off horizontal) and prints the SVG.
+// Units are the Pixel 11 Pro's own pixels: screen 1280 x 2856, Android's bar 122 tall, 3 px per dp.
+// Texts and icons are read from the app, so the screen shows Kinn's real settings: node phone.mjs [repo]
+import { readFileSync } from 'node:fs';
+const res = (process.argv[2] || '/Users/dennis/Documents/Projects/private/Chin')+'/app/src/main/res/';
+const strings = readFileSync(res+'values/strings.xml','utf8');
+const t = name => strings.match(new RegExp('name="'+name+'"[^>]*>([^<]*)<'))[1].replace('%1$s','Kinn');
+const paths = name => [...readFileSync(res+'drawable/'+name+'.xml','utf8').matchAll(/pathData="([^"]*)"/g)].map(m => m[1]);
+
+const c = Math.cos(Math.PI/6), s = .5, f = n => +n.toFixed(1);
+const SW = 1280, SL = 2856, BAR = 122, DP = 3;
+const RS = 137, RK = RS/2;            // the display's corner radius, and Kinn's (half of it)
+const BEZEL = 64, RIM = 14, T = 166;  // glass border, frame seen from above, thickness (8.5 mm)
+const SHADOW = 100;
+const STATUS = 110, TOP = STATUS+64*DP;   // status bar, and the collapsed app bar below it
+const END = SL-BAR+26;                // the list is scrolled so the Appearance rows end just inside Android's bar
+
+const E = BEZEL+RIM, uL = -E, uR = SW+E, vT = -E, B = SL+E, R = RS+E;
+const P = (u,v,z=0) => [f(c*(u+v)), f(s*(v-u)-z)];
+const plane = 'matrix('+[c,-s,c,s,0,0].map(n=>+n.toFixed(5))+')';
+const slab = (inset,cls) => '<rect class="'+cls+'" x="'+(uL+inset)+'" y="'+(vT+inset)+'" width="'+(uR-uL-2*inset)+'" height="'+(B-vT-2*inset)+'" rx="'+(R-inset)+'"/>';
+
+// The two walls that face the viewer, split where the near corner turns from one to the other.
+const arc = (cu,cv,a0,a1,n=16) => Array.from({length:n+1},(_,i)=>{ const a=(a0+(a1-a0)*i/n)*Math.PI/180; return [cu+R*Math.cos(a),cv+R*Math.sin(a)] });
+const wall = pts => 'M'+[...pts.map(p=>P(p[0],p[1])),...pts.slice().reverse().map(p=>P(p[0],p[1],-T))].map(p=>p.join(' ')).join('L')+'Z';
+const side = wall([...arc(uL+R,vT+R,225,180),...arc(uL+R,B-R,180,135)]);
+const end = wall([...arc(uL+R,B-R,135,90),...arc(uR-R,B-R,90,45)]);
+
+// Material icons are drawn in a 960 box with y from -960 to 0.
+const icon = (name,x,y,size,cls) => '<path'+(cls?' class="'+cls+'"':'')+' transform="translate('+x+' '+(y+size)+') scale('+f(size/960*1e4)/1e4+')" d="'+paths('ic_'+name)[0]+'"/>';
+const round = (x,y,w,h,[a,b]) => 'M'+(x+a)+' '+y+'h'+(w-2*a)+'a'+a+' '+a+' 0 0 1 '+a+' '+a+'v'+(h-a-b)+'a'+b+' '+b+' 0 0 1 '+(-b)+' '+b+'h'+(-(w-2*b))+'a'+b+' '+b+' 0 0 1 '+(-b)+' '+(-b)+'v'+(-(h-a-b))+'a'+a+' '+a+' 0 0 1 '+a+' '+(-a)+'Z';
+// Material's switch, 52 x 32 dp, with Android's check or cross in its knob.
+const toggle = (x,cy,on,cls) => '<g class="'+cls+'"><rect class="'+(on?'':'track')+'" x="'+(on?x:x+3)+'" y="'+(on?cy-48:cy-45)+'" width="'+(on?156:150)+'" height="'+(on?96:90)+'" rx="'+(on?48:45)+'"/>'+
+  '<circle class="'+(on?'white':'dim')+'" cx="'+(on?x+108:x+48)+'" cy="'+cy+'" r="36"/>'+icon(on?'check':'close',(on?x+108:x+48)-24,cy-24,48,on?'':'page')+'</g>';
+
+// Kinn's settings: the real sections, rows, texts and icons. A row is icon, title, summary, switch.
+const sections = [
+  [t('visibility'),[['home',t('hide_home'),t('hide_home_summary'),true],['keyboard',t('hide_typing'),null,false],['grid_view',t('hide_apps'),t('none')],['contrast',t('theme_hide'),t('theme_never')]]],
+  [t('behaviour'),[['touch_app',t('taps'),t('forward')],['animation',t('shift'),t('off')]]],
+  [t('appearance'),[['rounded_corner',t('radius'),t('radius_half')],['brightness',t('icon_brightness'),'100%']]],
+  [t('permissions'),[['shield',t('accessibility'),t('on')],['bolt',t('smooth'),t('on')]]],
+  [t('about'),[['coffee',t('coffee'),t('coffee_summary')],['info',t('about_app'),t('version_summary').replace('Kinn','0.1.0-alpha')]]],
+];
+const GAP = 2*DP, PAD = 16*DP, OUT = 20*DP, IN = 4*DP, TEXT = 2*PAD+56*DP;
+let rows = '', chips = '', marks = '', text = '', y = 0, anchor;
+const card = y; y += 80*DP+12*DP;
+for(const [title,list] of sections) {
+  text += '<text class="head" x="'+2*PAD+'" y="'+(y+31*DP)+'" font-size="'+14*DP+'">'+title+'</text>';
+  y += 40*DP+GAP;
+  list.forEach(([name,label,summary,on],i) => {
+    const h = (summary?72:56)*DP, mid = y+h/2;
+    rows += round(PAD,y,SW-2*PAD,h,[i?IN:OUT,i==list.length-1?OUT:IN]);
+    chips += round(2*PAD,mid-20*DP,40*DP,40*DP,[13*DP,13*DP]);
+    marks += icon(name,2*PAD+9*DP,mid-11*DP,22*DP);
+    text += '<text x="'+TEXT+'" y="'+(summary?y+32*DP:mid+6*DP)+'" font-size="'+16*DP+'">'+label+'</text>';
+    if(summary) text += '<text class="dim" x="'+TEXT+'" y="'+(y+53*DP)+'" font-size="'+14*DP+'">'+summary+'</text>';
+    if(on!=null) marks += toggle(SW-2*PAD-52*DP,mid,on,'');
+    y += h+GAP;
+  });
+  y += 12*DP-GAP;
+  if(title==t('appearance')) anchor = y-12*DP;
+}
+const use = card+40*DP, list =
+  '<path class="row" d="'+rows+'"/><path class="chip" d="'+chips+'"/>'+marks+text+
+  '<rect class="card" x="'+PAD+'" y="'+card+'" width="'+(SW-2*PAD)+'" height="'+80*DP+'" rx="'+28*DP+'"/>'+
+  '<text class="use-kinn" x="'+(PAD+20*DP)+'" y="'+(use+8*DP)+'" font-size="'+22*DP+'">'+t('use')+'</text>'+
+  toggle(SW-PAD-20*DP-52*DP,use,true,'on')+toggle(SW-PAD-20*DP-52*DP,use,false,'off');
+
+// The app bar, collapsed: the logo on its black disc and the wordmark; above it the status bar and the camera.
+const [disc,rays,base] = paths('mark'), LOGO = 40*DP, mid = STATUS+32*DP;
+const bar =
+  '<rect class="page" width="'+SW+'" height="'+TOP+'"/>'+
+  '<g transform="translate('+24*DP+' '+(mid-LOGO/2)+') scale('+f(LOGO/108*1e4)/1e4+')"><circle cx="54" cy="54" r="54"/><g class="coral"><path clip-path="url(#disc)" d="'+rays+'"/><path d="'+base+'"/></g></g>'+
+  '<text class="wordmark" x="'+(24*DP+LOGO*1.29)+'" y="'+(mid+10*DP)+'" font-size="'+29*DP+'">Kinn</text>'+
+  '<text class="clock" x="88" y="'+(STATUS/2+15)+'" font-size="42">9:30</text>'+
+  '<path transform="translate(0 '+(STATUS/2-76)+')" d="M1034 96l-28-28a40 40 0 0 1 56 0ZM1082 96h40v-40ZM1140 57h54a9 9 0 0 1 9 9v20a9 9 0 0 1-9 9h-54a9 9 0 0 1-9-9v-20a9 9 0 0 1 9-9Z"/>'+
+  '<circle cx="'+SW/2+'" cy="'+STATUS/2+'" r="34"/>';
+
+const key = (id,x) => '<use href="#'+id+'" x="'+(x*SW-10*DP)+'" y="'+(SL-BAR/2-10*DP)+'" width="'+20*DP+'" height="'+20*DP+'"/>';
+const nav = n => '<symbol id="'+n+'" viewBox="0 0 20 20"><path d="'+paths('nav_'+(n=='recents'?'recent':n))[0]+'"/></symbol>';
+// Kinn's layer: the bar and its two round corners above. The bar slides inside the glass, black over the black
+// bezel and a little wider than the screen, so no seam of the app shows at the screen's edge; its keys slide inside the screen.
+const OVER = 20, kinn = 'M'+(-OVER)+' '+(SL-BAR-RK)+'H0a'+RK+' '+RK+' 0 0 0 '+RK+' '+RK+'H'+(SW-RK)+'a'+RK+' '+RK+' 0 0 0 '+RK+' '+(-RK)+'h'+OVER+'V'+(SL+OVER)+'H'+(-OVER)+'Z';
+
+// The walls' own planes (length along the edge, depth down) for the port, the slots and the antenna seams.
+const endPlane = 'matrix('+[c,-s,0,1,f(c*B),f(s*B)]+')', sidePlane = 'matrix('+[c,s,0,1,f(c*uL),f(-s*uL)]+')';
+const pill = (cx,w,h) => '<rect x="'+(cx-w/2)+'" y="'+(T/2-h/2)+'" width="'+w+'" height="'+h+'" rx="'+h/2+'"/>';
+
+// The box is the phone's own, so it centres; the shadow is counted below it but hangs out on the left.
+const K = R*(2-Math.SQRT2), x0 = c*(uL+vT+K), x1 = c*(uR+B-K), y0 = s*(vT-uR+K), y1 = s*(B-uL-K)+T+s*SHADOW;
+const box = [Math.floor(x0)-2, Math.floor(y0)-2, Math.ceil(x1-x0)+4, Math.ceil(y1-y0)+4];
+
+console.log(
+'<svg class="iso" viewBox="'+box.join(' ')+'" aria-hidden="true">\n'+
+'  <defs>\n'+
+'    <clipPath id="screen"><rect width="'+SW+'" height="'+SL+'" rx="'+RS+'"/></clipPath>\n'+
+'    <clipPath id="glass">'+slab(RIM,'')+'</clipPath>\n'+
+'    <clipPath id="disc"><path d="'+disc+'"/></clipPath>\n'+
+'    '+nav('back')+nav('home')+nav('recents')+'\n'+
+'  </defs>\n'+
+'  <g transform="translate(0 '+T+') '+plane+'"><rect class="shadow" x="'+(uL-SHADOW)+'" y="'+vT+'" width="'+(uR-uL)+'" height="'+(B-vT)+'" rx="'+R+'"/></g>\n'+
+'  <path class="side" d="'+side+'"/><path class="end" d="'+end+'"/>\n'+
+'  <g class="holes" transform="'+endPlane+'">'+pill(SW/2,172,54)+pill(SW/2+330,230,22)+pill(SW/2-330,230,22)+'</g>\n'+
+'  <g class="seam"><path transform="'+endPlane+'" d="M'+(uL+R+40)+' 0v'+T+'M'+(uR-R-40)+' 0v'+T+'"/><path transform="'+sidePlane+'" d="M'+(vT+R+260)+' 0v'+T+'M'+(B-R-260)+' 0v'+T+'"/></g>\n'+
+'  <g transform="'+plane+'">\n'+
+'    '+slab(0,'rim')+slab(RIM,'front')+'\n'+
+'    <g clip-path="url(#screen)">\n'+
+'      <rect class="page" width="'+SW+'" height="'+SL+'"/>\n'+
+'      <g transform="translate(0 '+(END-anchor)+')">'+list+'</g>\n'+
+'      '+bar+'\n'+
+'      <g class="native">'+key('back',.24)+key('home',.5)+key('recents',.76)+'</g>\n'+
+'    </g>\n'+
+'    <g clip-path="url(#glass)"><path class="kinn" d="'+kinn+'"/></g>\n'+
+'    <g clip-path="url(#screen)"><g class="kinn white">'+key('back',.24)+'<g class="beat">'+key('home',.5)+'</g>'+key('recents',.76)+'</g></g>\n'+
+'  </g>\n'+
+'</svg>');

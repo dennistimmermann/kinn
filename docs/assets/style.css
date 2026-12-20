@@ -41,49 +41,55 @@ a:hover { text-decoration-thickness: .18em; }
 .name { font: 700 1.5rem/1 Unbounded, sans-serif; letter-spacing: -.02em; }
 
 /* ---------- the poster ----------
-   The headline is the size of the page: its longest line fills the width. From 60rem up the phone hangs
-   in the space right of the two short lines, from the first line's cap height to the second's baseline,
-   measured in the headline's em so the two stay locked. */
+   The phone lies on top, centred and three quarters of the page wide, its switch below its chin; the headline
+   under it is the size of the page (its longest line fills the width), then the download. */
 
 main, footer { container-type: inline-size; }
-.hero { --lh: .98; margin-top: clamp(3.5rem, 10vh, 6.5rem); }
-h1 { font-size: 19cqw; }
+.hero { --lh: .98; margin-top: clamp(2.5rem, 7vh, 5rem); }
+h1 { font-size: 11cqw; text-wrap: balance; }
+.lede { max-width: 30em; margin-top: clamp(1.5rem, 3vh, 2.25rem); font-size: clamp(1.25rem, 1rem + .6vw, 1.625rem); line-height: 1.4; }
 h1 { margin-left: -.02em; font-weight: 700; line-height: var(--lh); letter-spacing: -.028em; }
 
-.phone { container-type: inline-size; margin-top: clamp(3rem, 7vh, 5rem); }
-.body {
-  --dp: calc(100cqw / 432);       /* a 412 dp screen in a 10 dp bezel */
-  --screen: calc(44 * var(--dp));
-  --r: calc(22 * var(--dp));      /* Kinn's corners */
-  --glass: calc(232 * var(--dp));
-  padding: 0 calc(10 * var(--dp)) calc(10 * var(--dp));
-  border-radius: 0 0 calc(54 * var(--dp)) calc(54 * var(--dp));
-  background: var(--black);
-  overflow: hidden; /* the screen's square corner masks stop at the body's curve */
+/* Never narrower than --least, so its keys stay readable: on a narrow page its top end runs off the left edge. */
+.phone {
+  --least: 28rem; --w: max(75%, var(--least));
+  width: var(--w); margin-left: min((100% - var(--w)) / 2, 100% - var(--w));
 }
-.glass { position: relative; overflow: hidden; height: var(--glass); background: var(--white); }
+h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
 
-.keys { position: absolute; inset: auto 0 0; height: calc(48 * var(--dp)); display: flex; padding: 0 11%; }
-.keys svg { flex: 1; align-self: center; height: calc(30 * var(--dp)); fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
-.native { color: rgb(0 0 0 / .62); }   /* Android's own keys over a light app */
-.chin { background: var(--black); color: var(--white); }
-
-/* Black quarter masks: Kinn's corners above its bar, and the screen's own two at the bottom. */
-.corner {
-  --s: var(--r);
-  position: absolute; bottom: 100%; width: var(--s); height: var(--s);
-  background: radial-gradient(circle at var(--at), #0000 calc(var(--s) - .6px), #000 var(--s));
+/* The phone is drawn in true isometric, in the Pixel's own pixels (inline SVG, written by tools/phone.mjs).
+   Flat colours only: black glass, two greys for the frame's walls, the page's coral in two more shades. */
+.iso {
+  --tint: #FFE1DB;   /* the app's page and icon chips */
+  --deep: #B9301E;   /* its section titles */
+  display: block; width: 100%; height: auto;
+  overflow: visible; user-select: none;
 }
-.glass > .corner { --s: var(--screen); bottom: 0; }
-.corner.left { left: 0; --at: 100% 0; }
-.corner.right { right: 0; --at: 0 0; }
+.iso .shadow { fill: #E9523E; }
+.iso .side { fill: #111; }
+.iso .end { fill: #2E2E2E; }
+.iso .rim { fill: #474747; }
+.iso .holes { fill: #000; }
+.iso .seam { fill: none; stroke: #000; stroke-width: 5; }
+.iso .page, .iso .chip { fill: var(--tint); }
+.iso .row, .iso .white { fill: var(--white); }
+.iso .card, .iso .coral { fill: var(--coral); }
+.iso .track { fill: none; stroke: rgb(0 0 0 / .62); stroke-width: 6; }
+.iso text { font-weight: 500; }
+.iso .dim, .iso .native { fill: rgb(0 0 0 / .62); }   /* Android's own keys over a light app */
+.iso .head { fill: var(--deep); font-weight: 600; }
+.iso .use-kinn, .iso .clock { font-weight: 600; }
+.iso .wordmark { font-family: Unbounded, sans-serif; font-weight: 700; letter-spacing: -1.5px; }
 
-.phone:has(#off:checked) .chin { transform: translateY(calc(100% + var(--screen))); }
+/* Off: Kinn's bar slides down out of the screen, as in the app, and its own switch follows. */
+.phone:has(#off:checked) .kinn { transform: translateY(var(--out)); }
+.phone:has(#off:checked) .on, .phone:not(:has(#off:checked)) .off { display: none; }
+.kinn { --out: 191px; }   /* the bar and its corners, in the phone's pixels */
 
 /* The switch sits under the phone, at its right edge. */
 .use {
   display: flex; justify-content: flex-end; align-items: center; gap: 1rem;
-  margin-top: 1.5rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
   font-weight: 700;
 }
 .use [role=radiogroup] { display: flex; gap: 2px; padding: 3px; border: 2px solid; border-radius: 2em; }
@@ -93,18 +99,17 @@ h1 { margin-left: -.02em; font-weight: 700; line-height: var(--lh); letter-spaci
 .use input:checked + span { background: var(--black); color: var(--white); text-decoration: none; }
 .use [role=radiogroup]:has(:focus-visible) { outline: 3px solid var(--black); outline-offset: 3px; }
 
-/* The only motion is Kinn's: it arrives as it does when you finish setting up the app (1.25 s, then
-   Home beats twice), and afterwards moves when switched, 250 ms as in the app. */
+/* The only motion is Kinn's, and it is the app's: the bar slides up into the screen when the page opens
+   (1.8 s, then Home beats twice, as when you finish setting up the app), and in 450 ms when switched. */
 @media (prefers-reduced-motion: no-preference) {
-  .keys { transition: transform .25s var(--ease); }
-  .chin { animation: arrive 1.25s .3s var(--ease) backwards; }
-  .beat { transform-box: fill-box; transform-origin: center; animation: beat .28s 1.6s 2; }
+  .kinn { transition: transform .45s var(--ease); animation: arrive 1.8s .3s var(--ease) backwards; }
+  .beat { transform-box: fill-box; transform-origin: center; animation: beat .28s 2.15s 2; }
 }
-@keyframes arrive { from { transform: translateY(calc(100% + var(--screen))); } }
+@keyframes arrive { from { transform: translateY(var(--out)); } }
 @keyframes beat { 50% { transform: scale(1.4); } }
 
 .download {
-  display: inline-block; justify-self: start; margin-top: clamp(2.5rem, 6vh, 4rem);
+  display: inline-block; margin-top: clamp(2.5rem, 6vh, 4rem);
   font-weight: 700; font-size: 1.5rem; line-height: 1.2;
   color: var(--white); background: var(--black);
   padding: .85em 1.3em .9em; border-radius: 1.5rem;
@@ -116,8 +121,6 @@ h1 { margin-left: -.02em; font-weight: 700; line-height: var(--lh); letter-spaci
 /* ---------- the small print: three columns, the third under the phone ---------- */
 
 .print { display: grid; gap: 2.5rem var(--gutter); }
-.why p { max-width: 30em; margin-top: 1.75rem; }
-.why { margin-top: clamp(9rem, 22vw, 18rem); }
 h2 { font-size: var(--mid); font-weight: 700; line-height: 1.1; letter-spacing: -.012em; max-width: 24em; text-wrap: balance; }
 
 footer { margin-top: clamp(9rem, 22vw, 18rem); padding-bottom: 3rem; }
@@ -126,15 +129,7 @@ footer { margin-top: clamp(9rem, 22vw, 18rem); padding-bottom: 3rem; }
 
 @media (min-width: 36rem) {
   .hero { --lh: .94; }
-  h1 { font-size: 13cqw; }
-  h1 span { display: block; white-space: nowrap; }
-  /* The phone hangs under the headline on the right, the download beside it on the left. */
-  .hero { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "title title" "get phone"; column-gap: clamp(2.5rem, 7vw, 7rem); align-items: start; }
-  .download { margin-top: clamp(3rem, 7vh, 5rem); }
-  .body { --glass: calc(150 * var(--dp)); }
-  h1 { grid-area: title; }
-  .phone { grid-area: phone; max-width: none; }
-  .download { grid-area: get; }
+  h1 { font-size: 7.2cqw; max-width: 15em; }
 }
 @media (min-width: 60rem) {
   .print { grid-template-columns: repeat(3, minmax(0, 1fr)); }

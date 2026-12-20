@@ -89,9 +89,10 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
 .phone:has(#off:checked) .on, .phone:not(:has(#off:checked)) .off { display: none; }
 .kinn {
   --out: 259px;   /* the bar and the screen's corner radius, in the phone's pixels */
-  transform: translateY(calc((1 - var(--shown)) * var(--out))) scale(var(--round, 1));
+  --slide: calc((1 - var(--shown)) * var(--out));
+  transform: translateY(var(--slide));
 }
-.corner { --round: calc(1 - .5 * var(--shown) * var(--shown)); }
+.corner { transform: translate(var(--at)) translateY(var(--slide)) scale(calc(1 - .5 * var(--shown) * var(--shown))); }
 
 /* The app's poppers, lighter: --burst runs 0 to 1 in 3.5 s; up to the peak in the first 40 % on a sine ease-out (no hard
    stop), then floating down like paper, slowly gathering speed, drifting inward and swaying, each streamer at its own

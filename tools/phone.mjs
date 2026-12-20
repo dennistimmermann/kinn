@@ -80,10 +80,10 @@ const key = (id,x) => '<use href="#'+id+'" x="'+(x*SW-10*DP)+'" y="'+(SL-BAR/2-1
 const nav = n => '<symbol id="'+n+'" viewBox="0 0 20 20"><path d="'+paths('nav_'+(n=='recents'?'recent':n))[0]+'"/></symbol>';
 // Kinn's layer: the bar and its two round corners above. The bar slides inside the glass, black over the black
 // bezel and a little wider than the screen, so no seam of the app shows at the screen's edge. Each corner is drawn
-// with the screen's radius and its own origin, so style.css can scale it down to Kinn's (as pin() in Bar.kt does);
+// with the screen's radius around its foot (0 0), placed by style.css from --at and scaled down to Kinn's there (as pin() in Bar.kt does);
 // the corners reach 4 px into the bar so no hairline shows where they meet it.
-const OVER = 20, corner = (x,d) => '<path class="kinn corner" style="transform-origin:'+x+'px '+(SL-BAR)+'px" d="M'+(x-d*OVER)+' '+(SL-BAR-RS)+'H'+x+
-  'a'+RS+' '+RS+' 0 0 '+(d<0?0:1)+' '+(-d*RS)+' '+RS+'v4H'+(x-d*OVER)+'Z"/>';
+const OVER = 20, corner = (x,d) => '<path class="kinn corner" style="--at:'+x+'px,'+(SL-BAR)+'px" d="M'+d*OVER+' '+(-RS)+'H0'+
+  'a'+RS+' '+RS+' 0 0 '+(d<0?0:1)+' '+(-d*RS)+' '+RS+'v4H'+d*OVER+'Z"/>';
 const kinn = '<path class="kinn" d="M'+(-OVER)+' '+(SL-BAR)+'H'+(SW+OVER)+'V'+(SL+OVER)+'H'+(-OVER)+'Z"/>'+corner(0,-1)+corner(SW,1);
 
 // The walls' own planes (length along the edge, depth down) for the port, the slots and the antenna seams.

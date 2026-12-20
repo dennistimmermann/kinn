@@ -28,7 +28,7 @@ Setting "When you press a button" (default: Chin presses Android's button for yo
 - *Hide while typing*: hides while the keyboard is open, so Android's keyboard buttons (hide, switch keyboard) are usable.
 - *Hide in selected apps*: hides while any ticked app is in front.
 
-The foreground app comes from full-screen window-state accessibility events (package names only).
+The foreground app is the owner of the topmost application window in the window list (picture-in-picture aside), re-read whenever windows change; Chin reads only that window's package name.
 
 ## Behaviour (verified on the Pixel)
 

@@ -198,16 +198,10 @@ fun PermissionPage(step:Step) {
 fun PressPage() {
     val prefs = context().prefs
     val direct = prefs.getBoolean("direct",false)
-    val choose = { v:Boolean -> prefs.edit().putBoolean("direct",v).apply() }
-    Screen("When you tap a button") {
-        item {
-            Section(null,
-                { RadioItem(it,presses[0],!direct) { choose(false) } },
-                { RadioItem(it,presses[1],direct) { choose(true) } },
-                modifier=Modifier.selectableGroup(),
-            )
-        }
-        item { Note("Straight to Android: everything Android’s buttons do works, like touching & holding Home for Circle to Search. Chin shows no press.") }
+
+    Screen("Button taps") {
+        item { Choices(presses,if(direct) 1 else 0) { prefs.edit().putBoolean("direct",it==1).apply() } }
+        item { Note("With taps passing through and Chin visible while Android’s navigation bar is hidden, taps will then reach the app underneath.") }
     }
 }
 

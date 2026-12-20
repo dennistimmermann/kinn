@@ -159,10 +159,23 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val now=SystemClock.uptimeMillis()
         if(dashboard && !hinted && now<watchUntil) { hintUntil=now+500; handler.postAtTime(refresh,hintUntil) }
         hinted=dashboard
+        foreground(list)
         navWindow=bar!=null
         if(bar==null) staleUntil=0L
         else { bar.getBoundsInScreen(r); if(r!=measured && measure(bar,r)) measured=Rect(r) }
         drawBar()
+    }
+    // The foreground app is the owner of the topmost application window (the list is in z-order), picture-in-picture aside.
+    // Read from the window list, not from events, which can arrive late from windows already gone. Its root is only
+    // fetched when that window changes; a window without content yet is read on the next change.
+    private var appWindow=-1
+    private fun foreground(list:List<AccessibilityWindowInfo>) {
+        val w=list.firstOrNull { it.type==AccessibilityWindowInfo.TYPE_APPLICATION && !it.isInPictureInPictureMode } ?: return
+        if(w.id==appWindow) return
+        val p=w.root?.packageName?.toString() ?: return
+        appWindow=w.id
+        app=p
+        atHome=p==packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
     }
     // Android's Back, Home and Recents: its bar's clickable children, in bar order. With the keyboard open Android adds its
     // keyboard switcher after Recents; the first three keep their order.
@@ -409,24 +422,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         super.onConfigurationChanged(c)
         schedule()
     }
-    // The foreground app comes from full-screen window-state events, so dialogs, the shade and the keyboard don't count.
+    // See foreground().
     private var app:String?=null
     private var atHome=false
     private var typing=false
     // Apps relayout, and report it, whenever the nav bar or the keyboard shows or hides.
     override fun onAccessibilityEvent(e:AccessibilityEvent?) {
-        if(e?.eventType==AccessibilityEvent.TYPE_WINDOWS_CHANGED) return report()
-        val p=e?.packageName?.toString()
-        // With window list access, events also come from system windows; the launcher draws Android's navigation bar, so
-        // its events would read as "at Home" in every app. Only listed application windows count, Chin's own settings
-        // included (its overlays aren't application windows); closing Recents sends a last launcher event from a window
-        // that is already gone.
-        if(e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && e.isFullScreen && p!=null && p!=app &&
-            getWindows().any { it.id==e.windowId && it.type==AccessibilityWindowInfo.TYPE_APPLICATION }) {
-            app=p
-            atHome=p==packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
-            return drawBar()
-        }
+        // Window changes and app switches re-read the window list, which decides the foreground app.
+        if(e?.eventType==AccessibilityEvent.TYPE_WINDOWS_CHANGED || e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return report()
         if(!checking) { checking=true; handler.postDelayed(check,50) }
     }
     // Android's own event throttle keeps only the last event of each type, which can drop an app switch, so content

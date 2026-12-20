@@ -10,7 +10,6 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.compose.foundation.background
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -205,12 +204,9 @@ fun Notice(title:String, text:String, container:Color, content:Color, action:Str
         }
     }
 
-// The two answers to "When you tap a button" (pref "direct", false = the first).
-val presses = listOf("Chin taps Android’s button for you","Your tap goes straight to Android’s button")
-
-@Composable
-fun RadioItem(shapes:ListItemShapes, title:String, selected:Boolean, onClick:()->Unit) =
-    SegmentedListItem(selected,onClick,shapes,radio,leadingContent={ RadioButton(selected,null,mute) },colors=rowColors()) { Text(title) }
+// The two answers to "Button taps" (pref "direct", false = the first), each with its explanation.
+val presses = listOf("Forwards taps" to "Chin forwards taps to the system",
+    "Pass through taps" to "Taps are handled by Android’s navigation bar, Chin is only a visual")
 
 // What a permission is used for and what Chin never does with it.
 @Composable

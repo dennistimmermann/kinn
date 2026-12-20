@@ -53,7 +53,7 @@ fun Settings() {
                 { Link(it,R.drawable.ic_grid_view,"Hide in selected apps",when(apps) { 0 -> "None"; 1 -> "1 app"; else -> "$apps apps" },Page.Apps) },
             )
         }
-        item { Section("Behaviour",{ Link(it,R.drawable.ic_touch_app,"When you tap a button",presses[if(direct) 1 else 0],Page.Press) }) }
+        item { Section("Behaviour",{ Link(it,R.drawable.ic_touch_app,"Button taps",presses[if(direct) 1 else 0].first,Page.Press) }) }
         item {
             Section("Appearance",
                 { Link(it,R.drawable.ic_rounded_corner,"Corner radius",when { radius<0 -> "Matches system"; radius==0 -> "Square"; else -> "$radius dp" },Page.Radius) },

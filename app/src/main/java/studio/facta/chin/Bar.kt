@@ -155,7 +155,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } }
         // The Game Dashboard button: a window type accessibility has no mapping for (-1), button-sized.
         val limit=dp(64)
-        hinted=list.any { w -> w.type==-1 && w.getBoundsInScreen(r).let { r.width()<=limit && r.height()<=limit } }
+        val dashboard=list.any { w -> w.type==-1 && w.getBoundsInScreen(r).let { r.width()<=limit && r.height()<=limit } }
+        val now=SystemClock.uptimeMillis()
+        if(dashboard && !hinted && now<watchUntil) { hintUntil=now+500; handler.postAtTime(refresh,hintUntil) }
+        hinted=dashboard
         navWindow=bar!=null
         if(bar==null) staleUntil=0L
         else { bar.getBoundsInScreen(r); if(r!=measured && measure(bar,r)) measured=Rect(r) }

@@ -101,7 +101,12 @@ private fun Adjust(title:String, value:Int, range:IntRange, unit:String, change:
                 Text(title,Modifier.weight(1f),style=MaterialTheme.typography.bodyLarge)
                 Text("$value $unit",color=colors.primary,fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.bodyLarge)
             }
-            Slider(value.toFloat(),{ it.roundToInt().let { v -> if(v!=value) change(v) } },valueRange=range.first.toFloat()..range.last.toFloat(),onValueChangeFinished=done)
+            // The thumb follows the finger itself: driven only by the stored int, a drag that rebuilds Chin's bar on every
+            // step left it stuck. Saved values snap to whole units.
+            var drag by remember { mutableStateOf<Float?>(null) }
+            val finish by rememberUpdatedState(done)
+            Slider(drag ?: value.toFloat(),{ drag=it; it.roundToInt().let { v -> if(v!=value) change(v) } },
+                valueRange=range.first.toFloat()..range.last.toFloat(),onValueChangeFinished=remember { { drag=null; finish() } })
             Row {
                 Text("${range.first} $unit",Modifier.weight(1f),colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
                 Text("${range.last} $unit",color=colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)

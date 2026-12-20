@@ -112,7 +112,7 @@ fun Screen(title:String, content:LazyListScope.()->Unit) {
         LazyColumn(
             // Side insets too: in landscape Android's bar sits at the side.
             contentPadding = PaddingValues(padding.calculateStartPadding(dir)+16.dp,padding.calculateTopPadding(),
-                padding.calculateEndPadding(dir)+16.dp,padding.calculateBottomPadding()+16.dp),
+                padding.calculateEndPadding(dir)+16.dp,padding.calculateBottomPadding()+40.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )

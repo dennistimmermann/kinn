@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -37,7 +36,6 @@ fun Settings() {
             Notice("Chin is turned off","Android switched off Chin’s accessibility service, for example after a force stop. Your settings are kept.",
                 "Turn on again",Step.Bar,colors.errorContainer,colors.onErrorContainer)
         }
-        if(!gestures && service) item { Hero(on,c.granted(Step.Tracking)) }
         // The switch only means something while Chin can run; the notices above say how to fix that first.
         if(!gestures && service) item {
             Surface(checked=on,onCheckedChange={ prefs.edit().putBoolean("on",it).apply() },shape=RoundedCornerShape(28.dp),color=colors.primaryContainer) {
@@ -67,33 +65,14 @@ fun Settings() {
             }.toTypedArray())
         }
         item {
-            Section(null,
-                { Link(it,R.drawable.ic_info,"About",c.version,Page.About) },
+            Section("About",
                 { Item(it,R.drawable.ic_coffee,"Chin is free — buy me a coffee",onClick={ c.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://ko-fi.com/tmrmn"))) }) },
+                { Link(it,R.drawable.ic_info,"About Chin",c.version,Page.About) },
             )
         }
     }
 }
 
-@Composable
-private fun Hero(on:Boolean, windowList:Boolean) {
-    val colors = MaterialTheme.colorScheme
-    Surface(shape=RoundedCornerShape(32.dp),color=colors.primaryContainer) {
-        Row(Modifier.padding(20.dp),Arrangement.spacedBy(20.dp),Alignment.CenterVertically) {
-            Phone(102.dp)
-            Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                Text(if(on) "Chin is on" else "Chin is off",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
-                Text("Covers the navigation bar with a black backdrop and rounded corners",style=MaterialTheme.typography.bodyMedium)
-                if(windowList) Surface(shape=RoundedCornerShape(16.dp),color=colors.surface,contentColor=colors.primary) {
-                    Row(Modifier.padding(12.dp,6.dp),Arrangement.spacedBy(6.dp),Alignment.CenterVertically) {
-                        Icon(painterResource(R.drawable.ic_my_location),null,Modifier.size(16.dp))
-                        Text(permissions.getValue(Step.Tracking).title,style=MaterialTheme.typography.labelLarge)
-                    }
-                }
-            }
-        }
-    }
-}
 
 // Why Chin can't work right now, with the Settings screen that fixes it.
 @Composable

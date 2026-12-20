@@ -29,6 +29,7 @@
  <string name="tip">Lascia una mancia</string>
  <string name="tip_summary">%1$s è gratuito. Una mancia tramite Google Play aiuta.</string>
  <string name="tip_thanks">Grazie per la mancia!</string>
+ <string name="tip_given">Grazie per aver sostenuto %1$s.</string>
  <string name="tip_pending">La tua mancia è in attesa. Google Play la completa quando il pagamento va a buon fine.</string>
  <string name="tip_failed">Google Play non è riuscito a completare la mancia. Riprova più tardi.</string>
  <string name="about_app">Informazioni su %1$s</string>

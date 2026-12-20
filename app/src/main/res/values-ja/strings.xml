@@ -29,6 +29,7 @@
  <string name="tip">チップを贈る</string>
  <string name="tip_summary">%1$s は無料です。Google Play でのチップが開発の支えになります。</string>
  <string name="tip_thanks">チップをありがとうございます！</string>
+ <string name="tip_given">%1$s を応援していただきありがとうございます。</string>
  <string name="tip_pending">チップは保留中です。お支払いが完了すると Google Play で処理されます。</string>
  <string name="tip_failed">Google Play でチップを完了できませんでした。しばらくしてからもう一度お試しください。</string>
  <string name="about_app">%1$s について</string>

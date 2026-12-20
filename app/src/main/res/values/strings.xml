@@ -46,6 +46,7 @@
  <string name="tip">Leave a tip</string>
  <string name="tip_summary">%1$s is free. A tip through Google Play helps.</string>
  <string name="tip_thanks">Thank you for the tip!</string>
+ <string name="tip_given">Thank you for supporting %1$s.</string>
  <string name="tip_pending">Your tip is pending. Google Play completes it once the payment goes through.</string>
  <string name="tip_failed">Google Play couldn’t complete the tip. Please try again later.</string>
  <string name="about_app">About %1$s</string>

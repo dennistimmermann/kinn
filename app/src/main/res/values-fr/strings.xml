@@ -29,6 +29,7 @@
  <string name="tip">Laisser un pourboire</string>
  <string name="tip_summary">%1$s est gratuit. Un pourboire via Google Play aide.</string>
  <string name="tip_thanks">Merci pour le pourboire !</string>
+ <string name="tip_given">Merci de soutenir %1$s.</string>
  <string name="tip_pending">Votre pourboire est en attente. Google Play le finalisera une fois le paiement effectué.</string>
  <string name="tip_failed">Google Play n’a pas pu finaliser le pourboire. Réessayez plus tard.</string>
  <string name="about_app">À propos de %1$s</string>

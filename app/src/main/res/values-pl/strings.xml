@@ -29,6 +29,7 @@
  <string name="tip">Daj napiwek</string>
  <string name="tip_summary">Aplikacja %1$s jest bezpłatna. Napiwek przez Google Play pomaga.</string>
  <string name="tip_thanks">Dziękuję za napiwek!</string>
+ <string name="tip_given">Dziękujemy za wsparcie aplikacji %1$s.</string>
  <string name="tip_pending">Twój napiwek oczekuje. Google Play sfinalizuje go po zrealizowaniu płatności.</string>
  <string name="tip_failed">Google Play nie mógł sfinalizować napiwku. Spróbuj ponownie później.</string>
  <string name="about_app">Informacje o aplikacji %1$s</string>

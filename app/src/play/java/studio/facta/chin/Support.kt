@@ -18,8 +18,10 @@ import com.android.billingclient.api.BillingClient.BillingResponseCode.OK
 import com.android.billingclient.api.BillingClient.BillingResponseCode.USER_CANCELED
 import com.android.billingclient.api.BillingClient.ProductType.INAPP
 
-// Play build: one optional tip, the consumable one-time product "tip" from Play Console. Until Play knows it (not set
-// up yet, or a sideloaded build) the row shows no price and does nothing.
+// Play build: one optional tip, the one-time product "tip" from Play Console. It is kept (acknowledged, not consumed), so
+// Play remembers it on the account and the row says thank you for good, also after a reinstall or on a new phone; each
+// account can tip once. Until Play knows the product (not set up yet, or a sideloaded build) the row shows no price
+// and does nothing.
 @Composable
 fun Support(shapes:ListItemShapes) {
     val c = context()
@@ -27,6 +29,7 @@ fun Support(shapes:ListItemShapes) {
     val tip = remember { Tip(c.applicationContext) }
     DisposableEffect(tip) { tip.start(); onDispose { tip.end() } }
 
+    if(tip.given.value) return Item(shapes,R.drawable.ic_coffee,string(R.string.tip_thanks),string(R.string.tip_given),null)
     val price = tip.product.value?.oneTimePurchaseOfferDetails?.formattedPrice
     Item(shapes,R.drawable.ic_coffee,string(R.string.tip),string(R.string.tip_summary),
         if(price==null || activity==null) null else {{ tip.buy(activity) }},price?.let { {Text(it)} })
@@ -35,6 +38,7 @@ fun Support(shapes:ListItemShapes) {
 // shortcut: no server-side verification, since a tip unlocks nothing; add it if a tip ever grants something.
 private class Tip(private val context:Context):PurchasesUpdatedListener,BillingClientStateListener {
     val product = mutableStateOf<ProductDetails?>(null)
+    val given = mutableStateOf(false)
     private val client = BillingClient.newBuilder(context).setListener(this).enableAutoServiceReconnection()
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()).build()
 
@@ -55,23 +59,26 @@ private class Tip(private val context:Context):PurchasesUpdatedListener,BillingC
         client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(listOf(query)).build()) { _,details ->
             product.value = details.productDetailsList.firstOrNull()
         }
-        // A tip still pending when Kinn closed may have gone through since: consume it, or Play refunds it after three days.
-        client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(INAPP).build()) { _,purchases -> consume(purchases,false) }
+        // An earlier tip (this phone or another): thank. One still pending when Kinn closed may have gone through since:
+        // acknowledge it, or Play refunds it after three days.
+        client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(INAPP).build()) { _,purchases -> keep(purchases,false) }
     }
 
     override fun onBillingServiceDisconnected() {}
 
     override fun onPurchasesUpdated(result:BillingResult, purchases:List<Purchase>?) = when(result.responseCode) {
-        OK -> consume(purchases.orEmpty(),true)
+        OK -> keep(purchases.orEmpty(),true)
         USER_CANCELED -> {}
         else -> say(R.string.tip_failed)
     }
 
-    // Consumed, so the same tip can be given again.
-    private fun consume(purchases:List<Purchase>, fresh:Boolean) = purchases.forEach { p ->
+    // Acknowledged, not consumed: Play keeps the tip on the account.
+    private fun keep(purchases:List<Purchase>, fresh:Boolean) = purchases.filter { "tip" in it.products }.forEach { p ->
         when(p.purchaseState) {
-            Purchase.PurchaseState.PURCHASED -> client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { r,_ ->
-                if(r.responseCode==OK) say(R.string.tip_thanks)
+            Purchase.PurchaseState.PURCHASED -> {
+                context.mainExecutor.execute { given.value = true }
+                if(!p.isAcknowledged) client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) {}
+                if(fresh) say(R.string.tip_thanks)
             }
             Purchase.PurchaseState.PENDING -> if(fresh) say(R.string.tip_pending)
         }

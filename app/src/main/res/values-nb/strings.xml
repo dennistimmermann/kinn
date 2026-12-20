@@ -29,6 +29,7 @@
  <string name="tip">Gi tips</string>
  <string name="tip_summary">%1$s er gratis. Tips via Google Play hjelper.</string>
  <string name="tip_thanks">Takk for tipset!</string>
+ <string name="tip_given">Takk for at du støtter %1$s.</string>
  <string name="tip_pending">Tipset ditt venter. Google Play fullfører det når betalingen har gått gjennom.</string>
  <string name="tip_failed">Google Play kunne ikke fullføre tipset. Prøv igjen senere.</string>
  <string name="about_app">Om %1$s</string>

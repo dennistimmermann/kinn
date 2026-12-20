@@ -29,6 +29,7 @@
  <string name="tip">Anna juomarahaa</string>
  <string name="tip_summary">%1$s on ilmainen. Juomaraha Google Playn kautta auttaa.</string>
  <string name="tip_thanks">Kiitos juomarahasta!</string>
+ <string name="tip_given">Kiitos, että tuet sovellusta %1$s.</string>
  <string name="tip_pending">Juomarahasi odottaa käsittelyä. Google Play viimeistelee sen, kun maksu on mennyt läpi.</string>
  <string name="tip_failed">Google Play ei voinut viimeistellä juomarahaa. Yritä myöhemmin uudelleen.</string>
  <string name="about_app">Tietoja sovelluksesta %1$s</string>

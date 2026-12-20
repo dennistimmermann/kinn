@@ -29,6 +29,7 @@
  <string name="tip">Geef een fooi</string>
  <string name="tip_summary">%1$s is gratis. Een fooi via Google Play helpt.</string>
  <string name="tip_thanks">Bedankt voor de fooi!</string>
+ <string name="tip_given">Bedankt dat je %1$s steunt.</string>
  <string name="tip_pending">Je fooi is in behandeling. Google Play rondt hem af zodra de betaling is verwerkt.</string>
  <string name="tip_failed">Google Play kon de fooi niet afronden. Probeer het later opnieuw.</string>
  <string name="about_app">Over %1$s</string>

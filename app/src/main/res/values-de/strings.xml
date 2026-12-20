@@ -29,6 +29,7 @@
  <string name="tip">Trinkgeld geben</string>
  <string name="tip_summary">%1$s ist kostenlos. Ein Trinkgeld über Google Play hilft.</string>
  <string name="tip_thanks">Danke für das Trinkgeld!</string>
+ <string name="tip_given">Danke, dass du %1$s unterstützt.</string>
  <string name="tip_pending">Dein Trinkgeld ist ausstehend. Google Play schließt es ab, sobald die Zahlung durch ist.</string>
  <string name="tip_failed">Google Play konnte das Trinkgeld nicht abschließen. Versuche es später noch einmal.</string>
  <string name="about_app">Über %1$s</string>

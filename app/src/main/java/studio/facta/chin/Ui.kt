@@ -183,7 +183,7 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
             list,
             // Side insets too: in landscape Android's bar sits at the side.
             // The bar aligns the lockup by its text baseline, so the gap below the logo comes from the list.
-            contentPadding = PaddingValues(padding.calculateStartPadding(dir)+16.dp,padding.calculateTopPadding()+if(lockup) 80.dp else 0.dp,
+            contentPadding = PaddingValues(padding.calculateStartPadding(dir)+16.dp,padding.calculateTopPadding()+if(lockup) 40.dp else 0.dp,
                 padding.calculateEndPadding(dir)+16.dp,padding.calculateBottomPadding()+40.dp),
             verticalArrangement = Arrangement.spacedBy(gap),
             content = content,

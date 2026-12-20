@@ -161,6 +161,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         override fun onDisplayRemoved(id:Int) {}
     }
     private var shown = true
+    // When Android last reported its bar shown.
+    private var shownAt = 0L
     // Apps mostly show Android's bar in response to a tap and only report it ~100 ms after it slid in,
     // so for a second after each touch (seen through a 1 px window in the screen's rounded corner) check every frame.
     private var watchUntil = 0L
@@ -379,14 +381,18 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val first=showing==null
         showing=on
         val d=(if(on) 0 else distance).toFloat()
+        // Android's bar already showing for a while (leaving the Home screen or an excluded app, the keyboard closing):
+        // nothing to catch up with, so Chin slides in calmly from fully hidden (Material's standard curve).
+        val calm=on && shown && SystemClock.uptimeMillis()-shownAt>=250
         // Touchability waits for the slide's end: a relayout mid-slide stalls it.
         val touch={ if(showing==on) touchable(on) }
         windows.forEachIndexed { i,v ->
             v.animate().cancel()
-            if(on && !first) { if(side==Gravity.BOTTOM) v.translationY=min(v.translationY,inset*.35f) else v.translationX=v.translationX.coerceIn(-inset*.35f,inset*.35f) }
+            if(on && !first && !calm) { if(side==Gravity.BOTTOM) v.translationY=min(v.translationY,inset*.65f) else v.translationX=v.translationX.coerceIn(-inset*.65f,inset*.65f) }
             if(first) { if(side==Gravity.BOTTOM) v.translationY=d else v.translationX=if(side==Gravity.RIGHT) d else -d }
-            else v.animate().setDuration(if(on) 80 else 340).setUpdateListener(if(i==0) { _ -> pin() } else null)
-                .setInterpolator(if(on) android.view.animation.DecelerateInterpolator(2.5f) else android.view.animation.PathInterpolator(.4f,0f,.2f,1f))
+            else v.animate().setDuration(when { calm -> 250; on -> 80; else -> 340 }).setUpdateListener(if(i==0) { _ -> pin() } else null)
+                .setInterpolator(when { calm -> android.view.animation.PathInterpolator(.2f,0f,0f,1f); on -> android.view.animation.DecelerateInterpolator(2.5f)
+                    else -> android.view.animation.PathInterpolator(.4f,0f,.2f,1f) })
                 .apply { if(side==Gravity.BOTTOM) translationY(d) else translationX(if(side==Gravity.RIGHT) d else -d) }
                 .withEndAction { if(i==0) touch() }
             if(first && i==0) touch()
@@ -405,6 +411,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val ins=wm.currentWindowMetrics.windowInsets
         val was=shown
         shown=ins.isVisible(WindowInsets.Type.navigationBars())
+        if(shown && !was) shownAt=SystemClock.uptimeMillis()
         if(was && !shown && navWindow) { staleUntil=SystemClock.uptimeMillis()+500; handler.postAtTime(refresh,staleUntil) }
         Choreographer.getInstance().removeFrameCallback(watch)
         if(live===this && SystemClock.uptimeMillis()<watchUntil) Choreographer.getInstance().postFrameCallback(watch)

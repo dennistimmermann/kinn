@@ -173,8 +173,14 @@ class Pill(private val max:Int, private val inset:Int): android.graphics.drawabl
     @Deprecated("Deprecated in Java") override fun getOpacity()=PixelFormat.TRANSLUCENT
 }
 
-// Of Chin's icons, in %; dimmer icons for a bar that blends in.
-fun Context.brightness() = prefs.getInt("brightness",100)
+// Of Chin's icons, in %; dimmer icons for a bar that blends in. Pref -1 follows the screen's brightness: its setting is
+// linear in light, so the square root gives roughly what the brightness slider shows; 20 % at the dimmest.
+fun Context.brightness():Int {
+    val b = prefs.getInt("brightness",100)
+    if (b >= 0) return b
+    val screen = Settings.System.getInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,255)/255f
+    return (20+80*sqrt(screen)).roundToInt()
+}
 
 // What Chin draws: Android's buttons where Android has them. BarService.zones lays the touch areas over it.
 // keep: a key to reuse for its button, so a rebuild (the keyboard switcher appearing) doesn't restart its animation.
@@ -219,6 +225,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         override fun onDisplayRemoved(id:Int) {}
     }
     private var shown = true
+    // The screen's brightness, for icons that follow it.
+    private val light = object: android.database.ContentObserver(handler) {
+        override fun onChange(self:Boolean) { if(prefs.getInt("brightness",100)<0) drawBar() }
+    }
     // When Android last reported its bar shown.
     private var shownAt = 0L
     // Apps mostly show Android's bar in response to a tap and only report it ~100 ms after it slid in,
@@ -314,6 +324,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             addAction(Intent.ACTION_SCREEN_ON)
         })
         getSystemService(DisplayManager::class.java).registerDisplayListener(display,handler)
+        contentResolver.registerContentObserver(Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS),false,light)
         attachSensor()
         report()
     }
@@ -615,6 +626,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         prefs.unregisterOnSharedPreferenceChangeListener(this)
         unregisterReceiver(receiver)
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(display)
+        contentResolver.unregisterContentObserver(light)
     }
     override fun onUnbind(i:Intent?):Boolean { stop(); return super.onUnbind(i) }
     override fun onDestroy() {stop(); super.onDestroy()}

@@ -144,12 +144,12 @@ fun Screen(title:String, gap:Dp=12.dp, lockup:Boolean=false, content:LazyListSco
         containerColor = page,
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { if(lockup && expanded) Lockup(48.dp,35.sp) else Text(title) },
+                title = { if(lockup && expanded) Lockup(48.dp,35.sp,Modifier.padding(vertical=20.dp)) else Text(title) },
                 navigationIcon = { if(LocalDeep.current) IconButton(nav::back) { Icon(painterResource(R.drawable.ic_arrow_back),string(R.string.back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor=page,scrolledContainerColor=page),
                 scrollBehavior = scroll,
                 // Room for the 48 dp logo in the expanded row.
-                expandedHeight = if(lockup) 136.dp else TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight,
+                expandedHeight = if(lockup) 176.dp else TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight,
             )
         },
     ) { padding ->
@@ -329,6 +329,20 @@ fun Preview(modifier:Modifier=Modifier) {
     val corner = c.radius().toFloat()/screen
     val alpha = c.brightness()/100f
     Art(modifier) { colors,dark -> phone(70f,160f,218f,corner,Color.White,alpha,colors,dark) }
+}
+
+// "Show Kinn" (pref theme): a light and a dark phone, each with Kinn's bar where it shows in that theme, else Android's.
+@Composable
+fun Themes(theme:Int, modifier:Modifier=Modifier) {
+    val c = context()
+    val light = dynamicLightColorScheme(c)
+    val dark = dynamicDarkColorScheme(c)
+    Art(modifier) { _,_ ->
+        listOf(Triple(22f,light,theme!=2),Triple(162f,dark,theme!=1)).forEach { (left,colors,kinn) ->
+            if(kinn) phone(left,116f,218f,16f/104,Color.White,1f,colors,colors===dark)
+            else phone(left,116f,244f,20f/104,colors.onSurfaceVariant,1f,colors,colors===dark)
+        }
+    }
 }
 
 // Chin's real bar and corners (the same views BarService draws) on a scaled-down copy of this screen.

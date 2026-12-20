@@ -109,6 +109,7 @@
  <string name="theme_always">Aina</string>
  <string name="theme_light">Vain vaalealla teemalla</string>
  <string name="theme_dark">Vain tummalla teemalla</string>
+ <string name="brightness_follow">Seuraa näytön kirkkautta</string>
  <plurals name="apps">
   <item quantity="one">%d sovellus</item>
   <item quantity="other">%d sovellusta</item>

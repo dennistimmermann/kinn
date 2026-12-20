@@ -109,6 +109,7 @@
  <string name="theme_always">Alltid</string>
  <string name="theme_light">Bare med lyst tema</string>
  <string name="theme_dark">Bare med mørkt tema</string>
+ <string name="brightness_follow">Følg lysstyrken på skjermen</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="other">%d apper</item>

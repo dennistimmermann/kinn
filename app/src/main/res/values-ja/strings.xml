@@ -109,6 +109,7 @@
  <string name="theme_always">常に表示</string>
  <string name="theme_light">ライトモードのときのみ</string>
  <string name="theme_dark">ダークモードのときのみ</string>
+ <string name="brightness_follow">画面の明るさに合わせる</string>
  <plurals name="apps">
   <item quantity="other">%d 個のアプリ</item>
  </plurals>

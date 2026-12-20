@@ -109,6 +109,7 @@
  <string name="theme_always">Zawsze</string>
  <string name="theme_light">Tylko w jasnym motywie</string>
  <string name="theme_dark">Tylko w ciemnym motywie</string>
+ <string name="brightness_follow">Dopasuj do jasności ekranu</string>
  <plurals name="apps">
   <item quantity="one">%d aplikacja</item>
   <item quantity="few">%d aplikacje</item>

@@ -125,6 +125,7 @@
  <string name="theme_always">Always</string>
  <string name="theme_light">Only in light theme</string>
  <string name="theme_dark">Only in dark theme</string>
+ <string name="brightness_follow">Follow screen brightness</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="other">%d apps</item>

@@ -139,11 +139,18 @@ fun RadiusPage() {
 @Composable
 fun BrightnessPage() {
     val c = context()
-    val brightness = c.brightness()
+    val prefs = c.prefs
+    val follow = prefs.getInt("brightness",100)<0
 
     Screen(string(R.string.icon_brightness)) {
         item { Preview(centred) }
-        item { Adjust(string(R.string.brightness),brightness,20..100,R.string.percent,{ c.prefs.edit().putInt("brightness",it).apply() }) }
+        item {
+            Choices(listOf(R.string.brightness_follow to 0,R.string.custom to 0),if(follow) 0 else 1) {
+                // Custom starts from the brightness shown now.
+                prefs.edit().putInt("brightness",if(it==0) -1 else c.brightness()).apply()
+            }
+        }
+        if(!follow) item { Adjust(string(R.string.brightness),c.brightness(),20..100,R.string.percent,{ prefs.edit().putInt("brightness",it).apply() }) }
     }
 }
 
@@ -198,8 +205,11 @@ fun PressPage() {
 fun ThemePage() {
     val prefs = context().prefs
 
+    val theme = prefs.getInt("theme",0)
+
     Screen(string(R.string.theme_show)) {
-        item { Choices(themes.map { it to 0 },prefs.getInt("theme",0)) { prefs.edit().putInt("theme",it).apply() } }
+        item { Themes(theme,centred) }
+        item { Choices(themes.map { it to 0 },theme) { prefs.edit().putInt("theme",it).apply() } }
     }
 }
 

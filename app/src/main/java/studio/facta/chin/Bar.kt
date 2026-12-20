@@ -362,8 +362,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
         // Windows stay for lock, screen-off and pauses too: re-adding them on unlock waited for the whole unlock transition.
         typing=ins.isVisible(WindowInsets.Type.ime())
-        val away=(typing && prefs.getBoolean("typing",false)) || (atHome && prefs.getBoolean("home",false)) ||
-            app in prefs.getStringSet("except",emptySet())!!
+        // While typing only "Hide while typing" counts: the keyboard brings Chin back even on the Home screen or in a hidden app.
+        val away=if(typing) prefs.getBoolean("typing",false)
+            else (atHome && prefs.getBoolean("home",false)) || app in prefs.getStringSet("except",emptySet())!!
         val nav=ins.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
         val fresh=when {
             nav.right>0 -> Gravity.RIGHT to nav.right

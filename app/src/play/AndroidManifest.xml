@@ -1,0 +1,7 @@
+<!-- The billing library asks for network access; Kinn's tip needs none of its own, because the Play Store app does the
+     network work. Removed so Kinn keeps "no internet permission" in both builds (Dennis, 2026-12-21). If a test-track
+     purchase fails without it, put it back and reword the privacy claims for this build. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+ <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
+ <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove"/>
+</manifest>

@@ -14,11 +14,11 @@ Chin needs 3-button navigation. With gesture navigation Android still reports a 
 
 Force-stopping Chin (Settings › Apps › Force stop, or `adb shell am start -S`) makes Android disable both of its accessibility services; they must be re-enabled.
 
-## Hiding Chin (all optional, off by default)
+## Visibility (all optional, off by default)
 
-- *On the Home screen*: hides while the default launcher is in front (this includes the recent apps view, which belongs to the launcher).
-- *While typing*: hides while the keyboard is open, so Android's keyboard buttons (hide, switch keyboard) are usable.
-- *App exceptions*: hides while any ticked app is in front.
+- *Hide on the Home screen*: hides while the default launcher is in front (this includes the recent apps view, which belongs to the launcher).
+- *Hide while typing*: hides while the keyboard is open, so Android's keyboard buttons (hide, switch keyboard) are usable.
+- *Hide in selected apps*: hides while any ticked app is in front.
 
 The foreground app comes from full-screen window-state accessibility events (package names only).
 

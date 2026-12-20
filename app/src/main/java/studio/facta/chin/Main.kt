@@ -81,14 +81,14 @@ class Main:Activity() {
             else if(!prefs.getBoolean("on",true)) "○   BAR OFF"
             else if(Tracker.live) "●   CONNECTED  •  PRECISE TRACKING" else "●   SERVICE CONNECTED"
         smooth.visibility=if(Settings.canDrawOverlays(this)) View.GONE else View.VISIBLE
-        exceptions.text="App exceptions  (" + prefs.getStringSet("except",emptySet())!!.size + ")"
+        exceptions.text="Hide in selected apps  (" + prefs.getStringSet("except",emptySet())!!.size + ")"
     }
     private fun pickExceptions() {
         val apps=packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)
             .map { it.activityInfo.packageName to it.loadLabel(packageManager).toString() }
             .distinctBy { it.first }.filter { it.first!=packageName }.sortedBy { it.second.lowercase() }
         val chosen=prefs.getStringSet("except",emptySet())!!.toMutableSet()
-        AlertDialog.Builder(this).setTitle("Hide Chin in")
+        AlertDialog.Builder(this).setTitle("Hide Chin in these apps")
             .setMultiChoiceItems(apps.map { it.second }.toTypedArray(),apps.map { it.first in chosen }.toBooleanArray()) { _,i,on ->
                 if(on) chosen+=apps[i].first else chosen-=apps[i].first }
             .setPositiveButton("Done") { _,_ -> prefs.edit().putStringSet("except",chosen).apply(); preview() }
@@ -134,11 +134,11 @@ class Main:Activity() {
         navMode=button("Switch to 3-button navigation",Setup.intent(this,Step.Navigation))
         button("Open Accessibility settings",Setup.intent(this,Step.Bar))
         smooth=button("Smoother transitions",Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")))
-        text("HIDE CHIN",12,lime,26)
-        toggle("On the Home screen","home",false)
-        toggle("While typing","typing",false)
+        text("VISIBILITY",12,lime,26)
+        toggle("Hide on the Home screen","home",false)
+        toggle("Hide while typing","typing",false)
         exceptions=text("",16,lime,12).apply { setOnClickListener { pickExceptions() } }
-        text("Chin slides away and Android’s own bar shows. On the Home screen this includes the recent apps view.",14,grey,0)
+        text("Where Chin is hidden, Android’s own bar shows. On the Home screen that includes the recent apps view.",14,grey,0)
         text("APPEARANCE",12,lime,26)
         slider("Corner radius","radius",-1,68,-1)
         slider("Button size","icon",12,26,16)

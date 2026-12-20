@@ -90,6 +90,10 @@ class DeviceProbe {
                 for((name,pkg) in listOf("systemui" to "com.android.systemui","launcher" to app.launcher()))
                     sh("pm path $pkg").lines().firstOrNull()?.removePrefix("package:")?.let { sh("cp $it ${dir.path}/$name.apk") }
             }
+            step("views") {
+                // Every visible window's real view tree (positions, padding, translation), for where Android draws its icons.
+                ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand("cmd window dump-visible-window-views")).use { File(dir,"views.zip").outputStream().use(it::copyTo) }
+            }
             step("windows") {
                 ui.windows.forEach { w -> note("window type=${w.type} layer=${w.layer} id=${w.id} title=${w.title} bounds=${bounds(w).toShortString()} " +
                     "active=${w.isActive} focused=${w.isFocused} pkg=${w.root?.packageName}") }

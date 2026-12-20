@@ -198,25 +198,28 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         drawn=null
         showing=null
     }
-    // Invisible touch zones over Chin's keys, pressing the drawn key for its ripple. Without precise tracking there's no
-    // zone over Home, so taps there reach Android's own Home button, its long press (Assistant, Circle to Search) included.
+    // Invisible touch zones over Back and Recents, pressing the drawn key for its ripple. There's none over Home: taps
+    // there reach Android's own Home button, so holding it for Circle to Search or Assistant feels exactly like Android.
     private val zones = mutableListOf<View>()
     private fun zones(bar:LinearLayout,side:Int,inset:Int) {
         val vertical=side!=Gravity.BOTTOM
         val length=wm.currentWindowMetrics.bounds.let { if(vertical) it.height() else it.width() }.toFloat()
         val m=length*margin()/100; val slot=(length-2*m)/3
         order(side).forEachIndexed { pos,i ->
-            if(i==1 && Tracker.instance==null) return@forEachIndexed
+            if(i==1) return@forEachIndexed
             val key=bar.getChildAt(pos+1)
             val a=if(pos==0) 0f else m+slot*pos
             val b=if(pos==2) length else m+slot*(pos+1)
             val zone=View(this).apply {
                 contentDescription=key.contentDescription
-                setOnTouchListener { _,e -> when(e.actionMasked) { MotionEvent.ACTION_DOWN -> key.isPressed=true
+                // Haptics like Android's own buttons: a tick on touch down, and a long-press buzz only from whoever
+                // handles the long press (Android's Home when forwarded), never both.
+                isHapticFeedbackEnabled=false
+                setOnTouchListener { v,e -> when(e.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> { key.isPressed=true; v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING) }
                     MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> key.isPressed=false }; false }
-                setOnClickListener { performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); press(i) }
-                if(i==1) setOnLongClickListener { Tracker.instance?.press(1,true)==true }
-                if(i==2) setOnLongClickListener { pauseBar(); true }
+                setOnClickListener { press(i) }
+                if(i==2) setOnLongClickListener { v -> v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING); pauseBar(); true }
             }
             wm.addView(zone,LP(if(vertical) inset else (b-a).toInt(),if(vertical) (b-a).toInt() else inset,LP.TYPE_ACCESSIBILITY_OVERLAY,
                 LP.FLAG_NOT_FOCUSABLE or LP.FLAG_LAYOUT_IN_SCREEN or LP.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT).apply {
@@ -301,7 +304,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             }
             if(inset==0 || ins.gestures()) { clear(); return }
             val r=radius()
-            val layout=listOf(side,inset,r,Tracker.instance!=null)
+            val layout=listOf(side,inset,r)
             if(layout!=drawn) {
                 clear()
                 val bar=row(side)

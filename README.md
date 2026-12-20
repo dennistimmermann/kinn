@@ -18,7 +18,7 @@ Force-stopping Chin (Settings › Apps › Force stop, or `adb shell am start -S
 
 Chin draws Android's own Back/Home/Recents icons from the current launcher (`ic_sysbar_back/home/recent`, loaded at runtime, no permission), at their native size; if a launcher doesn't have them, it uses copies bundled from a Pixel 11 Pro (`res/drawable/nav_*.xml`). With precise tracking, the tracker reads the centres of Android's three buttons and Chin matches their spacing (within 1 px on the Pixel); otherwise the side margin defaults to 11 %, measured on that Pixel. Moving the Side margins slider overrides this until Reset appearance.
 
-Presses: Chin's bar only draws; invisible touch zones sit over Back and Recents (and Home with precise tracking). With precise tracking a press is forwarded to Android's own button (an accessibility click on it), so it behaves exactly like Android's, long press included. Without it, Back and Recents use Android's global actions, and there is no zone over Home: taps fall through to Android's real Home button, so its long press (Assistant / Circle to Search) works. Holding Recents still hides Chin for 15 s.
+Presses: Chin's bar only draws; invisible touch zones sit over Back and Recents. There is never a zone over Home: taps fall through to Android's real Home button, so holding it for Circle to Search or Assistant feels exactly like Android (its own build-up vibration included). With precise tracking, Back and Recents are forwarded to Android's own buttons (an accessibility click); without it they use Android's global actions. Chin ticks on touch-down like Android's buttons, because a forwarded click doesn't make Android's button vibrate. Holding Recents hides Chin for 15 s.
 
 ## Visibility (all optional, off by default)
 

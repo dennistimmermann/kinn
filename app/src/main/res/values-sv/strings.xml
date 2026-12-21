@@ -103,7 +103,7 @@
  <string name="usage_on">Appfältet i %1$s kan visa dina senaste appar</string>
  <string name="usage_off">Appfältet i %1$s kan inte visa dina senaste appar</string>
  <string name="usage_note">Android kallar den här behörigheten Användningsåtkomst. Utan den kan appfältet inte visa dina senaste appar.</string>
- <string name="press_note">Om Android hanterar tryck och %1$s syns medan Androids navigeringsfält är dolt, hamnar trycken i appen under.</string>
+ <string name="press_note">”Hanteras av Android” behåller Androids egna knappar och tryckanimation oförändrade, men utan långt tryck, svep och appfältet.</string>
  <string name="forward">Hanteras av %1$s</string>
  <string name="forward_summary">Långt tryck, svep och appfältet fungerar</string>
  <string name="through">Hanteras av Android</string>

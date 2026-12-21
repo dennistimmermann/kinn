@@ -103,7 +103,7 @@
  <string name="usage_on">Pasek aplikacji %1$s może pokazywać ostatnie aplikacje</string>
  <string name="usage_off">Pasek aplikacji %1$s nie może pokazywać ostatnich aplikacji</string>
  <string name="usage_note">Android nazywa to uprawnienie Dostęp do danych o użyciu. Bez niego pasek aplikacji nie może pokazywać ostatnich aplikacji.</string>
- <string name="press_note">Jeśli dotknięcia obsługuje Android, a aplikacja %1$s jest widoczna, gdy pasek nawigacji Androida jest ukryty, dotknięcia trafią do aplikacji pod spodem.</string>
+ <string name="press_note">„Obsługiwane przez Androida” zachowuje przyciski i animację naciśnięcia Androida bez zmian, ale bez długiego naciśnięcia, przesunięć i paska aplikacji.</string>
  <string name="forward">Obsługiwane przez %1$s</string>
  <string name="forward_summary">Długie naciśnięcie, przesunięcia i pasek aplikacji działają</string>
  <string name="through">Obsługiwane przez Androida</string>

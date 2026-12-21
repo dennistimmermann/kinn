@@ -103,7 +103,7 @@
  <string name="usage_on">La barre d’applis de %1$s peut afficher vos applis récentes</string>
  <string name="usage_off">La barre d’applis de %1$s ne peut pas afficher vos applis récentes</string>
  <string name="usage_note">Android appelle cette autorisation Accès aux données d’utilisation. Sans elle, la barre d’applis ne peut pas afficher vos applis récentes.</string>
- <string name="press_note">Si Android gère les appuis et que %1$s est visible alors que la barre de navigation d’Android est masquée, ils atteignent l’appli en dessous.</string>
+ <string name="press_note">« Gérés par Android » conserve les boutons et l’animation d’appui d’Android tels quels, mais sans appui prolongé, balayages ni barre d’applis.</string>
  <string name="forward">Gérés par %1$s</string>
  <string name="forward_summary">Appui prolongé, balayages et barre d’applis fonctionnent</string>
  <string name="through">Gérés par Android</string>

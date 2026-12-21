@@ -103,7 +103,7 @@
  <string name="usage_on">Sovelluksen %1$s sovelluspalkki voi näyttää viimeisimmät sovelluksesi</string>
  <string name="usage_off">Sovelluksen %1$s sovelluspalkki ei voi näyttää viimeisimpiä sovelluksiasi</string>
  <string name="usage_note">Android kutsuu tätä lupaa nimellä Käyttötietojen käyttöoikeus. Ilman sitä sovelluspalkki ei voi näyttää viimeisimpiä sovelluksiasi.</string>
- <string name="press_note">Jos Android käsittelee napautukset ja %1$s näkyy, kun Androidin navigointipalkki on piilotettu, napautukset menevät alla olevalle sovellukselle.</string>
+ <string name="press_note">”Android käsittelee” jättää Androidin omat painikkeet ja painalluksen animaation ennalleen, mutta ilman pitkää painallusta, pyyhkäisyjä ja sovelluspalkkia.</string>
  <string name="forward">%1$s käsittelee</string>
  <string name="forward_summary">Pitkä painallus, pyyhkäisyt ja sovelluspalkki toimivat</string>
  <string name="through">Android käsittelee</string>

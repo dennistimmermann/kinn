@@ -103,7 +103,7 @@
  <string name="usage_on">Die App-Leiste von %1$s kann deine letzten Apps zeigen</string>
  <string name="usage_off">Die App-Leiste von %1$s kann deine letzten Apps nicht zeigen</string>
  <string name="usage_note">Android nennt diese Berechtigung „Zugriff auf Nutzungsdaten“. Ohne sie kann die App-Leiste deine letzten Apps nicht zeigen.</string>
- <string name="press_note">Wenn Android das Tippen verarbeitet und %1$s sichtbar ist, während die Navigationsleiste von Android ausgeblendet ist, landet dein Tippen in der App darunter.</string>
+ <string name="press_note">Mit „Von Android verarbeitet“ bleiben die Schaltflächen und die Drück-Animation von Android unverändert, dafür ohne langes Drücken, Wischen und App-Leiste.</string>
  <string name="forward">Von %1$s verarbeitet</string>
  <string name="forward_summary">Langes Drücken, Wischen und die App-Leiste funktionieren</string>
  <string name="through">Von Android verarbeitet</string>

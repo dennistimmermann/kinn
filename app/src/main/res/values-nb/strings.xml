@@ -103,7 +103,7 @@
  <string name="usage_on">Appraden i %1$s kan vise de nylige appene dine</string>
  <string name="usage_off">Appraden i %1$s kan ikke vise de nylige appene dine</string>
  <string name="usage_note">Android kaller denne tillatelsen Brukstilgang. Uten den kan ikke appraden vise de nylige appene dine.</string>
- <string name="press_note">Hvis Android håndterer trykk og %1$s er synlig mens Androids navigasjonsrad er skjult, havner trykkene i appen under.</string>
+ <string name="press_note">«Håndteres av Android» lar Androids egne knapper og trykkanimasjon være uendret, men uten langt trykk, sveip og appraden.</string>
  <string name="forward">Håndteres av %1$s</string>
  <string name="forward_summary">Langt trykk, sveip og appraden fungerer</string>
  <string name="through">Håndteres av Android</string>

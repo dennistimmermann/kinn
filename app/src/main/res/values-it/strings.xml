@@ -103,7 +103,7 @@
  <string name="usage_on">La barra delle app di %1$s può mostrare le tue app recenti</string>
  <string name="usage_off">La barra delle app di %1$s non può mostrare le tue app recenti</string>
  <string name="usage_note">In Android questa autorizzazione si chiama Accesso dati di utilizzo. Senza di essa, la barra delle app non può mostrare le tue app recenti.</string>
- <string name="press_note">Se i tocchi sono gestiti da Android e %1$s è visibile mentre la barra di navigazione di Android è nascosta, i tocchi arrivano all’app sottostante.</string>
+ <string name="press_note">“Gestiti da Android” lascia invariati i pulsanti e l’animazione di pressione di Android, ma senza pressione prolungata, scorrimenti e barra delle app.</string>
  <string name="forward">Gestiti da %1$s</string>
  <string name="forward_summary">Pressione prolungata, scorrimenti e barra delle app funzionano</string>
  <string name="through">Gestiti da Android</string>

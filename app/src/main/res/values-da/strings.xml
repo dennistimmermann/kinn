@@ -103,7 +103,7 @@
  <string name="usage_on">Appbjælken i %1$s kan vise dine seneste apps</string>
  <string name="usage_off">Appbjælken i %1$s kan ikke vise dine seneste apps</string>
  <string name="usage_note">Android kalder denne tilladelse Adgang til forbrugsdata. Uden den kan appbjælken ikke vise dine seneste apps.</string>
- <string name="press_note">Hvis Android håndterer tryk, og %1$s er synlig, mens Androids navigationslinje er skjult, når trykkene appen nedenunder.</string>
+ <string name="press_note">„Håndteres af Android“ bevarer Androids egne knapper og trykanimation uændret, men uden langt tryk, stryg og appbjælken.</string>
  <string name="forward">Håndteres af %1$s</string>
  <string name="forward_summary">Langt tryk, stryg og appbjælken virker</string>
  <string name="through">Håndteres af Android</string>

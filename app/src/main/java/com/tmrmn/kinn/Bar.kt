@@ -128,6 +128,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Whether Android's nav bar window is in the window list. Android reports transient bars (swipe to peek, after
     // unlock) as hidden to every app, but their window is still listed.
     private var navWindow = false
+    // Whether the status bar's window is listed. In gesture navigation the gesture bar's window (the launcher's) is never
+    // listed, but a peek shows both transient bars: the status bar's window while the app hides it stands in for Android's bar.
+    private var statusWindow = false
     // Pixel's Game Dashboard button reaches the window list 20–60 ms (once 200 ms) before Android's bar on the same edge
     // swipe in games, so its appearance right after a touch shows Kinn early; without the bar it lapses after 500 ms.
     private var hinted=false
@@ -154,9 +157,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         foreground(list)
         keyboard=list.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }
         navWindow=bar!=null
+        val top=wm.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
+        statusWindow=list.any { w -> w.type==AccessibilityWindowInfo.TYPE_SYSTEM && w.getBoundsInScreen(r).let { r.top==0 && r.height() in 1..top } }
         // Buttons are re-read when Android's bar window appears or moves; changes inside it arrive as content changes.
         val bounds=bar?.let { Rect().also { r -> it.getBoundsInScreen(r) } }
-        if(bar==null) staleUntil=0L else if(bar.id!=navId || bounds!=navBounds || unsettled) {
+        if(bar==null && !statusWindow) staleUntil=0L
+        if(bar!=null && (bar.id!=navId || bounds!=navBounds || unsettled)) {
             unsettled=!read(bar)
             if(unsettled) { handler.removeCallbacks(reread); handler.postDelayed(reread,Timing.retry) }
         }
@@ -488,7 +494,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val was=shown
         shown=ins.isVisible(WindowInsets.Type.navigationBars())
         if(shown && !was) shownAt=now
-        if(was && !shown && navWindow) { staleUntil=now+Timing.stale; handler.postAtTime(refresh,staleUntil) }
+        val listed=navWindow || ins.gestures() && statusWindow && !ins.isVisible(WindowInsets.Type.statusBars())
+        if(was && !shown && listed) { staleUntil=now+Timing.stale; handler.postAtTime(refresh,staleUntil) }
         Choreographer.getInstance().removeFrameCallback(watch)
         // Only a hidden bar is raced (swipe-to-peek); hides wait out Timing.grace anyway.
         if(live===this && !shown && now<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
@@ -531,7 +538,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val gestures=ins.gestures()
         val (side,inset)=drawn?.takeIf { !usable }?.let { it.side to it.inset } ?: fresh
         val ready=!off && usable && !held && !locked && power.isInteractive
-        val want=ready && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && (!away || docked)
+        val want=ready && (shown || (listed && now>=staleUntil) || now<hintUntil) && (!away || docked)
         // Kinn leaving takes the Dock with it.
         if(!want) snap(false)
         val byAndroid=byAndroid()

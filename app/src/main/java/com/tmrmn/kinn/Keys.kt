@@ -34,19 +34,16 @@ fun Context.save(side:Int,list:List<Button>) =
     local.edit().putString("buttons$side",list.joinToString("\n") { listOf(it.id,it.name,it.start,it.end).joinToString("\t") }).apply()
 
 // Android's navigation bar: the system window overlapping the bar's strip and no larger than it (the status bar and
-// shade are system windows too). In gesture navigation its window is twice as thick as its inset (Pixel: 48 dp over 24 dp,
-// each rounded to px), the rest taking the gestures above the handle; held to the strip, it went unseen, so Kinn left a
-// transient gesture bar early.
+// shade are system windows too).
 fun Context.navBar(list:List<AccessibilityWindowInfo>):AccessibilityWindowInfo? {
     val m=getSystemService(WindowManager::class.java).currentWindowMetrics
     val ins=m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
     val b=m.bounds
     val strip=when { ins.right>0 -> Rect(b.right-ins.right,b.top,b.right,b.bottom); ins.left>0 -> Rect(b.left,b.top,b.left+ins.left,b.bottom)
         else -> Rect(b.left,b.bottom-ins.bottom,b.right,b.bottom) }
-    val thick=if(m.windowInsets.gestures()) strip.height()*2+1 else strip.height()
     val r=Rect()
     return list.firstOrNull { w -> w.type==AccessibilityWindowInfo.TYPE_SYSTEM &&
-        w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=thick } }
+        w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } }
 }
 fun AccessibilityNodeInfo.children()=(0 until childCount).mapNotNull { getChild(it) }
 // Android's buttons: the clickable nodes in its bar, at any depth (One UI groups them in layouts accessibility reports).

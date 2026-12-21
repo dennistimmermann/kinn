@@ -60,6 +60,7 @@ fun Context.radius():Int {
 // Drawn for a bottom bar; side bars rotate the canvas so the bar edge stays at the bottom.
 // radius: the corners' radius in px, drawn against the bar edge. The view reaches Corners.overlap px into the bar and fills it:
 // at a fractional offset (the App bar mid-drag) both soft edges would otherwise leave a faint line between them.
+// shortcut: needs an opaque bar colour (the overlap would show darker with alpha); round the offsets instead if colours get alpha.
 class Corners(c:Context,val side:Int,color:Int): View(c) {
     companion object { const val overlap=1 }
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).also { it.color=color }

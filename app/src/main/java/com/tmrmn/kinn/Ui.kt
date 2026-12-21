@@ -57,7 +57,7 @@ fun context():Context {
 
 // Every screen. Pages that differ only by permission carry their Setup step and share PermissionPage; AgreeBar, the
 // standalone disclosure (StepPage), comes last, so a step's first page is its PermissionPage.
-enum class Page(val step:Step?=null) { Welcome, Settings, Hide, Apps, Press, Holds, HoldBack, HoldHome, HoldRecents, Swipes, SwipeUp, SwipeLeft, SwipeRight, Dock, Pick, Radius, Brightness, Colours, Shift, Theme,
+enum class Page(val step:Step?=null) { Welcome, Settings, Hide, Apps, Taps, LongPress, LongPressBack, LongPressHome, LongPressRecents, Swipe, SwipeUp, SwipeLeft, SwipeRight, Dock, Pick, Radius, Brightness, Colours, Shift, Theme,
     Bar(Step.Bar), Smooth(Step.Smooth), Usage(Step.Usage), About,
     AgreeBar(Step.Bar) }
 

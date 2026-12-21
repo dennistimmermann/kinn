@@ -11,7 +11,7 @@ import android.view.View
 // bar has none); Kinn's own actions are Android's global actions, apart from the assistant and the Dock. Prefs keep the
 // index, so new actions go at the end.
 enum class Action(val title:Int, val global:Int=0) {
-    System(R.string.hold_system),
+    System(R.string.system_action),
     Lock(R.string.lock_screen,AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN),
     Screenshot(R.string.screenshot,AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT),
     Notifications(R.string.notifications,AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS),
@@ -24,18 +24,18 @@ enum class Action(val title:Int, val global:Int=0) {
     Previous(R.string.previous_app,AccessibilityService.GLOBAL_ACTION_RECENTS),
     Dock(R.string.dock),
 }
-// Where an Action is picked: holding Back, Home or Recents, or swiping up, left or right on Kinn's bar. pref keeps the Action's
+// Where an Action is picked: a long press on Back, Home or Recents, or swiping up, left or right on Kinn's bar. pref keeps the Action's
 // index; each kind has its switch (on, off by default), and while it is off its gestures are Android's own.
 enum class Gesture(val pref:String, val on:String, val default:Action=Action.System) {
-    Back("holdBack","holdOn"), Home("holdHome","holdOn"), Recents("holdRecents","holdOn"),
+    Back("longPressBack","longPressOn"), Home("longPressHome","longPressOn"), Recents("longPressRecents","longPressOn"),
     Up("swipeUp","swipeOn",Action.Dock), Left("swipeLeft","swipeOn"), Right("swipeRight","swipeOn"),
 }
 fun Context.picked(g:Gesture) = Action.entries.getOrNull(prefs.getInt(g.pref,g.default.ordinal)) ?: g.default
 // The Dock picked while it is off stays picked but does Android's own (nothing for a swipe).
 fun Context.action(g:Gesture) = if(!prefs.getBoolean(g.on,false)) Action.System else picked(g).takeUnless { it==Action.Dock && !dockOn() } ?: Action.System
-// Holds by Android's view id; other buttons always do Android's own.
-val holds = mapOf("back" to Gesture.Back,"home" to Gesture.Home,"recent_apps" to Gesture.Recents)
-fun Context.hold(id:String) = holds[id]?.let(::action) ?: Action.System
+// Long presses by Android's view id; other buttons always do Android's own.
+val longPresses = mapOf("back" to Gesture.Back,"home" to Gesture.Home,"recent_apps" to Gesture.Recents)
+fun Context.longPress(id:String) = longPresses[id]?.let(::action) ?: Action.System
 // The Dock's switch (pref "dock", off by default); it is there only while it is on and a gesture that is on opens it.
 fun Context.dockOn() = prefs.getBoolean("dock",false)
 fun Context.dockUsed() = dockOn() && Gesture.entries.any { action(it)==Action.Dock }

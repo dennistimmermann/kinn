@@ -17,7 +17,7 @@ const RS = 137, RK = RS/2;            // the display's corner radius, and Kinn's
 const BEZEL = 64, RIM = 14, T = 166;  // glass border, frame seen from above, thickness (8.5 mm)
 const SHADOW = 100;
 const STATUS = RS, TOP = STATUS+64*DP;    // status bar, its row centred on the corners' middle; the collapsed app bar below it
-const END = SL-BAR+26;                // the list is scrolled so the Appearance rows end just inside Android's bar
+const END = SL-BAR+26;                // the list is scrolled so the Long press row ends just inside Android's bar
 
 const E = BEZEL+RIM, uL = -E, uR = SW+E, vT = -E, B = SL+E, R = RS+E;
 // The outline as projected: flipped, the phone turns a quarter in its plane (rotate(90): u,v to -v,u), a real view from
@@ -41,11 +41,13 @@ const toggle = (x,cy,on,cls) => '<g class="'+cls+'"><rect class="'+(on?'':'track
   '<circle class="'+(on?'white':'dim')+'" cx="'+(on?x+108:x+48)+'" cy="'+cy+'" r="36"/>'+icon(on?'check':'close',(on?x+108:x+48)-24,cy-24,48,on?'':'page')+'</g>';
 
 // Kinn's pages, as groups of rows: the real sections, texts and icons. A row is icon (or radio), title, summary, switch.
+// The main screen at its defaults (Settings.kt).
 const sections = [
-  [t('visibility'),[['home',t('hide_home'),t('hide_home_summary'),true],['keyboard',t('hide_typing'),null,false],['grid_view',t('hide_apps'),t('none')],['contrast',t('theme_hide'),t('theme_never')]]],
-  [t('behaviour'),[['touch_app',t('taps'),t('forward')],['animation',t('shift'),t('off')]]],
-  [t('appearance'),[['rounded_corner',t('radius'),t('radius_half')],['brightness',t('icon_brightness'),'100%']]],
-  [t('permissions'),[['shield',t('accessibility'),t('on')],['bolt',t('smooth'),t('on')]]],
+  [t('appearance'),[['rounded_corner',t('radius'),t('radius_half')],['palette',t('colours'),t('standard')],['brightness',t('icon_brightness'),'80%']]],
+  [t('behaviour'),[['visibility_off',t('hide_kinn'),t('short_home')],['battery_saver',t('saver_off'),null,false],['alt_route',t('taps'),t('handled_kinn')],['animation',t('shift'),t('off')]]],
+  [t('gestures'),[['touch_long',t('long_press'),t('off')],['swipe',t('swipe'),t('off')]]],
+  [t('extras'),[['dock_to_bottom',t('dock'),t('off')]]],
+  [t('permissions'),[['shield',t('accessibility'),t('on')],['bolt',t('smooth'),t('on')],['dock_to_bottom',t('recent_apps'),t('on')]]],
   [t('about'),[['coffee',t('coffee'),t('coffee_summary')],['info',t('about_app'),t('version_summary').replace('Kinn','1.0.4')]]],
 ];
 const GAP = 2*DP, PAD = 16*DP, OUT = 20*DP, IN = 4*DP, TEXT = 2*PAD+56*DP, LINE = 20*DP;
@@ -84,10 +86,11 @@ const lockup =
   '<text class="wordmark" x="'+(24*DP+LOGO*1.29)+'" y="'+(mid+10*DP)+'" font-size="'+29*DP+'">Kinn</text>';
 const bar = head => '<rect class="page" width="'+SW+'" height="'+TOP+'"/>'+head+status;
 
-// Settings, scrolled so the Appearance rows end just inside Android's bar; with the Use Kinn switch both ways (style.css picks one).
+// Settings, scrolled so the Long press row ends just inside Android's bar and the Use Kinn card sits right below the app bar;
+// with the Use Kinn switch both ways (style.css picks one).
 function settings() {
   const card = 0, use = card+40*DP, top = 80*DP+12*DP;
-  const anchor = group(sections.slice(0,3),top).y-12*DP, list = group(sections,top).svg+
+  const anchor = group([...sections.slice(0,2),[sections[2][0],sections[2][1].slice(0,1)]],top).y-12*DP, list = group(sections,top).svg+
     '<rect class="card" x="'+PAD+'" y="'+card+'" width="'+(SW-2*PAD)+'" height="'+80*DP+'" rx="'+28*DP+'"/>'+
     '<text class="use-kinn" x="'+(PAD+20*DP)+'" y="'+(use+8*DP)+'" font-size="'+22*DP+'">'+t('use')+'</text>'+
     toggle(SW-PAD-20*DP-52*DP,use,true,'on')+toggle(SW-PAD-20*DP-52*DP,use,false,'off');

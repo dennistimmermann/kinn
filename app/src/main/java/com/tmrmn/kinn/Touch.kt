@@ -89,9 +89,9 @@ class Swipe(private val c:Context, private val host:Host) {
 }
 
 // Touch areas over Kinn's keys, each reaching halfway to its neighbours and the outer ones to the bar's ends, pressing the
-// drawn key for its pill while Kinn shows (shown), else its pill in pills. Taps and holds go to tap and hold, which forward
-// them to Android's own buttons, so holding Home starts Circle to Search with Android's own vibrations.
-fun Context.zones(side:Int,keys:List<Key>,pills:List<View>,shown:()->Boolean,tap:(Button)->Unit,hold:(Button,View)->Boolean) = LinearLayout(this).apply {
+// drawn key for its pill while Kinn shows (shown), else its pill in pills. Taps and long presses go to tap and longPress, which
+// forward them to Android's own buttons, so a long press on Home starts Circle to Search with Android's own vibrations.
+fun Context.zones(side:Int,keys:List<Key>,pills:List<View>,shown:()->Boolean,tap:(Button)->Unit,longPress:(Button,View)->Boolean) = LinearLayout(this).apply {
     val vertical=side!=Gravity.BOTTOM
     if(vertical) orientation=LinearLayout.VERTICAL
     keys.forEachIndexed { i,key ->
@@ -107,7 +107,7 @@ fun Context.zones(side:Int,keys:List<Key>,pills:List<View>,shown:()->Boolean,tap
                 MotionEvent.ACTION_DOWN -> { (if(shown()) key else pills[i]).isPressed=true; v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING) }
                 MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> { key.isPressed=false; pills[i].isPressed=false } }; false }
             setOnClickListener { tap(b) }
-            setOnLongClickListener { v -> hold(b,v) }
+            setOnLongClickListener { v -> longPress(b,v) }
         }, if(vertical) LinearLayout.LayoutParams(-1,0,to-from) else LinearLayout.LayoutParams(0,-1,to-from))
     }
 }

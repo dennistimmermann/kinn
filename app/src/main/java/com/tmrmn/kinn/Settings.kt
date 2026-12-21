@@ -8,7 +8,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
-// Design A7, with A15/A16 replacing the hero while Kinn can't work.
+// The main screen (design A7): sections Appearance, Behaviour, Gestures, Extras, Permissions and About, under a notice
+// while Kinn can't work (A15/A16).
 @Composable
 fun Settings() {
     val c = context()
@@ -18,7 +19,7 @@ fun Settings() {
     val gestures = !Setup.done(c,Step.Navigation)
     val service = c.granted(Step.Bar)
     val on = prefs.getBoolean("on",true)
-    val direct = prefs.getBoolean("direct",false)
+    val byAndroid = prefs.getBoolean("byAndroid",false)
     val radius = prefs.getInt("radius",-2)
     val colouring = prefs.getInt("colours",0)
 
@@ -46,14 +47,14 @@ fun Settings() {
             Section(string(R.string.behaviour),
                 { Link(it,R.drawable.ic_visibility_off,string(R.string.hide_kinn),hiding(),Page.Hide) },
                 { PrefSwitch(it,R.drawable.ic_battery_saver,string(R.string.saver_off),"saver") },
-                { Link(it,R.drawable.ic_alt_route,string(R.string.taps),string(presses[if(direct) 1 else 0].first),Page.Press) },
+                { Link(it,R.drawable.ic_alt_route,string(R.string.taps),string(handlers[if(byAndroid) 1 else 0].first),Page.Taps) },
                 { Link(it,R.drawable.ic_animation,string(R.string.shift),if(!c.shifting()) onOff(false) else stringResource(R.string.percent,c.range()),Page.Shift) },
             )
         }
         item {
             Section(string(R.string.gestures),
-                { Link(it,R.drawable.ic_touch_long,string(R.string.hold),summary(Kind.Hold),Page.Holds) },
-                { Link(it,R.drawable.ic_swipe,string(R.string.swipe),summary(Kind.Swipe),Page.Swipes) },
+                { Link(it,R.drawable.ic_touch_long,string(R.string.long_press),summary(Kind.LongPress),Page.LongPress) },
+                { Link(it,R.drawable.ic_swipe,string(R.string.swipe),summary(Kind.Swipe),Page.Swipe) },
             )
         }
         item {
@@ -85,25 +86,25 @@ private fun summary(kind:Kind):String {
     val dock = c.dockOn()
     // Swipe's default is the Dock, which says so while it is off.
     if(picked.all { (h,a) -> a==h.gesture.default }) return string(if(kind.standard==R.string.dock) kind.label(Action.Dock,dock) else kind.standard)
-    val parts = picked.filter { it.second!=Action.System }.map { (h,a) -> stringResource(R.string.hold_pair,string(h.name),string(kind.label(a,dock))) }
+    val parts = picked.filter { it.second!=Action.System }.map { (h,a) -> stringResource(R.string.gesture_pair,string(h.name),string(kind.label(a,dock))) }
     return when(parts.size) {
         0 -> string(R.string.none)
         1 -> parts[0]
-        2 -> stringResource(R.string.hold_two,parts[0],parts[1])
-        else -> pluralStringResource(R.plurals.hold_count,parts.size,parts.size)
+        2 -> stringResource(R.string.gesture_two,parts[0],parts[1])
+        else -> pluralStringResource(R.plurals.action_count,parts.size,parts.size)
     }
 }
 
-// Hide Kinn: its active rules in the page's order, the first two by name and then how many more ("Home screen, typing and
+// Hide Kinn: its active rules in the page's order, the first two by name and then how many more ("Home screen, keyboard and
 // 2 more"), or Never.
 @Composable
 private fun hiding():String {
     val c = context()
     val prefs = c.prefs
-    val apps = prefs.getStringSet("except",emptySet())!!.size
+    val apps = prefs.getStringSet("hiddenApps",emptySet())!!.size
     val parts = listOf(
         prefs.getBoolean("home",true) to string(R.string.short_home),
-        prefs.getBoolean("typing",false) to string(R.string.short_typing),
+        prefs.getBoolean("keyboard",false) to string(R.string.short_keyboard),
         prefs.getBoolean("landscape",false) to string(R.string.short_landscape),
         (apps>0) to pluralStringResource(R.plurals.apps,apps,apps),
         (prefs.getInt("theme",0)!=0) to string(R.string.short_theme),

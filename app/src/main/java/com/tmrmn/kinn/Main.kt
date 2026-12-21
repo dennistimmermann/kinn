@@ -70,9 +70,9 @@ private fun App(start:List<Page>) {
                 Page.Settings -> Settings()
                 Page.Hide -> HidePage()
                 Page.Apps -> AppsPage()
-                Page.Press -> PressPage()
-                Page.Holds,Page.Swipes -> KindPage(Kind.entries.first { it.page==page })
-                Page.HoldBack,Page.HoldHome,Page.HoldRecents,Page.SwipeUp,Page.SwipeLeft,Page.SwipeRight ->
+                Page.Taps -> TapsPage()
+                Page.LongPress,Page.Swipe -> KindPage(Kind.entries.first { it.page==page })
+                Page.LongPressBack,Page.LongPressHome,Page.LongPressRecents,Page.SwipeUp,Page.SwipeLeft,Page.SwipeRight ->
                     Kind.entries.firstNotNullOf { k -> k.rows.firstOrNull { it.page==page }?.let { k to it } }.let { (k,row) -> GesturePage(k,row) }
                 Page.Dock -> DockPage()
                 Page.Pick -> PickPage()

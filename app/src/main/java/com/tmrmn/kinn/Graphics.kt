@@ -153,10 +153,10 @@ private fun loop(given:Int?):Loop {
     return Loop(given ?: ((t/2).toInt()%3),t%2,still)
 }
 
-// "Long press": the phone of Preview with a held button, its press pill and a ring growing as the hold goes on; button is
+// "Long press": the phone of Preview with a held button, its press pill and a ring growing as the long press goes on; button is
 // Back, Home or Recents (0–2), or null for each in turn (loop()); still, on Back or the given button, mid-hold.
 @Composable
-fun Holds(button:Int?, modifier:Modifier=Modifier) = with(loop(button)) {
+fun LongPresses(button:Int?, modifier:Modifier=Modifier) = with(loop(button)) {
     // In: the pill fades in growing, stays and fades out; the ring shows, then grows and fades out.
     val pill = if(still) 1f else ramp(.18f,.54f)*(1-ramp(1.62f,1.98f))
     val grow = if(still) 1f else .7f+.3f*ramp(.18f,.54f)
@@ -194,7 +194,7 @@ fun Swipes(direction:Int?, modifier:Modifier=Modifier) = with(loop(direction)) {
 // "Tap handling" (T3): Kinn's bar above Android's, side by side in section. Handled by Kinn: the tap lands on Kinn, which presses
 // and hands it down; handled by Android: Kinn is faded and the tap drops straight to Android's bar.
 @Composable
-fun Taps(direct:Boolean, modifier:Modifier=Modifier) {
+fun Taps(byAndroid:Boolean, modifier:Modifier=Modifier) {
     val (bar,key) = looks()
     Art(modifier) { colors,dark ->
         fun pill(y:Float, color:Color, alpha:Float) = drawRoundRect(color,Offset(118f,y-12),Size(64f,24f),CornerRadius(12f),alpha=alpha)
@@ -206,11 +206,11 @@ fun Taps(direct:Boolean, modifier:Modifier=Modifier) {
         drawRoundRect(android,Offset(40f,198f),Size(220f,30f),CornerRadius(10f))
         drawRoundRect(colors.outlineVariant,Offset(40f,198f),Size(220f,30f),CornerRadius(10f),style=Stroke(1.5f))
         navKeys(213f,.75f,colors.onSurfaceVariant,1f)
-        val kinn = if(direct) .3f else 1f
+        val kinn = if(byAndroid) .3f else 1f
         drawRoundRect(bar,Offset(40f,140f),Size(220f,30f),CornerRadius(10f),alpha=kinn)
-        navKeys(155f,.75f,key,if(direct) .5f else 1f)
-        val finger = if(direct) 84f else 155f
-        if(direct) { pill(213f,colors.onSurfaceVariant,.18f); arrow(90f,true) } else { pill(155f,key,.25f); arrow(172f,false) }
+        navKeys(155f,.75f,key,if(byAndroid) .5f else 1f)
+        val finger = if(byAndroid) 84f else 155f
+        if(byAndroid) { pill(213f,colors.onSurfaceVariant,.18f); arrow(90f,true) } else { pill(155f,key,.25f); arrow(172f,false) }
         drawCircle(colors.primary,15f,Offset(150f,finger),.18f)
         drawCircle(colors.primary,7f,Offset(150f,finger))
     }

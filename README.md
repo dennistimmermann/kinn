@@ -28,15 +28,16 @@ Android hides its bar, Kinn hides too.
 
 ## Features
 
-- **Exactly over Android's bar** — same size, with Android's own buttons and icons where Android has them, the keyboard switcher included
-- **Moves with Android's bar** — slides in and out with it, in portrait and landscape, and Back turns down while you type, like Android's
-- **Hide it when you like** — on the Home screen, while the keyboard is open, in apps you pick, or in dark or light theme
-- **Corners to match** — your screen's own radius, half of it, your own, or square
-- **Icon brightness** — your own, or following the screen brightness
-- **Taps work like Android's** — handled by Kinn and passed to Android's own buttons, so holding Home still starts Circle to Search; or handled by Android directly
-- **Burn-in protection** — moves the buttons by a few pixels each time the screen turns off, as Samsung does for its own
-- **Quick Settings tile** — turn Kinn on and off without opening it
-- **No internet permission** — Kinn can't send anything anywhere; your settings stay on your phone
+- **Exactly over Android's bar**: same size, with Android's own buttons and icons where Android has them, the keyboard switcher included
+- **Moves with Android's bar**: slides in and out with it, in portrait and landscape, and Back turns down while the keyboard is open, like Android's
+- **Hide it when you like**: on the Home screen, while the keyboard is open, in landscape, in apps you select, or in dark or light theme; or turn it off while Battery Saver is on
+- **Your look**: corners at your screen's own radius, half of it, your own or square; white on black, your wallpaper's colours or your own; icon brightness fixed or following the screen
+- **Taps work like Android's**: handled by Kinn and passed to Android's own buttons, so holding Home still starts Circle to Search; or handled by Android directly
+- **Long press and swipe actions**: lock the screen, take a screenshot, open notifications or Quick Settings, and more, from a long press on Back, Home or Recents or a swipe on the bar
+- **Dock**: a row of your pinned or recent apps that slides out of the bar
+- **Burn-in protection**: moves the buttons by a few pixels each time the screen turns off, as Samsung does for its own
+- **Quick Settings tile, app shortcuts and automation**: turn Kinn on and off without opening it
+- **No internet permission**: Kinn can't send anything anywhere; your settings stay on your phone and in Android's own backup
 
 ## Install
 
@@ -50,9 +51,11 @@ and was checked on a Samsung Galaxy S26, a Galaxy A16 and a Nothing Phone (4a) i
 Kinn asks to turn on its **accessibility service**. That is the only way an app can draw over the
 navigation bar; Kinn uses the accessibility API for how the bar looks, not to help people with
 disabilities. Android then says Kinn can view and control the screen, as it does for every
-accessibility service. Kinn uses it to draw its bar, to go Back, Home or to recent apps when you tap,
-and to read the list of windows on screen: where Android's bar and its buttons are, and the name of
-the app in front, for *Hide in selected apps*. It never reads what apps show or what you type.
+accessibility service. Kinn uses it to draw its bar, to go Back, Home or to recent apps when you tap, to run the long press
+and swipe actions you pick, to open the apps in its Dock, and to read the list of windows on screen:
+where Android's bar and its buttons are, and the name of the app in front, for *Hide in selected apps*.
+While the Dock shows your recent apps, it also reads the app names on the cards in Android's Recents,
+to notice which apps you close there. Apart from those names, it never reads what apps show or what you type.
 
 That is a property of the code, not something Android enforces: the permission would allow more, and
 nothing holds Kinn to it. Read [the code](app/src/main/java/com/tmrmn/kinn/), or don't grant it.
@@ -62,7 +65,7 @@ under Android's navigation bar, so Android tells Kinn as soon as an app shows or
 Without it, Kinn can be up to 0.2 seconds behind.
 
 Optional: **Usage access** (*Recent apps* in Kinn). With it, the Dock can show the apps you used
-last, in Recents' order, from Android's usage stats; Kinn reads them on the phone only and keeps nothing.
+last, newest last as in Recents, from Android's usage stats; Kinn reads them on the phone only and keeps nothing.
 
 ## Using it
 
@@ -72,14 +75,16 @@ Open Kinn and it walks you through 3-button navigation, its accessibility servic
 | Setting | What it does |
 |---|---|
 | **Use Kinn** | Turns Kinn on and off, like the Quick Settings tile. Off, Kinn slides away and Android's bar is back as it was. |
-| **Hide on the Home screen** | Hides Kinn on the Home screen and in recent apps. On by default. |
-| **Hide while the keyboard is open** | Hides Kinn while the keyboard is open. Off by default: with the keyboard open, Kinn shows even where it would otherwise hide. |
-| **Hide in selected apps** | Hides Kinn while one of the apps you pick is in front. |
-| **Hide by theme** | Never, in dark theme, or in light theme. |
-| **Tap handling** | **Handled by Kinn** (default): Kinn shows the press and passes it to Android's own button, so long presses work as usual, and Long press, Swipe and the Dock work. **Handled by Android**: taps go straight to Android's buttons and Kinn is only a visual; in the brief moments Kinn shows before Android's bar, a tap then reaches the app underneath. |
-| **Burn-in protection** | Moves Kinn's buttons by a few pixels each time the screen turns off, within a range you set, up to Samsung's own. On by default on Samsung phones, off on others. |
-| **Corner radius** | **Match system**, **Half of system** (default), **Custom** or **Square**. |
-| **Icon brightness** | **Follow screen brightness**, or a fixed brightness from 20 to 100 %. |
+| **Appearance › Corner radius** | **Match system**, **Half** (default), **Custom** or **Square**. |
+| **Appearance › Colours** | **Default** (white on black), **Wallpaper colours** (in light, dark or the system's mode; they follow your wallpaper) or **Custom** bar and button colours. |
+| **Appearance › Icon brightness** | **Follow screen brightness** within a range you set (20 to 80 % by default), or **Fixed** (80 % by default). |
+| **Behaviour › Hide Kinn** | **Hide on the Home screen** (on by default, includes recent apps), **Hide while the keyboard is open**, **Hide in landscape**, **Hide in selected apps** and **Hide by theme** (never, in dark theme or in light theme). While the keyboard is open only its own option counts, so Kinn shows above the keyboard even where it would hide otherwise. |
+| **Behaviour › Turn off while Battery Saver is on** | Kinn steps aside while Battery Saver is on and comes back when it ends. |
+| **Behaviour › Tap handling** | **Handled by Kinn** (default): Kinn shows the press and passes it to Android's own button, so long presses work as usual, and Long press, Swipe and the Dock work. **Handled by Android**: Android's buttons get your taps directly and keep their own press animation, without those extras; a tap may hit the wrong target when Android's bar hides before Kinn does. |
+| **Behaviour › Burn-in protection** | Moves Kinn's buttons by a few pixels each time the screen turns off, by an offset you set, up to Samsung's own. On by default on Samsung phones, off on others. |
+| **Gestures › Long press** | Off by default. Pick an action for a long press on Back, Home and Recents: Android's own (System action), Lock screen, Screenshot, Notifications, Quick Settings, Power menu, Split screen, Play / pause, Assistant, Previous app or Dock. |
+| **Gestures › Swipe** | Off by default. The same actions for a swipe up, left or right on Kinn's bar (Nothing by default; up is set to Dock, which does nothing until the Dock is on). |
+| **Extras › Dock** | Off by default. A row of apps that slides out of the bar with the swipe or long press you set to Dock: **Pinned apps** (up to 6; drag to reorder, drop on Remove, tap a free spot to add one) or **Recent apps** (needs Usage access), **above** or **below the buttons**. |
 | **Permissions** | Each permission, what Kinn uses it for, and a way to Android's settings. |
 
 Tap the version in *About Kinn* five times to see the welcome animation again.
@@ -121,7 +126,8 @@ Android's button. The details are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 There are two flavors, the same app apart from the tip row: `play` with a tip through Google Play
 Billing, `github` with a link to Ko-fi. `tools/release.sh` builds the signed Google Play bundle and
-GitHub APK.
+GitHub APK; `tools/build.sh` builds both flavors' debug APKs. Both scripts build on a remote machine over ssh (details in
+[ARCHITECTURE.md](ARCHITECTURE.md), Build).
 
 ## Support
 

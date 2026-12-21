@@ -51,8 +51,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, Colours, Shift, Press, Long press and Swipe (KindPage and one
-// GesturePage per gesture), Dock (and its picker), Theme and About; the permission pages are in Permissions.kt.
+// Sub-pages opened from Settings: Hide Kinn (with A8 Apps and Theme), A9 Radius, Colours, Brightness, Taps, Shift, Long press and
+// Swipe (KindPage and one GesturePage per gesture), Dock (and its picker) and About; the permission pages are in Permissions.kt.
 
 private class App(val name:String, val pkg:String, val icon:ImageBitmap)
 
@@ -66,10 +66,10 @@ private fun Context.launcherApps():List<App> =
 @Composable
 fun AppsPage() {
     val prefs = context().prefs
-    val except = prefs.getStringSet("except",emptySet())!!
+    val hidden = prefs.getStringSet("hiddenApps",emptySet())!!
     // getStringSet's set must not be modified, so each change writes a copy.
-    AppList(string(R.string.hide_apps),string(R.string.apps_note),{ it in except }) { pkg,on ->
-        prefs.edit().putStringSet("except",except.toMutableSet().apply { if(on) add(pkg) else remove(pkg) }).apply()
+    AppList(string(R.string.hide_apps),string(R.string.apps_note),{ it in hidden }) { pkg,on ->
+        prefs.edit().putStringSet("hiddenApps",hidden.toMutableSet().apply { if(on) add(pkg) else remove(pkg) }).apply()
     }
 }
 
@@ -128,8 +128,8 @@ val colourings = listOf(R.string.standard,R.string.wallpaper_colours,R.string.cu
 // The answers to the swatches' mode, in the order shown, as pref "swatchMode" values (see swatchDark()).
 val swatchModes = listOf(R.string.light to 1,R.string.dark to 2,R.string.system to 0)
 
-// The two answers to "Tap handling" (pref "direct", false = the first), each with its explanation.
-val presses = listOf(R.string.forward to R.string.forward_summary,R.string.through to R.string.through_summary)
+// The two answers to "Tap handling" (pref "byAndroid", false = the first), each with its explanation.
+val handlers = listOf(R.string.handled_kinn to R.string.handled_kinn_summary,R.string.handled_android to R.string.handled_android_summary)
 
 // A page's card for sliders and swatches.
 @Composable
@@ -233,10 +233,10 @@ fun BrightnessPage() {
         item { Preview(centred,end) }
         item {
             Choices(listOf(R.string.brightness_follow to 0,R.string.fixed to 0),if(follow) 0 else 1) {
-                // Custom comes back with its last value; kept apart, since "brightness" is -1 while following.
+                // Fixed comes back with its last value; kept apart, since "brightness" is -1 while following.
                 if((it==0)==follow) return@Choices
-                if(it==0) prefs.edit().putInt("brightnessCustom",level).putInt("brightness",-1).apply()
-                else prefs.edit().putInt("brightness",prefs.getInt("brightnessCustom",80)).apply()
+                if(it==0) prefs.edit().putInt("brightnessFixed",level).putInt("brightness",-1).apply()
+                else prefs.edit().putInt("brightness",prefs.getInt("brightnessFixed",80)).apply()
             }
         }
         if(follow) item { AdjustRange(string(R.string.range),span,0..100,R.string.percent,
@@ -366,31 +366,34 @@ fun ShiftPage() {
 }
 
 @Composable
-fun PressPage() {
+fun TapsPage() {
     val prefs = context().prefs
-    val direct = prefs.getBoolean("direct",false)
+    val byAndroid = prefs.getBoolean("byAndroid",false)
 
     Screen(string(R.string.taps)) {
-        item { Taps(direct,centred) }
-        item { Choices(presses,if(direct) 1 else 0) { prefs.edit().putBoolean("direct",it==1).apply() } }
-        item { Note(string(R.string.press_note)) }
+        item { Taps(byAndroid,centred) }
+        item { Choices(handlers,if(byAndroid) 1 else 0) { prefs.edit().putBoolean("byAndroid",it==1).apply() } }
+        item { Note(string(R.string.taps_note)) }
     }
 }
 
 // A row on the Long press and Swipe pages: its gesture, name, glyph, what Action.System does for it (0 for nothing to add), its page
-// and, for a swipe, that page's title (holds use "Hold %1$s").
-class Held(val gesture:Gesture, val name:Int, val icon:Int, val own:Int, val page:Page, val title:Int=0)
+// and, for a swipe, that page's title (long presses use "Hold %1$s").
+class GestureRow(val gesture:Gesture, val name:Int, val icon:Int, val own:Int, val page:Page, val title:Int=0)
 // The Long press and Swipe pages: title, switch and its label, what Action.System is called there, the main screen's summary while
 // every gesture is at its default, the notice's text for taps handled by Android, the note and the rows.
-enum class Kind(val title:Int, val pref:String, val use:Int, val first:Int, val standard:Int, val needs:Int, val note:Int, val page:Page, val rows:List<Held>) {
-    Hold(R.string.hold,"holdOn",R.string.use_hold,R.string.hold_system,R.string.hold_default,R.string.hold_needs_text,R.string.hold_note,Page.Holds,listOf(
-        Held(Gesture.Back,R.string.back,R.drawable.nav_back,R.string.hold_own,Page.HoldBack),
-        Held(Gesture.Home,R.string.home,R.drawable.nav_home,R.string.hold_home_own,Page.HoldHome),
-        Held(Gesture.Recents,R.string.recents,R.drawable.nav_recent,R.string.hold_own,Page.HoldRecents))),
-    Swipe(R.string.swipe,"swipeOn",R.string.use_swipe,R.string.nothing,R.string.dock,R.string.swipe_needs,R.string.swipe_note,Page.Swipes,listOf(
-        Held(Gesture.Up,R.string.up,R.drawable.ic_arrow_upward,0,Page.SwipeUp,R.string.swipe_up),
-        Held(Gesture.Left,R.string.left,R.drawable.ic_arrow_back,0,Page.SwipeLeft,R.string.swipe_left),
-        Held(Gesture.Right,R.string.right,R.drawable.ic_arrow_forward,0,Page.SwipeRight,R.string.swipe_right))),
+enum class Kind(val title:Int, val use:Int, val first:Int, val standard:Int, val needs:Int, val note:Int, val page:Page, val rows:List<GestureRow>) {
+    LongPress(R.string.long_press,R.string.use_long_press,R.string.system_action,R.string.long_press_default,R.string.long_press_needs,R.string.long_press_note,Page.LongPress,listOf(
+        GestureRow(Gesture.Back,R.string.back,R.drawable.nav_back,R.string.android_own,Page.LongPressBack),
+        GestureRow(Gesture.Home,R.string.home,R.drawable.nav_home,R.string.home_own,Page.LongPressHome),
+        GestureRow(Gesture.Recents,R.string.recents,R.drawable.nav_recent,R.string.android_own,Page.LongPressRecents))),
+    Swipe(R.string.swipe,R.string.use_swipe,R.string.nothing,R.string.dock,R.string.swipe_needs,R.string.swipe_note,Page.Swipe,listOf(
+        GestureRow(Gesture.Up,R.string.up,R.drawable.ic_arrow_upward,0,Page.SwipeUp,R.string.swipe_up),
+        GestureRow(Gesture.Left,R.string.left,R.drawable.ic_arrow_back,0,Page.SwipeLeft,R.string.swipe_left),
+        GestureRow(Gesture.Right,R.string.right,R.drawable.ic_arrow_forward,0,Page.SwipeRight,R.string.swipe_right)));
+
+    // The kind's switch, shared by its gestures.
+    val pref get() = rows[0].gesture.on
 }
 // An action's name on a kind's pages; with dock false (the Dock off) Dock reads "Dock (off)".
 fun Kind.label(a:Action, dock:Boolean=true) = if(a==Action.System) first else if(a==Action.Dock && !dock) R.string.dock_off else a.title
@@ -402,20 +405,20 @@ private fun Needs(title:Int, text:Int, action:Int, page:Page) {
     val colors = MaterialTheme.colorScheme
     Notice(string(title),string(text),colors.secondaryContainer,colors.onSecondaryContainer,string(action)) { nav.open(page) }
 }
-// Only taps handled by Kinn see holds and swipes: with taps handled by Android, this notice leads to Tap handling.
+// Only taps handled by Kinn see long presses and swipes: with taps handled by Android, this notice leads to Tap handling.
 @Composable
-private fun NeedsForward(text:Int) = Needs(R.string.hold_needs,text,R.string.change,Page.Press)
+private fun NeedsKinn(text:Int) = Needs(R.string.needs_kinn,text,R.string.change,Page.Taps)
 
 // The header picture: a row's gesture (its index), or null for each in turn.
 @Composable
-private fun Kind.Art(row:Int?) = if(this==Kind.Hold) Holds(row,centred) else Swipes(row,centred)
+private fun Kind.Art(row:Int?) = if(this==Kind.LongPress) LongPresses(row,centred) else Swipes(row,centred)
 
 // "Long press" and "Swipe": the switch, then what each gesture does; with the switch off or taps handled by Android the rows are
-// disabled, the latter under NeedsForward.
+// disabled, the latter under NeedsKinn.
 @Composable
 fun KindPage(kind:Kind) {
     val c = context()
-    val direct = c.prefs.getBoolean("direct",false)
+    val byAndroid = c.prefs.getBoolean("byAndroid",false)
     val on = c.prefs.getBoolean(kind.pref,false)
     // Read here, not inside the items (see BrightnessPage).
     val picked = kind.rows.map { c.picked(it.gesture) }
@@ -423,25 +426,25 @@ fun KindPage(kind:Kind) {
 
     Screen(string(kind.title)) {
         item { kind.Art(null) }
-        if(direct) item { NeedsForward(kind.needs) }
+        if(byAndroid) item { NeedsKinn(kind.needs) }
         item { MainSwitch(string(kind.use),on) { c.prefs.edit().putBoolean(kind.pref,it).apply() } }
         item {
             Section(null,*kind.rows.mapIndexed { i,h -> @Composable { s:ListItemShapes ->
-                Link(s,h.icon,string(h.name),string(kind.label(picked[i],dock)),h.page,enabled=on && !direct)
+                Link(s,h.icon,string(h.name),string(kind.label(picked[i],dock)),h.page,enabled=on && !byAndroid)
             } }.toTypedArray())
         }
-        if(!direct) item { Note(string(kind.note)) }
+        if(!byAndroid) item { Note(string(kind.note)) }
     }
 }
 
 // "Hold Back", "Swipe up", …: the action for one gesture (its pref).
 @Composable
-fun GesturePage(kind:Kind, row:Held) {
+fun GesturePage(kind:Kind, row:GestureRow) {
     val c = context()
     val picked = c.picked(row.gesture)
     val on = c.dockOn()
 
-    Screen(if(row.title!=0) string(row.title) else stringResource(R.string.hold_title,string(row.name))) {
+    Screen(if(row.title!=0) string(row.title) else stringResource(R.string.long_press_title,string(row.name))) {
         item { kind.Art(kind.rows.indexOf(row)) }
         item {
             // Dock is greyed out while it is off; a gesture set to it keeps it.
@@ -455,14 +458,14 @@ fun GesturePage(kind:Kind, row:Held) {
 
 // "Dock": its apps (pref "dockSource"): the recent ones, or the pinned ones in order with drag
 // handles to reorder, buttons to remove and Add app (the picker); its position above or below the buttons (pref "dockAbove");
-// NeedsForward as on the Long press page; its switch (pref "dock"), the rest disabled while off; while on, a notice while no gesture
+// NeedsKinn as on the Long press page; its switch (pref "dock"), the rest disabled while off; while on, a notice while no gesture
 // opens it, and for the recent apps a notice while Usage access is off.
 @Composable
 fun DockPage() {
     val c = context()
     val nav = LocalNav.current
     val prefs = c.prefs
-    val direct = prefs.getBoolean("direct",false)
+    val byAndroid = prefs.getBoolean("byAndroid",false)
     val on = c.dockOn()
     val fade = if(on) 1f else .38f
     val above = prefs.getBoolean("dockAbove",false)
@@ -483,9 +486,9 @@ fun DockPage() {
 
     Screen(string(R.string.dock)) {
         item { Raised(above,centred) }
-        if(direct) item { NeedsForward(R.string.swipe_needs) }
+        if(byAndroid) item { NeedsKinn(R.string.swipe_needs) }
         item { MainSwitch(string(R.string.use_dock),on) { prefs.edit().putBoolean("dock",it).apply() } }
-        if(on && !direct && !c.dockUsed()) item { Needs(R.string.unused,R.string.unused_text,R.string.set_up,Page.Swipes) }
+        if(on && !byAndroid && !c.dockUsed()) item { Needs(R.string.unused,R.string.unused_text,R.string.set_up,Page.Swipe) }
         item { Choices(listOf(R.string.pinned_apps to 0,R.string.recent_apps to R.string.recent_summary),if(recent) 1 else 0,string(R.string.app_list),{ on }) { prefs.edit().putInt("dockSource",it).apply() } }
         if(on && recent && !Setup.done(c,Step.Usage)) item { Needs(R.string.usage_needs,R.string.usage_needs_text,R.string.turn_on,Page.Usage) }
         if(!recent) item {
@@ -523,7 +526,7 @@ fun DockPage() {
             }
         }
         item { Choices(listOf(R.string.above_buttons to 0,R.string.below_buttons to 0),if(above) 0 else 1,string(R.string.position),{ on }) { prefs.edit().putBoolean("dockAbove",it==0).apply() } }
-        if(!direct) item { Note(string(R.string.dock_note)) }
+        if(!byAndroid) item { Note(string(R.string.dock_note)) }
     }
 }
 
@@ -531,7 +534,7 @@ fun DockPage() {
 @Composable
 fun HidePage() {
     val prefs = context().prefs
-    val apps = prefs.getStringSet("except",emptySet())!!.size
+    val apps = prefs.getStringSet("hiddenApps",emptySet())!!.size
     val theme = prefs.getInt("theme",0)
 
     Screen(string(R.string.hide_kinn)) {
@@ -539,7 +542,7 @@ fun HidePage() {
         item {
             Section(null,
                 { PrefSwitch(it,R.drawable.ic_home,string(R.string.hide_home),"home",string(R.string.hide_home_summary),initial=true) },
-                { PrefSwitch(it,R.drawable.ic_keyboard,string(R.string.hide_typing),"typing") },
+                { PrefSwitch(it,R.drawable.ic_keyboard,string(R.string.hide_keyboard),"keyboard") },
                 { PrefSwitch(it,R.drawable.ic_landscape,string(R.string.hide_landscape),"landscape") },
             )
         }

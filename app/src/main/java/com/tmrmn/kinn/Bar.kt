@@ -591,7 +591,13 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(changed()) drawBar()
     }
     // Watches Android's Recents for apps closed there (Recents), only while the App bar shows recent apps.
+    // Only the watcher needs clicks (Recents' Clear all), so they're subscribed while it exists, not from every app always.
     private var overview:Recents?=null
+        set(v) {
+            if((field==null)!=(v==null)) runCatching { serviceInfo=serviceInfo.apply {
+                eventTypes=if(v!=null) eventTypes or AccessibilityEvent.TYPE_VIEW_CLICKED else eventTypes and AccessibilityEvent.TYPE_VIEW_CLICKED.inv() } }
+            field=v
+        }
     private fun changed()=wm.currentWindowMetrics.windowInsets.let { it.isVisible(WindowInsets.Type.navigationBars())!=shown || it.isVisible(WindowInsets.Type.ime())!=ime }
     override fun onInterrupt() {}
     private fun stop() {

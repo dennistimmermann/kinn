@@ -1,6 +1,6 @@
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
  android:description="@string/explain" android:accessibilityFeedbackType="feedbackGeneric"
  android:canRetrieveWindowContent="true" android:canPerformGestures="false"
- android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged|typeViewClicked"
+ android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged"
  android:accessibilityFlags="flagRetrieveInteractiveWindows|flagReportViewIds" android:notificationTimeout="0"
  android:settingsActivity="com.tmrmn.kinn.Main"/>

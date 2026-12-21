@@ -36,6 +36,7 @@
  <string name="version">Version</string>
  <string name="version_summary">Version %1$s</string>
  <string name="agree_continue">Zustimmen und weiter</string>
+ <string name="whats_new">Neu seit deiner letzten Zustimmung: %1$s kann auch gewählte Aktionen bei langem Drücken ausführen und Apps aus seiner App-Leiste öffnen.</string>
  <string name="agree_open">Zustimmen und Einstellungen öffnen</string>
  <string name="skip">Überspringen</string>
  <string name="not_now">Nicht jetzt</string>
@@ -86,6 +87,12 @@
  <string name="smooth_off">%1$s erkennt Änderungen an der Navigationsleiste von Android möglicherweise verzögert</string>
  <string name="manage">Berechtigung verwalten</string>
  <string name="smooth_note">Android nennt diese Berechtigung „Über anderen Apps einblenden“. Ohne diese Berechtigung kann %1$s auf Änderungen der Navigationsleiste von Android bis zu 0,2 Sekunden verzögert reagieren.</string>
+ <string name="usage_text">Optional. Mit „Zugriff auf Nutzungsdaten“ kann die App-Leiste von %1$s deine zuletzt genutzten Apps zeigen, auch direkt nach einem Neustart.</string>
+ <string name="usage_read">Sehen, wann du welche App zuletzt geöffnet hast, um deine letzten Apps in der App-Leiste zu zeigen, die neueste zuerst, nur auf deinem Smartphone</string>
+ <string name="usage_inside">Sehen, was du in Apps tust</string>
+ <string name="usage_on">Die App-Leiste von %1$s kann deine letzten Apps zeigen</string>
+ <string name="usage_off">Die App-Leiste von %1$s kann deine letzten Apps nicht zeigen</string>
+ <string name="usage_note">Android nennt diese Berechtigung „Zugriff auf Nutzungsdaten“. Ohne sie kann die App-Leiste deine letzten Apps nicht zeigen.</string>
  <string name="press_note">Wenn Tippen durchgelassen wird und %1$s sichtbar ist, während die Navigationsleiste von Android ausgeblendet ist, landet dein Tippen in der App darunter.</string>
  <string name="forward">Tippen weiterleiten</string>
  <string name="forward_summary">%1$s leitet dein Tippen an das System weiter. Erforderlich für Aktionen bei langem Drücken.</string>
@@ -108,13 +115,13 @@
  <string name="act">Für dich auf Zurück, Startseite oder Zuletzt verwendet drücken, gewählte Aktionen bei langem Drücken ausführen, etwa den Bildschirm sperren, einen Screenshot machen oder Benachrichtigungen öffnen, und Apps öffnen, die du in seine App-Leiste legst</string>
  <string name="fullscreen">Erkennen, wann Apps in den Vollbildmodus wechseln, nur anhand von Fensteränderungen</string>
  <string name="windows">Erkennen, welche Systemfenster wo auf dem Bildschirm sind</string>
- <string name="front">Erkennen, welche App im Vordergrund ist, damit %1$s sich in ausgewählten Apps ausblenden und deine letzten Apps in seiner App-Leiste zeigen kann</string>
+ <string name="front">Erkennen, welche App im Vordergrund ist, damit %1$s sich in ausgewählten Apps ausblenden kann</string>
  <string name="content">App-Inhalte oder deine Eingaben lesen</string>
  <string name="place">Ein unsichtbares Fenster unter der Navigationsleiste von Android platzieren</string>
  <string name="told">Sofort erfahren, wenn die Navigationsleiste von Android ein- oder ausgeblendet wird</string>
  <string name="overlay">Etwas über deinen Apps anzeigen oder dein Tippen blockieren</string>
  <string name="attach_failed">%1$s konnte nicht gestartet werden. Die Navigation von Android ist weiterhin aktiv.</string>
- <string name="explain">Kinn nutzt die Bedienungshilfen von Android, die einzige Möglichkeit für eine App, über der Navigationsleiste zu zeichnen. Es drückt für dich die Buttons von Android, führt die Aktionen bei langem Drücken aus, die du auswählst, und öffnet die Apps, die du in seine App-Leiste legst, auch wenn Kinn ausgeblendet ist. Kinn prüft, wo Systemfenster sind, damit es die Navigationsleiste von Android auch abdecken kann, wenn sie kurz erscheint, und welche App im Vordergrund ist, damit es sich in ausgewählten Apps ausblenden und deine letzten Apps in seiner App-Leiste zeigen kann; diese Liste bleibt nur auf deinem Smartphone. App-Inhalte oder deine Eingaben liest es nie.</string>
+ <string name="explain">Kinn nutzt die Bedienungshilfen von Android, die einzige Möglichkeit für eine App, über der Navigationsleiste zu zeichnen. Es drückt für dich die Buttons von Android, führt die Aktionen bei langem Drücken aus, die du auswählst, und öffnet die Apps, die du in seine App-Leiste legst, auch wenn Kinn ausgeblendet ist. Kinn prüft, wo Systemfenster sind, damit es die Navigationsleiste von Android auch abdecken kann, wenn sie kurz erscheint, und welche App im Vordergrund ist, damit es sich in ausgewählten Apps ausblenden kann. App-Inhalte oder deine Eingaben liest es nie.</string>
  <string name="theme_hide">Je nach Design ausblenden</string>
  <string name="theme_never">Nie</string>
  <string name="theme_hide_dark">Bei dunklem Design</string>
@@ -165,6 +172,8 @@
  <string name="picked_apps">Apps, die du auswählst</string>
  <string name="recent_apps">Letzte Apps</string>
  <string name="recent_summary">Deine zuletzt genutzten Apps, die neueste zuerst</string>
+ <string name="usage_needs">Erfordert „Zugriff auf Nutzungsdaten“</string>
+ <string name="usage_needs_text">Ohne diese Berechtigung kann %1$s nicht erkennen, welche Apps du zuletzt genutzt hast.</string>
  <string name="position">Position</string>
  <string name="below_buttons">Unter den Schaltflächen</string>
  <string name="above_buttons">Über den Schaltflächen</string>

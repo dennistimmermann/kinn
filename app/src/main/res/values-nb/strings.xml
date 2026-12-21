@@ -36,6 +36,7 @@
  <string name="version">Versjon</string>
  <string name="version_summary">Versjon %1$s</string>
  <string name="agree_continue">Godta og fortsett</string>
+ <string name="whats_new">Nytt siden du sist godtok: %1$s kan også utføre handlingene for langt trykk du velger, og åpne apper fra appraden.</string>
  <string name="agree_open">Godta og åpne innstillingene</string>
  <string name="skip">Hopp over</string>
  <string name="not_now">Ikke nå</string>
@@ -86,6 +87,12 @@
  <string name="smooth_off">%1$s kan oppdage endringer i Androids navigasjonsrad med forsinkelse</string>
  <string name="manage">Administrer tillatelsen</string>
  <string name="smooth_note">Android kaller denne tillatelsen Vis over andre apper. Uten den kan %1$s ligge opptil 0,2 sekunder etter Androids navigasjonsrad.</string>
+ <string name="usage_text">Valgfritt. Med Brukstilgang kan appraden i %1$s vise appene du brukte sist, også rett etter en omstart.</string>
+ <string name="usage_read">Se når du sist åpnet hver app, for å vise de nylige appene dine i appraden, nyeste først, bare på telefonen din</string>
+ <string name="usage_inside">Se hva du gjør i apper</string>
+ <string name="usage_on">Appraden i %1$s kan vise de nylige appene dine</string>
+ <string name="usage_off">Appraden i %1$s kan ikke vise de nylige appene dine</string>
+ <string name="usage_note">Android kaller denne tillatelsen Brukstilgang. Uten den kan ikke appraden vise de nylige appene dine.</string>
  <string name="press_note">Hvis trykk slippes gjennom og %1$s er synlig mens Androids navigasjonsrad er skjult, havner trykkene i appen under.</string>
  <string name="forward">Videresend trykk</string>
  <string name="forward_summary">%1$s videresender trykk til systemet. Nødvendig for handlinger ved langt trykk.</string>
@@ -108,13 +115,13 @@
  <string name="act">Trykke på Tilbake, Startside eller Nylige for deg, utføre handlingene for langt trykk du velger, for eksempel låse skjermen, ta skjermdump eller vise varsler, og åpne appene du legger i appraden</string>
  <string name="fullscreen">Se når apper går til fullskjerm, bare ut fra vindusendringer</string>
  <string name="windows">Se hvilke systemvinduer som er på skjermen, og hvor</string>
- <string name="front">Se hvilken app som er i forgrunnen, slik at %1$s kan skjules i valgte apper og vise appene du nylig har brukt, i appraden</string>
+ <string name="front">Se hvilken app som er i forgrunnen, slik at %1$s kan skjules i valgte apper</string>
  <string name="content">Lese hva apper viser eller hva du skriver</string>
  <string name="place">Plassere et usynlig vindu under Androids navigasjonsrad</string>
  <string name="told">Få beskjed med en gang når Androids navigasjonsrad vises eller skjules</string>
  <string name="overlay">Vise noe over appene dine eller blokkere trykkene dine</string>
  <string name="attach_failed">%1$s kunne ikke starte. Androids navigasjon er fortsatt aktiv.</string>
- <string name="explain">Kinn bruker Androids tilgjengelighetstjeneste, den eneste måten en app kan tegne over navigasjonsraden på. Den trykker på Androids knapper for deg, utfører handlingene for langt trykk du velger og åpner appene du legger i appraden, også når Kinn er skjult. Den sjekker hvor systemvinduene er, slik at den også kan dekke Androids navigasjonsrad når den vises kort, og hvilken app som er i forgrunnen, slik at den kan skjules i valgte apper og vise appene du nylig har brukt, i appraden, en liste som bare lagres på telefonen din. Den leser aldri hva apper viser eller hva du skriver.</string>
+ <string name="explain">Kinn bruker Androids tilgjengelighetstjeneste, den eneste måten en app kan tegne over navigasjonsraden på. Den trykker på Androids knapper for deg, utfører handlingene for langt trykk du velger og åpner appene du legger i appraden, også når Kinn er skjult. Den sjekker hvor systemvinduene er, slik at den også kan dekke Androids navigasjonsrad når den vises kort, og hvilken app som er i forgrunnen, slik at den kan skjules i valgte apper. Den leser aldri hva apper viser eller hva du skriver.</string>
  <string name="theme_hide">Skjul etter tema</string>
  <string name="theme_never">Aldri</string>
  <string name="theme_hide_dark">Med mørkt tema</string>
@@ -165,6 +172,8 @@
  <string name="picked_apps">Apper du velger</string>
  <string name="recent_apps">Nylige apper</string>
  <string name="recent_summary">De siste appene dine, nyeste først</string>
+ <string name="usage_needs">Krever Brukstilgang</string>
+ <string name="usage_needs_text">Uten den kan ikke %1$s vite hvilke apper du brukte sist.</string>
  <string name="position">Plassering</string>
  <string name="below_buttons">Under knappene</string>
  <string name="above_buttons">Over knappene</string>

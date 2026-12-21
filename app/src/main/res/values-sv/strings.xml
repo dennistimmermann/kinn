@@ -36,6 +36,7 @@
  <string name="version">Version</string>
  <string name="version_summary">Version %1$s</string>
  <string name="agree_continue">Godkänn och fortsätt</string>
+ <string name="whats_new">Nytt sedan du senast godkände: %1$s kan också köra de åtgärder för långt tryck du väljer och öppna appar från sitt appfält.</string>
  <string name="agree_open">Godkänn och öppna inställningarna</string>
  <string name="skip">Hoppa över</string>
  <string name="not_now">Inte nu</string>
@@ -86,6 +87,12 @@
  <string name="smooth_off">%1$s kan märka ändringar i Androids navigeringsfält sent</string>
  <string name="manage">Hantera behörighet</string>
  <string name="smooth_note">Android kallar den här behörigheten Visa ovanpå andra appar. Utan den kan %1$s ligga upp till 0,2 sekunder efter Androids navigeringsfält.</string>
+ <string name="usage_text">Valfritt. Med Användningsåtkomst kan appfältet i %1$s visa de appar du använde senast, även direkt efter en omstart.</string>
+ <string name="usage_read">Se när du senast öppnade varje app, för att visa dina senaste appar i appfältet, nyast först, bara på din telefon</string>
+ <string name="usage_inside">Se vad du gör i appar</string>
+ <string name="usage_on">Appfältet i %1$s kan visa dina senaste appar</string>
+ <string name="usage_off">Appfältet i %1$s kan inte visa dina senaste appar</string>
+ <string name="usage_note">Android kallar den här behörigheten Användningsåtkomst. Utan den kan appfältet inte visa dina senaste appar.</string>
  <string name="press_note">Om tryck släpps igenom och %1$s syns medan Androids navigeringsfält är dolt, hamnar trycken i appen under.</string>
  <string name="forward">Vidarebefordra tryck</string>
  <string name="forward_summary">%1$s vidarebefordrar tryck till systemet. Behövs för åtgärder vid långt tryck.</string>
@@ -108,13 +115,13 @@
  <string name="act">Trycka på Tillbaka, Hem eller Senaste åt dig, köra de åtgärder för långt tryck du väljer, till exempel låsa skärmen, ta en skärmbild eller visa aviseringar, och öppna apparna du lägger i appfältet</string>
  <string name="fullscreen">Se när appar går över till helskärm, enbart utifrån fönsterändringar</string>
  <string name="windows">Se vilka systemfönster som visas på skärmen, och var</string>
- <string name="front">Se vilken app som är i förgrunden, så att %1$s kan döljas i valda appar och visa dina senaste appar i appfältet</string>
+ <string name="front">Se vilken app som är i förgrunden, så att %1$s kan döljas i valda appar</string>
  <string name="content">Läsa vad appar visar eller vad du skriver</string>
  <string name="place">Placera ett osynligt fönster under Androids navigeringsfält</string>
  <string name="told">Få veta direkt när Androids navigeringsfält visas eller döljs</string>
  <string name="overlay">Visa något över dina appar eller blockera dina tryck</string>
  <string name="attach_failed">%1$s kunde inte starta. Androids navigering är fortfarande aktiv.</string>
- <string name="explain">Kinn använder Androids tillgänglighetstjänst, det enda sättet för en app att rita över navigeringsfältet. Den trycker på Androids knappar åt dig, kör de åtgärder för långt tryck du väljer och öppnar apparna du lägger i appfältet, även när Kinn är dold. Den kontrollerar var systemfönster finns, så att den även kan täcka Androids navigeringsfält när det visas kort, och vilken app som är i förgrunden, så att den kan döljas i valda appar och visa dina senaste appar i appfältet, en lista som bara sparas på telefonen. Den läser aldrig vad appar visar eller vad du skriver.</string>
+ <string name="explain">Kinn använder Androids tillgänglighetstjänst, det enda sättet för en app att rita över navigeringsfältet. Den trycker på Androids knappar åt dig, kör de åtgärder för långt tryck du väljer och öppnar apparna du lägger i appfältet, även när Kinn är dold. Den kontrollerar var systemfönster finns, så att den även kan täcka Androids navigeringsfält när det visas kort, och vilken app som är i förgrunden, så att den kan döljas i valda appar. Den läser aldrig vad appar visar eller vad du skriver.</string>
  <string name="theme_hide">Dölj efter tema</string>
  <string name="theme_never">Aldrig</string>
  <string name="theme_hide_dark">Med mörkt tema</string>
@@ -165,6 +172,8 @@
  <string name="picked_apps">Appar du väljer</string>
  <string name="recent_apps">Senaste appar</string>
  <string name="recent_summary">Dina senaste appar, nyast först</string>
+ <string name="usage_needs">Kräver Användningsåtkomst</string>
+ <string name="usage_needs_text">Utan den kan %1$s inte veta vilka appar du använde senast.</string>
  <string name="position">Placering</string>
  <string name="below_buttons">Under knapparna</string>
  <string name="above_buttons">Ovanför knapparna</string>

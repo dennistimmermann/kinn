@@ -64,7 +64,8 @@ fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
     val done = Setup.done(c,step)
     val only = Setup.consentOnly(c,step)
     val open = { Setup.open(c,step) }
-    val agree = { Setup.consent(c,step); if(!only) open() }
+    // Already on, agreeing is all that's left: straight on to the next step.
+    val agree = { Setup.consent(c,step); if(only) next() else open() }
     val agreeLabel = string(if(only) R.string.agree_continue else R.string.agree_open)
     val later = when {
         progress==null -> nav::back
@@ -98,18 +99,20 @@ fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
             Note(string(R.string.nav_hint),8.dp)
         }
         Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later,{ Header(icons.getValue(step),string(R.string.bar_title),string(texts.getValue(step))) }) {
+            if(only) Renewal(step,8.dp)
             Uses(step)
-            Note(string(R.string.bar_hint),8.dp)
+            if(!only) Note(string(R.string.bar_hint),8.dp)
         }
-        Step.Smooth -> Flow(progress,string(R.string.open_settings),open,laterLabel,later,{ Header(icons.getValue(step),string(R.string.smooth),string(texts.getValue(step))) }) {
+        Step.Smooth,Step.Usage -> Flow(progress,string(R.string.open_settings),open,laterLabel,later,
+            { Header(icons.getValue(step),string(permissions.getValue(step).title),string(texts.getValue(step))) }) {
             Uses(step)
-            Note(string(R.string.smooth_hint),8.dp)
+            Note(string(if(step==Step.Smooth) R.string.smooth_hint else R.string.usage_note),8.dp)
         }
     }
 }
 
-private val icons = mapOf(Step.Navigation to R.drawable.ic_touch_app,Step.Bar to R.drawable.ic_shield,Step.Smooth to R.drawable.ic_bolt)
-private val texts = mapOf(Step.Navigation to R.string.nav_text,Step.Bar to R.string.bar_text,Step.Smooth to R.string.smooth_text)
+private val icons = mapOf(Step.Navigation to R.drawable.ic_touch_app,Step.Bar to R.drawable.ic_shield,Step.Smooth to R.drawable.ic_bolt,Step.Usage to R.drawable.ic_dock_to_bottom)
+private val texts = mapOf(Step.Navigation to R.string.nav_text,Step.Bar to R.string.bar_text,Step.Smooth to R.string.smooth_text,Step.Usage to R.string.usage_text)
 
 @Composable
 private fun Welcome(start:()->Unit) = Flow(listOf(true)+Step.entries.map { false },string(R.string.get_started),start,art={

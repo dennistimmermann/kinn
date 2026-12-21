@@ -57,6 +57,7 @@
  <string name="version">Version</string>
  <string name="version_summary">Version %1$s</string>
  <string name="agree_continue">Agree and continue</string>
+ <string name="whats_new">New since you last agreed: %1$s can also run long press actions you pick and open apps from its App bar.</string>
  <string name="agree_open">Agree and open settings</string>
  <string name="skip">Skip</string>
  <string name="not_now">Not now</string>
@@ -107,6 +108,12 @@
  <string name="smooth_off">%1$s might catch changes to Android’s navigation bar late</string>
  <string name="manage">Manage permission</string>
  <string name="smooth_note">Android calls this permission Display over other apps. Without it, %1$s can be up to 0.2 seconds behind Android’s navigation bar.</string>
+ <string name="usage_text">Optional. With Usage access, %1$s’s App bar can show the apps you used last, also right after a restart.</string>
+ <string name="usage_read">See when you last opened each app, to show your recent apps in the App bar, newest first, only on your phone</string>
+ <string name="usage_inside">Sees what you do inside apps</string>
+ <string name="usage_on">%1$s’s App bar can show your recent apps</string>
+ <string name="usage_off">%1$s’s App bar can’t show your recent apps</string>
+ <string name="usage_note">Android calls this permission Usage access. Without it, the App bar can’t show your recent apps.</string>
  <string name="press_note">With taps passing through and %1$s visible while Android’s navigation bar is hidden, taps will then reach the app underneath.</string>
  <string name="forward">Forwards taps</string>
  <string name="forward_summary">%1$s forwards taps to the system. Needed for long press actions.</string>
@@ -129,13 +136,13 @@
  <string name="act">Press Back, Home or Recents for you, run long press actions you pick, like locking the screen, taking a screenshot or opening notifications, and open apps you put in its App bar</string>
  <string name="fullscreen">See when apps go fullscreen, from window changes only</string>
  <string name="windows">See which system windows are on screen, and where</string>
- <string name="front">See which app is in front, so %1$s can hide in apps you pick and show your recent apps in its App bar</string>
+ <string name="front">See which app is in front, so %1$s can hide in apps you pick</string>
  <string name="content">Reads what apps show or what you type</string>
  <string name="place">Place an invisible window under Android’s navigation bar</string>
  <string name="told">Get told right away when Android’s navigation bar shows or hides</string>
  <string name="overlay">Shows anything over your apps or blocks your taps</string>
  <string name="attach_failed">%1$s could not start. Android navigation is still active.</string>
- <string name="explain">Kinn uses Android’s accessibility service, the only way an app can draw over the navigation bar. It presses Android’s buttons for you, runs the long press actions you pick and opens the apps you put in its App bar, even while Kinn is hidden. It checks where system windows are, so it can also cover Android’s navigation bar when it shows briefly, and which app is in front, so it can hide in apps you pick and show your recent apps in its App bar, a list kept only on your phone. It never reads what apps show or what you type.</string>
+ <string name="explain">Kinn uses Android’s accessibility service, the only way an app can draw over the navigation bar. It presses Android’s buttons for you, runs the long press actions you pick and opens the apps you put in its App bar, even while Kinn is hidden. It checks where system windows are, so it can also cover Android’s navigation bar when it shows briefly, and which app is in front, so it can hide in apps you pick. It never reads what apps show or what you type.</string>
  <string name="theme_hide">Hide by theme</string>
  <string name="theme_never">Never</string>
  <string name="theme_hide_dark">In dark theme</string>
@@ -187,6 +194,8 @@
  <string name="picked_apps">Apps you pick</string>
  <string name="recent_apps">Recent apps</string>
  <string name="recent_summary">Your last apps, newest first</string>
+ <string name="usage_needs">Needs Usage access</string>
+ <string name="usage_needs_text">Without it, %1$s can’t tell which apps you used last.</string>
  <string name="position">Position</string>
  <string name="below_buttons">Below the buttons</string>
  <string name="above_buttons">Above the buttons</string>

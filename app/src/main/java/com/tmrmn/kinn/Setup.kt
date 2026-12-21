@@ -1,18 +1,20 @@
 package com.tmrmn.kinn
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.AppOpsManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Process
 import android.provider.Settings
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
 
 // What Kinn needs and what the user agreed to, without any UI.
 // Required steps come first; optional ones are offered once and stay reachable from settings.
-enum class Step(val required:Boolean) { Navigation(true), Bar(true), Smooth(false) }
+enum class Step(val required:Boolean) { Navigation(true), Bar(true), Smooth(false), Usage(false) }
 
 object Setup {
     // Bump when a disclosure text changes materially, so users are asked again (Play wants consent to the current text).
@@ -22,6 +24,8 @@ object Setup {
         Step.Navigation -> !c.getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets.gestures()
         Step.Bar -> consented(c,s) && enabled(c)
         Step.Smooth -> Settings.canDrawOverlays(c)
+        Step.Usage -> c.getSystemService(AppOpsManager::class.java)
+            .unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,Process.myUid(),c.packageName)==AppOpsManager.MODE_ALLOWED
     }
 
     // First required step not done, then optional steps not yet offered.
@@ -29,8 +33,10 @@ object Setup {
         ?: Step.entries.firstOrNull { !it.required && !done(c,it) && !c.prefs.getBoolean("offered_${it.name}",false) }
 
     // Permission already on but no consent to the current text (e.g. enabled over adb, or the text changed):
-    // onboarding asks for consent only ("Agree and continue"), without a trip to Settings.
+    // onboarding and the permission page ask for consent only ("Agree and continue"), without a trip to Settings.
     fun consentOnly(c:Context,s:Step) = s==Step.Bar && !consented(c,s) && enabled(c)
+    // Agreed to an older text, so the new one says what changed.
+    fun outdated(c:Context,s:Step) = c.prefs.getInt("consent_${s.name}",0) in 1 until disclosure
 
     fun offered(c:Context,s:Step) = c.prefs.edit().putBoolean("offered_${s.name}",true).apply()
     fun consented(c:Context,s:Step) = c.prefs.getInt("consent_${s.name}",0)>=disclosure
@@ -47,6 +53,9 @@ object Setup {
             putExtra(":settings:show_fragment_args",Bundle().apply { putString(":settings:fragment_args_key",key) })
         }
         Step.Smooth -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:${c.packageName}"))
+        // Kinn's own entry where Settings has that page, else the list.
+        Step.Usage -> Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS,Uri.parse("package:${c.packageName}")).takeIf { it.resolveActivity(c.packageManager)!=null }
+            ?: Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
     }
     fun open(c:Context,s:Step) = c.startActivity(intent(c,s))
 

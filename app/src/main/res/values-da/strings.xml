@@ -36,6 +36,7 @@
  <string name="version">Version</string>
  <string name="version_summary">Version %1$s</string>
  <string name="agree_continue">Acceptér og fortsæt</string>
+ <string name="whats_new">Nyt siden du sidst gav samtykke: %1$s kan også udføre de handlinger ved langt tryk, du vælger, og åbne apps fra dens appbjælke.</string>
  <string name="agree_open">Acceptér og åbn indstillinger</string>
  <string name="skip">Spring over</string>
  <string name="not_now">Ikke nu</string>
@@ -86,6 +87,12 @@
  <string name="smooth_off">%1$s registrerer muligvis ændringer i Androids navigationslinje for sent</string>
  <string name="manage">Administrer tilladelse</string>
  <string name="smooth_note">Android kalder denne tilladelse Vis over andre apps. Uden den kan %1$s være op til 0,2 sekunder bagefter Androids navigationslinje.</string>
+ <string name="usage_text">Valgfrit. Med Adgang til forbrugsdata kan appbjælken i %1$s vise de apps, du sidst har brugt, også lige efter en genstart.</string>
+ <string name="usage_read">Se, hvornår du sidst åbnede hver app, for at vise dine seneste apps i appbjælken, nyeste først, kun på din telefon</string>
+ <string name="usage_inside">Se, hvad du gør i apps</string>
+ <string name="usage_on">Appbjælken i %1$s kan vise dine seneste apps</string>
+ <string name="usage_off">Appbjælken i %1$s kan ikke vise dine seneste apps</string>
+ <string name="usage_note">Android kalder denne tilladelse Adgang til forbrugsdata. Uden den kan appbjælken ikke vise dine seneste apps.</string>
  <string name="press_note">Hvis tryk sendes igennem, og %1$s er synlig, mens Androids navigationslinje er skjult, når trykkene appen nedenunder.</string>
  <string name="forward">Videresend tryk</string>
  <string name="forward_summary">%1$s videresender tryk til systemet. Nødvendigt for handlinger ved langt tryk.</string>
@@ -108,13 +115,13 @@
  <string name="act">Trykke på Tilbage, Hjem eller Seneste for dig, udføre de handlinger ved langt tryk, du vælger, f.eks. låse skærmen, tage et screenshot eller vise notifikationer, og åbne de apps, du lægger i dens appbjælke</string>
  <string name="fullscreen">Se, hvornår apps skifter til fuld skærm, kun ud fra vinduesændringer</string>
  <string name="windows">Se, hvilke systemvinduer der er på skærmen, og hvor</string>
- <string name="front">Se, hvilken app der er i forgrunden, så %1$s kan skjules i valgte apps og vise dine seneste apps i sin appbjælke</string>
+ <string name="front">Se, hvilken app der er i forgrunden, så %1$s kan skjules i valgte apps</string>
  <string name="content">Læse, hvad apps viser, eller hvad du skriver</string>
  <string name="place">Placere et usynligt vindue under Androids navigationslinje</string>
  <string name="told">Få besked med det samme, når Androids navigationslinje vises eller skjules</string>
  <string name="overlay">Vise noget over dine apps eller blokere dine tryk</string>
  <string name="attach_failed">%1$s kunne ikke starte. Androids navigation er stadig aktiv.</string>
- <string name="explain">Kinn bruger Androids hjælpefunktionstjeneste, den eneste måde en app kan tegne over navigationslinjen på. Den trykker på Androids knapper for dig, udfører de handlinger ved langt tryk, du vælger, og åbner de apps, du lægger i dens appbjælke, også når Kinn er skjult. Den tjekker, hvor systemvinduer er, så den også kan dække Androids navigationslinje, når den vises kortvarigt, og hvilken app der er i forgrunden, så den kan skjules i valgte apps og vise dine seneste apps i sin appbjælke, en liste der kun gemmes på din telefon. Den læser aldrig, hvad apps viser, eller hvad du skriver.</string>
+ <string name="explain">Kinn bruger Androids hjælpefunktionstjeneste, den eneste måde en app kan tegne over navigationslinjen på. Den trykker på Androids knapper for dig, udfører de handlinger ved langt tryk, du vælger, og åbner de apps, du lægger i dens appbjælke, også når Kinn er skjult. Den tjekker, hvor systemvinduer er, så den også kan dække Androids navigationslinje, når den vises kortvarigt, og hvilken app der er i forgrunden, så den kan skjules i valgte apps. Den læser aldrig, hvad apps viser, eller hvad du skriver.</string>
  <string name="theme_hide">Skjul efter tema</string>
  <string name="theme_never">Aldrig</string>
  <string name="theme_hide_dark">Med mørkt tema</string>
@@ -165,6 +172,8 @@
  <string name="picked_apps">Apps, du vælger</string>
  <string name="recent_apps">Seneste apps</string>
  <string name="recent_summary">Dine seneste apps, nyeste først</string>
+ <string name="usage_needs">Kræver Adgang til forbrugsdata</string>
+ <string name="usage_needs_text">Uden den kan %1$s ikke se, hvilke apps du sidst har brugt.</string>
  <string name="position">Placering</string>
  <string name="below_buttons">Under knapperne</string>
  <string name="above_buttons">Over knapperne</string>

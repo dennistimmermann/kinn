@@ -36,6 +36,7 @@
  <string name="version">バージョン</string>
  <string name="version_summary">バージョン %1$s</string>
  <string name="agree_continue">同意して続行</string>
+ <string name="whats_new">前回の同意以降の変更点: %1$s は、選択した長押し操作の実行と、アプリバーからのアプリの起動も行います。</string>
  <string name="agree_open">同意して設定を開く</string>
  <string name="skip">スキップ</string>
  <string name="not_now">後で</string>
@@ -86,6 +87,12 @@
  <string name="smooth_off">%1$s が Android のナビゲーション バーの変化を検知するのが遅れることがあります</string>
  <string name="manage">権限を管理</string>
  <string name="smooth_note">Android ではこの権限を [他のアプリの上に重ねて表示] と呼びます。許可しない場合、%1$s が Android のナビゲーション バーより最大 0.2 秒遅れることがあります。</string>
+ <string name="usage_text">省略可。[使用状況へのアクセス] を許可すると、%1$s のアプリバーに最近使ったアプリを表示できます。再起動の直後でも表示されます。</string>
+ <string name="usage_read">各アプリを最後に開いた時刻を確認し、最近使ったアプリを新しい順にアプリバーに表示する（スマートフォン上でのみ）</string>
+ <string name="usage_inside">アプリ内での操作を確認する</string>
+ <string name="usage_on">%1$s のアプリバーに最近使ったアプリを表示できます</string>
+ <string name="usage_off">%1$s のアプリバーに最近使ったアプリを表示できません</string>
+ <string name="usage_note">Android ではこの権限を [使用状況へのアクセス] と呼びます。許可しない場合、アプリバーに最近使ったアプリを表示できません。</string>
  <string name="press_note">タップを通過させる設定で、Android のナビゲーション バーが非表示のときに %1$s が表示されていると、タップは下のアプリに届きます。</string>
  <string name="forward">タップを転送</string>
  <string name="forward_summary">%1$s がタップをシステムに転送します。長押し操作に必要です。</string>
@@ -108,13 +115,13 @@
  <string name="act">代わりに戻る、ホーム、最近を押し、選択した長押し操作（画面のロック、スクリーンショット、通知など）を実行し、アプリバーに追加したアプリを開く</string>
  <string name="fullscreen">ウィンドウの変化だけから、アプリが全画面表示になったことを検知する</string>
  <string name="windows">画面上にあるシステム ウィンドウとその位置を確認する</string>
- <string name="front">前面にあるアプリを確認して、選択したアプリで %1$s を非表示にし、アプリバーに最近使ったアプリを表示する</string>
+ <string name="front">前面にあるアプリを確認して、選択したアプリで %1$s を非表示にする</string>
  <string name="content">アプリの表示内容や入力内容を読み取る</string>
  <string name="place">Android のナビゲーション バーの下に透明なウィンドウを配置する</string>
  <string name="told">Android のナビゲーション バーの表示と非表示をすぐに検知する</string>
  <string name="overlay">アプリの上に何かを表示したり、タップをブロックしたりする</string>
  <string name="attach_failed">%1$s を開始できませんでした。Android のナビゲーションは引き続き有効です。</string>
- <string name="explain">Kinn は Android のユーザー補助サービスを使用します。アプリがナビゲーション バーの上に描画できる唯一の方法です。Android のボタンを代わりに押し、選択した長押し操作を実行し、アプリバーに追加したアプリを開きます。Kinn が非表示のときも同様です。システム ウィンドウの位置を確認して、Android のナビゲーション バーが一時的に表示されたときにも覆えるようにします。また、前面にあるアプリを確認して、選択したアプリでは非表示になり、アプリバーに最近使ったアプリを表示できるようにします。このリストはスマートフォン内にのみ保存されます。アプリの表示内容や入力内容を読み取ることはありません。</string>
+ <string name="explain">Kinn は Android のユーザー補助サービスを使用します。アプリがナビゲーション バーの上に描画できる唯一の方法です。Android のボタンを代わりに押し、選択した長押し操作を実行し、アプリバーに追加したアプリを開きます。Kinn が非表示のときも同様です。システム ウィンドウの位置を確認して、Android のナビゲーション バーが一時的に表示されたときにも覆えるようにします。また、前面にあるアプリを確認して、選択したアプリでは非表示になるようにします。アプリの表示内容や入力内容を読み取ることはありません。</string>
  <string name="theme_hide">テーマに応じて非表示にする</string>
  <string name="theme_never">非表示にしない</string>
  <string name="theme_hide_dark">ダークモードのとき</string>
@@ -165,6 +172,8 @@
  <string name="picked_apps">選択したアプリ</string>
  <string name="recent_apps">最近使ったアプリ</string>
  <string name="recent_summary">最近使ったアプリを新しい順に表示</string>
+ <string name="usage_needs">[使用状況へのアクセス] が必要です</string>
+ <string name="usage_needs_text">許可しない場合、%1$s は最近使ったアプリを判別できません。</string>
  <string name="position">位置</string>
  <string name="below_buttons">ボタンの下</string>
  <string name="above_buttons">ボタンの上</string>

@@ -4,6 +4,8 @@ import android.accessibilityservice.AccessibilityService
 import android.animation.*
 import android.app.KeyguardManager
 import android.app.WallpaperManager
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
 import android.content.*
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
@@ -37,6 +39,7 @@ import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
 import com.google.android.material.color.MaterialColors
 import java.util.Random
+import kotlin.concurrent.thread
 import kotlin.math.*
 
 val Context.prefs get() = getSharedPreferences("kinn", 0)
@@ -263,14 +266,23 @@ object Dock {
     const val slot=64    // an app's width, its label's too
     const val gap=8      // between the bar and Remove, shown while an app is dragged
     const val recent=5   // recent apps shown, the one in front aside
-    const val kept=12    // recent apps remembered
+    const val days=7     // how far back recent apps are looked for
     const val lift=1.1f  // a held app's scale
 }
 // Like Pixel's dock: Dock.icon, but no wider than a slot leaves room for on a narrow screen.
 fun Context.dockIcon() = min(dp(Dock.icon),resources.displayMetrics.widthPixels.coerceAtMost(resources.displayMetrics.heightPixels)/Dock.most-dp(12))
-// Package names joined by commas: the picked apps in order (pref "appBarApps"), or the recent ones, newest first ("recentApps").
-fun Context.packages(pref:String) = prefs.getString(pref,"")!!.split(',').filter { it.isNotEmpty() }
-fun Context.dockApps() = packages("appBarApps")
+// The picked apps in order: package names joined by commas (pref "appBarApps").
+fun Context.dockApps() = prefs.getString("appBarApps","")!!.split(',').filter { it.isNotEmpty() }
+// Apps by when they last came to the front, newest first, from Android's usage stats (empty without Usage access): up to
+// Dock.recent launcher apps, those in skip left out.
+fun Context.recentApps(skip:Set<String?>):List<String> {
+    val now=System.currentTimeMillis()
+    val events=getSystemService(UsageStatsManager::class.java).queryEvents(now-Dock.days*86_400_000L,now)
+    val last=HashMap<String,Long>()
+    val e=UsageEvents.Event()
+    while(events.getNextEvent(e)) if(e.eventType==UsageEvents.Event.ACTIVITY_RESUMED) last[e.packageName]=e.timeStamp
+    return last.entries.sortedByDescending { it.value }.asSequence().map { it.key }.filter { it !in skip && entry(it)!=null }.take(Dock.recent).toList()
+}
 // The App bar shows the recent apps (pref "appBarSource" 1) instead of the picked ones (0).
 fun Context.recentDock() = prefs.getInt("appBarSource",0)==1
 fun Context.saveDock(list:List<String>) = prefs.edit().putString("appBarApps",list.joinToString(",")).apply()
@@ -517,10 +529,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         appWindow=w.id
         app=p
         atHome=p==launcher()
-        // Kinn's own recent list, kept only while the App bar shows it: launcher apps other than Home and Kinn.
-        if(!recentDock() || atHome || p==packageName || entry(p)==null) return
-        val recent=packages("recentApps")
-        if(recent.firstOrNull()!=p) prefs.edit().putString("recentApps",(listOf(p)+(recent-p)).take(Dock.kept).joinToString(",")).apply()
+        if(opened) recents()
     }
     // Android's buttons: its bar's clickable children, saved per edge when they change (which redraws Kinn). Mid-transition
     // (rotation) they can be listed outside the bar or laid out for the other edge; only settled layouts count: every button
@@ -705,6 +714,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 val d=across-mark.first
                 if(abs(d)>config.scaledTouchSlop && abs(d)>=abs(along-mark.second) && (if(d>0) lift<room else lift>0)) {
                     swiping=true
+                    if(lift==0f) recents()
                     halt()
                     mark=across to along
                     base=lift
@@ -734,6 +744,20 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         snap(false)
         startActivity(Intent(this,Main::class.java).putExtra("at",i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
     }
+    // The recent apps, read as the App bar starts to open and when the app in front changes while it is open; off the main
+    // thread, as a week of usage events takes a while to read. Nothing is kept.
+    private fun recents() {
+        if(drawn?.recent!=true) return
+        val skip=setOf(app,launcher(),packageName)
+        thread { val apps=recentApps(skip); handler.post { fill(apps) } }
+    }
+    private fun fill(apps:List<String>) {
+        val list=dock?.getChildAt(0) as? RecyclerView ?: return
+        if(drawn?.recent!=true) return
+        items=apps.mapNotNull { pkg -> entry(pkg)?.let { pkg to it } }.toMutableList()
+        list.adapter!!.notifyDataSetChanged()
+        list.invalidateItemDecorations()
+    }
     // Opens an app from the App bar, which closes.
     private fun launch(pkg:String) {
         snap(false)
@@ -741,7 +765,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     // The App bar's row: its apps evenly spaced (a column on a side bar), each its round icon, its ripple in the button colour
     // (ink). Apps without a launcher entry are left out. Picked apps are edited in place like Pixel's dock: a long press lifts an
-    // app and drags it (ItemTouchHelper) to a new place, the others making room, or onto Remove above Kinn's bar.
+    // app and drags it (ItemTouchHelper) to a new place, the others making room, or onto Remove above Kinn's bar. items: its apps
+    // with their launcher entries; the recent ones are filled in as it opens (fill()).
+    private var items=mutableListOf<Pair<String,ActivityInfo>>()
     private fun dockRow(side:Int,apps:List<String>,recent:Boolean,ink:Int) = FrameLayout(this).apply {
         // A dragged app may leave the row.
         clipChildren=false
@@ -749,7 +775,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val p=dp(Dock.pad)
         when(side) { Gravity.RIGHT -> setPadding(0,0,p,0); Gravity.LEFT -> setPadding(p,0,0,0); else -> setPadding(0,0,0,p) }
         val vertical=side!=Gravity.BOTTOM
-        val shown=apps.mapNotNull { pkg -> entry(pkg)?.let { pkg to it } }.toMutableList()
+        items=apps.mapNotNull { pkg -> entry(pkg)?.let { pkg to it } }.toMutableList()
         val list=object:RecyclerView(context) {
             // Touches between the apps are free spots (add()).
             override fun onTouchEvent(e:MotionEvent) = (e.actionMasked!=MotionEvent.ACTION_DOWN || findChildViewUnder(e.x,e.y)!=null) && super.onTouchEvent(e)
@@ -774,10 +800,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             }
         })
         // Saved as drawn too, so the preference change doesn't rebuild (and close) the App bar.
-        fun save() = shown.map { it.first }.let { drawn=drawn?.copy(dock=it); saveDock(it) }
+        fun save() = items.map { it.first }.let { drawn=drawn?.copy(dock=it); saveDock(it) }
         fun drop(i:Int) {
             if(i<0) return
-            shown.removeAt(i)
+            items.removeAt(i)
             list.adapter!!.notifyItemRemoved(i)
             list.invalidateItemDecorations()
             save()
@@ -801,7 +827,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             override fun onSwiped(h:RecyclerView.ViewHolder,direction:Int) {}
             override fun onMove(rv:RecyclerView,from:RecyclerView.ViewHolder,to:RecyclerView.ViewHolder):Boolean {
                 val a=from.bindingAdapterPosition; val b=to.bindingAdapterPosition
-                shown.add(b,shown.removeAt(a))
+                items.add(b,items.removeAt(a))
                 rv.adapter!!.notifyItemMoved(a,b)
                 rv.invalidateItemDecorations()
                 rv.performHapticFeedback(HapticFeedbackConstants.SEGMENT_TICK)
@@ -843,7 +869,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             }
         })
         list.adapter=object:RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-            override fun getItemCount()=shown.size
+            override fun getItemCount()=items.size
             override fun onCreateViewHolder(parent:ViewGroup,type:Int) = object:RecyclerView.ViewHolder(LinearLayout(context).apply {
                 orientation=LinearLayout.VERTICAL
                 gravity=Gravity.CENTER_HORIZONTAL
@@ -854,7 +880,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             }) {}
             // Moves and removals don't rebind, so each view keeps its app.
             override fun onBindViewHolder(h:RecyclerView.ViewHolder,i:Int) {
-                val (pkg,info)=shown[i]
+                val (pkg,info)=items[i]
                 val name=info.loadLabel(packageManager)
                 (h.itemView as ViewGroup).run {
                     contentDescription=name
@@ -1073,7 +1099,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
             val layout=Layout(side,inset,r,direct,buttons(side),brightness(),colours(),
-                (if(recentDock()) packages("recentApps").filter { it!=app }.take(Dock.recent) else dockApps()).takeIf { prefs.getBoolean("appBar",false) && !direct },
+                (if(recentDock()) listOf() else dockApps()).takeIf { prefs.getBoolean("appBar",false) && !direct },
                 recentDock(),prefs.getBoolean("appBarAbove",false))
             val rebuilt=layout!=drawn
             if(rebuilt) {

@@ -36,6 +36,7 @@
  <string name="version">Versio</string>
  <string name="version_summary">Versio %1$s</string>
  <string name="agree_continue">Hyväksy ja jatka</string>
+ <string name="whats_new">Uutta edellisen hyväksyntäsi jälkeen: %1$s voi myös suorittaa valitsemasi pitkän painalluksen toiminnot ja avata sovelluksia sovelluspalkistaan.</string>
  <string name="agree_open">Hyväksy ja avaa asetukset</string>
  <string name="skip">Ohita</string>
  <string name="not_now">Ei nyt</string>
@@ -86,6 +87,12 @@
  <string name="smooth_off">%1$s saattaa huomata Androidin navigointipalkin muutokset myöhässä</string>
  <string name="manage">Hallinnoi lupaa</string>
  <string name="smooth_note">Android kutsuu tätä lupaa nimellä Näkyminen muiden päällä. Ilman sitä %1$s voi olla jopa 0,2 sekuntia Androidin navigointipalkkia jäljessä.</string>
+ <string name="usage_text">Valinnainen. Kun käyttötietojen käyttöoikeus on sallittu, sovelluksen %1$s sovelluspalkki voi näyttää viimeksi käyttämäsi sovellukset, myös heti uudelleenkäynnistyksen jälkeen.</string>
+ <string name="usage_read">Nähdä, milloin avasit kunkin sovelluksen viimeksi, jotta viimeisimmät sovellukset näkyvät sovelluspalkissa uusin ensin, vain puhelimessasi</string>
+ <string name="usage_inside">Nähdä, mitä teet sovellusten sisällä</string>
+ <string name="usage_on">Sovelluksen %1$s sovelluspalkki voi näyttää viimeisimmät sovelluksesi</string>
+ <string name="usage_off">Sovelluksen %1$s sovelluspalkki ei voi näyttää viimeisimpiä sovelluksiasi</string>
+ <string name="usage_note">Android kutsuu tätä lupaa nimellä Käyttötietojen käyttöoikeus. Ilman sitä sovelluspalkki ei voi näyttää viimeisimpiä sovelluksiasi.</string>
  <string name="press_note">Jos napautukset päästetään läpi ja %1$s näkyy, kun Androidin navigointipalkki on piilotettu, napautukset menevät alla olevalle sovellukselle.</string>
  <string name="forward">Välitä napautukset</string>
  <string name="forward_summary">%1$s välittää napautukset järjestelmälle. Tarvitaan pitkän painalluksen toimintoihin.</string>
@@ -108,13 +115,13 @@
  <string name="act">Painaa puolestasi Takaisin, Etusivu tai Viimeaikaiset, suorittaa valitsemasi pitkän painalluksen toiminnot, kuten lukita näytön, ottaa kuvakaappauksen tai avata ilmoitukset, ja avata sovelluspalkkiin lisäämäsi sovellukset</string>
  <string name="fullscreen">Tunnistaa koko näytön tilan pelkkien ikkunamuutosten perusteella</string>
  <string name="windows">Nähdä, mitkä järjestelmäikkunat ovat näytöllä ja missä</string>
- <string name="front">Nähdä, mikä sovellus on etualalla, jotta %1$s voi piiloutua valituissa sovelluksissa ja näyttää viimeisimmät sovelluksesi sovelluspalkissaan</string>
+ <string name="front">Nähdä, mikä sovellus on etualalla, jotta %1$s voi piiloutua valituissa sovelluksissa</string>
  <string name="content">Lukea sovellusten sisältöä tai kirjoittamaasi tekstiä</string>
  <string name="place">Sijoittaa näkymättömän ikkunan Androidin navigointipalkin alle</string>
  <string name="told">Saada heti tiedon, kun Androidin navigointipalkki tulee näkyviin tai piiloutuu</string>
  <string name="overlay">Näyttää mitään sovellustesi päällä tai estää napautuksiasi</string>
  <string name="attach_failed">%1$s ei käynnistynyt. Androidin navigointi on edelleen käytössä.</string>
- <string name="explain">Kinn käyttää Androidin saavutettavuuspalvelua, joka on ainoa tapa, jolla sovellus voi piirtää navigointipalkin päälle. Se painaa Androidin painikkeita puolestasi, suorittaa valitsemasi pitkän painalluksen toiminnot ja avaa sovelluspalkkiinsa lisäämäsi sovellukset, myös kun Kinn on piilotettu. Se tarkistaa, missä järjestelmäikkunat ovat, jotta se voi peittää Androidin navigointipalkin myös silloin, kun se näkyy hetken, ja mikä sovellus on etualalla, jotta se voi piiloutua valituissa sovelluksissa ja näyttää viimeisimmät sovelluksesi sovelluspalkissaan. Luettelo säilyy vain puhelimessasi. Se ei koskaan lue sovellusten sisältöä tai kirjoittamaasi tekstiä.</string>
+ <string name="explain">Kinn käyttää Androidin saavutettavuuspalvelua, joka on ainoa tapa, jolla sovellus voi piirtää navigointipalkin päälle. Se painaa Androidin painikkeita puolestasi, suorittaa valitsemasi pitkän painalluksen toiminnot ja avaa sovelluspalkkiinsa lisäämäsi sovellukset, myös kun Kinn on piilotettu. Se tarkistaa, missä järjestelmäikkunat ovat, jotta se voi peittää Androidin navigointipalkin myös silloin, kun se näkyy hetken, ja mikä sovellus on etualalla, jotta se voi piiloutua valituissa sovelluksissa. Se ei koskaan lue sovellusten sisältöä tai kirjoittamaasi tekstiä.</string>
  <string name="theme_hide">Piilota teeman mukaan</string>
  <string name="theme_never">Ei koskaan</string>
  <string name="theme_hide_dark">Tummalla teemalla</string>
@@ -165,6 +172,8 @@
  <string name="picked_apps">Valitsemasi sovellukset</string>
  <string name="recent_apps">Viimeisimmät sovellukset</string>
  <string name="recent_summary">Viimeksi käyttämäsi sovellukset, uusin ensin</string>
+ <string name="usage_needs">Vaatii käyttötietojen käyttöoikeuden</string>
+ <string name="usage_needs_text">Ilman sitä %1$s ei tiedä, mitä sovelluksia käytit viimeksi.</string>
  <string name="position">Sijainti</string>
  <string name="below_buttons">Painikkeiden alla</string>
  <string name="above_buttons">Painikkeiden yllä</string>

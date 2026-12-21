@@ -352,6 +352,7 @@ class Status(val on:Int, val off:Int, val action:Int, val note:Int)
 val statuses = mapOf(
     Step.Bar to Status(R.string.bar_on,R.string.bar_off,R.string.open_accessibility,R.string.bar_note),
     Step.Smooth to Status(R.string.smooth_on,R.string.smooth_off,R.string.manage,R.string.smooth_note),
+    Step.Usage to Status(R.string.usage_on,R.string.usage_off,R.string.manage,R.string.usage_note),
 )
 
 @Composable
@@ -360,19 +361,23 @@ fun PermissionPage(step:Step) {
     val nav = LocalNav.current
     val colors = MaterialTheme.colorScheme
     val on = c.granted(step)
+    val only = Setup.consentOnly(c,step)
     val status = statuses.getValue(step)
 
     Screen(string(permissions.getValue(step).title)) {
         item {
             // Green when on; red only while Kinn can't work, neutral for an optional permission that is off.
-            if(on) OnNotice(string(status.on))
+            if(only) Renewal(step,16.dp)
+            else if(on) OnNotice(string(status.on))
             else (if(step.required) colors.errorContainer to colors.onErrorContainer else colors.secondaryContainer to colors.onSecondaryContainer)
                 .let { (bg,fg) -> Notice(onOff(false),string(status.off),bg,fg,string(R.string.turn_on)) { turnOn(c,nav,step) } }
         }
         item { Uses(step) }
         // The big button stays in both states (Dennis): "Turn on" repeats the card's action, filled, where people look for it.
         item {
-            if(on) FilledTonalButton({ Setup.open(c,step) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(string(status.action)) }
+            // Agreeing is all that's left; the page then shows the usual on state.
+            if(only) Button({ Setup.consent(c,step) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(string(R.string.agree_continue)) }
+            else if(on) FilledTonalButton({ Setup.open(c,step) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(string(status.action)) }
             else Button({ turnOn(c,nav,step) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(string(R.string.turn_on)) }
         }
         item { Note(string(status.note)) }
@@ -400,13 +405,16 @@ val helds = listOf(
     Held("recent_apps",R.string.recents,R.drawable.nav_recent,R.string.hold_own,Page.HoldRecents),
 )
 
-// Only Forward sees holds and swipes: with taps passing through, this notice leads to Tap handling.
+// What a feature still needs, with a button to the page that sets it up.
 @Composable
-private fun NeedsForward(text:Int) {
+private fun Needs(title:Int, text:Int, action:Int, page:Page) {
     val nav = LocalNav.current
     val colors = MaterialTheme.colorScheme
-    Notice(string(R.string.hold_needs),string(text),colors.secondaryContainer,colors.onSecondaryContainer,string(R.string.change)) { nav.open(Page.Press) }
+    Notice(string(title),string(text),colors.secondaryContainer,colors.onSecondaryContainer,string(action)) { nav.open(page) }
 }
+// Only Forward sees holds and swipes: with taps passing through, this notice leads to Tap handling.
+@Composable
+private fun NeedsForward(text:Int) = Needs(R.string.hold_needs,text,R.string.change,Page.Press)
 
 // "Long press": what holding each button does (see Hold); with taps passing through the rows are disabled under
 // NeedsForward.
@@ -447,7 +455,7 @@ fun HoldPage(held:Held) {
 
 // "App bar": on or off (pref "appBar"), its apps (pref "appBarSource"): the recent ones, or the picked ones in order with drag
 // handles to reorder, buttons to remove and Add app (the picker); its position above or below the buttons (pref "appBarAbove");
-// NeedsForward as on the Long press page.
+// NeedsForward as on the Long press page, and for the recent apps a notice while Usage access is off.
 @Composable
 fun AppBarPage() {
     val c = context()
@@ -476,6 +484,7 @@ fun AppBarPage() {
         if(direct) item { NeedsForward(R.string.app_bar_needs) }
         item { MainSwitch(string(R.string.use_app_bar),on) { prefs.edit().putBoolean("appBar",it).apply() } }
         item { Choices(listOf(R.string.picked_apps to 0,R.string.recent_apps to R.string.recent_summary),if(recent) 1 else 0,string(R.string.app_list)) { prefs.edit().putInt("appBarSource",it).apply() } }
+        if(recent && !Setup.done(c,Step.Usage)) item { Needs(R.string.usage_needs,R.string.usage_needs_text,R.string.turn_on,Page.Usage) }
         if(!recent) item {
             Column(verticalArrangement=Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                 list.forEachIndexed { i,a ->

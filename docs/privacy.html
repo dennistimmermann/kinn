@@ -25,7 +25,8 @@
   <p>The short version: this website sets no cookies, runs no analytics and loads nothing
      from other servers. The app has no internet permission, so it can’t send anything
      anywhere. It reads the names, IDs and positions of Android’s navigation buttons and
-     the package name of the app in front, and keeps its settings on your phone. The rest
+     the package name of the app in front, and keeps its settings on your phone. With optional
+     Usage access it also reads when you last opened each app, for its App bar. The rest
      of this page is the detail the GDPR requires.</p>
 
   <h2>Controller</h2>
@@ -74,9 +75,13 @@
      them for you. It also reads the package name of the app in front, for Hide in selected
      apps. It doesn’t read your messages, what you type or anything else on screen, and it
      takes no screenshots.</p>
-  <p><b>Optional permission.</b> If you allow Display over other apps, Kinn adds an
+  <p><b>Optional permissions.</b> If you allow Display over other apps, Kinn adds an
      invisible window one pixel in size under Android’s navigation bar. Android tells that
      window when the bar shows or hides. It shows nothing and reads nothing else.</p>
+  <p>If you allow Usage access and let the App bar show your recent apps, Kinn asks
+     Android which apps came to the front in the past week, and when, each time you open
+     the App bar, so it can show the last ones, newest first. It reads only app names and
+     times, never what you do inside apps, keeps none of it and sends it nowhere.</p>
   <p><b>What it stores.</b> Your settings, the apps you ticked, the layout of Android’s
      buttons for each screen edge and which version of the accessibility disclosure you
      agreed to. All of it stays on your phone and is left out of Android’s backups.

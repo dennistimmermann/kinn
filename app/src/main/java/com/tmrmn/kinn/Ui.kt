@@ -77,7 +77,7 @@ fun context():Context {
 // Every screen. Pages that differ only by permission carry their Setup step and share PermissionPage; AgreeBar, the
 // standalone disclosure (StepPage), comes last, so a step's first page is its PermissionPage.
 enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Holds, HoldBack, HoldHome, HoldRecents, AppBar, Pick, Radius, Brightness, Colours, Shift, Theme,
-    Bar(Step.Bar), Smooth(Step.Smooth), About,
+    Bar(Step.Bar), Smooth(Step.Smooth), Usage(Step.Usage), About,
     AgreeBar(Step.Bar) }
 
 class Nav(private val stack:MutableState<List<Page>>) {
@@ -120,6 +120,9 @@ val permissions = mapOf(
         R.drawable.ic_layers to R.string.place,
         R.drawable.ic_adjust to R.string.told),
         listOf(R.drawable.ic_visibility_off to R.string.overlay,offline)),
+    Step.Usage to Permission(R.string.recent_apps,R.drawable.ic_dock_to_bottom,listOf(
+        R.drawable.ic_grid_view to R.string.usage_read),
+        listOf(R.drawable.ic_visibility_off to R.string.usage_inside,offline)),
 )
 
 @Composable
@@ -295,6 +298,13 @@ val mute = Modifier.clearAndSetSemantics {}
 fun OnNotice(text:String) {
     val dark = isSystemInDarkTheme()
     Notice(onOff(true),text,Color(if(dark) 0xFF1E4D2B else 0xFFC4EED0),Color(if(dark) 0xFFB6F2C3 else 0xFF0B3D1E))
+}
+
+// Consent to a newer text while the permission is already on: it says so, and what changed since the user last agreed.
+@Composable
+fun Renewal(step:Step, inset:Dp) = Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    OnNotice(string(statuses.getValue(step).on))
+    if(Setup.outdated(context(),step)) Note(string(R.string.whats_new),inset)
 }
 
 // A status or problem card, with an optional button that fixes it.

@@ -77,7 +77,7 @@ private fun App(start:List<Page>) {
                 Page.Brightness -> BrightnessPage()
                 Page.Colours -> ColoursPage()
                 Page.Shift -> ShiftPage()
-                Page.Bar,Page.Smooth -> PermissionPage(page.step!!)
+                Page.Bar,Page.Smooth,Page.Usage -> PermissionPage(page.step!!)
                 Page.About -> AboutPage()
                 Page.AgreeBar -> StepPage(page.step!!)
             }

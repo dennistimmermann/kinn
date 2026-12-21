@@ -36,6 +36,7 @@
  <string name="version">Version</string>
  <string name="version_summary">Version %1$s</string>
  <string name="agree_continue">Accepter et continuer</string>
+ <string name="whats_new">Nouveau depuis votre dernier accord : %1$s peut aussi lancer les actions d’appui prolongé que vous choisissez et ouvrir des applis depuis sa barre d’applis.</string>
  <string name="agree_open">Accepter et ouvrir les paramètres</string>
  <string name="skip">Ignorer</string>
  <string name="not_now">Pas maintenant</string>
@@ -86,6 +87,12 @@
  <string name="smooth_off">%1$s peut détecter les changements de la barre de navigation d’Android avec un retard</string>
  <string name="manage">Gérer l’autorisation</string>
  <string name="smooth_note">Android appelle cette autorisation Superposition sur d’autres applis. Sans elle, %1$s peut avoir jusqu’à 0,2 seconde de retard sur la barre de navigation d’Android.</string>
+ <string name="usage_text">Facultatif. Avec Accès aux données d’utilisation, la barre d’applis de %1$s peut afficher les dernières applis utilisées, même juste après un redémarrage.</string>
+ <string name="usage_read">Voir quand vous avez ouvert chaque appli pour la dernière fois, pour afficher vos applis récentes dans la barre d’applis, la plus récente en premier, uniquement sur votre téléphone</string>
+ <string name="usage_inside">Voir ce que vous faites dans les applis</string>
+ <string name="usage_on">La barre d’applis de %1$s peut afficher vos applis récentes</string>
+ <string name="usage_off">La barre d’applis de %1$s ne peut pas afficher vos applis récentes</string>
+ <string name="usage_note">Android appelle cette autorisation Accès aux données d’utilisation. Sans elle, la barre d’applis ne peut pas afficher vos applis récentes.</string>
  <string name="press_note">Si les appuis passent à travers et que %1$s est visible alors que la barre de navigation d’Android est masquée, ils atteignent l’appli en dessous.</string>
  <string name="forward">Transférer les appuis</string>
  <string name="forward_summary">%1$s transmet les appuis au système. Nécessaire pour les actions d’appui prolongé.</string>
@@ -108,13 +115,13 @@
  <string name="act">Appuyer sur Retour, Accueil ou Récents à votre place, lancer les actions d’appui prolongé que vous choisissez, comme verrouiller l’écran, faire une capture d’écran ou afficher les notifications, et ouvrir les applis que vous placez dans sa barre d’applis</string>
  <string name="fullscreen">Savoir quand les applis passent en plein écran, uniquement d’après les changements de fenêtres</string>
  <string name="windows">Voir quelles fenêtres système sont à l’écran, et où</string>
- <string name="front">Voir quelle appli est au premier plan, pour que %1$s puisse se masquer dans certaines applis et afficher vos applis récentes dans sa barre d’applis</string>
+ <string name="front">Voir quelle appli est au premier plan, pour que %1$s puisse se masquer dans certaines applis</string>
  <string name="content">Lire le contenu des applis ou ce que vous tapez</string>
  <string name="place">Placer une fenêtre invisible sous la barre de navigation d’Android</string>
  <string name="told">Être prévenu tout de suite quand la barre de navigation d’Android s’affiche ou se masque</string>
  <string name="overlay">Afficher quoi que ce soit par-dessus vos applis ou bloquer vos appuis</string>
  <string name="attach_failed">Impossible de démarrer %1$s. La navigation d’Android reste active.</string>
- <string name="explain">Kinn utilise le service d’accessibilité d’Android, le seul moyen pour une appli de s’afficher par-dessus la barre de navigation. Il appuie sur les boutons d’Android à votre place, lance les actions d’appui prolongé que vous choisissez et ouvre les applis que vous placez dans sa barre d’applis, même quand Kinn est masqué. Kinn vérifie où se trouvent les fenêtres système pour pouvoir aussi couvrir la barre de navigation d’Android quand elle apparaît brièvement, et quelle appli est au premier plan pour pouvoir se masquer dans certaines applis et afficher vos applis récentes dans sa barre d’applis, une liste conservée uniquement sur votre téléphone. Kinn ne lit jamais le contenu des applis ni ce que vous tapez.</string>
+ <string name="explain">Kinn utilise le service d’accessibilité d’Android, le seul moyen pour une appli de s’afficher par-dessus la barre de navigation. Il appuie sur les boutons d’Android à votre place, lance les actions d’appui prolongé que vous choisissez et ouvre les applis que vous placez dans sa barre d’applis, même quand Kinn est masqué. Kinn vérifie où se trouvent les fenêtres système pour pouvoir aussi couvrir la barre de navigation d’Android quand elle apparaît brièvement, et quelle appli est au premier plan pour pouvoir se masquer dans certaines applis. Kinn ne lit jamais le contenu des applis ni ce que vous tapez.</string>
  <string name="theme_hide">Masquer selon le thème</string>
  <string name="theme_never">Jamais</string>
  <string name="theme_hide_dark">Avec le thème sombre</string>
@@ -165,6 +172,8 @@
  <string name="picked_apps">Applis de votre choix</string>
  <string name="recent_apps">Applis récentes</string>
  <string name="recent_summary">Vos dernières applis, la plus récente en premier</string>
+ <string name="usage_needs">Nécessite Accès aux données d’utilisation</string>
+ <string name="usage_needs_text">Sans elle, %1$s ne peut pas savoir quelles applis vous avez utilisées en dernier.</string>
  <string name="position">Position</string>
  <string name="below_buttons">Sous les boutons</string>
  <string name="above_buttons">Au-dessus des boutons</string>

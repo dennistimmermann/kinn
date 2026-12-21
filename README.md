@@ -61,10 +61,13 @@ Optional: **Display over other apps** (*Smoother transitions* in Kinn). It place
 under Android's navigation bar, so Android tells Kinn as soon as an app shows or hides the bar.
 Without it, Kinn can be up to 0.2 seconds behind.
 
+Optional: **Usage access** (*Recent apps* in Kinn). With it, the App bar can show the apps you used
+last, newest first, from Android's usage stats; Kinn reads them on the phone only and keeps nothing.
+
 ## Using it
 
 Open Kinn and it walks you through 3-button navigation, its accessibility service and the optional
-*Smoother transitions*. Tap *Done*, and Kinn slides in. After that, opening Kinn shows its settings.
+*Smoother transitions* and *Recent apps*. Tap *Done*, and Kinn slides in. After that, opening Kinn shows its settings.
 
 | Setting | What it does |
 |---|---|

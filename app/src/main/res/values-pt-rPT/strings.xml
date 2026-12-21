@@ -36,6 +36,7 @@
  <string name="version">Versão</string>
  <string name="version_summary">Versão %1$s</string>
  <string name="agree_continue">Aceitar e continuar</string>
+ <string name="whats_new">Novidades desde a última vez que aceitou: a app %1$s também pode executar as ações de toque longo que escolher e abrir apps a partir da sua barra de apps.</string>
  <string name="agree_open">Aceitar e abrir definições</string>
  <string name="skip">Ignorar</string>
  <string name="not_now">Agora não</string>
@@ -86,6 +87,12 @@
  <string name="smooth_off">A app %1$s pode detetar tarde as alterações à barra de navegação do Android</string>
  <string name="manage">Gerir autorização</string>
  <string name="smooth_note">O Android chama a esta autorização Sobrepor a outras apps. Sem ela, a app %1$s pode reagir às alterações da barra de navegação do Android com um atraso de até 0,2 segundos.</string>
+ <string name="usage_text">Opcional. Com Acesso de utilização, a barra de apps da app %1$s pode mostrar as últimas apps que usou, mesmo logo após reiniciar.</string>
+ <string name="usage_read">Ver quando abriu cada app pela última vez, para mostrar as suas apps recentes na barra de apps, a mais recente primeiro, apenas no seu telemóvel</string>
+ <string name="usage_inside">Ver o que faz dentro das apps</string>
+ <string name="usage_on">A barra de apps da app %1$s pode mostrar as suas apps recentes</string>
+ <string name="usage_off">A barra de apps da app %1$s não pode mostrar as suas apps recentes</string>
+ <string name="usage_note">O Android chama a esta autorização Acesso de utilização. Sem ela, a barra de apps não pode mostrar as suas apps recentes.</string>
  <string name="press_note">Se os toques passarem e a app %1$s estiver visível enquanto a barra de navegação do Android está oculta, os toques chegam à app por baixo.</string>
  <string name="forward">Reencaminhar toques</string>
  <string name="forward_summary">A app %1$s reencaminha os toques para o sistema. Necessário para as ações de toque longo.</string>
@@ -108,13 +115,13 @@
  <string name="act">Premir Anterior, Início ou Recentes por si, executar as ações de toque longo que escolher, como bloquear o ecrã, fazer uma captura de ecrã ou ver as notificações, e abrir as apps que colocar na sua barra de apps</string>
  <string name="fullscreen">Ver quando as apps passam para ecrã inteiro, apenas a partir de alterações de janelas</string>
  <string name="windows">Ver que janelas do sistema estão no ecrã e onde</string>
- <string name="front">Ver que app está em primeiro plano, para que a app %1$s se possa ocultar nas apps selecionadas e mostrar as suas apps recentes na barra de apps</string>
+ <string name="front">Ver que app está em primeiro plano, para que a app %1$s se possa ocultar nas apps selecionadas</string>
  <string name="content">Ler o conteúdo das apps ou o que escreve</string>
  <string name="place">Colocar uma janela invisível sob a barra de navegação do Android</string>
  <string name="told">Saber de imediato quando a barra de navegação do Android aparece ou desaparece</string>
  <string name="overlay">Mostrar algo sobre as suas apps ou bloquear os seus toques</string>
  <string name="attach_failed">Não foi possível iniciar a app %1$s. A navegação do Android continua ativa.</string>
- <string name="explain">A app Kinn usa o serviço de acessibilidade do Android, a única forma de uma app desenhar sobre a barra de navegação. Prime os botões do Android por si, executa as ações de toque longo que escolher e abre as apps que colocar na sua barra de apps, mesmo quando a app Kinn está oculta. Verifica onde estão as janelas do sistema para também poder tapar a barra de navegação do Android quando esta aparece brevemente, e que app está em primeiro plano para se poder ocultar nas apps selecionadas e mostrar as suas apps recentes na barra de apps, uma lista guardada apenas no seu telemóvel. Nunca lê o conteúdo das apps nem o que escreve.</string>
+ <string name="explain">A app Kinn usa o serviço de acessibilidade do Android, a única forma de uma app desenhar sobre a barra de navegação. Prime os botões do Android por si, executa as ações de toque longo que escolher e abre as apps que colocar na sua barra de apps, mesmo quando a app Kinn está oculta. Verifica onde estão as janelas do sistema para também poder tapar a barra de navegação do Android quando esta aparece brevemente, e que app está em primeiro plano para se poder ocultar nas apps selecionadas. Nunca lê o conteúdo das apps nem o que escreve.</string>
  <string name="theme_hide">Ocultar consoante o tema</string>
  <string name="theme_never">Nunca</string>
  <string name="theme_hide_dark">Com o tema escuro</string>
@@ -165,6 +172,8 @@
  <string name="picked_apps">Apps que escolher</string>
  <string name="recent_apps">Apps recentes</string>
  <string name="recent_summary">As suas últimas apps, a mais recente primeiro</string>
+ <string name="usage_needs">Requer Acesso de utilização</string>
+ <string name="usage_needs_text">Sem ela, a app %1$s não sabe que apps usou por último.</string>
  <string name="position">Posição</string>
  <string name="below_buttons">Abaixo dos botões</string>
  <string name="above_buttons">Acima dos botões</string>

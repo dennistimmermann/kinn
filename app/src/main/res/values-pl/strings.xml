@@ -14,7 +14,7 @@
  <string name="hide_apps">Ukryj w wybranych aplikacjach</string>
  <string name="none">Brak</string>
  <string name="behaviour">Działanie</string>
- <string name="taps">Dotknięcia przycisków</string>
+ <string name="taps">Obsługa dotknięć</string>
  <string name="appearance">Wygląd</string>
  <string name="radius">Zaokrąglenie rogów</string>
  <string name="radius_matches">Jak w systemie</string>

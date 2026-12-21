@@ -14,7 +14,7 @@
  <string name="hide_apps">Piilota valituissa sovelluksissa</string>
  <string name="none">Ei mitään</string>
  <string name="behaviour">Toiminta</string>
- <string name="taps">Painikkeiden napautukset</string>
+ <string name="taps">Napautusten käsittely</string>
  <string name="appearance">Ulkoasu</string>
  <string name="radius">Kulmien pyöristys</string>
  <string name="radius_matches">Sama kuin järjestelmässä</string>

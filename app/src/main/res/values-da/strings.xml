@@ -14,7 +14,7 @@
  <string name="hide_apps">Skjul i valgte apps</string>
  <string name="none">Ingen</string>
  <string name="behaviour">Adfærd</string>
- <string name="taps">Tryk på knapper</string>
+ <string name="taps">Håndtering af tryk</string>
  <string name="appearance">Udseende</string>
  <string name="radius">Hjørneradius</string>
  <string name="radius_matches">Som systemet</string>

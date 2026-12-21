@@ -14,7 +14,7 @@
  <string name="hide_apps">Skjul i valgte apper</string>
  <string name="none">Ingen</string>
  <string name="behaviour">Atferd</string>
- <string name="taps">Knappetrykk</string>
+ <string name="taps">Håndtering av trykk</string>
  <string name="appearance">Utseende</string>
  <string name="radius">Hjørneradius</string>
  <string name="radius_matches">Samme som systemet</string>

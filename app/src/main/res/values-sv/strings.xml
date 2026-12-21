@@ -14,7 +14,7 @@
  <string name="hide_apps">Dölj i valda appar</string>
  <string name="none">Inga</string>
  <string name="behaviour">Beteende</string>
- <string name="taps">Knapptryck</string>
+ <string name="taps">Hantering av tryck</string>
  <string name="appearance">Utseende</string>
  <string name="radius">Hörnradie</string>
  <string name="radius_matches">Samma som systemet</string>

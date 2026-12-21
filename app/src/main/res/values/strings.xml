@@ -35,7 +35,7 @@
  <string name="hide_apps">Hide in selected apps</string>
  <string name="none">None</string>
  <string name="behaviour">Behaviour</string>
- <string name="taps">Button taps</string>
+ <string name="taps">Tap handling</string>
  <string name="appearance">Appearance</string>
  <string name="radius">Corner radius</string>
  <string name="radius_matches">Matches system</string>
@@ -175,7 +175,7 @@
  <string name="play_pause">Play / pause</string>
  <string name="assistant">Assistant</string>
  <string name="previous_app">Previous app</string>
- <string name="hold_needs">Needs Button taps set to Forward</string>
+ <string name="hold_needs">Needs Tap handling set to Forward</string>
  <string name="hold_needs_text">With Pass through taps, Android’s navigation bar gets your touches, so %1$s can’t tell a long press.</string>
  <string name="change">Change</string>
  <string name="hold_note">Hold a button for half a second. Works wherever Android’s navigation bar shows, even while %1$s is hidden.</string>

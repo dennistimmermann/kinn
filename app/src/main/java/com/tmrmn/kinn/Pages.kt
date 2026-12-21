@@ -373,7 +373,7 @@ val helds = listOf(
 )
 
 // "Long press": what holding each button does (see Hold); only Forward sees a hold, so with taps passing through the rows
-// are disabled under a notice that leads to Button taps.
+// are disabled under a notice that leads to Tap handling.
 @Composable
 fun HoldsPage() {
     val c = context()

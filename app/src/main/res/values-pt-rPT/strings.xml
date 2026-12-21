@@ -14,7 +14,7 @@
  <string name="hide_apps">Ocultar nas apps selecionadas</string>
  <string name="none">Nenhuma</string>
  <string name="behaviour">Comportamento</string>
- <string name="taps">Toques nos botões</string>
+ <string name="taps">Gestão de toques</string>
  <string name="appearance">Aspeto</string>
  <string name="radius">Raio dos cantos</string>
  <string name="radius_matches">Igual ao sistema</string>

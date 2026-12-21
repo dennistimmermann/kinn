@@ -310,7 +310,7 @@ val swatchModes = listOf(R.string.light to 1,R.string.dark to 2,R.string.system 
 @Composable
 fun looks(dark:Boolean=isSystemInDarkTheme()) = context().colours(dark).let { (bar,key) -> Color(bar) to Color(key) }
 
-// The two answers to "Button taps" (pref "direct", false = the first), each with its explanation.
+// The two answers to "Tap handling" (pref "direct", false = the first), each with its explanation.
 val presses = listOf(R.string.forward to R.string.forward_summary,R.string.through to R.string.through_summary)
 
 // What a permission is used for and what Kinn never does with it.
@@ -444,7 +444,7 @@ fun Holds(button:Int?, modifier:Modifier=Modifier) {
     }
 }
 
-// "Button taps" (T3): Kinn's bar above Android's, side by side in section. Forwarded: the tap lands on Kinn, which presses
+// "Tap handling" (T3): Kinn's bar above Android's, side by side in section. Forwarded: the tap lands on Kinn, which presses
 // and hands it down; passed through: Kinn is faded and the tap drops straight to Android's bar.
 @Composable
 fun Taps(direct:Boolean, modifier:Modifier=Modifier) {

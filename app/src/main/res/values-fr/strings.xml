@@ -14,7 +14,7 @@
  <string name="hide_apps">Masquer dans certaines applis</string>
  <string name="none">Aucune</string>
  <string name="behaviour">Comportement</string>
- <string name="taps">Appuis sur les boutons</string>
+ <string name="taps">Gestion des appuis</string>
  <string name="appearance">Apparence</string>
  <string name="radius">Rayon des angles</string>
  <string name="radius_matches">Comme le système</string>

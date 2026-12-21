@@ -14,7 +14,7 @@
  <string name="hide_apps">選択したアプリで非表示にする</string>
  <string name="none">なし</string>
  <string name="behaviour">動作</string>
- <string name="taps">ボタンのタップ</string>
+ <string name="taps">タップの処理</string>
  <string name="appearance">外観</string>
  <string name="radius">角の丸み</string>
  <string name="radius_matches">システムと同じ</string>

@@ -59,7 +59,7 @@ fun Settings() {
         }
         item {
             Section(string(R.string.behaviour),
-                { Link(it,R.drawable.ic_touch_app,string(R.string.taps),string(presses[if(direct) 1 else 0].first),Page.Press) },
+                { Link(it,R.drawable.ic_alt_route,string(R.string.taps),string(presses[if(direct) 1 else 0].first),Page.Press) },
                 { Link(it,R.drawable.ic_touch_long,string(R.string.hold),holdSummary(holds),Page.Holds) },
                 { Link(it,R.drawable.ic_animation,string(R.string.shift),if(!c.shifting()) onOff(false) else stringResource(R.string.percent,c.range()),Page.Shift) },
             )

@@ -14,7 +14,7 @@
  <string name="hide_apps">Verbergen in geselecteerde apps</string>
  <string name="none">Geen</string>
  <string name="behaviour">Gedrag</string>
- <string name="taps">Tikken op knoppen</string>
+ <string name="taps">Verwerking van tikken</string>
  <string name="appearance">Weergave</string>
  <string name="radius">Hoekradius</string>
  <string name="radius_matches">Zoals het systeem</string>

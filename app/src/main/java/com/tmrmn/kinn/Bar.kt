@@ -255,11 +255,13 @@ object Dock {
     const val most=6     // apps it holds
     const val size=76    // the row's thickness around its icons
     const val pad=8      // and more on its edge side: between the icons and the screen's edge (below) or the bar (above)
-    const val icon=48
+    const val icon=52    // the visible circle: Pixel's dock icon (57 dp box, its art ~92 % of it), the same at every density
     const val slot=64    // an app's width, its label's too
     const val gap=8      // between the bar and Remove, shown while an app is dragged
     const val lift=1.1f  // a held app's scale
 }
+// Like Pixel's dock: Dock.icon, but no wider than a slot leaves room for on a narrow screen.
+fun Context.dockIcon() = min(dp(Dock.icon),resources.displayMetrics.widthPixels.coerceAtMost(resources.displayMetrics.heightPixels)/Dock.most-dp(12))
 // Its apps in order: pref "appBarApps", package names joined by commas.
 fun Context.dockApps() = prefs.getString("appBarApps","")!!.split(',').filter { it.isNotEmpty() }
 fun Context.saveDock(list:List<String>) = prefs.edit().putString("appBarApps",list.joinToString(",")).apply()
@@ -846,7 +848,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 val name=info.loadLabel(packageManager)
                 (h.itemView as ViewGroup).run {
                     contentDescription=name
-                    (getChildAt(0) as ImageView).setImageBitmap(roundIcon(info,dp(Dock.icon)))
+                    (getChildAt(0) as ImageView).setImageBitmap(roundIcon(info,dockIcon()))
                     (getChildAt(1) as? TextView)?.text=name
                     setOnClickListener { launch(pkg) }
                     // Lifted for dragging while the finger stays down (not TalkBack's long press), with Android's long-press haptic.

@@ -264,6 +264,7 @@ private object Timing {
     const val hint=500L      // the Game Dashboard hint lapses without Android's bar
     const val stale=500L     // at most this long, Android's bar window outlives a hide
     const val watch=1000L    // per-frame checks after a touch
+    const val echo=100L      // an ACTION_OUTSIDE this soon after a touch on Kinn is Android's echo of it
     const val throttle=50L   // content-change checks and button re-reads
     const val debounce=80L   // redraw after preference, configuration and rotation changes
     const val catchup=80L    // slide-in racing Android's bar
@@ -311,6 +312,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Apps mostly show Android's bar in response to a tap and only report it ~100 ms after it slid in,
     // so for a second after each touch (seen as ACTION_OUTSIDE or a touch on Kinn's window) check every frame.
     private var watchUntil = 0L
+    // Until when a touch in an app (not on Kinn) may be a drag; see typing.
+    private var outsideUntil = 0L
+    private var touchedAt = 0L
     // Whether Android's nav bar window is in the window list. Android reports transient bars (swipe to peek, after
     // unlock) as hidden to every app, but their window is still listed.
     private var navWindow = false
@@ -500,6 +504,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private val root by lazy { object:FrameLayout(this) {
         override fun dispatchTouchEvent(e:MotionEvent):Boolean {
             if(e.actionMasked==MotionEvent.ACTION_OUTSIDE || e.actionMasked==MotionEvent.ACTION_DOWN) { watchUntil=SystemClock.uptimeMillis()+Timing.watch; drawBar() }
+            // A tap on Kinn's Back is followed ~15 ms later by an ACTION_OUTSIDE of its own (no finger in an app): not a drag.
+            val now=SystemClock.uptimeMillis()
+            if(e.actionMasked==MotionEvent.ACTION_OUTSIDE && now-touchedAt>Timing.echo) outsideUntil=watchUntil
+            if(e.actionMasked!=MotionEvent.ACTION_OUTSIDE) touchedAt=now
             return e.actionMasked!=MotionEvent.ACTION_OUTSIDE && super.dispatchTouchEvent(e)
         }
     } }
@@ -602,10 +610,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // in the theme it hides in.
         // The keyboard counts from its insets (they report it first when it opens). Its window outlives them by 100-250 ms
         // when it closes, but during a drag that closes it (pulling the app drawer down) the insets drop while it is still
-        // on screen: if they drop right after a touch, the window keeps it counted until it goes, however long the drag.
+        // on screen: if they drop right after a touch in an app, the window keeps it counted until it goes, however long the
+        // drag. A tap on Kinn (its Back closing the keyboard) is no drag, so Kinn leaves with the insets.
         val open=ime
         ime=ins.isVisible(WindowInsets.Type.ime())
-        if(open && !ime) dragged=now<watchUntil
+        if(open && !ime) dragged=now<outsideUntil
         if(!keyboard) dragged=false
         typing=ime || keyboard && dragged
         val dark=resources.configuration.isNightModeActive

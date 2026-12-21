@@ -381,11 +381,11 @@ fun Graphic(modifier:Modifier=Modifier) = Art(modifier) { colors,dark ->
 
 // One phone with Kinn's bar at the current corner radius (scaled from the real screen) and icon brightness (S3).
 @Composable
-fun Preview(modifier:Modifier=Modifier) {
+fun Preview(modifier:Modifier=Modifier, level:Int?=null) {
     val c = context()
     val screen = c.resources.displayMetrics.let { minOf(it.widthPixels,it.heightPixels) }
     val corner = c.radius().toFloat()/screen
-    val alpha = c.brightness()/100f
+    val alpha = (level ?: c.brightness())/100f
     Art(modifier) { colors,dark -> phone(70f,160f,218f,corner,Color.White,alpha,colors,dark) }
 }
 

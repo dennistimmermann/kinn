@@ -121,7 +121,8 @@
  <string name="theme_hide_light">Vaalealla teemalla</string>
  <string name="brightness_follow">Seuraa näytön kirkkautta</string>
  <string name="shift">Kiinnipalamisen esto</string>
- <string name="shift_range">Alue</string>
+ <string name="range">Alue</string>
+ <string name="shift_offset">Siirtymä</string>
  <string name="shift_note">Siirtää sovelluksen %1$s painikkeita muutaman pikselin aina, kun näyttö sammuu, jotta samat pikselit eivät pala koko ajan. Samsung-puhelimet tekevät näin omille painikkeilleen, Pixel-puhelimet eivät oletuksena.</string>
  <plurals name="apps">
   <item quantity="one">%d sovellus</item>

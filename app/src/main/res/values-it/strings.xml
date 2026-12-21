@@ -121,7 +121,8 @@
  <string name="theme_hide_light">Con il tema chiaro</string>
  <string name="brightness_follow">Segui la luminosità dello schermo</string>
  <string name="shift">Protezione burn-in</string>
- <string name="shift_range">Intervallo</string>
+ <string name="range">Intervallo</string>
+ <string name="shift_offset">Spostamento</string>
  <string name="shift_note">Sposta i pulsanti di %1$s di qualche pixel ogni volta che lo schermo si spegne, così non restano accesi sempre gli stessi pixel. I telefoni Samsung lo fanno con i propri pulsanti; i telefoni Pixel non lo fanno per impostazione predefinita.</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>

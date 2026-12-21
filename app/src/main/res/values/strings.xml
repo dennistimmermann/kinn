@@ -138,7 +138,8 @@
  <string name="theme_hide_light">In light theme</string>
  <string name="brightness_follow">Follow screen brightness</string>
  <string name="shift">Burn-in protection</string>
- <string name="shift_range">Range</string>
+ <string name="range">Range</string>
+ <string name="shift_offset">Offset</string>
  <string name="shift_note">Moves %1$s’s buttons by a few pixels each time the screen turns off, so the same pixels aren’t always lit. Samsung phones do this for their own buttons; Pixel phones don’t by default.</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>

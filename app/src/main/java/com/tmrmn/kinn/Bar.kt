@@ -204,11 +204,14 @@ class Pill(private val max:Int, private val inset:Int): Drawable() {
 // Of Kinn's icons, in %; dimmer icons for a bar that blends in. Pref -1 follows the screen's brightness: its setting is
 // linear in light, so the square root gives roughly what the brightness slider shows; 20 % at the dimmest.
 fun Context.brightness():Int {
-    val b = prefs.getInt("brightness",100)
+    val b = prefs.getInt("brightness",80)
     if (b >= 0) return b
     val screen = Settings.System.getInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,255)/255f
-    return (20+80*sqrt(screen)).roundToInt()
+    val span = span()
+    return (span.first+(span.last-span.first)*sqrt(screen)).roundToInt()
 }
+// Following the screen: the icons' brightness at its lowest and at its highest.
+fun Context.span() = prefs.getInt("brightnessMin",20)..prefs.getInt("brightnessMax",80)
 
 // Burn-in protection, Samsung's pattern (One UI SystemUI's marqueeNavigationBarIcon): a counter along the bar and one across
 // it, each moving 1 per step and bouncing within its range; a count is a quarter dp.
@@ -305,7 +308,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var shown = true
     // The screen's brightness, for icons that follow it.
     private val light = object: ContentObserver(handler) {
-        override fun onChange(self:Boolean) { if(prefs.getInt("brightness",100)<0) drawBar() }
+        override fun onChange(self:Boolean) { if(prefs.getInt("brightness",80)<0) drawBar() }
     }
     // When Android last reported its bar shown.
     private var shownAt = 0L
@@ -676,7 +679,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {
         // Slider drags write these on every step; redraw at once rather than after the debounce, or the bar lags in steps.
-        if(key=="radius" || key=="brightness" || key?.startsWith("buttons")==true) { handler.removeCallbacks(refresh); drawBar(); return }
+        if(key=="radius" || key?.startsWith("brightness")==true || key?.startsWith("buttons")==true) { handler.removeCallbacks(refresh); drawBar(); return }
         if(key?.startsWith("shift")==true) { keys.forEach { it.invalidate() }; return }
         schedule()
     }

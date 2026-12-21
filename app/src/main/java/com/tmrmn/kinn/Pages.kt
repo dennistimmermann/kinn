@@ -91,20 +91,44 @@ private fun Choices(options:List<Pair<Int,Int>>, selected:Int, pick:(Int)->Unit)
 // Slider's (stops between the ends).
 @Composable
 private fun Adjust(title:String, value:Int, range:IntRange, unit:Int, change:(Int)->Unit, steps:Int=0) {
-    val colors = MaterialTheme.colorScheme
     val shown = stringResource(unit,value)
+    Tuner(title,shown,range,unit) {
+        // The thumb follows the finger itself: driven only by the stored int, a drag that rebuilds Kinn's bar on every
+        // step left it stuck. Saved values snap to whole units.
+        var drag by remember { mutableStateOf<Float?>(null) }
+        Slider(drag ?: value.toFloat(),{ drag=it; it.roundToInt().let { v -> if(v!=value) change(v) } },
+            Modifier.semantics { contentDescription=title; stateDescription=shown },
+            valueRange=range.first.toFloat()..range.last.toFloat(),steps=steps,onValueChangeFinished={ drag=null })
+    }
+}
+
+// Adjust with two handles; moving reports the value of the handle that moved, and null when let go.
+@Composable
+private fun AdjustRange(title:String, value:IntRange, range:IntRange, unit:Int, change:(IntRange)->Unit, moving:(Int?)->Unit) {
+    val shown = stringResource(unit,value.first)+" – "+stringResource(unit,value.last)
+    Tuner(title,shown,range,unit) {
+        var drag by remember { mutableStateOf<ClosedFloatingPointRange<Float>?>(null) }
+        RangeSlider(drag ?: value.first.toFloat()..value.last.toFloat(),{ r ->
+                val v=r.start.roundToInt()..r.endInclusive.roundToInt()
+                if(v.first!=value.first) moving(v.first) else if(v.last!=value.last) moving(v.last)
+                drag=r
+                if(v!=value) change(v) },
+            Modifier.semantics { contentDescription=title; stateDescription=shown },
+            valueRange=range.first.toFloat()..range.last.toFloat(),onValueChangeFinished={ drag=null; moving(null) })
+    }
+}
+
+// A slider's card: title and value, the slider, and the range's ends below.
+@Composable
+private fun Tuner(title:String, shown:String, range:IntRange, unit:Int, slider:@Composable () -> Unit) {
+    val colors = MaterialTheme.colorScheme
     Surface(shape=RoundedCornerShape(28.dp),color=colors.surfaceBright) {
         Column(Modifier.padding(18.dp),Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text(title,Modifier.weight(1f),style=MaterialTheme.typography.bodyLarge)
                 Text(shown,color=colors.primary,fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.bodyLarge)
             }
-            // The thumb follows the finger itself: driven only by the stored int, a drag that rebuilds Kinn's bar on every
-            // step left it stuck. Saved values snap to whole units.
-            var drag by remember { mutableStateOf<Float?>(null) }
-            Slider(drag ?: value.toFloat(),{ drag=it; it.roundToInt().let { v -> if(v!=value) change(v) } },
-                Modifier.semantics { contentDescription=title; stateDescription=shown },
-                valueRange=range.first.toFloat()..range.last.toFloat(),steps=steps,onValueChangeFinished={ drag=null })
+            slider()
             Row {
                 Text(stringResource(unit,range.first),Modifier.weight(1f),colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
                 Text(stringResource(unit,range.last),color=colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
@@ -141,19 +165,24 @@ fun RadiusPage() {
 fun BrightnessPage() {
     val c = context()
     val prefs = c.prefs
-    val follow = prefs.getInt("brightness",100)<0
+    val follow = prefs.getInt("brightness",80)<0
     // Read here, not inside the item: an item whose captures haven't changed isn't recomposed on a preference change.
     val level = c.brightness()
+    val span = c.span()
+    // The end being dragged, shown in the preview instead of the live brightness.
+    var end by remember { mutableStateOf<Int?>(null) }
 
     Screen(string(R.string.icon_brightness)) {
-        item { Preview(centred) }
+        item { Preview(centred,end) }
         item {
             Choices(listOf(R.string.brightness_follow to 0,R.string.custom to 0),if(follow) 0 else 1) {
                 // Custom starts from the brightness shown now.
                 prefs.edit().putInt("brightness",if(it==0) -1 else c.brightness()).apply()
             }
         }
-        if(!follow) item { Adjust(string(R.string.brightness),level,20..100,R.string.percent,{ prefs.edit().putInt("brightness",it).apply() }) }
+        if(follow) item { AdjustRange(string(R.string.range),span,0..100,R.string.percent,
+            { prefs.edit().putInt("brightnessMin",it.first).putInt("brightnessMax",it.last).apply() },{ end=it }) }
+        if(!follow) item { Adjust(string(R.string.brightness),level,0..100,R.string.percent,{ prefs.edit().putInt("brightness",it).apply() }) }
     }
 }
 
@@ -167,7 +196,7 @@ fun ShiftPage() {
     Screen(string(R.string.shift)) {
         item { Shift(on,centred) }
         item { Choices(listOf(R.string.off to 0,R.string.on to 0),if(on) 1 else 0) { c.prefs.edit().putBoolean("shiftOn",it==1).apply() } }
-        if(on) item { Adjust(string(R.string.shift_range),range,10..100,R.string.percent,{ c.prefs.edit().putInt("shift",it).apply() },8) }
+        if(on) item { Adjust(string(R.string.shift_offset),range,10..100,R.string.percent,{ c.prefs.edit().putInt("shift",it).apply() },8) }
         item { Note(string(R.string.shift_note)) }
     }
 }

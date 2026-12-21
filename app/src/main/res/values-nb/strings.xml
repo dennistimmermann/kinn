@@ -121,7 +121,8 @@
  <string name="theme_hide_light">Med lyst tema</string>
  <string name="brightness_follow">Følg lysstyrken på skjermen</string>
  <string name="shift">Beskyttelse mot innbrenning</string>
- <string name="shift_range">Område</string>
+ <string name="range">Område</string>
+ <string name="shift_offset">Forskyvning</string>
  <string name="shift_note">Flytter knappene i %1$s noen få piksler hver gang skjermen slås av, slik at det ikke alltid er de samme pikslene som lyser. Samsung-telefoner gjør dette med sine egne knapper, Pixel-telefoner gjør det ikke som standard.</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>

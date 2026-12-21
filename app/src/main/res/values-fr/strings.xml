@@ -121,7 +121,8 @@
  <string name="theme_hide_light">Avec le thème clair</string>
  <string name="brightness_follow">Suivre la luminosité de l’écran</string>
  <string name="shift">Protection contre le marquage</string>
- <string name="shift_range">Amplitude</string>
+ <string name="range">Amplitude</string>
+ <string name="shift_offset">Décalage</string>
  <string name="shift_note">Décale les boutons de %1$s de quelques pixels chaque fois que l’écran s’éteint, pour que ce ne soient pas toujours les mêmes pixels qui restent allumés. Les téléphones Samsung le font pour leurs propres boutons ; les téléphones Pixel ne le font pas par défaut.</string>
  <plurals name="apps">
   <item quantity="one">%d appli</item>

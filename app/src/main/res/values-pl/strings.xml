@@ -121,7 +121,8 @@
  <string name="theme_hide_light">W jasnym motywie</string>
  <string name="brightness_follow">Dopasuj do jasności ekranu</string>
  <string name="shift">Ochrona przed wypaleniem</string>
- <string name="shift_range">Zakres</string>
+ <string name="range">Zakres</string>
+ <string name="shift_offset">Przesunięcie</string>
  <string name="shift_note">Przesuwa przyciski aplikacji %1$s o kilka pikseli przy każdym wyłączeniu ekranu, żeby nie świeciły zawsze te same piksele. Telefony Samsung robią tak ze swoimi przyciskami, a telefony Pixel domyślnie nie.</string>
  <plurals name="apps">
   <item quantity="one">%d aplikacja</item>

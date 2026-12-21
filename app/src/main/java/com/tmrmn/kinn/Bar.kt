@@ -527,7 +527,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             val apps=if(dockUsed() && !byAndroid) (if(recentDock()) listOf() else dockApps(false)) else null
             val layout=Layout(side,inset,r,byAndroid,buttons(side),colours(),apps,apps!=null && recentDock(),apps!=null && prefs.getBoolean("dockAbove",false))
             // The turn ends with a fresh layout at the first redraw that finds Android's bar on a new edge, or after the fallback;
-            // until then nothing rebuilds, so a rotation rebuilds once.
+            // until then nothing rebuilds, so a rotation rebuilds once (again only when Android's real button layout for a new edge arrives).
             // shortcut: a turn keeping the bar's edge (180°) waits for the fallback, its insets look the same; compare displayCutout if that matters.
             val turned=turnAt!=0L && usable && (now>=turnAt || drawn?.side!=side || drawn?.inset!=inset)
             val rebuilt=if(turnAt!=0L) turned else layout!=drawn

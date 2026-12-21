@@ -176,8 +176,10 @@ fun BrightnessPage() {
         item { Preview(centred,end) }
         item {
             Choices(listOf(R.string.brightness_follow to 0,R.string.custom to 0),if(follow) 0 else 1) {
-                // Custom starts from the brightness shown now.
-                prefs.edit().putInt("brightness",if(it==0) -1 else c.brightness()).apply()
+                // Custom comes back with its last value; kept apart, since "brightness" is -1 while following.
+                if((it==0)==follow) return@Choices
+                if(it==0) prefs.edit().putInt("brightnessCustom",level).putInt("brightness",-1).apply()
+                else prefs.edit().putInt("brightness",prefs.getInt("brightnessCustom",80)).apply()
             }
         }
         if(follow) item { AdjustRange(string(R.string.range),span,0..100,R.string.percent,

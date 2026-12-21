@@ -2,6 +2,13 @@
 build/
 /app/build/
 local.properties
+# Signing keys and their passwords never go in the repo.
+*.jks
+*.keystore
+*.p12
+*-upload.properties
+keystore.properties
+signing.properties
 .idea/
 *.apk
 .DS_Store

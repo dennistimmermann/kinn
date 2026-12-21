@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application") version "9.5.3"
     id("org.jetbrains.kotlin.plugin.compose") version "2.2.10"
@@ -15,6 +17,18 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
+    // Upload key from outside the repo (README, Release signing); without the file release builds stay unsigned.
+    val upload = File(System.getenv("KINN_UPLOAD_PROPERTIES") ?: "${System.getProperty("user.home")}/.android/kinn-upload.properties")
+    if (upload.exists()) {
+        val key = Properties().apply { upload.inputStream().use(::load) }
+        signingConfigs.create("upload") {
+            storeFile = upload.resolveSibling(key.getProperty("storeFile"))
+            storePassword = key.getProperty("storePassword")
+            keyAlias = key.getProperty("keyAlias")
+            keyPassword = key.getProperty("keyPassword")
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("upload")
+    }
     // Same app either way; only the Settings tip row differs (src/play: Google Play Billing, src/github: Ko-fi link).
     flavorDimensions += "store"
     productFlavors {

@@ -64,6 +64,32 @@ The foreground app is the owner of the topmost application window in the window 
 
 Debug builds are signed with `~/.android/debug.keystore` (persistent on this Mac); keep it to install updates over existing installs. Install with `adb install -r dist/kinn-github-debug.apk`; adb installs passed with Play Protect left on (the Play Protect block applies to the browser/Files install path).
 
+## Release signing
+
+Release builds are signed with an upload key that lives only on this Mac, never in the repo. Google Play holds the real app signing key (Play App Signing) and re-signs what you upload; the upload key only proves an upload came from you, and Play support can replace it if it is lost.
+
+1. Create the upload key (asks for a password, then your name and organisation; Enter skips a field, `yes` confirms):
+
+   ```sh
+   keytool -genkeypair -v -keystore ~/.android/kinn-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+   ```
+
+   The keystore is PKCS12, so the key has the same password as the keystore.
+2. Create `~/.android/kinn-upload.properties` with your password in both password lines, then `chmod 600 ~/.android/kinn-upload.properties ~/.android/kinn-upload.jks`:
+
+   ```properties
+   storeFile=kinn-upload.jks
+   storePassword=YOUR_PASSWORD
+   keyAlias=upload
+   keyPassword=YOUR_PASSWORD
+   ```
+
+   `storeFile` is relative to the properties file (an absolute path works too).
+3. Back up `kinn-upload.jks` and its password together somewhere safe off this Mac, e.g. as a secure note with the file attached in your password manager.
+4. `tools/release.sh` builds on the VM and writes `dist/kinn-play-release.aab` (upload this to Play) and `dist/kinn-github-release.apk` (for GitHub releases). It copies the key to the VM only for the build and deletes it afterwards, refuses to run without the key, checks both signatures and prints the upload certificate's SHA-256, which Play Console shows under Test and release, App integrity, once the first bundle is uploaded. `KINN_UPLOAD_PROPERTIES=/path/to/file.properties tools/release.sh` uses another properties file.
+
+The GitHub APK is signed with the upload key, Play's installs with Play's app signing key, so an install from one source can't be updated from the other.
+
 ## Probe
 
 `probe/` is a test app that shows and logs (`adb logcat -s KinnProbe`) the insets it receives and draws a red border at its bounds. `adb shell am start -n com.tmrmn.kinn.probe/.Probe --ez immersive true --ez edge true --es cutout shortEdges`.

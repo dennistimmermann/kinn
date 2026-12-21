@@ -78,7 +78,7 @@
  <string name="square_summary">Ingen afrundede hjørner</string>
  <string name="custom_radius">Tilpasset radius</string>
  <string name="brightness">Lysstyrke</string>
- <string name="bar_on">%1$s tegner sin linje og håndterer dine tryk</string>
+ <string name="bar_on">%1$s tegner sin linje og håndterer dine tryk og lange tryk</string>
  <string name="bar_off">%1$s kan ikke tegne sin linje</string>
  <string name="open_accessibility">Åbn indstillinger for hjælpefunktioner</string>
  <string name="bar_note">Hvis du tvinger %1$s til at standse, slår Android dette fra. Du kan slå det til igen her.</string>
@@ -105,7 +105,7 @@
  <string name="never">%1$s vil aldrig</string>
  <string name="offline">Oprette forbindelse til internettet eller dele data</string>
  <string name="draw">Tegne sin linje og sine hjørner over Androids navigationslinje</string>
- <string name="act">Gå tilbage, til startskærmen eller til seneste apps, når du trykker</string>
+ <string name="act">Trykke på Tilbage, Hjem eller Seneste for dig og udføre de handlinger ved langt tryk, du vælger, f.eks. låse skærmen, tage et screenshot eller vise notifikationer</string>
  <string name="fullscreen">Se, hvornår apps skifter til fuld skærm, kun ud fra vinduesændringer</string>
  <string name="windows">Se, hvilke systemvinduer der er på skærmen, og hvor</string>
  <string name="front">Se, hvilken app der er i forgrunden, så %1$s kan skjules i valgte apps</string>
@@ -114,7 +114,7 @@
  <string name="told">Få besked med det samme, når Androids navigationslinje vises eller skjules</string>
  <string name="overlay">Vise noget over dine apps eller blokere dine tryk</string>
  <string name="attach_failed">%1$s kunne ikke starte. Androids navigation er stadig aktiv.</string>
- <string name="explain">Kinn bruger Androids hjælpefunktionstjeneste, den eneste måde en app kan tegne over navigationslinjen på. Den tjekker, hvor systemvinduer er, så den også kan dække Androids navigationslinje, når den vises kortvarigt, og hvilken app der er i forgrunden, så den kan skjules i valgte apps. Den læser aldrig, hvad apps viser, eller hvad du skriver.</string>
+ <string name="explain">Kinn bruger Androids hjælpefunktionstjeneste, den eneste måde en app kan tegne over navigationslinjen på. Den trykker på Androids knapper for dig og udfører de handlinger ved langt tryk, du vælger, også når Kinn er skjult. Den tjekker, hvor systemvinduer er, så den også kan dække Androids navigationslinje, når den vises kortvarigt, og hvilken app der er i forgrunden, så den kan skjules i valgte apps. Den læser aldrig, hvad apps viser, eller hvad du skriver.</string>
  <string name="theme_hide">Skjul efter tema</string>
  <string name="theme_never">Aldrig</string>
  <string name="theme_hide_dark">Med mørkt tema</string>

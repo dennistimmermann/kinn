@@ -78,7 +78,7 @@
  <string name="square_summary">Ingen avrundede hjørner</string>
  <string name="custom_radius">Egendefinert radius</string>
  <string name="brightness">Lysstyrke</string>
- <string name="bar_on">%1$s tegner raden sin og håndterer trykkene dine</string>
+ <string name="bar_on">%1$s tegner raden sin og håndterer trykkene og de lange trykkene dine</string>
  <string name="bar_off">%1$s kan ikke tegne raden sin</string>
  <string name="open_accessibility">Åpne tilgjengelighetsinnstillingene</string>
  <string name="bar_note">Hvis du tvinger %1$s til å avslutte, slår Android av dette. Du kan slå det på igjen her.</string>
@@ -105,7 +105,7 @@
  <string name="never">%1$s kommer aldri til å</string>
  <string name="offline">Koble til Internett eller dele data</string>
  <string name="draw">Tegne raden og hjørnene sine over Androids navigasjonsrad</string>
- <string name="act">Gå tilbake, til startskjermen eller til nylige apper når du trykker</string>
+ <string name="act">Trykke på Tilbake, Startside eller Nylige for deg og utføre handlingene for langt trykk du velger, for eksempel låse skjermen, ta skjermdump eller vise varsler</string>
  <string name="fullscreen">Se når apper går til fullskjerm, bare ut fra vindusendringer</string>
  <string name="windows">Se hvilke systemvinduer som er på skjermen, og hvor</string>
  <string name="front">Se hvilken app som er i forgrunnen, slik at %1$s kan skjules i valgte apper</string>
@@ -114,7 +114,7 @@
  <string name="told">Få beskjed med en gang når Androids navigasjonsrad vises eller skjules</string>
  <string name="overlay">Vise noe over appene dine eller blokkere trykkene dine</string>
  <string name="attach_failed">%1$s kunne ikke starte. Androids navigasjon er fortsatt aktiv.</string>
- <string name="explain">Kinn bruker Androids tilgjengelighetstjeneste, den eneste måten en app kan tegne over navigasjonsraden på. Den sjekker hvor systemvinduene er, slik at den også kan dekke Androids navigasjonsrad når den vises kort, og hvilken app som er i forgrunnen, slik at den kan skjules i valgte apper. Den leser aldri hva apper viser eller hva du skriver.</string>
+ <string name="explain">Kinn bruker Androids tilgjengelighetstjeneste, den eneste måten en app kan tegne over navigasjonsraden på. Den trykker på Androids knapper for deg og utfører handlingene for langt trykk du velger, også når Kinn er skjult. Den sjekker hvor systemvinduene er, slik at den også kan dekke Androids navigasjonsrad når den vises kort, og hvilken app som er i forgrunnen, slik at den kan skjules i valgte apper. Den leser aldri hva apper viser eller hva du skriver.</string>
  <string name="theme_hide">Skjul etter tema</string>
  <string name="theme_never">Aldri</string>
  <string name="theme_hide_dark">Med mørkt tema</string>

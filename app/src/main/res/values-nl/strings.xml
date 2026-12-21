@@ -78,7 +78,7 @@
  <string name="square_summary">Geen afgeronde hoeken</string>
  <string name="custom_radius">Aangepaste radius</string>
  <string name="brightness">Helderheid</string>
- <string name="bar_on">%1$s tekent de balk en verwerkt je tikken</string>
+ <string name="bar_on">%1$s tekent de balk en verwerkt je tikken en lang indrukken</string>
  <string name="bar_off">%1$s kan de balk niet tekenen</string>
  <string name="open_accessibility">Toegankelijkheidsinstellingen openen</string>
  <string name="bar_note">Als je %1$s geforceerd stopt, zet Android dit uit. Je kunt het hier weer aanzetten.</string>
@@ -105,7 +105,7 @@
  <string name="never">Wat %1$s nooit doet</string>
  <string name="offline">Verbinding maken met internet of gegevens delen</string>
  <string name="draw">De balk en hoeken over de navigatiebalk van Android tekenen</string>
- <string name="act">Teruggaan of naar het startscherm of recente apps gaan als je tikt</string>
+ <string name="act">Voor je op Terug, Home of Recent drukken en de acties voor lang indrukken uitvoeren die je kiest, zoals het scherm vergrendelen, een screenshot maken of meldingen openen</string>
  <string name="fullscreen">Zien wanneer apps schermvullend worden, alleen aan de hand van vensterwijzigingen</string>
  <string name="windows">Zien welke systeemvensters op het scherm staan, en waar</string>
  <string name="front">Zien welke app op de voorgrond is, zodat %1$s zich kan verbergen in geselecteerde apps</string>
@@ -114,7 +114,7 @@
  <string name="told">Direct een melding ontvangen wanneer de navigatiebalk van Android verschijnt of verdwijnt</string>
  <string name="overlay">Iets over je apps tonen of je tikken blokkeren</string>
  <string name="attach_failed">%1$s kan niet worden gestart. De navigatie van Android blijft actief.</string>
- <string name="explain">Kinn gebruikt de toegankelijkheidsservice van Android, de enige manier waarop een app over de navigatiebalk kan tekenen. Kinn controleert waar systeemvensters staan, zodat het de navigatiebalk van Android ook kan bedekken als die even verschijnt, en welke app op de voorgrond is, zodat het zich kan verbergen in geselecteerde apps. Het leest nooit wat apps tonen of wat je typt.</string>
+ <string name="explain">Kinn gebruikt de toegankelijkheidsservice van Android, de enige manier waarop een app over de navigatiebalk kan tekenen. Het drukt voor je op de knoppen van Android en voert de acties voor lang indrukken uit die je kiest, ook als Kinn verborgen is. Kinn controleert waar systeemvensters staan, zodat het de navigatiebalk van Android ook kan bedekken als die even verschijnt, en welke app op de voorgrond is, zodat het zich kan verbergen in geselecteerde apps. Het leest nooit wat apps tonen of wat je typt.</string>
  <string name="theme_hide">Verbergen per thema</string>
  <string name="theme_never">Nooit</string>
  <string name="theme_hide_dark">Bij donker thema</string>

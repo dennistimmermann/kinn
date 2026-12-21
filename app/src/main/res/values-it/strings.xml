@@ -78,7 +78,7 @@
  <string name="square_summary">Nessun angolo arrotondato</string>
  <string name="custom_radius">Raggio personalizzato</string>
  <string name="brightness">Luminosità</string>
- <string name="bar_on">%1$s disegna la sua barra e gestisce i tuoi tocchi</string>
+ <string name="bar_on">%1$s disegna la sua barra e gestisce i tuoi tocchi e le pressioni prolungate</string>
  <string name="bar_off">%1$s non può disegnare la sua barra</string>
  <string name="open_accessibility">Apri impostazioni di accessibilità</string>
  <string name="bar_note">Se forzi l’interruzione di %1$s, Android disattiva questa opzione. Puoi riattivarla qui.</string>
@@ -105,7 +105,7 @@
  <string name="never">Cosa %1$s non fa mai</string>
  <string name="offline">Connettersi a internet o condividere dati</string>
  <string name="draw">Disegnare la barra e gli angoli sopra la barra di navigazione di Android</string>
- <string name="act">Tornare indietro, alla schermata Home o alle app recenti quando tocchi</string>
+ <string name="act">Premere Indietro, Home o Recenti per te ed eseguire le azioni di pressione prolungata che scegli, come bloccare lo schermo, fare uno screenshot o aprire le notifiche</string>
  <string name="fullscreen">Capire quando le app passano a schermo intero, solo dalle modifiche delle finestre</string>
  <string name="windows">Vedere quali finestre di sistema sono sullo schermo e dove</string>
  <string name="front">Vedere quale app è in primo piano, così %1$s può nascondersi nelle app selezionate</string>
@@ -114,7 +114,7 @@
  <string name="told">Sapere subito quando la barra di navigazione di Android viene mostrata o nascosta</string>
  <string name="overlay">Mostrare qualcosa sopra le tue app o bloccare i tuoi tocchi</string>
  <string name="attach_failed">Impossibile avviare %1$s. La navigazione di Android resta attiva.</string>
- <string name="explain">Kinn usa il servizio di accessibilità di Android, l’unico modo in cui un’app può disegnare sopra la barra di navigazione. Controlla dove si trovano le finestre di sistema, così può coprire anche la barra di navigazione di Android quando compare per un attimo, e quale app è in primo piano, così può nascondersi nelle app selezionate. Non legge mai il contenuto delle app o ciò che scrivi.</string>
+ <string name="explain">Kinn usa il servizio di accessibilità di Android, l’unico modo in cui un’app può disegnare sopra la barra di navigazione. Preme i pulsanti di Android per te ed esegue le azioni di pressione prolungata che scegli, anche quando Kinn è nascosto. Controlla dove si trovano le finestre di sistema, così può coprire anche la barra di navigazione di Android quando compare per un attimo, e quale app è in primo piano, così può nascondersi nelle app selezionate. Non legge mai il contenuto delle app o ciò che scrivi.</string>
  <string name="theme_hide">Nascondi in base al tema</string>
  <string name="theme_never">Mai</string>
  <string name="theme_hide_dark">Con il tema scuro</string>

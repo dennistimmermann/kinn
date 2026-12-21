@@ -78,7 +78,7 @@
  <string name="square_summary">Sin esquinas redondeadas</string>
  <string name="custom_radius">Radio personalizado</string>
  <string name="brightness">Brillo</string>
- <string name="bar_on">%1$s dibuja su barra y gestiona tus toques</string>
+ <string name="bar_on">%1$s dibuja su barra y gestiona tus toques y pulsaciones largas</string>
  <string name="bar_off">%1$s no puede dibujar su barra</string>
  <string name="open_accessibility">Abrir ajustes de accesibilidad</string>
  <string name="bar_note">Si fuerzas la detención de %1$s, Android desactiva esta opción. Puedes volver a activarla aquí.</string>
@@ -105,7 +105,7 @@
  <string name="never">Lo que %1$s nunca hace</string>
  <string name="offline">Conectarse a internet o compartir datos</string>
  <string name="draw">Dibujar su barra y sus esquinas sobre la barra de navegación de Android</string>
- <string name="act">Volver atrás o ir a la pantalla de inicio o a las aplicaciones recientes cuando tocas</string>
+ <string name="act">Pulsar Atrás, Inicio o Recientes por ti y ejecutar las acciones de mantener pulsado que elijas, como bloquear la pantalla, hacer una captura o ver las notificaciones</string>
  <string name="fullscreen">Saber cuándo las aplicaciones pasan a pantalla completa, solo a partir de los cambios de ventana</string>
  <string name="windows">Ver qué ventanas del sistema hay en pantalla y dónde</string>
  <string name="front">Ver qué aplicación está en primer plano para que %1$s pueda ocultarse en las aplicaciones seleccionadas</string>
@@ -114,7 +114,7 @@
  <string name="told">Saber al instante cuándo se muestra u oculta la barra de navegación de Android</string>
  <string name="overlay">Mostrar algo sobre tus aplicaciones o bloquear tus toques</string>
  <string name="attach_failed">No se ha podido iniciar %1$s. La navegación de Android sigue activa.</string>
- <string name="explain">Kinn usa el servicio de accesibilidad de Android, la única forma en que una aplicación puede dibujar sobre la barra de navegación. Comprueba dónde están las ventanas del sistema para poder tapar también la barra de navegación de Android cuando aparece un momento, y qué aplicación está en primer plano para poder ocultarse en las aplicaciones seleccionadas. Nunca lee el contenido de las aplicaciones ni lo que escribes.</string>
+ <string name="explain">Kinn usa el servicio de accesibilidad de Android, la única forma en que una aplicación puede dibujar sobre la barra de navegación. Pulsa los botones de Android por ti y ejecuta las acciones de mantener pulsado que elijas, incluso cuando Kinn está oculto. Comprueba dónde están las ventanas del sistema para poder tapar también la barra de navegación de Android cuando aparece un momento, y qué aplicación está en primer plano para poder ocultarse en las aplicaciones seleccionadas. Nunca lee el contenido de las aplicaciones ni lo que escribes.</string>
  <string name="theme_hide">Ocultar según el tema</string>
  <string name="theme_never">Nunca</string>
  <string name="theme_hide_dark">Con el tema oscuro</string>

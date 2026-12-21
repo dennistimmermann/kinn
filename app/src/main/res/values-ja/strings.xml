@@ -78,7 +78,7 @@
  <string name="square_summary">角を丸めない</string>
  <string name="custom_radius">カスタムの丸み</string>
  <string name="brightness">明るさ</string>
- <string name="bar_on">%1$s がバーを表示し、タップを処理します</string>
+ <string name="bar_on">%1$s がバーを表示し、タップと長押しを処理します</string>
  <string name="bar_off">%1$s はバーを表示できません</string>
  <string name="open_accessibility">ユーザー補助の設定を開く</string>
  <string name="bar_note">%1$s を強制停止すると、Android によってオフになります。ここから再びオンにできます。</string>
@@ -105,7 +105,7 @@
  <string name="never">%1$s が行わないこと</string>
  <string name="offline">インターネットに接続したり、データを共有したりする</string>
  <string name="draw">Android のナビゲーション バーの上にバーと角を表示する</string>
- <string name="act">タップに応じて、前の画面、ホーム画面、最近使ったアプリに移動する</string>
+ <string name="act">代わりに戻る、ホーム、最近を押し、選択した長押し操作（画面のロック、スクリーンショット、通知など）を実行する</string>
  <string name="fullscreen">ウィンドウの変化だけから、アプリが全画面表示になったことを検知する</string>
  <string name="windows">画面上にあるシステム ウィンドウとその位置を確認する</string>
  <string name="front">前面にあるアプリを確認して、選択したアプリで %1$s を非表示にする</string>
@@ -114,7 +114,7 @@
  <string name="told">Android のナビゲーション バーの表示と非表示をすぐに検知する</string>
  <string name="overlay">アプリの上に何かを表示したり、タップをブロックしたりする</string>
  <string name="attach_failed">%1$s を開始できませんでした。Android のナビゲーションは引き続き有効です。</string>
- <string name="explain">Kinn は Android のユーザー補助サービスを使用します。アプリがナビゲーション バーの上に描画できる唯一の方法です。システム ウィンドウの位置を確認して、Android のナビゲーション バーが一時的に表示されたときにも覆えるようにします。また、前面にあるアプリを確認して、選択したアプリでは非表示になるようにします。アプリの表示内容や入力内容を読み取ることはありません。</string>
+ <string name="explain">Kinn は Android のユーザー補助サービスを使用します。アプリがナビゲーション バーの上に描画できる唯一の方法です。Android のボタンを代わりに押し、選択した長押し操作を Kinn が非表示のときも実行します。システム ウィンドウの位置を確認して、Android のナビゲーション バーが一時的に表示されたときにも覆えるようにします。また、前面にあるアプリを確認して、選択したアプリでは非表示になるようにします。アプリの表示内容や入力内容を読み取ることはありません。</string>
  <string name="theme_hide">テーマに応じて非表示にする</string>
  <string name="theme_never">非表示にしない</string>
  <string name="theme_hide_dark">ダークモードのとき</string>

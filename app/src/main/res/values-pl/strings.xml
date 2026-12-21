@@ -78,7 +78,7 @@
  <string name="square_summary">Bez zaokrąglonych rogów</string>
  <string name="custom_radius">Własny promień</string>
  <string name="brightness">Jasność</string>
- <string name="bar_on">%1$s rysuje swój pasek i obsługuje dotknięcia</string>
+ <string name="bar_on">%1$s rysuje swój pasek i obsługuje dotknięcia oraz długie naciśnięcia</string>
  <string name="bar_off">%1$s nie może rysować swojego paska</string>
  <string name="open_accessibility">Otwórz ustawienia ułatwień dostępu</string>
  <string name="bar_note">Jeśli wymusisz zatrzymanie aplikacji %1$s, Android to wyłączy. Możesz to ponownie włączyć tutaj.</string>
@@ -105,7 +105,7 @@
  <string name="never">Czego aplikacja %1$s nigdy nie robi</string>
  <string name="offline">Łączenie się z internetem lub udostępnianie danych</string>
  <string name="draw">Rysowanie paska i rogów nad paskiem nawigacji Androida</string>
- <string name="act">Przechodzenie wstecz, do ekranu głównego lub do ostatnich aplikacji po dotknięciu</string>
+ <string name="act">Naciskanie za ciebie przycisków Wstecz, Ekran główny i Ostatnie oraz wykonywanie wybranych działań po długim naciśnięciu, np. blokady ekranu, zrzutu ekranu czy otwarcia powiadomień</string>
  <string name="fullscreen">Wykrywanie trybu pełnoekranowego tylko na podstawie zmian okien</string>
  <string name="windows">Sprawdzanie, które okna systemowe są na ekranie i gdzie</string>
  <string name="front">Sprawdzanie, która aplikacja jest na pierwszym planie, aby aplikacja %1$s mogła się ukryć w wybranych aplikacjach</string>
@@ -114,7 +114,7 @@
  <string name="told">Natychmiastowe informacje o tym, że pasek nawigacji Androida się pojawia lub znika</string>
  <string name="overlay">Wyświetlanie czegokolwiek nad aplikacjami lub blokowanie dotknięć</string>
  <string name="attach_failed">Nie udało się uruchomić aplikacji %1$s. Nawigacja Androida jest nadal aktywna.</string>
- <string name="explain">Kinn korzysta z usługi ułatwień dostępu Androida – to jedyny sposób, by aplikacja mogła rysować nad paskiem nawigacji. Sprawdza, gdzie znajdują się okna systemowe, aby móc zasłonić pasek nawigacji Androida także wtedy, gdy na chwilę się pojawi, oraz która aplikacja jest na pierwszym planie, aby móc się ukryć w wybranych aplikacjach. Nigdy nie odczytuje zawartości aplikacji ani tego, co wpisujesz.</string>
+ <string name="explain">Kinn korzysta z usługi ułatwień dostępu Androida – to jedyny sposób, by aplikacja mogła rysować nad paskiem nawigacji. Naciska za ciebie przyciski Androida i wykonuje wybrane działania po długim naciśnięciu, także gdy aplikacja Kinn jest ukryta. Sprawdza, gdzie znajdują się okna systemowe, aby móc zasłonić pasek nawigacji Androida także wtedy, gdy na chwilę się pojawi, oraz która aplikacja jest na pierwszym planie, aby móc się ukryć w wybranych aplikacjach. Nigdy nie odczytuje zawartości aplikacji ani tego, co wpisujesz.</string>
  <string name="theme_hide">Ukryj zależnie od motywu</string>
  <string name="theme_never">Nigdy</string>
  <string name="theme_hide_dark">W ciemnym motywie</string>

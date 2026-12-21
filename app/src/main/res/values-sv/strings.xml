@@ -78,7 +78,7 @@
  <string name="square_summary">Inga rundade hörn</string>
  <string name="custom_radius">Anpassad radie</string>
  <string name="brightness">Ljusstyrka</string>
- <string name="bar_on">%1$s ritar sitt fält och hanterar dina tryck</string>
+ <string name="bar_on">%1$s ritar sitt fält och hanterar dina tryck och långa tryck</string>
  <string name="bar_off">%1$s kan inte rita sitt fält</string>
  <string name="open_accessibility">Öppna tillgänglighetsinställningarna</string>
  <string name="bar_note">Om du tvångsstoppar %1$s stänger Android av tjänsten. Du kan aktivera den igen här.</string>
@@ -105,7 +105,7 @@
  <string name="never">%1$s kommer aldrig att</string>
  <string name="offline">Ansluta till internet eller dela data</string>
  <string name="draw">Rita sitt fält och sina hörn över Androids navigeringsfält</string>
- <string name="act">Gå tillbaka, till startskärmen eller till senaste appar när du trycker</string>
+ <string name="act">Trycka på Tillbaka, Hem eller Senaste åt dig och köra de åtgärder för långt tryck du väljer, till exempel låsa skärmen, ta en skärmbild eller visa aviseringar</string>
  <string name="fullscreen">Se när appar går över till helskärm, enbart utifrån fönsterändringar</string>
  <string name="windows">Se vilka systemfönster som visas på skärmen, och var</string>
  <string name="front">Se vilken app som är i förgrunden, så att %1$s kan döljas i valda appar</string>
@@ -114,7 +114,7 @@
  <string name="told">Få veta direkt när Androids navigeringsfält visas eller döljs</string>
  <string name="overlay">Visa något över dina appar eller blockera dina tryck</string>
  <string name="attach_failed">%1$s kunde inte starta. Androids navigering är fortfarande aktiv.</string>
- <string name="explain">Kinn använder Androids tillgänglighetstjänst, det enda sättet för en app att rita över navigeringsfältet. Den kontrollerar var systemfönster finns, så att den även kan täcka Androids navigeringsfält när det visas kort, och vilken app som är i förgrunden, så att den kan döljas i valda appar. Den läser aldrig vad appar visar eller vad du skriver.</string>
+ <string name="explain">Kinn använder Androids tillgänglighetstjänst, det enda sättet för en app att rita över navigeringsfältet. Den trycker på Androids knappar åt dig och kör de åtgärder för långt tryck du väljer, även när Kinn är dold. Den kontrollerar var systemfönster finns, så att den även kan täcka Androids navigeringsfält när det visas kort, och vilken app som är i förgrunden, så att den kan döljas i valda appar. Den läser aldrig vad appar visar eller vad du skriver.</string>
  <string name="theme_hide">Dölj efter tema</string>
  <string name="theme_never">Aldrig</string>
  <string name="theme_hide_dark">Med mörkt tema</string>

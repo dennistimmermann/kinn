@@ -78,7 +78,7 @@
  <string name="square_summary">Keine abgerundeten Ecken</string>
  <string name="custom_radius">Eigener Radius</string>
  <string name="brightness">Helligkeit</string>
- <string name="bar_on">%1$s zeichnet seine Leiste und verarbeitet dein Tippen</string>
+ <string name="bar_on">%1$s zeichnet seine Leiste und verarbeitet dein Tippen und langes Drücken</string>
  <string name="bar_off">%1$s kann seine Leiste nicht zeichnen</string>
  <string name="open_accessibility">Bedienungshilfen öffnen</string>
  <string name="bar_note">Wenn du das Beenden von %1$s erzwingst, schaltet Android das aus. Hier kannst du es wieder einschalten.</string>
@@ -105,7 +105,7 @@
  <string name="never">Was %1$s nie tut</string>
  <string name="offline">Sich mit dem Internet verbinden oder Daten teilen</string>
  <string name="draw">Seine Leiste und Ecken über der Navigationsleiste von Android zeichnen</string>
- <string name="act">Beim Tippen zurück, zum Startbildschirm oder zu den zuletzt verwendeten Apps wechseln</string>
+ <string name="act">Für dich auf Zurück, Startseite oder Zuletzt verwendet drücken und gewählte Aktionen bei langem Drücken ausführen, etwa den Bildschirm sperren, einen Screenshot machen oder Benachrichtigungen öffnen</string>
  <string name="fullscreen">Erkennen, wann Apps in den Vollbildmodus wechseln, nur anhand von Fensteränderungen</string>
  <string name="windows">Erkennen, welche Systemfenster wo auf dem Bildschirm sind</string>
  <string name="front">Erkennen, welche App im Vordergrund ist, damit %1$s sich in ausgewählten Apps ausblenden kann</string>
@@ -114,7 +114,7 @@
  <string name="told">Sofort erfahren, wenn die Navigationsleiste von Android ein- oder ausgeblendet wird</string>
  <string name="overlay">Etwas über deinen Apps anzeigen oder dein Tippen blockieren</string>
  <string name="attach_failed">%1$s konnte nicht gestartet werden. Die Navigation von Android ist weiterhin aktiv.</string>
- <string name="explain">Kinn nutzt die Bedienungshilfen von Android, die einzige Möglichkeit für eine App, über der Navigationsleiste zu zeichnen. Kinn prüft, wo Systemfenster sind, damit es die Navigationsleiste von Android auch abdecken kann, wenn sie kurz erscheint, und welche App im Vordergrund ist, damit es sich in ausgewählten Apps ausblenden kann. App-Inhalte oder deine Eingaben liest es nie.</string>
+ <string name="explain">Kinn nutzt die Bedienungshilfen von Android, die einzige Möglichkeit für eine App, über der Navigationsleiste zu zeichnen. Es drückt für dich die Buttons von Android und führt die Aktionen bei langem Drücken aus, die du auswählst, auch wenn Kinn ausgeblendet ist. Kinn prüft, wo Systemfenster sind, damit es die Navigationsleiste von Android auch abdecken kann, wenn sie kurz erscheint, und welche App im Vordergrund ist, damit es sich in ausgewählten Apps ausblenden kann. App-Inhalte oder deine Eingaben liest es nie.</string>
  <string name="theme_hide">Je nach Design ausblenden</string>
  <string name="theme_never">Nie</string>
  <string name="theme_hide_dark">Bei dunklem Design</string>

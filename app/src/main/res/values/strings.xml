@@ -99,7 +99,7 @@
  <string name="square_summary">No rounded corners</string>
  <string name="custom_radius">Custom radius</string>
  <string name="brightness">Brightness</string>
- <string name="bar_on">%1$s draws its bar and handles your taps</string>
+ <string name="bar_on">%1$s draws its bar and handles your taps and long presses</string>
  <string name="bar_off">%1$s can’t draw its bar</string>
  <string name="open_accessibility">Open Accessibility settings</string>
  <string name="bar_note">If you force-stop %1$s, Android turns this off. You can turn it on again here.</string>
@@ -126,7 +126,7 @@
  <string name="never">%1$s never</string>
  <string name="offline">Connects to the internet or shares data</string>
  <string name="draw">Draw its bar and corners over Android’s navigation bar</string>
- <string name="act">Go Back, Home or to recent apps when you tap</string>
+ <string name="act">Press Back, Home or Recents for you, and run long press actions you pick, like locking the screen, taking a screenshot or opening notifications</string>
  <string name="fullscreen">See when apps go fullscreen, from window changes only</string>
  <string name="windows">See which system windows are on screen, and where</string>
  <string name="front">See which app is in front, so %1$s can hide in apps you pick</string>
@@ -135,7 +135,7 @@
  <string name="told">Get told right away when Android’s navigation bar shows or hides</string>
  <string name="overlay">Shows anything over your apps or blocks your taps</string>
  <string name="attach_failed">%1$s could not start. Android navigation is still active.</string>
- <string name="explain">Kinn uses Android’s accessibility service, the only way an app can draw over the navigation bar. It checks where system windows are, so it can also cover Android’s navigation bar when it shows briefly, and which app is in front, so it can hide in apps you pick. It never reads what apps show or what you type.</string>
+ <string name="explain">Kinn uses Android’s accessibility service, the only way an app can draw over the navigation bar. It presses Android’s buttons for you and runs the long press actions you pick, even while Kinn is hidden. It checks where system windows are, so it can also cover Android’s navigation bar when it shows briefly, and which app is in front, so it can hide in apps you pick. It never reads what apps show or what you type.</string>
  <string name="theme_hide">Hide by theme</string>
  <string name="theme_never">Never</string>
  <string name="theme_hide_dark">In dark theme</string>

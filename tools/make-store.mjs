@@ -33,7 +33,7 @@ const lockup = '<div class="lockup">' + mark + '<span class="name">Kinn</span></
 // One phone, flipped (the chin bottom left, the top end top right), across all three. Its diagonal leaves room for a caption
 // at the top of panels 1 and 2 but only below it in panel 3 (the logo goes above there); the chin and its wipe stay inside
 // panel 1, the Use Kinn switch inside panel 3. Positions in CSS px of the 3240 x 1920 page.
-const PANO = { phone: 'left:20px;top:520px;width:2360px', caps: [[110,130],[1180,110],[2260,1450]], lockup: 'right:110px;top:150px' };
+const PANO = { phone: 'left:270px;top:430px;width:2360px', caps: [[110,130],[1180,110],[2260,1450]], lockup: 'right:110px;top:150px' };
 const pano = captions => html('<div class="pano"><div style="' + PANO.phone + '">' + phone(.63, 'flip') + '</div>' +
   captions.map((cap, i) => '<p class="cap" style="left:' + PANO.caps[i][0] + 'px;top:' + PANO.caps[i][1] + 'px">' + cap + '</p>').join('') +
   '<div style="' + PANO.lockup + '">' + lockup + '</div></div>');

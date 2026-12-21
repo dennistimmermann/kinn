@@ -631,19 +631,16 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var remove:MaterialButton?=null
     private val room get()=if(dock==null) 0 else dp(Dock.size)
     private val docked get()=swiping || opened || lift>0
-    // The bar and its touch areas rise, the corners riding on its top edge; below it the row's colour is uncovered from the
-    // screen's edge, and the apps fade in where they stay. At 0 the keys are back over Android's buttons (pin()).
+    // The bar and its touch areas rise, the corners riding on its top edge; below it the row slides in from beyond the
+    // screen's edge in step, its apps fading in. At 0 the keys are back over Android's buttons (pin()).
     private fun raise(to:Float) {
         lift=to
         val side=drawn?.side ?: return
         val (x,y)=offset(side,-to)
         listOfNotNull((windows.getOrNull(0) as? ViewGroup)?.getChildAt(0),touch,corners).forEach { it.translationX=x; it.translationY=y }
         val d=dock ?: return
-        // Rounded up, so no hairline shows between the row and the bar above it.
-        val s=room; val l=ceil(to).toInt()
-        // Fully open nothing clips it, so a dragged app can leave the row.
-        d.clipBounds=if(l>=s) null else when(side) { Gravity.RIGHT -> Rect(s-l,0,s,d.height); Gravity.LEFT -> Rect(0,0,l,d.height); else -> Rect(0,s-l,d.width,s) }
-        d.getChildAt(0).alpha=to/s
+        offset(side,room-to).let { (x,y) -> d.translationX=x; d.translationY=y }
+        d.getChildAt(0).alpha=to/room
     }
     // Opening ticks. The touchable region follows at the end, as after a slide; once closed, Kinn may hide again.
     private fun snap(open:Boolean) {
@@ -724,7 +721,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // app and drags it (ItemTouchHelper) to a new place, the others making room, or onto Remove above Kinn's bar.
     private fun dockRow(side:Int,apps:List<String>,labels:Boolean,look:Pair<Int,Int>) = FrameLayout(this).apply {
         setBackgroundColor(look.first)
-        clipBounds=Rect()
+        offset(side,dp(Dock.size).toFloat()).let { (x,y) -> translationX=x; translationY=y }
         // A dragged app may leave the row.
         clipChildren=false
         val vertical=side!=Gravity.BOTTOM
@@ -824,7 +821,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 orientation=LinearLayout.VERTICAL
                 gravity=Gravity.CENTER_HORIZONTAL
                 layoutParams=RecyclerView.LayoutParams(dp(Dock.slot),-2)
-                background=RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(look.second,0x33)),null,null)
+                // Unbounded ripples are clipped to the row they draw into: one slot wide, it stays inside the row and the screen.
+                background=RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(look.second,0x33)),null,null).apply { radius=dp(Dock.slot)/2 }
                 addView(ImageView(context))
                 if(labels) addView(TextView(context).apply {
                     setTextColor(look.second); textSize=11f; maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END; gravity=Gravity.CENTER

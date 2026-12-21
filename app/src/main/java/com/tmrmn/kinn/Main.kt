@@ -68,8 +68,9 @@ private fun App(start:List<Page>) {
                 Page.Settings -> Settings()
                 Page.Apps -> AppsPage()
                 Page.Press -> PressPage()
-                Page.Holds -> HoldsPage()
-                Page.HoldBack,Page.HoldHome,Page.HoldRecents -> HoldPage(helds.first { it.page==page })
+                Page.Holds,Page.Swipes -> KindPage(Kind.entries.first { it.page==page })
+                Page.HoldBack,Page.HoldHome,Page.HoldRecents,Page.SwipeUp,Page.SwipeLeft,Page.SwipeRight ->
+                    Kind.entries.firstNotNullOf { k -> k.rows.firstOrNull { it.page==page }?.let { k to it } }.let { (k,row) -> GesturePage(k,row) }
                 Page.AppBar -> AppBarPage()
                 Page.Pick -> PickPage()
                 Page.Radius -> RadiusPage()

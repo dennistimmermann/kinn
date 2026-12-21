@@ -241,9 +241,10 @@ private object Ghost {
     const val peak=.35f
 }
 
-// What holding Back, Home or Recents does: 0, the default, is Android's own long press; Kinn's own actions are Android's
-// global actions, apart from the assistant. Prefs (holdPrefs) keep the index, so new actions go at the end.
-enum class Hold(val title:Int, val global:Int=0) {
+// What a long press or a swipe on Kinn's bar does (Gesture): 0 is Android's own, its long press, or for a swipe nothing (Android's
+// bar has none); Kinn's own actions are Android's global actions, apart from the assistant and the App bar. Prefs keep the
+// index, so new actions go at the end.
+enum class Action(val title:Int, val global:Int=0) {
     System(R.string.hold_system),
     Lock(R.string.lock_screen,AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN),
     Screenshot(R.string.screenshot,AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT),
@@ -253,15 +254,26 @@ enum class Hold(val title:Int, val global:Int=0) {
     Split(R.string.split_screen,AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN),
     Media(R.string.play_pause,AccessibilityService.GLOBAL_ACTION_KEYCODE_HEADSETHOOK),
     Assistant(R.string.assistant),
-    // Recents twice (see BarService.longPress).
+    // Recents twice (see BarService.act).
     Previous(R.string.previous_app,AccessibilityService.GLOBAL_ACTION_RECENTS),
+    AppBar(R.string.app_bar),
 }
-// The pref with each button's Hold, by Android's view id; other buttons always do Android's own.
-val holdPrefs = mapOf("back" to "holdBack","home" to "holdHome","recent_apps" to "holdRecents")
-fun Context.hold(id:String) = holdPrefs[id]?.let { Hold.entries.getOrNull(prefs.getInt(it,0)) } ?: Hold.System
+// Where an Action is picked: holding Back, Home or Recents, or swiping up, left or right on Kinn's bar. pref keeps the Action's
+// index; each kind has its switch (on, off by default), and while it is off its gestures are Android's own.
+enum class Gesture(val pref:String, val on:String, val default:Action=Action.System) {
+    Back("holdBack","holdOn"), Home("holdHome","holdOn"), Recents("holdRecents","holdOn"),
+    Up("swipeUp","swipeOn",Action.AppBar), Left("swipeLeft","swipeOn"), Right("swipeRight","swipeOn"),
+}
+fun Context.picked(g:Gesture) = Action.entries.getOrNull(prefs.getInt(g.pref,g.default.ordinal)) ?: g.default
+fun Context.action(g:Gesture) = if(prefs.getBoolean(g.on,false)) picked(g) else Action.System
+// Holds by Android's view id; other buttons always do Android's own.
+val holds = mapOf("back" to Gesture.Back,"home" to Gesture.Home,"recent_apps" to Gesture.Recents)
+fun Context.hold(id:String) = holds[id]?.let(::action) ?: Action.System
+// The App bar is there while a gesture that is on opens it.
+fun Context.dockUsed() = Gesture.entries.any { action(it)==Action.AppBar }
 
 // The App bar: a row of apps you pick below Kinn's buttons, which rise with it, or above them (pref "appBarAbove"), opened by
-// swiping up on its bar (with Forward only); sizes in dp.
+// the gestures set to it (with Forward only); sizes in dp.
 object Dock {
     const val most=6     // apps it holds
     const val size=76    // the row's thickness around its icons
@@ -446,6 +458,13 @@ private object Timing {
     const val snap=250L      // the App bar snapping open or closed
 }
 
+// A swipe that runs an action (not the App bar's, which follows the finger) runs on release once it went this far (dp) or this
+// fast (dp/s) its way: past the touch slop alone a tap or a long press drifting a little would trigger it.
+private object Flick {
+    const val reach=24
+    const val speed=1000
+}
+
 class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceChangeListener {
     companion object {
         var live:BarService?=null; private set
@@ -603,7 +622,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             appWm.addView(sensor,LP(1,1,LP.TYPE_APPLICATION_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {alpha=0f})
     }
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
-    // dock: the App bar's apps, null while it is off.
+    // dock: the App bar's apps, null while no gesture that is on opens it, and with Pass through taps.
     private data class Layout(val side:Int, val inset:Int, val radius:Int, val direct:Boolean, val buttons:List<Button>, val brightness:Int, val look:Pair<Int,Int>,
         val dock:List<String>?, val recent:Boolean, val above:Boolean)
     private var drawn:Layout?=null
@@ -647,7 +666,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                     MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> { key.isPressed=false; pills[i].isPressed=false } }; false }
                 // Each also closes the App bar.
                 setOnClickListener { snap(false); press(b) }
-                setOnLongClickListener { v -> snap(false); longPress(b,v) }
+                setOnLongClickListener { v -> longPress(b,v) }
             }, if(vertical) LinearLayout.LayoutParams(-1,0,to-from) else LinearLayout.LayoutParams(0,-1,to-from))
         }
     }
@@ -715,23 +734,31 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         raise(0f)
         if(was) touchable(showing)
     }
-    // A swipe across the bar, from the system's touch slop on, moves the App bar with the finger and on release snaps it the
-    // way it was flung, else to the nearer end. across: towards the screen's middle; along: along the bar.
+    // A swipe on the bar, from the system's touch slop on, the dominant axis deciding: across it is up (towards the screen's
+    // middle), along it left or right as on a bottom bar turned with the phone (on the right edge right is up, on the left edge
+    // down). With Swipe off nothing is read, unless the App bar shows. An App bar that shows, or opens with swipe up, follows the
+    // finger and on release snaps the way it was flung, else to the nearer end; while it shows only up and down count. Any other
+    // action (flick) runs on release (Flick), and only from a swipe starting before a long press would.
     private var swiping=false
+    private var flick:Gesture?=null
     private var mark=0f to 0f
     private var base=0f
     private val tracker by lazy { VelocityTracker.obtain() }
     private val config by lazy { ViewConfiguration.get(this) }
     private fun swipe(e:MotionEvent):Boolean {
-        val side=drawn?.side ?: return false
-        if(dock==null) return false
-        val (across,along)=when(side) { Gravity.RIGHT -> -e.rawX to e.rawY; Gravity.LEFT -> e.rawX to e.rawY; else -> -e.rawY to e.rawX }
-        if(e.actionMasked==MotionEvent.ACTION_DOWN) { tracker.clear(); swiping=false; mark=across to along }
+        if(e.actionMasked==MotionEvent.ACTION_DOWN) { swiping=false; flick=null }
+        val layout=drawn ?: return false
+        if(layout.direct || (!docked && !prefs.getBoolean("swipeOn",false))) return false
+        val side=layout.side
+        val (across,along)=when(side) { Gravity.RIGHT -> -e.rawX to -e.rawY; Gravity.LEFT -> e.rawX to e.rawY; else -> -e.rawY to e.rawX }
+        if(e.actionMasked==MotionEvent.ACTION_DOWN) { tracker.clear(); mark=across to along }
         tracker.addMovement(e)
+        val d=across-mark.first
+        val a=along-mark.second
         when(e.actionMasked) {
-            MotionEvent.ACTION_MOVE -> if(swiping) raise((base+across-mark.first).coerceIn(0f,room.toFloat())) else {
-                val d=across-mark.first
-                if(abs(d)>config.scaledTouchSlop && abs(d)>=abs(along-mark.second) && (if(d>0) lift<room else lift>0)) {
+            MotionEvent.ACTION_MOVE -> if(swiping) raise((base+d).coerceIn(0f,room.toFloat())) else if(flick==null && max(abs(d),abs(a))>config.scaledTouchSlop) {
+                val up=abs(d)>=abs(a)
+                if(dock!=null && up && (if(d>0) lift<room && (lift>0 || action(Gesture.Up)==Action.AppBar) else lift>0)) {
                     swiping=true
                     if(lift==0f) recents()
                     halt()
@@ -739,16 +766,26 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                     base=lift
                     // Kinn slides in if it was hidden.
                     drawBar()
+                } else {
+                    val g=if(up) Gesture.Up.takeIf { d>0 } else if(a>0) Gesture.Right else Gesture.Left
+                    if(g!=null && lift==0f && action(g)!=Action.System && e.eventTime-e.downTime<ViewConfiguration.getLongPressTimeout()) flick=g
                 }
             }
-            MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> if(swiping) {
-                swiping=false
+            MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> {
                 tracker.computeCurrentVelocity(1000)
-                val v=when(side) { Gravity.RIGHT -> -tracker.xVelocity; Gravity.LEFT -> tracker.xVelocity; else -> -tracker.yVelocity }
-                snap(if(abs(v)>=config.scaledMinimumFlingVelocity) v>0 else lift>room/2f)
+                val (vAcross,vAlong)=when(side) { Gravity.RIGHT -> -tracker.xVelocity to -tracker.yVelocity; Gravity.LEFT -> tracker.xVelocity to tracker.yVelocity; else -> -tracker.yVelocity to tracker.xVelocity }
+                if(swiping) {
+                    swiping=false
+                    snap(if(abs(vAcross)>=config.scaledMinimumFlingVelocity) vAcross>0 else lift>room/2f)
+                }
+                val g=flick ?: return false
+                flick=null
+                val (gone,speed)=when(g) { Gesture.Up -> d to vAcross; Gesture.Right -> a to vAlong; else -> -a to -vAlong }
+                if(e.actionMasked==MotionEvent.ACTION_UP && (gone>=dp(Flick.reach) || speed>=dp(Flick.speed))) act(action(g),root,HapticFeedbackConstants.GESTURE_END)
+                return true
             }
         }
-        return swiping
+        return swiping || flick!=null
     }
     // A tap on a free spot of the open App bar (along the bar, on screen) opens Kinn's app picker to add an app there.
     private fun add(along:Float) {
@@ -915,28 +952,42 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     // Material 3 in the system's dynamic colours, for Remove.
     private fun material() = DynamicColors.wrapContextIfAvailable(ContextThemeWrapper(this,M.style.Theme_Material3_DayNight))
-    // When forwarding fails a held Home can't reach Circle to Search (no app can start it), so it opens the default
-    // assistant instead.
-    private fun assist(v:View):Boolean {
-        v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
-        return runCatching { startActivity(Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-    }
+    private fun assist() = runCatching { startActivity(Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
     // Clicks Android's own button, so long presses and anything Android attaches to them work as usual.
     private fun forward(b:Button,long:Boolean):Boolean {
         val root=navBar(getWindows())?.root ?: return false
         val node=root.buttons().firstOrNull { it.viewIdResourceName?.substringAfter(":id/")==b.id }
         return node?.performAction(if(long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK)==true
     }
-    // A hold does what was picked for its button (Hold) with Kinn's long-press buzz, or by default Android's own long press:
-    // forwarded, else Home opens the assistant and the rest end as a plain tap. A failed action does nothing.
+    // A hold closes the App bar and does what was picked for its button with Kinn's long-press buzz; one set to the App bar opens
+    // it, or leaves it closed. By default (and with Long press off) it is Android's own long press: forwarded, else Home opens the
+    // assistant (no app can start Circle to Search) and the rest end as a plain tap.
     private fun longPress(b:Button,v:View):Boolean {
-        val hold=hold(b.id)
-        if(hold==Hold.System) return forward(b,true) || (b.id=="home" && assist(v))
-        if(hold==Hold.Assistant) return assist(v)
+        val action=hold(b.id)
+        val shown=opened || lift>0
+        snap(false)
+        if(action==Action.AppBar && shown) return true
+        if(action!=Action.System) return act(action,v,HapticFeedbackConstants.LONG_PRESS)
+        if(forward(b,true)) return true
+        if(b.id!="home") return false
         v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
-        performGlobalAction(hold.global)
+        return assist()
+    }
+    // Kinn's own Action (not System) with the given buzz, or the App bar snapping open (with its tick), Kinn sliding in if hidden.
+    // A failed action does nothing; false when the assistant didn't start, so a hold ends as a tap.
+    private fun act(action:Action,v:View,haptic:Int):Boolean {
+        if(action==Action.AppBar) {
+            if(dock==null) return false
+            recents()
+            snap(true)
+            drawBar()
+            return true
+        }
+        v.performHapticFeedback(haptic,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
+        if(action==Action.Assistant) return assist()
+        performGlobalAction(action.global)
         // Experimental: Recents again while the first is still opening switches to the previous app on Pixels (quick switch).
-        if(hold==Hold.Previous) handler.postDelayed({ performGlobalAction(GLOBAL_ACTION_RECENTS) },Timing.quick)
+        if(action==Action.Previous) handler.postDelayed({ performGlobalAction(GLOBAL_ACTION_RECENTS) },Timing.quick)
         return true
     }
     // Android's own button when found, so it behaves exactly as Android's; else the global action for Back, Home and Recents.
@@ -964,9 +1015,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // spots of the open App bar.
         override fun onInterceptTouchEvent(e:MotionEvent) = swipe(e)
         override fun onTouchEvent(e:MotionEvent):Boolean {
-            if(dock==null) return false
-            if(e.actionMasked==MotionEvent.ACTION_DOWN) return true
-            val tap=!swiping && e.actionMasked==MotionEvent.ACTION_UP && opened
+            if(e.actionMasked==MotionEvent.ACTION_DOWN) return dock!=null
+            val tap=!swiping && flick==null && e.actionMasked==MotionEvent.ACTION_UP && opened
             swipe(e)
             if(tap) add(if(drawn?.side==Gravity.BOTTOM) e.rawX else e.rawY)
             return true
@@ -1118,7 +1168,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
             val layout=Layout(side,inset,r,direct,buttons(side),brightness(),colours(),
-                (if(recentDock()) listOf() else dockApps()).takeIf { prefs.getBoolean("appBar",false) && !direct },
+                (if(recentDock()) listOf() else dockApps()).takeIf { dockUsed() && !direct },
                 recentDock(),prefs.getBoolean("appBarAbove",false))
             val rebuilt=layout!=drawn
             if(rebuilt) {

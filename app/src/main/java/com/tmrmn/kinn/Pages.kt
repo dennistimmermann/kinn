@@ -50,7 +50,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 // Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, Colours, Shift, one page per permission Step, Press, Long press
-// (Holds and one Hold page per button), App bar (and its picker), Theme and About.
+// and Swipe (KindPage and one GesturePage per gesture), App bar (and its picker), Theme and About.
 
 private class App(val name:String, val pkg:String, val icon:ImageBitmap)
 
@@ -396,14 +396,23 @@ fun PressPage() {
     }
 }
 
-// Back, Home and Recents on the Long press pages: Android's view id, name, glyph (Kinn's bundled icon), what holding it does
-// in Android itself, and its page.
-class Held(val id:String, val name:Int, val icon:Int, val own:Int, val page:Page)
-val helds = listOf(
-    Held("back",R.string.back,R.drawable.nav_back,R.string.hold_own,Page.HoldBack),
-    Held("home",R.string.home,R.drawable.nav_home,R.string.hold_home_own,Page.HoldHome),
-    Held("recent_apps",R.string.recents,R.drawable.nav_recent,R.string.hold_own,Page.HoldRecents),
-)
+// A row on the Long press and Swipe pages: its gesture, name, glyph, what Action.System does for it (0 for nothing to add), its page
+// and, for a swipe, that page's title (holds use "Hold %1$s").
+class Held(val gesture:Gesture, val name:Int, val icon:Int, val own:Int, val page:Page, val title:Int=0)
+// The Long press and Swipe pages: title, switch and its label, what Action.System is called there, the main screen's summary while
+// every gesture is at its default, the notice's text for Pass through taps, the note and the rows.
+enum class Kind(val title:Int, val pref:String, val use:Int, val first:Int, val standard:Int, val needs:Int, val note:Int, val page:Page, val rows:List<Held>) {
+    Hold(R.string.hold,"holdOn",R.string.use_hold,R.string.hold_system,R.string.hold_default,R.string.hold_needs_text,R.string.hold_note,Page.Holds,listOf(
+        Held(Gesture.Back,R.string.back,R.drawable.nav_back,R.string.hold_own,Page.HoldBack),
+        Held(Gesture.Home,R.string.home,R.drawable.nav_home,R.string.hold_home_own,Page.HoldHome),
+        Held(Gesture.Recents,R.string.recents,R.drawable.nav_recent,R.string.hold_own,Page.HoldRecents))),
+    Swipe(R.string.swipe,"swipeOn",R.string.use_swipe,R.string.nothing,R.string.app_bar,R.string.swipe_needs,R.string.swipe_note,Page.Swipes,listOf(
+        Held(Gesture.Up,R.string.up,R.drawable.ic_arrow_upward,0,Page.SwipeUp,R.string.swipe_up),
+        Held(Gesture.Left,R.string.left,R.drawable.ic_arrow_back,0,Page.SwipeLeft,R.string.swipe_left),
+        Held(Gesture.Right,R.string.right,R.drawable.ic_arrow_forward,0,Page.SwipeRight,R.string.swipe_right))),
+}
+// An action's name on a kind's pages.
+fun Kind.label(a:Action) = if(a==Action.System) first else a.title
 
 // What a feature still needs, with a button to the page that sets it up.
 @Composable
@@ -416,44 +425,50 @@ private fun Needs(title:Int, text:Int, action:Int, page:Page) {
 @Composable
 private fun NeedsForward(text:Int) = Needs(R.string.hold_needs,text,R.string.change,Page.Press)
 
-// "Long press": what holding each button does (see Hold); with taps passing through the rows are disabled under
-// NeedsForward.
+// The header picture: a row's gesture (its index), or null for each in turn.
 @Composable
-fun HoldsPage() {
+private fun Kind.Art(row:Int?) = if(this==Kind.Hold) Holds(row,centred) else Swipes(row,centred)
+
+// "Long press" and "Swipe": the switch, then what each gesture does; with the switch off or taps passing through the rows are
+// disabled, the latter under NeedsForward.
+@Composable
+fun KindPage(kind:Kind) {
     val c = context()
     val direct = c.prefs.getBoolean("direct",false)
+    val on = c.prefs.getBoolean(kind.pref,false)
     // Read here, not inside the items (see BrightnessPage).
-    val picked = helds.map { c.hold(it.id) }
+    val picked = kind.rows.map { c.picked(it.gesture) }
 
-    Screen(string(R.string.hold)) {
-        item { Holds(null,centred) }
-        if(direct) item { NeedsForward(R.string.hold_needs_text) }
+    Screen(string(kind.title)) {
+        item { kind.Art(null) }
+        if(direct) item { NeedsForward(kind.needs) }
+        item { MainSwitch(string(kind.use),on) { c.prefs.edit().putBoolean(kind.pref,it).apply() } }
         item {
-            Section(null,*helds.mapIndexed { i,h -> @Composable { s:ListItemShapes ->
-                Link(s,h.icon,string(h.name),string(picked[i].title),h.page,enabled=!direct)
+            Section(null,*kind.rows.mapIndexed { i,h -> @Composable { s:ListItemShapes ->
+                Link(s,h.icon,string(h.name),string(kind.label(picked[i])),h.page,enabled=on && !direct)
             } }.toTypedArray())
         }
-        if(!direct) item { Note(string(R.string.hold_note)) }
+        if(!direct) item { Note(string(kind.note)) }
     }
 }
 
-// "Hold Back", "Hold Home", "Hold Recents": the action for one button (its pref in holdPrefs).
+// "Hold Back", "Swipe up", …: the action for one gesture (its pref).
 @Composable
-fun HoldPage(held:Held) {
+fun GesturePage(kind:Kind, row:Held) {
     val c = context()
-    val picked = c.hold(held.id)
+    val picked = c.picked(row.gesture)
 
-    Screen(stringResource(R.string.hold_title,string(held.name))) {
-        item { Holds(helds.indexOf(held),centred) }
+    Screen(if(row.title!=0) string(row.title) else stringResource(R.string.hold_title,string(row.name))) {
+        item { kind.Art(kind.rows.indexOf(row)) }
         item {
-            Choices(Hold.entries.map { it.title to if(it==Hold.System) held.own else 0 },picked.ordinal) {
-                c.prefs.edit().putInt(holdPrefs.getValue(held.id),it).apply()
+            Choices(Action.entries.map { kind.label(it) to if(it==Action.System) row.own else 0 },picked.ordinal) {
+                c.prefs.edit().putInt(row.gesture.pref,it).apply()
             }
         }
     }
 }
 
-// "App bar": on or off (pref "appBar"), its apps (pref "appBarSource"): the recent ones, or the picked ones in order with drag
+// "App bar": its apps (pref "appBarSource"): the recent ones, or the picked ones in order with drag
 // handles to reorder, buttons to remove and Add app (the picker); its position above or below the buttons (pref "appBarAbove");
 // NeedsForward as on the Long press page, and for the recent apps a notice while Usage access is off.
 @Composable
@@ -462,7 +477,6 @@ fun AppBarPage() {
     val nav = LocalNav.current
     val prefs = c.prefs
     val direct = prefs.getBoolean("direct",false)
-    val on = prefs.getBoolean("appBar",false)
     val above = prefs.getBoolean("appBarAbove",false)
     val recent = c.recentDock()
     val picked = c.dockApps()
@@ -481,8 +495,7 @@ fun AppBarPage() {
 
     Screen(string(R.string.app_bar)) {
         item { Raised(above,centred) }
-        if(direct) item { NeedsForward(R.string.app_bar_needs) }
-        item { MainSwitch(string(R.string.use_app_bar),on) { prefs.edit().putBoolean("appBar",it).apply() } }
+        if(direct) item { NeedsForward(R.string.swipe_needs) }
         item { Choices(listOf(R.string.picked_apps to 0,R.string.recent_apps to R.string.recent_summary),if(recent) 1 else 0,string(R.string.app_list)) { prefs.edit().putInt("appBarSource",it).apply() } }
         if(recent && !Setup.done(c,Step.Usage)) item { Needs(R.string.usage_needs,R.string.usage_needs_text,R.string.turn_on,Page.Usage) }
         if(!recent) item {

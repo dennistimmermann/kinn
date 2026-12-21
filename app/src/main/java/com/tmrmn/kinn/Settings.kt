@@ -24,7 +24,6 @@ fun Settings() {
     val theme = prefs.getInt("theme",0)
     val colouring = prefs.getInt("colours",0)
     val docked = c.dockApps().size
-    val holds = helds.mapNotNull { h -> c.hold(h.id).takeIf { it!=Hold.System }?.let { h to it } }
 
     Screen(string(R.string.app_name),lockup=true) {
         // One problem at a time: navigation first, as Kinn can't work under gestures even with its service on.
@@ -49,8 +48,9 @@ fun Settings() {
         item {
             Section(string(R.string.behaviour),
                 { Link(it,R.drawable.ic_alt_route,string(R.string.taps),string(presses[if(direct) 1 else 0].first),Page.Press) },
-                { Link(it,R.drawable.ic_touch_long,string(R.string.hold),holdSummary(holds),Page.Holds) },
-                { Link(it,R.drawable.ic_dock_to_bottom,string(R.string.app_bar),if(!prefs.getBoolean("appBar",false)) onOff(false) else if(c.recentDock()) string(R.string.recent_apps) else pluralStringResource(R.plurals.apps,docked,docked),Page.AppBar) },
+                { Link(it,R.drawable.ic_touch_long,string(R.string.hold),summary(Kind.Hold),Page.Holds) },
+                { Link(it,R.drawable.ic_swipe,string(R.string.swipe),summary(Kind.Swipe),Page.Swipes) },
+                { Link(it,R.drawable.ic_dock_to_bottom,string(R.string.app_bar),if(!c.dockUsed()) string(R.string.not_used) else if(c.recentDock()) string(R.string.recent_apps) else pluralStringResource(R.plurals.apps,docked,docked),Page.AppBar) },
                 { Link(it,R.drawable.ic_animation,string(R.string.shift),if(!c.shifting()) onOff(false) else stringResource(R.string.percent,c.range()),Page.Shift) },
             )
         }
@@ -75,13 +75,17 @@ fun Settings() {
     }
 }
 
-// Long press: "System actions" while all are Android's own, one or two changed buttons by name ("Back: Screenshot"), or how
-// many.
+// Long press and Swipe: Off, the kind's default ("System actions", "App bar") while every gesture is at its default, else one or
+// two gestures that do something by name ("Back: Screenshot", "Up: App bar, Left: Previous app"), or how many.
 @Composable
-private fun holdSummary(changed:List<Pair<Held,Hold>>):String {
-    val parts = changed.map { (h,hold) -> stringResource(R.string.hold_pair,string(h.name),string(hold.title)) }
+private fun summary(kind:Kind):String {
+    val c = context()
+    if(!c.prefs.getBoolean(kind.pref,false)) return onOff(false)
+    val picked = kind.rows.map { it to c.picked(it.gesture) }
+    if(picked.all { (h,a) -> a==h.gesture.default }) return string(kind.standard)
+    val parts = picked.filter { it.second!=Action.System }.map { (h,a) -> stringResource(R.string.hold_pair,string(h.name),string(kind.label(a))) }
     return when(parts.size) {
-        0 -> string(R.string.hold_default)
+        0 -> string(R.string.none)
         1 -> parts[0]
         2 -> stringResource(R.string.hold_two,parts[0],parts[1])
         else -> pluralStringResource(R.plurals.hold_count,parts.size,parts.size)

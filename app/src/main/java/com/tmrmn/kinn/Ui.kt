@@ -76,7 +76,7 @@ fun context():Context {
 
 // Every screen. Pages that differ only by permission carry their Setup step and share PermissionPage; AgreeBar, the
 // standalone disclosure (StepPage), comes last, so a step's first page is its PermissionPage.
-enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Holds, HoldBack, HoldHome, HoldRecents, AppBar, Pick, Radius, Brightness, Colours, Shift, Theme,
+enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Holds, HoldBack, HoldHome, HoldRecents, Swipes, SwipeUp, SwipeLeft, SwipeRight, AppBar, Pick, Radius, Brightness, Colours, Shift, Theme,
     Bar(Step.Bar), Smooth(Step.Smooth), Usage(Step.Usage), About,
     AgreeBar(Step.Bar) }
 
@@ -482,6 +482,34 @@ fun Holds(button:Int?, modifier:Modifier=Modifier) {
         val w = 25*k*grow; val h = 12*k*grow
         drawRoundRect(key,Offset(c.x-w/2,c.y-h/2),Size(w,h),CornerRadius(h/2),alpha=.3f*pill)
         drawCircle(key,8*k*spread,c,ring,Stroke(k))
+    }
+}
+
+// "Swipe": the phone of Preview with a finger swiping from Home up, left or right, an arrow growing behind it; direction is
+// Up, Left or Right (0–2), or null for each in turn. Its own clock(), a fixed 2 s per swipe; still, at the swipe's end, while
+// Android's animations are off.
+@Composable
+fun Swipes(direction:Int?, modifier:Modifier=Modifier) {
+    val still = !ValueAnimator.areAnimatorsEnabled()
+    val t = clock(!still)
+    val each = 2f
+    val at = direction ?: ((t/each).toInt()%3)
+    val s = t%each
+    fun ramp(from:Float, to:Float) = ((s-from)/(to-from)).coerceIn(0f,1f)
+    val go = if(still) 1f else glide.transform(ramp(.3f,1.1f))
+    val shown = if(still) 1f else ramp(.1f,.3f)*(1-ramp(1.5f,1.8f))
+    val primary = MaterialTheme.colorScheme.primary
+    Preview(modifier) { keys,k,_ ->
+        val from = keys[1]
+        val way = listOf(Offset(0f,-1f),Offset(-1f,0f),Offset(1f,0f))[at]
+        val to = from+way*(36*k*go)
+        // The arrowhead's wings, behind the finger and to either side.
+        val back = to-way*8f; val side = Offset(-way.y,way.x)*6f
+        drawLine(primary,from,to,3f,StrokeCap.Round,alpha=shown)
+        drawPath(Path().apply { moveTo((back+side).x,(back+side).y); lineTo(to.x,to.y); lineTo((back-side).x,(back-side).y) },primary,alpha=shown*go,
+            style=Stroke(3f,cap=StrokeCap.Round,join=StrokeJoin.Round))
+        drawCircle(primary,15f,to,.18f*shown)
+        drawCircle(primary,7f,to,shown)
     }
 }
 

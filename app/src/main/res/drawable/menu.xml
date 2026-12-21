@@ -1,0 +1,6 @@
+<!-- Material 3's menu background (m3_popupmenu_background_overlay) with the corner radius of Pixel's launcher popups. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+ <solid android:color="?attr/colorSurfaceContainer"/>
+ <corners android:radius="28dp"/>
+ <padding android:top="8dp" android:bottom="8dp"/>
+</shape>

@@ -170,6 +170,8 @@
  <string name="app_bar_note">Svep uppåt på fältet från %1$s för att öppna appfältet, och tryck på en ledig plats i det för att lägga till en app där. Fungerar överallt där Androids navigeringsfält visas, även när %1$s är dold.</string>
  <string name="reorder">Flytta %1$s</string>
  <string name="remove">Ta bort %1$s</string>
+ <string name="app_info">Appinfo</string>
+ <string name="remove_item">Ta bort</string>
  <string name="move_up">Flytta upp</string>
  <string name="move_down">Flytta ned</string>
  <plurals name="apps">

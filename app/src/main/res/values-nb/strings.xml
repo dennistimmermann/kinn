@@ -170,6 +170,8 @@
  <string name="app_bar_note">Sveip opp på raden til %1$s for å åpne appraden, og trykk på en ledig plass i den for å legge til en app der. Fungerer overalt der Androids navigasjonsrad vises, også når %1$s er skjult.</string>
  <string name="reorder">Flytt %1$s</string>
  <string name="remove">Fjern %1$s</string>
+ <string name="app_info">Appinfo</string>
+ <string name="remove_item">Fjern</string>
  <string name="move_up">Flytt opp</string>
  <string name="move_down">Flytt ned</string>
  <plurals name="apps">

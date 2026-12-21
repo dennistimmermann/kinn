@@ -15,6 +15,7 @@ import android.graphics.*
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.RippleDrawable
+import android.net.Uri
 import android.os.*
 import android.provider.Settings
 import android.util.Log
@@ -27,7 +28,12 @@ import android.view.animation.DecelerateInterpolator
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.*
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.graphics.ColorUtils
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.R as M
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
@@ -251,6 +257,8 @@ object Dock {
     const val size=76    // the row's thickness
     const val icon=48
     const val slot=64    // an app's width, its label's too
+    const val gap=8      // between the row and Remove, shown while an app is dragged
+    const val lift=1.1f  // a held app's scale
 }
 // Its apps in order: pref "appBarApps", package names joined by commas.
 fun Context.dockApps() = prefs.getString("appBarApps","")!!.split(',').filter { it.isNotEmpty() }
@@ -567,6 +575,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         corners=null
         touch=null
         dock=null
+        remove=null
         rest()
         reached=false
         out=true
@@ -603,8 +612,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val control=root.rootSurfaceControl ?: run { root.post(refresh); return }
         reached=reach
         val b=wm.currentWindowMetrics.bounds; val w=b.width(); val h=b.height()
-        // An open App bar takes touches too; one outside it closes it (ACTION_OUTSIDE).
-        val t=inset+if(lift>0) room else 0
+        // An open App bar takes touches too; one outside it closes it (ACTION_OUTSIDE). So does Remove while it shows.
+        val target=remove?.takeIf { it.visibility==View.VISIBLE }?.let { dp(Dock.gap)+if(side==Gravity.BOTTOM) it.height else it.width } ?: 0
+        val t=inset+(if(lift>0) room else 0)+target
         control.setTouchableRegion(if(!(on || reach) || prefs.getBoolean("direct",false)) Region() else Region(when(side) {
             Gravity.RIGHT -> Rect(w-t,0,w,h)
             Gravity.LEFT -> Rect(0,0,t,h)
@@ -619,6 +629,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var lift=0f
     private var opened=false
     private var snap:ValueAnimator?=null
+    // While editing it: an app's menu, and Remove, the drop target above the row (null while the App bar is off).
+    private var popup:PopupMenu?=null
+    private var remove:MaterialButton?=null
     private val room get()=if(dock==null) 0 else dp(Dock.size)
     private val docked get()=swiping || opened || lift>0
     // Only the row's colour slides in with the bar's top edge, which the corners ride on; the apps fade in where they stay.
@@ -628,7 +641,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         offset(side,-to).let { (x,y) -> corners?.translationX=x; corners?.translationY=y }
         val d=dock ?: return
         val s=room; val l=to.roundToInt()
-        d.clipBounds=when(side) { Gravity.RIGHT -> Rect(s-l,0,s,d.height); Gravity.LEFT -> Rect(0,0,l,d.height); else -> Rect(0,s-l,d.width,s) }
+        // Fully open nothing clips it, so a dragged app can leave the row.
+        d.clipBounds=if(l>=s) null else when(side) { Gravity.RIGHT -> Rect(s-l,0,s,d.height); Gravity.LEFT -> Rect(0,0,l,d.height); else -> Rect(0,s-l,d.width,s) }
         d.getChildAt(0).run { alpha=to/s; scaleX=.9f+.1f*alpha; scaleY=scaleX }
     }
     // Opening ticks. The touchable region follows at the end, as after a slide; once closed, Kinn may hide again.
@@ -646,9 +660,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             start()
         }
     }
-    private fun close() = snap(false)
+    private fun close() { popup?.dismiss(); snap(false) }
     // Closed at once, for a new layout.
     private fun rest() {
+        popup?.dismiss()
         snap?.run { removeAllListeners(); cancel() }
         lift=0f; opened=false; swiping=false
     }
@@ -705,33 +720,155 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         packageManager.getLaunchIntentForPackage(pkg)?.let { runCatching { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     }
     // The App bar's row: its apps evenly spaced (a column on a side bar), each its round icon and, with labels, its name in
-    // the button colour. Apps without a launcher entry are left out.
+    // the button colour. Apps without a launcher entry are left out. Edited in place like Pixel's dock: a long press lifts an
+    // app and opens its menu (App info, Remove) above it; moving on drags it (ItemTouchHelper) to a new place, the others
+    // making room, or onto Remove above the row.
     private fun dockRow(side:Int,apps:List<String>,labels:Boolean,look:Pair<Int,Int>) = FrameLayout(this).apply {
         setBackgroundColor(look.first)
         clipBounds=Rect()
-        addView(LinearLayout(context).apply {
-            gravity=Gravity.CENTER
-            if(side!=Gravity.BOTTOM) orientation=LinearLayout.VERTICAL
-            fun gap() = addView(Space(context),if(side==Gravity.BOTTOM) LinearLayout.LayoutParams(0,1,1f) else LinearLayout.LayoutParams(1,0,1f))
-            gap()
-            for(pkg in apps) {
-                val info=entry(pkg) ?: continue
-                val name=info.loadLabel(packageManager)
-                addView(LinearLayout(context).apply {
-                    orientation=LinearLayout.VERTICAL
-                    gravity=Gravity.CENTER_HORIZONTAL
-                    contentDescription=name
-                    background=RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(look.second,0x33)),null,null)
-                    addView(ImageView(context).apply { setImageBitmap(roundIcon(info,dp(Dock.icon))) })
-                    if(labels) addView(TextView(context).apply {
-                        text=name; setTextColor(look.second); textSize=11f; maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END; gravity=Gravity.CENTER
-                    },-1,-2)
-                    setOnClickListener { launch(pkg) }
-                },dp(Dock.slot),-2)
-                gap()
+        // A dragged app may leave the row.
+        clipChildren=false
+        val vertical=side!=Gravity.BOTTOM
+        val shown=apps.mapNotNull { pkg -> entry(pkg)?.let { pkg to it } }.toMutableList()
+        val list=object:RecyclerView(context) {
+            // Touches between the apps are free spots (add()).
+            override fun onTouchEvent(e:MotionEvent) = (e.actionMasked!=MotionEvent.ACTION_DOWN || findChildViewUnder(e.x,e.y)!=null) && super.onTouchEvent(e)
+        }
+        list.clipChildren=false
+        // Six apps always fit, and a swipe across the row is the App bar's own.
+        list.layoutManager=object:LinearLayoutManager(context,if(vertical) RecyclerView.VERTICAL else RecyclerView.HORIZONTAL,false) {
+            override fun canScrollHorizontally()=false
+            override fun canScrollVertically()=false
+        }
+        // Equal gaps between the apps and at both ends.
+        list.addItemDecoration(object:RecyclerView.ItemDecoration() {
+            override fun getItemOffsets(out:Rect,v:View,rv:RecyclerView,state:RecyclerView.State) {
+                val n=state.itemCount
+                val gap=(rv.layoutManager!!.run { if(vertical) height else width }-n*dp(Dock.slot))/(n+1)
+                val end=if(rv.getChildAdapterPosition(v)==n-1) gap else 0
+                when {
+                    vertical -> out.set(0,gap,0,end)
+                    rv.layoutDirection==View.LAYOUT_DIRECTION_RTL -> out.set(end,0,gap,0)
+                    else -> out.set(gap,0,end,0)
+                }
             }
-        },-1,-1)
+        })
+        // Saved as drawn too, so the preference change doesn't rebuild (and close) the App bar.
+        fun save() = shown.map { it.first }.let { drawn=drawn?.copy(dock=it); saveDock(it) }
+        fun drop(i:Int) {
+            if(i<0) return
+            shown.removeAt(i)
+            list.adapter!!.notifyItemRemoved(i)
+            list.invalidateItemDecorations()
+            save()
+        }
+        // Remove's colours: tonal, or the error colours while a dragged app is over it.
+        fun hover(target:MaterialButton,over:Boolean) {
+            val c=material()
+            val (fill,ink)=(if(over) M.attr.colorErrorContainer to M.attr.colorOnErrorContainer else M.attr.colorSecondaryContainer to M.attr.colorOnSecondaryContainer)
+                .let { (f,i) -> MaterialColors.getColor(c,f,0) to MaterialColors.getColor(c,i,0) }
+            target.backgroundTintList=ColorStateList.valueOf(fill)
+            target.setTextColor(ink)
+            target.iconTint=ColorStateList.valueOf(ink)
+        }
+        var over=false
+        val drag=ItemTouchHelper(object:ItemTouchHelper.Callback() {
+            // Any direction, so the app follows the finger.
+            override fun getMovementFlags(rv:RecyclerView,h:RecyclerView.ViewHolder) =
+                makeMovementFlags(ItemTouchHelper.UP or ItemTouchHelper.DOWN or ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT,0)
+            // Started by the app's own long press, with its menu (edit()).
+            override fun isLongPressDragEnabled()=false
+            override fun onSwiped(h:RecyclerView.ViewHolder,direction:Int) {}
+            override fun onMove(rv:RecyclerView,from:RecyclerView.ViewHolder,to:RecyclerView.ViewHolder):Boolean {
+                val a=from.bindingAdapterPosition; val b=to.bindingAdapterPosition
+                shown.add(b,shown.removeAt(a))
+                rv.adapter!!.notifyItemMoved(a,b)
+                rv.invalidateItemDecorations()
+                rv.performHapticFeedback(HapticFeedbackConstants.SEGMENT_TICK)
+                return true
+            }
+            override fun onSelectedChanged(h:RecyclerView.ViewHolder?,state:Int) {
+                super.onSelectedChanged(h,state)
+                h?.itemView?.animate()?.scaleX(Dock.lift)?.scaleY(Dock.lift)
+            }
+            override fun onChildDraw(c:Canvas,rv:RecyclerView,h:RecyclerView.ViewHolder,dx:Float,dy:Float,state:Int,active:Boolean) {
+                super.onChildDraw(c,rv,h,dx,dy,state,active)
+                val target=remove ?: return
+                if(!active) return
+                // Moving on from the long press closes the menu and shows Remove.
+                if(target.visibility!=View.VISIBLE) {
+                    if(hypot(dx,dy)<=config.scaledTouchSlop) return
+                    popup?.dismiss()
+                    hover(target,false)
+                    target.visibility=View.VISIBLE
+                    root.post { touchable(showing) }
+                }
+                // Over Remove once the app's centre is past Remove's near edge, towards the screen's middle.
+                val toward=when(side) { Gravity.RIGHT -> -dx; Gravity.LEFT -> dx; else -> -dy }
+                val now=toward>room/2f+dp(Dock.gap)
+                if(now==over) return
+                over=now
+                hover(target,over)
+                target.performHapticFeedback(if(over) HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE else HapticFeedbackConstants.GESTURE_THRESHOLD_DEACTIVATE)
+            }
+            // Dropped on Remove, the app goes without flying back to its place first.
+            override fun getAnimationDuration(rv:RecyclerView,type:Int,dx:Float,dy:Float) = if(over) 0L else super.getAnimationDuration(rv,type,dx,dy)
+            override fun clearView(rv:RecyclerView,h:RecyclerView.ViewHolder) {
+                super.clearView(rv,h)
+                h.itemView.animate().scaleX(1f).scaleY(1f)
+                remove?.visibility=View.INVISIBLE
+                if(over) { h.itemView.alpha=0f; drop(h.bindingAdapterPosition) } else save()
+                over=false
+                touchable(showing)
+            }
+        })
+        // Opens the app's menu above it and, while the finger stays down (not TalkBack's long press), starts its drag.
+        fun edit(h:RecyclerView.ViewHolder,pkg:String) {
+            val c=material()
+            val tint=ColorStateList.valueOf(MaterialColors.getColor(c,M.attr.colorOnSurfaceVariant,0))
+            popup=PopupMenu(c,h.itemView).apply {
+                setForceShowIcon(true)
+                fun item(title:Int,icon:Int,act:()->Unit) { menu.add(title).setIcon(icon).setIconTintList(tint).setOnMenuItemClickListener { act(); true } }
+                item(R.string.app_info,R.drawable.ic_info) {
+                    close()
+                    runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.fromParts("package",pkg,null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
+                item(R.string.remove_item,R.drawable.ic_close) { drop(h.bindingAdapterPosition) }
+                setOnDismissListener { popup=null }
+                show()
+            }
+            if(h.itemView.isPressed) drag.startDrag(h)
+        }
+        list.adapter=object:RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            override fun getItemCount()=shown.size
+            override fun onCreateViewHolder(parent:ViewGroup,type:Int) = object:RecyclerView.ViewHolder(LinearLayout(context).apply {
+                orientation=LinearLayout.VERTICAL
+                gravity=Gravity.CENTER_HORIZONTAL
+                layoutParams=RecyclerView.LayoutParams(dp(Dock.slot),-2)
+                background=RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(look.second,0x33)),null,null)
+                addView(ImageView(context))
+                if(labels) addView(TextView(context).apply {
+                    setTextColor(look.second); textSize=11f; maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END; gravity=Gravity.CENTER
+                },-1,-2)
+            }) {}
+            // Moves and removals don't rebind, so each view keeps its app.
+            override fun onBindViewHolder(h:RecyclerView.ViewHolder,i:Int) {
+                val (pkg,info)=shown[i]
+                val name=info.loadLabel(packageManager)
+                (h.itemView as ViewGroup).run {
+                    contentDescription=name
+                    (getChildAt(0) as ImageView).setImageBitmap(roundIcon(info,dp(Dock.icon)))
+                    (getChildAt(1) as? TextView)?.text=name
+                    setOnClickListener { launch(pkg) }
+                    setOnLongClickListener { edit(h,pkg); true }
+                }
+            }
+        }
+        drag.attachToRecyclerView(list)
+        addView(list,if(vertical) FrameLayout.LayoutParams(-2,-1,Gravity.CENTER) else FrameLayout.LayoutParams(-1,-2,Gravity.CENTER))
     }
+    // Material 3 in the system's dynamic colours, with Pixel's rounder menu (R.style.Dock): the App bar's menu and Remove.
+    private fun material() = DynamicColors.wrapContextIfAvailable(ContextThemeWrapper(this,R.style.Dock))
     // When forwarding fails a held Home can't reach Circle to Search (no app can start it), so it opens the default
     // assistant instead.
     private fun assist(v:View):Boolean {
@@ -952,10 +1089,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 val tall=max(r,screenRadius())
                 rest()
                 dock=layout.dock?.let { dockRow(side,it,layout.labels,layout.look) }
+                remove=dock?.let { MaterialButton(material()).apply {
+                    setText(R.string.remove_item); setIconResource(R.drawable.ic_close); isClickable=false; isFocusable=false; visibility=View.INVISIBLE } }
+                // With the App bar full-screen, so a dragged app is never cut off; it is added last, to pass over the rest.
                 corners=Corners(this,side,layout.look.first).takeIf { tall>0 || dock!=null }?.also { c -> layer(n++,FrameLayout(this).apply {
-                    dock?.let { addView(it,edge(side,room).from(side,inset)) }
                     addView(c,edge(side,tall).from(side,inset))
-                },side,tall+inset+room) }
+                    remove?.let { addView(it,FrameLayout.LayoutParams(-2,-2,side or if(side==Gravity.BOTTOM) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL).from(side,inset+room+dp(Dock.gap))) }
+                    dock?.let { clipChildren=false; addView(it,edge(side,room).from(side,inset)) }
+                },side,if(dock==null) tall+inset else -1) }
                 while(windows.size>n) root.removeView(windows.removeAt(windows.size-1))
                 val pills=mutableListOf<View>()
                 val ghost=row(side) { View(this).apply { background=pill(Ghost.peak).also { it.color=Ghost.colour } }.also(pills::add) }

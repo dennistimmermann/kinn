@@ -170,6 +170,8 @@
  <string name="app_bar_note">%1$s のバーを上にスワイプするとアプリバーが開きます。空いている場所をタップすると、そこにアプリを追加できます。Android のナビゲーション バーが表示されている場所ならどこでも、%1$s が非表示のときでも使えます。</string>
  <string name="reorder">%1$s を並べ替え</string>
  <string name="remove">%1$s を削除</string>
+ <string name="app_info">アプリ情報</string>
+ <string name="remove_item">削除</string>
  <string name="move_up">上に移動</string>
  <string name="move_down">下に移動</string>
  <plurals name="apps">

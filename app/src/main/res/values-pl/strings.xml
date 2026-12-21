@@ -170,6 +170,8 @@
  <string name="app_bar_note">Przesuń palcem w górę po pasku %1$s, aby otworzyć pasek aplikacji, i dotknij wolnego miejsca, aby dodać tam aplikację. Działa wszędzie tam, gdzie widać pasek nawigacji Androida, także gdy aplikacja %1$s jest ukryta.</string>
  <string name="reorder">Przenieś: %1$s</string>
  <string name="remove">Usuń: %1$s</string>
+ <string name="app_info">O aplikacji</string>
+ <string name="remove_item">Usuń</string>
  <string name="move_up">Przenieś w górę</string>
  <string name="move_down">Przenieś w dół</string>
  <plurals name="apps">

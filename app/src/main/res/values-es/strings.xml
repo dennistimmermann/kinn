@@ -170,6 +170,8 @@
  <string name="app_bar_note">Desliza hacia arriba en la barra de %1$s para abrir la barra de aplicaciones, y toca un hueco libre en ella para añadir ahí una aplicación. Funciona en cualquier lugar donde se muestre la barra de navegación de Android, incluso cuando %1$s está oculto.</string>
  <string name="reorder">Reordenar %1$s</string>
  <string name="remove">Quitar %1$s</string>
+ <string name="app_info">Información de la aplicación</string>
+ <string name="remove_item">Quitar</string>
  <string name="move_up">Subir</string>
  <string name="move_down">Bajar</string>
  <plurals name="apps">

@@ -72,11 +72,29 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var rotation = -1
     private val display = object: DisplayManager.DisplayListener {
         override fun onDisplayChanged(id:Int) {
-            val r = getSystemService(DisplayManager::class.java).getDisplay(id)?.rotation ?: return
-            if(id==Display.DEFAULT_DISPLAY && r!=rotation) { rotation=r; step(); schedule() }
+            if(id==Display.DEFAULT_DISPLAY) rotated()
         }
         override fun onDisplayAdded(id:Int) {}
         override fun onDisplayRemoved(id:Int) {}
+    }
+    // Whichever comes first, the display listener or onConfigurationChanged, starts the turn.
+    private fun rotated():Boolean {
+        val r=getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: return false
+        if(r==rotation) return false
+
+        rotation=r
+        step()
+        turn()
+        return true
+    }
+    // Kinn's window turns with the screen at once, but its layout follows only after the debounce, so for a few frames the old one
+    // showed in the turned window. Hidden until then; the new layout slides in with its corners growing from 0 (grow, pin()).
+    private var turnAt=0L
+    private var grow=false
+    private fun turn() {
+        turnAt=SystemClock.uptimeMillis()+Timing.debounce
+        panel?.visibility=View.INVISIBLE
+        schedule()
     }
     private var shown = true
     // The screen's brightness, for icons that follow it.
@@ -392,7 +410,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             .setInterpolator(when { calm -> PathInterpolator(.2f,0f,0f,1f); on -> DecelerateInterpolator(2.5f); else -> PathInterpolator(.3f,0f,1f,1f) })
             .translationX(x).translationY(y)
             // Touchability waits for the slide's end: a relayout mid-slide stalls it.
-            .withEndAction { if(showing==on) touchable(on); if(!on && !showing) { out=true; handler.post(refresh) } }
+            .withEndAction { grow=false; if(showing==on) touchable(on); if(!on && !showing) { out=true; handler.post(refresh) } }
         pin()
     }
     // After onboarding: Kinn slides in slowly, then two small poppers fire from the bar's corners.
@@ -412,13 +430,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     // Only the black slides: Kinn's icons stay where Android's are, and the bar's moving edge (its clip) uncovers them. The
     // corners blend from the screen's radius, while Kinn is out of view, to the chosen one, once in place, so a smaller
-    // radius isn't cut off by the screen's own rounded corners mid-slide.
+    // radius isn't cut off by the screen's own rounded corners mid-slide; after a rotation they grow from 0 instead.
     private fun pin() {
         val bar=panel ?: return
         keys.forEach { it.translationX=-bar.translationX; it.translationY=-bar.translationY }
         // Eased in: the radius changes little while mostly out of view and settles fast as the bar arrives.
         val shown=(1-(abs(bar.translationX)+abs(bar.translationY))/travel()).coerceIn(0f,1f)
-        corners?.radius=screenRadius()+(radius()-screenRadius())*shown*shown
+        val from=if(grow) 0 else screenRadius()
+        corners?.radius=from+(radius()-from)*shown*shown
     }
     // How far the panel moves to hide: the bar plus the corners' height.
     private fun travel()=(drawn?.inset ?: 0)+max(radius(),screenRadius())
@@ -484,11 +503,13 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             // The App bar's own prefs are read only while it is there.
             val apps=if(dockUsed() && !direct) (if(recentDock()) listOf() else dockApps(false)) else null
             val layout=Layout(side,inset,r,direct,buttons(side),colours(),apps,apps!=null && recentDock(),apps!=null && prefs.getBoolean("appBarAbove",false))
-            val rebuilt=layout!=drawn
+            // The turn ends with a fresh layout at the first redraw after the debounce that finds Android's bar.
+            val turned=turnAt!=0L && now>=turnAt && usable
+            val rebuilt=layout!=drawn || turned
             if(rebuilt) {
                 // Only the look changed on the same edge (a settings slider, the keyboard switcher going as Kinn slides out):
                 // stay in place instead of sliding in again, and let a slide under way carry on.
-                val keep=(showing || !out) && drawn?.side==side && drawn?.inset==inset
+                val keep=!turned && (showing || !out) && drawn?.side==side && drawn?.inset==inset
                 // Back is reused, so a rebuild (the keyboard switcher appearing) doesn't restart its turn.
                 val bar=row(side,layout.buttons) { b -> (back?.takeIf { it.button==b }?.also { (it.parent as? ViewGroup)?.removeView(it) } ?: Key(this,b)).also { it.tint=layout.look.second } }
                 keys=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>()
@@ -536,6 +557,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 // in) carries on; the touch region must follow a switch of the tap mode now, else the slide's end sets it.
                 val v=panel()
                 if(!keep) offset(side,travel().toFloat()).let { (x,y) -> v.translationX=x; v.translationY=y }
+                if(turned) { turnAt=0L; grow=show; v.visibility=View.VISIBLE }
                 pin()
                 if(!keep) { showing=false; out=true } else if(v.translationX==0f && v.translationY==0f) touchable(true)
             }
@@ -564,7 +586,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     override fun onConfigurationChanged(c:Configuration) {
         super.onConfigurationChanged(c)
         clearCache()
-        schedule()
+        if(!rotated()) schedule()
     }
     // See foreground().
     private var app:String?=null

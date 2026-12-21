@@ -10,7 +10,7 @@ import android.provider.Settings
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
 
-// What Chin needs and what the user agreed to, without any UI.
+// What Kinn needs and what the user agreed to, without any UI.
 // Required steps come first; optional ones are offered once and stay reachable from settings.
 enum class Step(val required:Boolean) { Navigation(true), Bar(true), Smooth(false) }
 
@@ -37,7 +37,7 @@ object Setup {
     fun consent(c:Context,s:Step) = c.prefs.edit().putInt("consent_${s.name}",disclosure).apply()
 
     // An app can't open its own accessibility-service page (that needs a system permission), so this opens the list
-    // with Chin's entry highlighted; the extras are Settings' own deep-link arguments and are ignored elsewhere.
+    // with Kinn's entry highlighted; the extras are Settings' own deep-link arguments and are ignored elsewhere.
     fun intent(c:Context,s:Step):Intent = when(s) {
         Step.Navigation -> Intent("com.android.settings.NAVIGATION_MODE_SETTINGS").takeIf { it.resolveActivity(c.packageManager)!=null }
             ?: Intent(Settings.ACTION_SETTINGS)

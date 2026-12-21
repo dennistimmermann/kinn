@@ -13,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-// Design A7, with A15/A16 replacing the hero while Chin can't work.
+// Design A7, with A15/A16 replacing the hero while Kinn can't work.
 @Composable
 fun Settings() {
     val c = context()
@@ -29,7 +29,7 @@ fun Settings() {
     val theme = prefs.getInt("theme",0)
 
     Screen(string(R.string.app_name),lockup=true) {
-        // One problem at a time: navigation first, as Chin can't work under gestures even with its service on.
+        // One problem at a time: navigation first, as Kinn can't work under gestures even with its service on.
         if(gestures) item {
             Notice(string(R.string.gestures_title),string(R.string.gestures_text),
                 colors.secondaryContainer,colors.onSecondaryContainer,string(R.string.open_navigation)) { Setup.open(c,Step.Navigation) }
@@ -38,7 +38,7 @@ fun Settings() {
             Notice(string(R.string.off_title),string(R.string.off_text),
                 colors.errorContainer,colors.onErrorContainer,string(R.string.turn_on)) { turnOn(c,nav,Step.Bar) }
         }
-        // The switch only means something while Chin can run; the notices above say how to fix that first.
+        // The switch only means something while Kinn can run; the notices above say how to fix that first.
         if(!gestures && service) item {
             Surface(checked=on,onCheckedChange={ prefs.edit().putBoolean("on",it).apply() },modifier=switch,shape=RoundedCornerShape(28.dp),color=colors.primaryContainer) {
                 Row(Modifier.heightIn(min=80.dp).padding(20.dp,16.dp),verticalAlignment=Alignment.CenterVertically) {

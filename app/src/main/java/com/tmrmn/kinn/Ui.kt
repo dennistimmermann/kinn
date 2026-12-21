@@ -299,7 +299,7 @@ val themes = listOf(R.string.theme_never,R.string.theme_hide_dark,R.string.theme
 // The two answers to "Button taps" (pref "direct", false = the first), each with its explanation.
 val presses = listOf(R.string.forward to R.string.forward_summary,R.string.through to R.string.through_summary)
 
-// What a permission is used for and what Chin never does with it.
+// What a permission is used for and what Kinn never does with it.
 @Composable
 fun Uses(step:Step) {
     val p = permissions.getValue(step)

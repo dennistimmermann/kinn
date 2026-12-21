@@ -18,13 +18,13 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 class Main:ComponentActivity() {
     // A field, because SharedPreferences holds its listeners weakly.
     private val changed = SharedPreferences.OnSharedPreferenceChangeListener { _,_ -> tick.intValue++ }
-    // After an install or update Android re-enables Chin's service a moment after this activity starts.
+    // After an install or update Android re-enables Kinn's service a moment after this activity starts.
     private val services = AccessibilityManager.AccessibilityServicesStateChangeListener { tick.intValue++ }
 
     override fun onCreate(state:Bundle?) {
         super.onCreate(state)
         enableEdgeToEdge()
-        // No scrim behind Android's buttons: while Chin slides, Android's bar shows over the page's own background.
+        // No scrim behind Android's buttons: while Kinn slides, Android's bar shows over the page's own background.
         window.isNavigationBarContrastEnforced = false
         prefs.registerOnSharedPreferenceChangeListener(changed)
         getSystemService(AccessibilityManager::class.java).addAccessibilityServicesStateChangeListener(mainExecutor,services)

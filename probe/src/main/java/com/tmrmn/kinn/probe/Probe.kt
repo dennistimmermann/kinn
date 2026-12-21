@@ -8,7 +8,7 @@ import android.view.*
 import android.view.WindowInsets.Type
 import android.view.WindowManager.LayoutParams as Lp
 
-// Test harness: shows what insets and bounds an ordinary app gets while Chin runs.
+// Test harness: shows what insets and bounds an ordinary app gets while Kinn runs.
 class Probe:Activity() {
     private val modes=mapOf("default" to Lp.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT,
         "shortEdges" to Lp.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES,
@@ -25,7 +25,7 @@ class Probe:Activity() {
         // "flip": toggle immersive every N ms without input or layout change, the hardest case to detect.
         val flip=intent.getIntExtra("flip",0)
         if(flip>0) window.decorView.postDelayed(object:Runnable { var on=false; override fun run() {
-            on=!on; immersive(on); Log.i("ChinProbe","flip immersive=$on"); window.decorView.postDelayed(this,flip.toLong())
+            on=!on; immersive(on); Log.i("KinnProbe","flip immersive=$on"); window.decorView.postDelayed(this,flip.toLong())
         } },flip.toLong())
     }
 
@@ -54,7 +54,7 @@ class Probe:Activity() {
                 row("mandatoryGestures",Type.mandatorySystemGestures()),
                 row("tappable",Type.tappableElement()),
                 "cutoutMode ${window.attributes.layoutInDisplayCutoutMode}")
-            Log.i("ChinProbe",lines.joinToString(" | "))
+            Log.i("KinnProbe",lines.joinToString(" | "))
             invalidate()
             return i
         }

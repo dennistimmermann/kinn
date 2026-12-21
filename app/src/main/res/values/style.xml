@@ -1,5 +1,5 @@
 <resources>
-<style name="Chin" parent="android:Theme.DeviceDefault.DayNight">
+<style name="Kinn" parent="android:Theme.DeviceDefault.DayNight">
  <item name="android:windowActionBar">false</item>
  <item name="android:windowNoTitle">true</item>
 </style>

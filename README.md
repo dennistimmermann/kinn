@@ -1,6 +1,6 @@
 # Kinn 0.1.0-alpha
 
-**Kinn** (codename Chin, kept for the package, code and prefs). Brand: logo mark `res/drawable/mark.xml` (coral #FF6B57 on black), wordmark in Unbounded Bold (`res/font`, OFL 1.1). Texts are in `res/values*/strings.xml`: British English, German, Italian, Spanish, Dutch, French, Japanese, Swedish, Danish, Norwegian, Finnish, Polish and Portuguese (Portugal); every text gets the name from `app_name` as `%1$s`, except the accessibility description `explain`, which Android shows without arguments.
+**Kinn** (codename Chin). Brand: logo mark `res/drawable/mark.xml` (coral #FF6B57 on black), wordmark in Unbounded Bold (`res/font`, OFL 1.1). Texts are in `res/values*/strings.xml`: British English, German, Italian, Spanish, Dutch, French, Japanese, Swedish, Danish, Norwegian, Finnish, Polish and Portuguese (Portugal); every text gets the name from `app_name` as `%1$s`, except the accessibility description `explain`, which Android shows without arguments.
 
 A standalone navigation overlay for Android 14 and later (compileSdk 37.2, targetSdk 36, tested on a Pixel 11 Pro running Android 17). An AccessibilityService draws a pure-black bar with white Back, Home and Recents keys **exactly over Android's own three-button navigation bar**, plus touch-through rounded corners at the inner edge of the bar. Whenever Android hides its bar (immersive fullscreen), Kinn hides too, so it never covers app content. No network permission, no screen reading, no gesture injection.
 
@@ -66,4 +66,4 @@ Debug builds are signed with `~/.android/debug.keystore` (persistent on this Mac
 
 ## Probe
 
-`probe/` is a test app that shows and logs (`adb logcat -s ChinProbe`) the insets it receives and draws a red border at its bounds. `adb shell am start -n com.tmrmn.kinn.probe/.Probe --ez immersive true --ez edge true --es cutout shortEdges`.
+`probe/` is a test app that shows and logs (`adb logcat -s KinnProbe`) the insets it receives and draws a red border at its bounds. `adb shell am start -n com.tmrmn.kinn.probe/.Probe --ez immersive true --ez edge true --es cutout shortEdges`.

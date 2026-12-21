@@ -99,7 +99,7 @@ private fun Adjust(title:String, value:Int, range:IntRange, unit:Int, change:(In
                 Text(title,Modifier.weight(1f),style=MaterialTheme.typography.bodyLarge)
                 Text(shown,color=colors.primary,fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.bodyLarge)
             }
-            // The thumb follows the finger itself: driven only by the stored int, a drag that rebuilds Chin's bar on every
+            // The thumb follows the finger itself: driven only by the stored int, a drag that rebuilds Kinn's bar on every
             // step left it stuck. Saved values snap to whole units.
             var drag by remember { mutableStateOf<Float?>(null) }
             Slider(drag ?: value.toFloat(),{ drag=it; it.roundToInt().let { v -> if(v!=value) change(v) } },
@@ -187,7 +187,7 @@ fun PermissionPage(step:Step) {
 
     Screen(string(permissions.getValue(step).title)) {
         item {
-            // Green when on; red only while Chin can't work, neutral for an optional permission that is off.
+            // Green when on; red only while Kinn can't work, neutral for an optional permission that is off.
             if(on) OnNotice(string(status.on))
             else (if(step.required) colors.errorContainer to colors.onErrorContainer else colors.secondaryContainer to colors.onSecondaryContainer)
                 .let { (bg,fg) -> Notice(onOff(false),string(status.off),bg,fg,string(R.string.turn_on)) { turnOn(c,nav,step) } }
@@ -226,7 +226,7 @@ fun ThemePage() {
     }
 }
 
-// Third-party parts Chin ships (THIRD_PARTY_NOTICES.md): title, notice, and licence name and text; each opens its notice
+// Third-party parts Kinn ships (THIRD_PARTY_NOTICES.md): title, notice, and licence name and text; each opens its notice
 // with the licence text. Their texts stay English (legal notices), so they are untranslatable resources.
 private val apacheLicence = R.string.apache to R.raw.apache
 private val notices = listOf(

@@ -14,6 +14,6 @@ mkdir -p "$root/dist"
 for store in play github; do
     scp -q "compute:$dir/app/build/outputs/apk/$store/debug/app-$store-debug.apk" "$root/dist/kinn-$store-debug.apk"
 done
-scp -q "compute:$dir/app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk" "$root/dist/chin-test-debug.apk"
-scp -q "compute:$dir/probe/build/outputs/apk/debug/probe-debug.apk" "$root/dist/chin-probe-debug.apk"
+scp -q "compute:$dir/app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk" "$root/dist/kinn-test-debug.apk"
+scp -q "compute:$dir/probe/build/outputs/apk/debug/probe-debug.apk" "$root/dist/kinn-probe-debug.apk"
 ls -l "$root/dist"

@@ -48,9 +48,10 @@ const pano = captions => html('<div class="pano"><div style="' + PANO.phone + '"
 
 // Screenshot 3: Kinn's corner radius options, one flipped phone's chin each, the rest of the phone faded out up and right where
 // its label sits. Each corner is drawn at the screen's radius times --r, and the Corner radius row's summary says the same.
-const RADII = [[t('match'), 1, t('radius_matches')], [t('half'), .5, t('radius_half')], [t('square'), 0, t('square')]];
+// Labels are Dennis's (2026-12-21), plainer than the app's option names; the phones' screens keep the app's own summaries.
+const RADII = [['Full', 1, t('radius_matches')], ['Half', .5, t('radius_half')], ['Square', 0, t('square')]];
 const CORNERS = { width: 1528, left: 60, top: -5, step: 430, label: 548 };
-const corners = html('<div class="pano one"><p class="cap" style="left:100px;top:120px">Round or square corners above the bar</p>' +
+const corners = html('<div class="pano one"><p class="cap" style="left:100px;top:120px">Adjustable corners</p>' +
   RADII.map(([label, r, summary], i) => '<div class="radius" style="--r:' + r + ';left:' + CORNERS.left + 'px;top:' + (CORNERS.top + i * CORNERS.step) + 'px;width:' + CORNERS.width + 'px">' +
     phone('', 'flip').replace(t('radius_half'), summary) + '</div><p class="label" style="right:100px;top:' + (CORNERS.top + i * CORNERS.step + CORNERS.label) + 'px">' + label + '</p>').join('') + '</div>');
 
@@ -66,7 +67,7 @@ const images = [
   ['feature-graphic', 1024, 500, 'rgb24', html('<div style="width:1024px;height:500px;position:relative;overflow:hidden">' +
     '<div style="position:absolute;left:80px;top:150px">' + lockup + '<p class="cap" style="font-size:54px;margin-top:36px;max-width:7em">Gives your phone a chin</p></div>' +
     '<div style="position:absolute;left:480px;top:70px;width:470px">' + phone() + '</div></div>')],
-  ['screenshot', 2160, 1920, 'rgb24', pano(['Makes the navigation bar blend into the bezel', 'Sensible customisation options and defaults'])],
+  ['screenshot', 2160, 1920, 'rgb24', pano(['Makes the navigation bar blend into the bezel', 'Useful customisation options and defaults'])],
   ['screenshot-3', 1080, 1920, 'rgb24', corners],
   ['screenshot-4', 1080, 1920, 'rgb24', poster],
 ];

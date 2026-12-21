@@ -36,7 +36,7 @@ fun Settings() {
                 colors.errorContainer,colors.onErrorContainer,string(R.string.turn_on)) { turnOn(c,nav,Step.Bar) }
         }
         // The switch only means something while Kinn can run; the notices above say how to fix that first.
-        if(!gestures && service) item { MainSwitch(string(R.string.use),on) { prefs.edit().putBoolean("on",it).apply() } }
+        if(!gestures && service) item { MainSwitch(string(R.string.use),on) { c.turn(it) } }
         item {
             Section(string(R.string.visibility),
                 { PrefSwitch(it,R.drawable.ic_home,string(R.string.hide_home),"home",string(R.string.hide_home_summary),initial=true) },

@@ -41,7 +41,10 @@ object Timing {
     const val watch=1000L    // per-frame checks after a touch
     const val echo=100L      // an ACTION_OUTSIDE this soon after a touch on Kinn is Android's echo of it
     const val throttle=50L   // content-change checks, button and Recents re-reads
-    const val debounce=80L   // redraw after preference, configuration and rotation changes
+    const val debounce=80L   // redraw after preference and configuration changes
+    // A rotation rebuilds once Android reports its bar on the new edge; this fallback covers turns whose insets never show one
+    // (180°, or no bar to read), long enough that a slow report still wins.
+    const val turn=250L
     const val catchup=80L    // slide-in racing Android's bar
     const val steady=250L    // Android's bar shown this long has nothing to race
     const val calm=250L      // the other slides
@@ -87,15 +90,18 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         turn()
         return true
     }
-    // Kinn's window turns with the screen at once, but its layout follows only after the debounce, so for a few frames the old
-    // corners showed in the turned window. They are hidden until then (the bar stays, as Android's does); the new layout slides
-    // in with its corners growing from 0 (grow, pin()).
+    // Kinn's window turns with the screen at once, but its layout follows only once Android reports its bar on the new edge, so
+    // for a few frames the old corners showed in the turned window. They are hidden until then (the bar stays, as Android's
+    // does); the new layout slides in with its corners growing from 0 (grow, pin()). Any redraw can end the turn, Kinn's window
+    // getting its new insets included (root); turnAt is the fallback.
     private var turnAt=0L
     private var grow=false
+    private val fallback=Runnable { drawBar() }
     private fun turn() {
-        turnAt=SystemClock.uptimeMillis()+Timing.debounce
+        turnAt=SystemClock.uptimeMillis()+Timing.turn
         corners?.visibility=View.INVISIBLE
-        schedule()
+        handler.removeCallbacks(fallback)
+        handler.postAtTime(fallback,turnAt)
     }
     private var shown = true
     // The screen's brightness, for icons that follow it.
@@ -344,6 +350,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             if(e.actionMasked!=MotionEvent.ACTION_OUTSIDE) { touchedAt=now; outsideUntil=0L }
             return e.actionMasked!=MotionEvent.ACTION_OUTSIDE && super.dispatchTouchEvent(e)
         }
+        // Mid-turn, Kinn's window getting its new insets redraws; posted, since drawBar() may remove this window.
+        override fun onApplyWindowInsets(i:WindowInsets):WindowInsets { if(turnAt!=0L) handler.post(refresh); return super.onApplyWindowInsets(i) }
         // A swipe takes over from the keys and apps it started on (they get a cancel). Touches nothing else takes are free
         // spots of the open App bar.
         override fun onInterceptTouchEvent(e:MotionEvent) = (dock!=null || prefs.getBoolean("swipeOn",false)) && swipe.track(e)
@@ -504,9 +512,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             // The App bar's own prefs are read only while it is there.
             val apps=if(dockUsed() && !direct) (if(recentDock()) listOf() else dockApps(false)) else null
             val layout=Layout(side,inset,r,direct,buttons(side),colours(),apps,apps!=null && recentDock(),apps!=null && prefs.getBoolean("appBarAbove",false))
-            // The turn ends with a fresh layout at the first redraw after the debounce that finds Android's bar.
-            val turned=turnAt!=0L && now>=turnAt && usable
-            val rebuilt=layout!=drawn || turned
+            // The turn ends with a fresh layout at the first redraw that finds Android's bar on a new edge, or after the fallback;
+            // until then nothing rebuilds, so a rotation rebuilds once.
+            // shortcut: a turn keeping the bar's edge (180°) waits for the fallback, its insets look the same; compare displayCutout if that matters.
+            val turned=turnAt!=0L && usable && (now>=turnAt || drawn?.side!=side || drawn?.inset!=inset)
+            val rebuilt=if(turnAt!=0L) turned else layout!=drawn
             if(rebuilt) {
                 // Only the look changed on the same edge (a settings slider, the keyboard switcher going as Kinn slides out):
                 // stay in place instead of sliding in again, and let a slide under way carry on.
@@ -558,7 +568,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 // in) carries on; the touch region must follow a switch of the tap mode now, else the slide's end sets it.
                 val v=panel()
                 if(!keep) offset(side,travel().toFloat()).let { (x,y) -> v.translationX=x; v.translationY=y }
-                if(turned) { turnAt=0L; grow=show }
+                if(turned) { turnAt=0L; grow=show; handler.removeCallbacks(fallback) }
                 pin()
                 if(!keep) { showing=false; out=true } else if(v.translationX==0f && v.translationY==0f) touchable(true)
             }

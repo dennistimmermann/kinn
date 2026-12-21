@@ -58,7 +58,7 @@
  <string name="smooth_hint">Sans cette autorisation, %1$s peut avoir jusqu’à 0,2 seconde de retard sur la barre de navigation d’Android.</string>
  <string name="get_started">Commencer</string>
  <string name="welcome_title">Donnez un menton à votre Pixel</string>
- <string name="welcome_text">Une barre noire avec Retour, Accueil et Récents, affichée par-dessus la barre de navigation d’Android. Les applis gardent leur place.</string>
+ <string name="welcome_text">%1$s fond la barre de navigation d’Android dans la bordure de l’écran, comme si elle faisait partie du téléphone.</string>
  <string name="done">OK</string>
  <string name="ready">%1$s est prêt</string>
  <string name="good_to_know">Bon à savoir</string>

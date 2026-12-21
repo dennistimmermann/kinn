@@ -75,7 +75,7 @@
  <string name="smooth_hint">Without it, %1$s can be up to 0.2 seconds behind Android’s navigation bar.</string>
  <string name="get_started">Get started</string>
  <string name="welcome_title">Give your Pixel a chin</string>
- <string name="welcome_text">A black bar with Back, Home and Recents, drawn over Android’s navigation bar. Apps keep their space.</string>
+ <string name="welcome_text">%1$s allows your Android navigation bar to blend into your bezel, so it looks like part of the phone.</string>
  <string name="done">Done</string>
  <string name="ready">%1$s is ready</string>
  <string name="good_to_know">Good to know</string>

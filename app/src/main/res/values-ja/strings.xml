@@ -58,7 +58,7 @@
  <string name="smooth_hint">許可しない場合、%1$s が Android のナビゲーション バーより最大 0.2 秒遅れることがあります。</string>
  <string name="get_started">開始</string>
  <string name="welcome_title">Pixel に「あご」を付けよう</string>
- <string name="welcome_text">「戻る」「ホーム」「最近」を備えた黒いバーを Android のナビゲーション バーの上に表示します。アプリの表示領域はそのままです。</string>
+ <string name="welcome_text">%1$s は Android のナビゲーション バーを画面の縁になじませ、スマートフォンの一部のように見せます。</string>
  <string name="done">完了</string>
  <string name="ready">%1$s の準備ができました</string>
  <string name="good_to_know">ヒント</string>

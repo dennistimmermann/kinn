@@ -58,7 +58,7 @@
  <string name="smooth_hint">Bez niego aplikacja %1$s może reagować na pasek nawigacji Androida z opóźnieniem do 0,2 sekundy.</string>
  <string name="get_started">Zaczynamy</string>
  <string name="welcome_title">Daj swojemu Pixelowi podbródek</string>
- <string name="welcome_text">Czarny pasek z przyciskami Wstecz, Ekran główny i Ostatnie, rysowany nad paskiem nawigacji Androida. Aplikacje zachowują swoje miejsce.</string>
+ <string name="welcome_text">%1$s sprawia, że pasek nawigacji Androida zlewa się z ramką ekranu i wygląda jak część telefonu.</string>
  <string name="done">Gotowe</string>
  <string name="ready">Aplikacja %1$s jest gotowa</string>
  <string name="good_to_know">Warto wiedzieć</string>

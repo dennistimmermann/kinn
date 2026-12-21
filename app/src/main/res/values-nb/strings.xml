@@ -58,7 +58,7 @@
  <string name="smooth_hint">Uten den kan %1$s ligge opptil 0,2 sekunder etter Androids navigasjonsrad.</string>
  <string name="get_started">Kom i gang</string>
  <string name="welcome_title">Gi Pixelen din en hake</string>
- <string name="welcome_text">En svart rad med Tilbake, Startside og Nylige, tegnet over Androids navigasjonsrad. Apper beholder plassen sin.</string>
+ <string name="welcome_text">%1$s får Androids navigasjonsrad til å gli inn i rammen, så den ser ut som en del av telefonen.</string>
  <string name="done">Ferdig</string>
  <string name="ready">%1$s er klar</string>
  <string name="good_to_know">Greit å vite</string>

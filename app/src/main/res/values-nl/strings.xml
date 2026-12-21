@@ -58,7 +58,7 @@
  <string name="smooth_hint">Zonder dit recht kan %1$s tot 0,2 seconden achterlopen op de navigatiebalk van Android.</string>
  <string name="get_started">Aan de slag</string>
  <string name="welcome_title">Geef je Pixel een kin</string>
- <string name="welcome_text">Een zwarte balk met Terug, Home en Recent, getekend over de navigatiebalk van Android. Apps houden hun ruimte.</string>
+ <string name="welcome_text">%1$s laat de navigatiebalk van Android opgaan in de rand van je scherm, zodat hij eruitziet als een deel van de telefoon.</string>
  <string name="done">Klaar</string>
  <string name="ready">%1$s is klaar</string>
  <string name="good_to_know">Goed om te weten</string>

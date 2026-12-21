@@ -58,7 +58,7 @@
  <string name="smooth_hint">Ilman sitä %1$s voi olla jopa 0,2 sekuntia Androidin navigointipalkkia jäljessä.</string>
  <string name="get_started">Aloita</string>
  <string name="welcome_title">Anna Pixelillesi leuka</string>
- <string name="welcome_text">Musta palkki, jossa on Takaisin-, Etusivu- ja Viimeaikaiset-painikkeet, piirretään Androidin navigointipalkin päälle. Sovellusten käytettävissä oleva tila ei pienene.</string>
+ <string name="welcome_text">%1$s sulauttaa Androidin navigointipalkin näytön reunukseen, joten se näyttää osalta puhelinta.</string>
  <string name="done">Valmis</string>
  <string name="ready">%1$s on valmis</string>
  <string name="good_to_know">Hyvä tietää</string>

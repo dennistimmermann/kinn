@@ -58,7 +58,7 @@
  <string name="smooth_hint">Senza questa autorizzazione, %1$s può avere fino a 0,2 secondi di ritardo rispetto alla barra di navigazione di Android.</string>
  <string name="get_started">Inizia</string>
  <string name="welcome_title">Dai un mento al tuo Pixel</string>
- <string name="welcome_text">Una barra nera con Indietro, Home e Recenti, disegnata sopra la barra di navigazione di Android. Le app mantengono il loro spazio.</string>
+ <string name="welcome_text">%1$s fa fondere la barra di navigazione di Android con la cornice dello schermo, come se fosse parte del telefono.</string>
  <string name="done">Fine</string>
  <string name="ready">%1$s è pronto</string>
  <string name="good_to_know">Buono a sapersi</string>

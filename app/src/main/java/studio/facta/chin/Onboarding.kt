@@ -152,6 +152,13 @@ private fun Flow(progress:List<Boolean>?, primary:String, onPrimary:()->Unit, se
         Button(onPrimary,Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(primary) }
         if(secondary!=null) TextButton(onSecondary,Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(secondary) }
     }
+    // Side by side, as in Pixel's setup: the dismissive action left, the main one right.
+    val row:@Composable ColumnScope.()->Unit = {
+        Row(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
+            if(secondary!=null) TextButton(onSecondary,Modifier.weight(1f).heightIn(min=56.dp)) { Text(secondary) } else Spacer(Modifier.weight(1f))
+            Button(onPrimary,Modifier.weight(1f).heightIn(min=56.dp)) { Text(primary) }
+        }
+    }
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.surfaceContainer).safeDrawingPadding().padding(20.dp,24.dp,20.dp,20.dp)) {
         val wide = maxWidth>maxHeight
         Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -162,7 +169,7 @@ private fun Flow(progress:List<Boolean>?, primary:String, onPrimary:()->Unit, se
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp),content=art)
                 Column(Modifier.weight(1f).fillMaxHeight(),Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),Arrangement.spacedBy(12.dp),content=content)
-                    buttons()
+                    row()
                 }
             }
             else {

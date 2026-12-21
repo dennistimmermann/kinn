@@ -58,7 +58,7 @@
  <string name="smooth_hint">Utan den kan %1$s ligga upp till 0,2 sekunder efter Androids navigeringsfält.</string>
  <string name="get_started">Kom igång</string>
  <string name="welcome_title">Ge din Pixel en haka</string>
- <string name="welcome_text">Ett svart fält med Tillbaka, Hem och Senaste, ritat över Androids navigeringsfält. Appar behåller sitt utrymme.</string>
+ <string name="welcome_text">%1$s får Androids navigeringsfält att smälta in i ramen, så att det ser ut som en del av telefonen.</string>
  <string name="done">Klar</string>
  <string name="ready">%1$s är redo</string>
  <string name="good_to_know">Bra att veta</string>

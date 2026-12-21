@@ -4,7 +4,7 @@
 // split (0 to 1, optional): Kinn only left of that point across the bar, Android's own bar right of it, like a wipe.
 // flip: seen from the other side, the chin at the bottom left and the top end at the top right (the store's panorama).
 import { readFileSync } from 'node:fs';
-const res = (process.argv[2] || '/Users/dennis/Documents/Projects/private/Chin')+'/app/src/main/res/';
+const res = (process.argv[2] || new URL('..', import.meta.url).pathname)+'/app/src/main/res/';
 const split = +process.argv[3], flip = process.argv[4] == 'flip';
 if(process.argv[3] && !(split > 0 && split < 1)) throw new Error('split is between 0 and 1: '+process.argv[3]);
 const strings = readFileSync(res+'values/strings.xml','utf8');
@@ -46,7 +46,7 @@ const sections = [
   [t('behaviour'),[['touch_app',t('taps'),t('forward')],['animation',t('shift'),t('off')]]],
   [t('appearance'),[['rounded_corner',t('radius'),t('radius_half')],['brightness',t('icon_brightness'),'100%']]],
   [t('permissions'),[['shield',t('accessibility'),t('on')],['bolt',t('smooth'),t('on')]]],
-  [t('about'),[['coffee',t('coffee'),t('coffee_summary')],['info',t('about_app'),t('version_summary').replace('Kinn','0.1.0-alpha')]]],
+  [t('about'),[['coffee',t('coffee'),t('coffee_summary')],['info',t('about_app'),t('version_summary').replace('Kinn','1.0.0')]]],
 ];
 const GAP = 2*DP, PAD = 16*DP, OUT = 20*DP, IN = 4*DP, TEXT = 2*PAD+56*DP, LINE = 20*DP;
 // shortcut: wraps by character count (about 34 of Jost at 16 dp fit a row), not by measured width.

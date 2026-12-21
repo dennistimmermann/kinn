@@ -85,7 +85,7 @@
  <string name="square_summary">Keine abgerundeten Ecken</string>
  <string name="custom_radius">Eigener Radius</string>
  <string name="brightness">Helligkeit</string>
- <string name="bar_on">%1$s zeichnet seine Leiste und verarbeitet dein Tippen und langes Drücken</string>
+ <string name="bar_on">%1$s zeichnet seine Leiste und kann dein Tippen und langes Drücken verarbeiten</string>
  <string name="bar_off">%1$s kann seine Leiste nicht zeichnen</string>
  <string name="open_accessibility">Bedienungshilfen öffnen</string>
  <string name="bar_note">Wenn du das Beenden von %1$s erzwingst, schaltet Android das aus. Hier kannst du es wieder einschalten.</string>

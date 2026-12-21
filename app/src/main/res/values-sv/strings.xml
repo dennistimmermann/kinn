@@ -85,7 +85,7 @@
  <string name="square_summary">Inga rundade hörn</string>
  <string name="custom_radius">Anpassad radie</string>
  <string name="brightness">Ljusstyrka</string>
- <string name="bar_on">%1$s ritar sitt fält och hanterar dina tryck och långa tryck</string>
+ <string name="bar_on">%1$s ritar sitt fält och kan hantera dina tryck och långa tryck</string>
  <string name="bar_off">%1$s kan inte rita sitt fält</string>
  <string name="open_accessibility">Öppna tillgänglighetsinställningarna</string>
  <string name="bar_note">Om du tvångsstoppar %1$s stänger Android av tjänsten. Du kan aktivera den igen här.</string>

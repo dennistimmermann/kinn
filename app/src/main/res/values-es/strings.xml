@@ -85,7 +85,7 @@
  <string name="square_summary">Sin esquinas redondeadas</string>
  <string name="custom_radius">Radio personalizado</string>
  <string name="brightness">Brillo</string>
- <string name="bar_on">%1$s dibuja su barra y gestiona tus toques y pulsaciones largas</string>
+ <string name="bar_on">%1$s dibuja su barra y puede gestionar tus toques y pulsaciones largas</string>
  <string name="bar_off">%1$s no puede dibujar su barra</string>
  <string name="open_accessibility">Abrir ajustes de accesibilidad</string>
  <string name="bar_note">Si fuerzas la detención de %1$s, Android desactiva esta opción. Puedes volver a activarla aquí.</string>

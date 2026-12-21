@@ -85,7 +85,7 @@
  <string name="square_summary">Sem cantos arredondados</string>
  <string name="custom_radius">Raio personalizado</string>
  <string name="brightness">Brilho</string>
- <string name="bar_on">A app %1$s desenha a sua barra e processa os seus toques e toques longos</string>
+ <string name="bar_on">A app %1$s desenha a sua barra e pode processar os seus toques e toques longos</string>
  <string name="bar_off">A app %1$s não consegue desenhar a sua barra</string>
  <string name="open_accessibility">Abrir definições de acessibilidade</string>
  <string name="bar_note">Se forçar a paragem da app %1$s, o Android desativa esta opção. Pode voltar a ativá-la aqui.</string>

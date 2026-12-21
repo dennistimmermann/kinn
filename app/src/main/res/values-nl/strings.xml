@@ -85,7 +85,7 @@
  <string name="square_summary">Geen afgeronde hoeken</string>
  <string name="custom_radius">Aangepaste radius</string>
  <string name="brightness">Helderheid</string>
- <string name="bar_on">%1$s tekent de balk en verwerkt je tikken en lang indrukken</string>
+ <string name="bar_on">%1$s tekent de balk en kan je tikken en lang indrukken verwerken</string>
  <string name="bar_off">%1$s kan de balk niet tekenen</string>
  <string name="open_accessibility">Toegankelijkheidsinstellingen openen</string>
  <string name="bar_note">Als je %1$s geforceerd stopt, zet Android dit uit. Je kunt het hier weer aanzetten.</string>

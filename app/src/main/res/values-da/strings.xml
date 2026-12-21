@@ -85,7 +85,7 @@
  <string name="square_summary">Ingen afrundede hjørner</string>
  <string name="custom_radius">Tilpasset radius</string>
  <string name="brightness">Lysstyrke</string>
- <string name="bar_on">%1$s tegner sin linje og håndterer dine tryk og lange tryk</string>
+ <string name="bar_on">%1$s tegner sin linje og kan håndtere dine tryk og lange tryk</string>
  <string name="bar_off">%1$s kan ikke tegne sin linje</string>
  <string name="open_accessibility">Åbn indstillinger for hjælpefunktioner</string>
  <string name="bar_note">Hvis du tvinger %1$s til at standse, slår Android dette fra. Du kan slå det til igen her.</string>

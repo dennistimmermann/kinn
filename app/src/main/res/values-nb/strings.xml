@@ -85,7 +85,7 @@
  <string name="square_summary">Ingen avrundede hjørner</string>
  <string name="custom_radius">Egendefinert radius</string>
  <string name="brightness">Lysstyrke</string>
- <string name="bar_on">%1$s tegner raden sin og håndterer trykkene og de lange trykkene dine</string>
+ <string name="bar_on">%1$s tegner raden sin og kan håndtere trykkene og de lange trykkene dine</string>
  <string name="bar_off">%1$s kan ikke tegne raden sin</string>
  <string name="open_accessibility">Åpne tilgjengelighetsinnstillingene</string>
  <string name="bar_note">Hvis du tvinger %1$s til å avslutte, slår Android av dette. Du kan slå det på igjen her.</string>

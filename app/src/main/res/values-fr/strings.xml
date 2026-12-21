@@ -85,7 +85,7 @@
  <string name="square_summary">Aucun angle arrondi</string>
  <string name="custom_radius">Rayon personnalisé</string>
  <string name="brightness">Luminosité</string>
- <string name="bar_on">%1$s affiche sa barre et gère vos appuis, même prolongés</string>
+ <string name="bar_on">%1$s affiche sa barre et peut gérer vos appuis, même prolongés</string>
  <string name="bar_off">%1$s ne peut pas afficher sa barre</string>
  <string name="open_accessibility">Ouvrir les paramètres d’accessibilité</string>
  <string name="bar_note">Si vous forcez l’arrêt de %1$s, Android désactive cette option. Vous pouvez la réactiver ici.</string>

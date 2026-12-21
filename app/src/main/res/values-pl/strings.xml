@@ -85,7 +85,7 @@
  <string name="square_summary">Bez zaokrąglonych rogów</string>
  <string name="custom_radius">Własny promień</string>
  <string name="brightness">Jasność</string>
- <string name="bar_on">%1$s rysuje swój pasek i obsługuje dotknięcia oraz długie naciśnięcia</string>
+ <string name="bar_on">%1$s rysuje swój pasek i może obsługiwać dotknięcia oraz długie naciśnięcia</string>
  <string name="bar_off">%1$s nie może rysować swojego paska</string>
  <string name="open_accessibility">Otwórz ustawienia ułatwień dostępu</string>
  <string name="bar_note">Jeśli wymusisz zatrzymanie aplikacji %1$s, Android to wyłączy. Możesz to ponownie włączyć tutaj.</string>

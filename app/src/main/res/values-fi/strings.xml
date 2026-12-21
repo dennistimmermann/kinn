@@ -85,7 +85,7 @@
  <string name="square_summary">Ei pyöristettyjä kulmia</string>
  <string name="custom_radius">Oma pyöristys</string>
  <string name="brightness">Kirkkaus</string>
- <string name="bar_on">%1$s piirtää palkkinsa ja käsittelee napautuksesi ja pitkät painalluksesi</string>
+ <string name="bar_on">%1$s piirtää palkkinsa ja voi käsitellä napautuksesi ja pitkät painalluksesi</string>
  <string name="bar_off">%1$s ei voi piirtää palkkiaan</string>
  <string name="open_accessibility">Avaa saavutettavuusasetukset</string>
  <string name="bar_note">Jos pakotat sovelluksen %1$s lopettamaan, Android poistaa tämän käytöstä. Voit ottaa sen uudelleen käyttöön täällä.</string>

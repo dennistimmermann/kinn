@@ -85,7 +85,7 @@
  <string name="square_summary">Nessun angolo arrotondato</string>
  <string name="custom_radius">Raggio personalizzato</string>
  <string name="brightness">Luminosità</string>
- <string name="bar_on">%1$s disegna la sua barra e gestisce i tuoi tocchi e le pressioni prolungate</string>
+ <string name="bar_on">%1$s disegna la sua barra e può gestire i tuoi tocchi e le pressioni prolungate</string>
  <string name="bar_off">%1$s non può disegnare la sua barra</string>
  <string name="open_accessibility">Apri impostazioni di accessibilità</string>
  <string name="bar_note">Se forzi l’interruzione di %1$s, Android disattiva questa opzione. Puoi riattivarla qui.</string>

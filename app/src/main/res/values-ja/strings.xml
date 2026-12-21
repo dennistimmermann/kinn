@@ -85,7 +85,7 @@
  <string name="square_summary">角を丸めない</string>
  <string name="custom_radius">カスタムの丸み</string>
  <string name="brightness">明るさ</string>
- <string name="bar_on">%1$s がバーを表示し、タップと長押しを処理します</string>
+ <string name="bar_on">%1$s がバーを表示し、タップと長押しを処理できます</string>
  <string name="bar_off">%1$s はバーを表示できません</string>
  <string name="open_accessibility">ユーザー補助の設定を開く</string>
  <string name="bar_note">%1$s を強制停止すると、Android によってオフになります。ここから再びオンにできます。</string>

@@ -106,7 +106,7 @@
  <string name="square_summary">No rounded corners</string>
  <string name="custom_radius">Custom radius</string>
  <string name="brightness">Brightness</string>
- <string name="bar_on">%1$s draws its bar and handles your taps and long presses</string>
+ <string name="bar_on">%1$s draws its bar and can handle your taps and long presses</string>
  <string name="bar_off">%1$s can’t draw its bar</string>
  <string name="open_accessibility">Open Accessibility settings</string>
  <string name="bar_note">If you force-stop %1$s, Android turns this off. You can turn it on again here.</string>

@@ -8,6 +8,13 @@
  <string name="turn_on">Activar</string>
  <string name="use">Usar %1$s</string>
  <string name="visibility">Visibilidad</string>
+ <string name="hide_kinn">Ocultar %1$s</string>
+ <string name="hide_note">Con el teclado abierto solo cuenta «Ocultar al escribir»: %1$s aparece sobre el teclado incluso donde, si no, se ocultaría.</string>
+ <string name="short_home">pantalla de inicio</string>
+ <string name="short_typing">escritura</string>
+ <string name="short_landscape">horizontal</string>
+ <string name="short_theme">tema</string>
+ <string name="hide_two">%1$s y %2$s</string>
  <string name="hide_home">Ocultar en la pantalla de inicio</string>
  <string name="hide_home_summary">Incluidas las aplicaciones recientes</string>
  <string name="hide_typing">Ocultar al escribir</string>
@@ -219,4 +226,9 @@
  </plurals>
  <string name="shortcut_on">Activar</string>
  <string name="shortcut_off">Desactivar</string>
+ <plurals name="hide_more">
+  <item quantity="one">%1$s, %2$s y %3$d más</item>
+  <item quantity="many">%1$s, %2$s y %3$d más</item>
+  <item quantity="other">%1$s, %2$s y %3$d más</item>
+ </plurals>
 </resources>

@@ -8,6 +8,13 @@
  <string name="turn_on">Włącz</string>
  <string name="use">Używaj aplikacji %1$s</string>
  <string name="visibility">Widoczność</string>
+ <string name="hide_kinn">Ukryj aplikację %1$s</string>
+ <string name="hide_note">Gdy klawiatura jest otwarta, liczy się tylko „Ukryj podczas pisania”: aplikacja %1$s wyświetla się nad klawiaturą, nawet tam, gdzie w innym razie byłaby ukryta.</string>
+ <string name="short_home">ekran główny</string>
+ <string name="short_typing">pisanie</string>
+ <string name="short_landscape">orientacja pozioma</string>
+ <string name="short_theme">motyw</string>
+ <string name="hide_two">%1$s i %2$s</string>
  <string name="hide_home">Ukryj na ekranie głównym</string>
  <string name="hide_home_summary">Dotyczy też ostatnich aplikacji</string>
  <string name="hide_typing">Ukryj podczas pisania</string>
@@ -221,4 +228,10 @@
  </plurals>
  <string name="shortcut_on">Włącz</string>
  <string name="shortcut_off">Wyłącz</string>
+ <plurals name="hide_more">
+  <item quantity="one">%1$s, %2$s i jeszcze %3$d</item>
+  <item quantity="few">%1$s, %2$s i jeszcze %3$d</item>
+  <item quantity="many">%1$s, %2$s i jeszcze %3$d</item>
+  <item quantity="other">%1$s, %2$s i jeszcze %3$d</item>
+ </plurals>
 </resources>

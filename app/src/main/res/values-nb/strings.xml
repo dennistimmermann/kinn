@@ -8,6 +8,13 @@
  <string name="turn_on">Slå på</string>
  <string name="use">Bruk %1$s</string>
  <string name="visibility">Synlighet</string>
+ <string name="hide_kinn">Skjul %1$s</string>
+ <string name="hide_note">Når tastaturet er åpent, gjelder bare «Skjul ved skriving»: %1$s vises over tastaturet, også der den ellers ville vært skjult.</string>
+ <string name="short_home">startskjermen</string>
+ <string name="short_typing">skriving</string>
+ <string name="short_landscape">liggende modus</string>
+ <string name="short_theme">tema</string>
+ <string name="hide_two">%1$s og %2$s</string>
  <string name="hide_home">Skjul på startskjermen</string>
  <string name="hide_home_summary">Gjelder også nylige apper</string>
  <string name="hide_typing">Skjul ved skriving</string>
@@ -217,4 +224,8 @@
  </plurals>
  <string name="shortcut_on">Slå på</string>
  <string name="shortcut_off">Slå av</string>
+ <plurals name="hide_more">
+  <item quantity="one">%1$s, %2$s og %3$d til</item>
+  <item quantity="other">%1$s, %2$s og %3$d til</item>
+ </plurals>
 </resources>

@@ -8,6 +8,13 @@
  <string name="turn_on">Activer</string>
  <string name="use">Utiliser %1$s</string>
  <string name="visibility">Visibilité</string>
+ <string name="hide_kinn">Masquer %1$s</string>
+ <string name="hide_note">Quand le clavier est ouvert, seul « Masquer pendant la saisie » compte : %1$s s’affiche au-dessus du clavier même là où il serait masqué sinon.</string>
+ <string name="short_home">écran d’accueil</string>
+ <string name="short_typing">saisie</string>
+ <string name="short_landscape">mode paysage</string>
+ <string name="short_theme">thème</string>
+ <string name="hide_two">%1$s et %2$s</string>
  <string name="hide_home">Masquer sur l’écran d’accueil</string>
  <string name="hide_home_summary">Y compris les applis récentes</string>
  <string name="hide_typing">Masquer pendant la saisie</string>
@@ -219,4 +226,9 @@
  </plurals>
  <string name="shortcut_on">Activer</string>
  <string name="shortcut_off">Désactiver</string>
+ <plurals name="hide_more">
+  <item quantity="one">%1$s, %2$s et %3$d autre</item>
+  <item quantity="many">%1$s, %2$s et %3$d autres</item>
+  <item quantity="other">%1$s, %2$s et %3$d autres</item>
+ </plurals>
 </resources>

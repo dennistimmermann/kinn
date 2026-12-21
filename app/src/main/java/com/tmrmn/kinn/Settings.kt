@@ -19,9 +19,7 @@ fun Settings() {
     val service = c.granted(Step.Bar)
     val on = prefs.getBoolean("on",true)
     val direct = prefs.getBoolean("direct",false)
-    val apps = prefs.getStringSet("except",emptySet())!!.size
     val radius = prefs.getInt("radius",-2)
-    val theme = prefs.getInt("theme",0)
     val colouring = prefs.getInt("colours",0)
 
     Screen(string(R.string.app_name),lockup=true) {
@@ -38,12 +36,7 @@ fun Settings() {
         if(!gestures && service) item { MainSwitch(string(R.string.use),on) { c.turn(it) } }
         item {
             Section(string(R.string.visibility),
-                { PrefSwitch(it,R.drawable.ic_home,string(R.string.hide_home),"home",string(R.string.hide_home_summary),initial=true) },
-                { PrefSwitch(it,R.drawable.ic_keyboard,string(R.string.hide_typing),"typing") },
-                { PrefSwitch(it,R.drawable.ic_landscape,string(R.string.hide_landscape),"landscape") },
-                { Link(it,R.drawable.ic_grid_view,string(R.string.hide_apps),if(apps==0) string(R.string.none) else pluralStringResource(R.plurals.apps,apps,apps),Page.Apps) },
-                { Link(it,R.drawable.ic_contrast,string(R.string.theme_hide),string(themes[theme]),Page.Theme) },
-                { PrefSwitch(it,R.drawable.ic_battery_saver,string(R.string.saver_off),"saver") },
+                { Link(it,R.drawable.ic_visibility_off,string(R.string.hide_kinn),hiding(),Page.Hide) },
             )
         }
         item {
@@ -56,6 +49,7 @@ fun Settings() {
         item {
             Section(string(R.string.behaviour),
                 { Link(it,R.drawable.ic_alt_route,string(R.string.taps),string(presses[if(direct) 1 else 0].first),Page.Press) },
+                { PrefSwitch(it,R.drawable.ic_battery_saver,string(R.string.saver_off),"saver") },
                 { Link(it,R.drawable.ic_animation,string(R.string.shift),if(!c.shifting()) onOff(false) else stringResource(R.string.percent,c.range()),Page.Shift) },
             )
         }
@@ -101,4 +95,28 @@ private fun summary(kind:Kind):String {
         2 -> stringResource(R.string.hold_two,parts[0],parts[1])
         else -> pluralStringResource(R.plurals.hold_count,parts.size,parts.size)
     }
+}
+
+// Hide Kinn: its active rules in the page's order, the first two by name and then how many more ("Home screen, typing and
+// 2 more"), or Never.
+@Composable
+private fun hiding():String {
+    val c = context()
+    val prefs = c.prefs
+    val apps = prefs.getStringSet("except",emptySet())!!.size
+    val parts = listOf(
+        prefs.getBoolean("home",true) to string(R.string.short_home),
+        prefs.getBoolean("typing",false) to string(R.string.short_typing),
+        prefs.getBoolean("landscape",false) to string(R.string.short_landscape),
+        (apps>0) to pluralStringResource(R.plurals.apps,apps,apps),
+        (prefs.getInt("theme",0)!=0) to string(R.string.short_theme),
+    ).filter { it.first }.map { it.second }
+    val text = when(parts.size) {
+        0 -> string(R.string.theme_never)
+        1 -> parts[0]
+        2 -> stringResource(R.string.hide_two,parts[0],parts[1])
+        else -> pluralStringResource(R.plurals.hide_more,parts.size-2,parts[0],parts[1],parts.size-2)
+    }
+    // Names are written as they read inside the list; the first one starts the summary.
+    return text.replaceFirstChar { it.titlecase(c.resources.configuration.locales[0]) }
 }

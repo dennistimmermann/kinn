@@ -29,6 +29,13 @@
  <string name="turn_on">Turn on</string>
  <string name="use">Use %1$s</string>
  <string name="visibility">Visibility</string>
+ <string name="hide_kinn">Hide %1$s</string>
+ <string name="hide_note">While the keyboard is open, only Hide while typing counts: %1$s shows above the keyboard even where it would hide otherwise.</string>
+ <string name="short_home">Home screen</string>
+ <string name="short_typing">typing</string>
+ <string name="short_landscape">landscape</string>
+ <string name="short_theme">theme</string>
+ <string name="hide_two">%1$s and %2$s</string>
  <string name="hide_home">Hide on the Home screen</string>
  <string name="hide_home_summary">Includes recent apps</string>
  <string name="hide_typing">Hide while typing</string>
@@ -239,4 +246,8 @@
  </plurals>
  <string name="shortcut_on">Turn on</string>
  <string name="shortcut_off">Turn off</string>
+ <plurals name="hide_more">
+  <item quantity="one">%1$s, %2$s and %3$d more</item>
+  <item quantity="other">%1$s, %2$s and %3$d more</item>
+ </plurals>
 </resources>

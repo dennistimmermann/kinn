@@ -86,13 +86,15 @@ private fun DrawScope.small(left:Float, kinn:Boolean, look:Pair<Color,Color>, co
     if(kinn) phone(left,116f,218f,16f/104,20f/104,look.first,look.second,1f,colors,dark)
     else phone(left,116f,244f,20f/104,20f/104,Color.Black,colors.onSurfaceVariant,1f,colors,dark)
 
-// Welcome graphic A: Android's own bar, then Kinn's bar with rounded corners above it.
+// Welcome graphic A: Android's own bar, then Kinn's bar with rounded corners above it; hide turns it round for "Hide Kinn":
+// Kinn's bar, then Android's with a dashed outline where Kinn's was.
 @Composable
-fun Graphic(modifier:Modifier=Modifier) {
+fun Graphic(modifier:Modifier=Modifier, hide:Boolean=false) {
     val look = looks()
     Art(modifier) { colors,dark ->
-        small(22f,false,look,colors,dark)
-        small(162f,true,look,colors,dark)
+        small(22f,hide,look,colors,dark)
+        small(162f,!hide,look,colors,dark)
+        if(hide) drawRoundRect(colors.primary,Offset(172f,220f),Size(96f,22f),CornerRadius(8f),style=Stroke(2f,pathEffect=PathEffect.dashPathEffect(floatArrayOf(5f,5f))))
         drawCircle(colors.primary,14f,Offset(150f,150f))
         drawPath(Path().apply { moveTo(144f,150f); lineTo(156f,150f); moveTo(151.5f,145f); lineTo(156.5f,150f); lineTo(151.5f,155f) },colors.onPrimary,
             style=Stroke(2.2f,cap=StrokeCap.Round,join=StrokeJoin.Round))

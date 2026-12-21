@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -522,6 +523,32 @@ fun AppBarPage() {
         }
         item { Choices(listOf(R.string.above_buttons to 0,R.string.below_buttons to 0),if(above) 0 else 1,string(R.string.position),{ on }) { prefs.edit().putBoolean("appBarAbove",it==0).apply() } }
         if(!direct) item { Note(string(R.string.app_bar_note)) }
+    }
+}
+
+// "Hide Kinn": when Kinn slides away; the switches, then the pages for apps and theme.
+@Composable
+fun HidePage() {
+    val prefs = context().prefs
+    val apps = prefs.getStringSet("except",emptySet())!!.size
+    val theme = prefs.getInt("theme",0)
+
+    Screen(string(R.string.hide_kinn)) {
+        item { Graphic(centred,hide=true) }
+        item {
+            Section(null,
+                { PrefSwitch(it,R.drawable.ic_home,string(R.string.hide_home),"home",string(R.string.hide_home_summary),initial=true) },
+                { PrefSwitch(it,R.drawable.ic_keyboard,string(R.string.hide_typing),"typing") },
+                { PrefSwitch(it,R.drawable.ic_landscape,string(R.string.hide_landscape),"landscape") },
+            )
+        }
+        item {
+            Section(null,
+                { Link(it,R.drawable.ic_grid_view,string(R.string.hide_apps),if(apps==0) string(R.string.none) else pluralStringResource(R.plurals.apps,apps,apps),Page.Apps) },
+                { Link(it,R.drawable.ic_contrast,string(R.string.theme_hide),string(themes[theme]),Page.Theme) },
+            )
+        }
+        item { Note(string(R.string.hide_note)) }
     }
 }
 

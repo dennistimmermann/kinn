@@ -68,6 +68,7 @@ private fun App(start:List<Page>) {
             when(page) {
                 Page.Welcome -> Onboarding()
                 Page.Settings -> Settings()
+                Page.Hide -> HidePage()
                 Page.Apps -> AppsPage()
                 Page.Press -> PressPage()
                 Page.Holds,Page.Swipes -> KindPage(Kind.entries.first { it.page==page })

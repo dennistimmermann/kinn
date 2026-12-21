@@ -8,6 +8,13 @@
  <string name="turn_on">Attiva</string>
  <string name="use">Usa %1$s</string>
  <string name="visibility">Visibilità</string>
+ <string name="hide_kinn">Nascondi %1$s</string>
+ <string name="hide_note">Con la tastiera aperta conta solo «Nascondi durante la digitazione»: %1$s compare sopra la tastiera anche dove altrimenti sarebbe nascosto.</string>
+ <string name="short_home">schermata Home</string>
+ <string name="short_typing">digitazione</string>
+ <string name="short_landscape">orizzontale</string>
+ <string name="short_theme">tema</string>
+ <string name="hide_two">%1$s e %2$s</string>
  <string name="hide_home">Nascondi nella schermata Home</string>
  <string name="hide_home_summary">Incluse le app recenti</string>
  <string name="hide_typing">Nascondi durante la digitazione</string>
@@ -219,4 +226,9 @@
  </plurals>
  <string name="shortcut_on">Attiva</string>
  <string name="shortcut_off">Disattiva</string>
+ <plurals name="hide_more">
+  <item quantity="one">%1$s, %2$s e %3$d altra</item>
+  <item quantity="many">%1$s, %2$s e altre %3$d</item>
+  <item quantity="other">%1$s, %2$s e altre %3$d</item>
+ </plurals>
 </resources>

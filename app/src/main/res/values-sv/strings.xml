@@ -8,6 +8,13 @@
  <string name="turn_on">Aktivera</string>
  <string name="use">Använd %1$s</string>
  <string name="visibility">Synlighet</string>
+ <string name="hide_kinn">Dölj %1$s</string>
+ <string name="hide_note">När tangentbordet är öppet gäller bara ”Dölj vid skrivning”: %1$s visas ovanför tangentbordet även där den annars skulle döljas.</string>
+ <string name="short_home">startskärmen</string>
+ <string name="short_typing">skrivning</string>
+ <string name="short_landscape">liggande läge</string>
+ <string name="short_theme">tema</string>
+ <string name="hide_two">%1$s och %2$s</string>
  <string name="hide_home">Dölj på startskärmen</string>
  <string name="hide_home_summary">Gäller även senaste appar</string>
  <string name="hide_typing">Dölj vid skrivning</string>
@@ -217,4 +224,8 @@
  </plurals>
  <string name="shortcut_on">Slå på</string>
  <string name="shortcut_off">Stäng av</string>
+ <plurals name="hide_more">
+  <item quantity="one">%1$s, %2$s och %3$d till</item>
+  <item quantity="other">%1$s, %2$s och %3$d till</item>
+ </plurals>
 </resources>

@@ -445,9 +445,9 @@ fun HoldPage(held:Held) {
     }
 }
 
-// "App bar": on or off (pref "appBar"), its apps in order with drag handles to reorder and buttons to remove, Add app (the
-// picker), its position below or above the buttons (pref "appBarAbove") and labels (pref "appBarLabels"); NeedsForward as on
-// the Long press page.
+// "App bar": on or off (pref "appBar"), its apps (pref "appBarSource"): the recent ones, or the picked ones in order with drag
+// handles to reorder, buttons to remove and Add app (the picker); its position above or below the buttons (pref "appBarAbove");
+// NeedsForward as on the Long press page.
 @Composable
 fun AppBarPage() {
     val c = context()
@@ -456,6 +456,7 @@ fun AppBarPage() {
     val direct = prefs.getBoolean("direct",false)
     val on = prefs.getBoolean("appBar",false)
     val above = prefs.getBoolean("appBarAbove",false)
+    val recent = c.recentDock()
     val picked = c.dockApps()
     // Loaded again only when the set of apps changes, so a new order shows at once.
     val loaded by produceState(mapOf<String,App>(),picked.toSet()) { value = withContext(Dispatchers.IO) { picked.mapNotNull { c.entry(it)?.let(c::app) }.associateBy { it.pkg } } }
@@ -474,9 +475,9 @@ fun AppBarPage() {
         item { Raised(above,centred) }
         if(direct) item { NeedsForward(R.string.app_bar_needs) }
         item { MainSwitch(string(R.string.use_app_bar),on) { prefs.edit().putBoolean("appBar",it).apply() } }
-        item {
+        item { Choices(listOf(R.string.picked_apps to 0,R.string.recent_apps to R.string.recent_summary),if(recent) 1 else 0,string(R.string.app_list)) { prefs.edit().putInt("appBarSource",it).apply() } }
+        if(!recent) item {
             Column(verticalArrangement=Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                Heading(string(R.string.app_list))
                 list.forEachIndexed { i,a ->
                     val dragged = a.pkg==held
                     val actions = listOfNotNull(
@@ -506,8 +507,7 @@ fun AppBarPage() {
                     { nav.open(Page.Pick) },enabled=picked.size<Dock.most)
             }
         }
-        item { Choices(listOf(R.string.below_buttons to 0,R.string.above_buttons to 0),if(above) 1 else 0,string(R.string.position)) { prefs.edit().putBoolean("appBarAbove",it==1).apply() } }
-        item { Section(string(R.string.options),{ PrefSwitch(it,R.drawable.ic_label,string(R.string.show_labels),"appBarLabels") }) }
+        item { Choices(listOf(R.string.above_buttons to 0,R.string.below_buttons to 0),if(above) 0 else 1,string(R.string.position)) { prefs.edit().putBoolean("appBarAbove",it==0).apply() } }
         if(!direct) item { Note(string(R.string.app_bar_note)) }
     }
 }

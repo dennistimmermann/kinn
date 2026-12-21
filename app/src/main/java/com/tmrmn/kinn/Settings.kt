@@ -50,7 +50,7 @@ fun Settings() {
             Section(string(R.string.behaviour),
                 { Link(it,R.drawable.ic_alt_route,string(R.string.taps),string(presses[if(direct) 1 else 0].first),Page.Press) },
                 { Link(it,R.drawable.ic_touch_long,string(R.string.hold),holdSummary(holds),Page.Holds) },
-                { Link(it,R.drawable.ic_dock_to_bottom,string(R.string.app_bar),if(prefs.getBoolean("appBar",false)) pluralStringResource(R.plurals.apps,docked,docked) else onOff(false),Page.AppBar) },
+                { Link(it,R.drawable.ic_dock_to_bottom,string(R.string.app_bar),if(!prefs.getBoolean("appBar",false)) onOff(false) else if(c.recentDock()) string(R.string.recent_apps) else pluralStringResource(R.plurals.apps,docked,docked),Page.AppBar) },
                 { Link(it,R.drawable.ic_animation,string(R.string.shift),if(!c.shifting()) onOff(false) else stringResource(R.string.percent,c.range()),Page.Shift) },
             )
         }

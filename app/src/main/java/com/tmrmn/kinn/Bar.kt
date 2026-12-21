@@ -258,12 +258,17 @@ object Dock {
     const val icon=52    // the visible circle: Pixel's dock icon (57 dp box, its art ~92 % of it), the same at every density
     const val slot=64    // an app's width, its label's too
     const val gap=8      // between the bar and Remove, shown while an app is dragged
+    const val recent=5   // recent apps shown, the one in front aside
+    const val kept=12    // recent apps remembered
     const val lift=1.1f  // a held app's scale
 }
 // Like Pixel's dock: Dock.icon, but no wider than a slot leaves room for on a narrow screen.
 fun Context.dockIcon() = min(dp(Dock.icon),resources.displayMetrics.widthPixels.coerceAtMost(resources.displayMetrics.heightPixels)/Dock.most-dp(12))
-// Its apps in order: pref "appBarApps", package names joined by commas.
-fun Context.dockApps() = prefs.getString("appBarApps","")!!.split(',').filter { it.isNotEmpty() }
+// Package names joined by commas: the picked apps in order (pref "appBarApps"), or the recent ones, newest first ("recentApps").
+fun Context.packages(pref:String) = prefs.getString(pref,"")!!.split(',').filter { it.isNotEmpty() }
+fun Context.dockApps() = packages("appBarApps")
+// The App bar shows the recent apps (pref "appBarSource" 1) instead of the picked ones (0).
+fun Context.recentDock() = prefs.getInt("appBarSource",0)==1
 fun Context.saveDock(list:List<String>) = prefs.edit().putString("appBarApps",list.joinToString(",")).apply()
 // An app's launcher entry, or null once it has none (uninstalled, disabled).
 fun Context.entry(pkg:String) = packageManager.getLaunchIntentForPackage(pkg)?.let { packageManager.resolveActivity(it,0)?.activityInfo }
@@ -508,6 +513,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         appWindow=w.id
         app=p
         atHome=p==launcher()
+        // Kinn's own recent list, kept only while the App bar shows it: launcher apps other than Home and Kinn.
+        if(!recentDock() || atHome || p==packageName || entry(p)==null) return
+        val recent=packages("recentApps")
+        if(recent.firstOrNull()!=p) prefs.edit().putString("recentApps",(listOf(p)+(recent-p)).take(Dock.kept).joinToString(",")).apply()
     }
     // Android's buttons: its bar's clickable children, saved per edge when they change (which redraws Kinn). Mid-transition
     // (rotation) they can be listed outside the bar or laid out for the other edge; only settled layouts count: every button
@@ -564,7 +573,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
     // dock: the App bar's apps, null while it is off.
     private data class Layout(val side:Int, val inset:Int, val radius:Int, val direct:Boolean, val buttons:List<Button>, val brightness:Int, val look:Pair<Int,Int>,
-        val dock:List<String>?, val labels:Boolean, val above:Boolean)
+        val dock:List<String>?, val recent:Boolean, val above:Boolean)
     private var drawn:Layout?=null
     // Kinn's keys, and its Back, which turns while the keyboard is open.
     private var keys=listOf<Key>()
@@ -711,7 +720,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // A tap on a free spot of the open App bar (along the bar, on screen) opens Kinn's app picker to add an app there.
     private fun add(along:Float) {
         val row=dock?.getChildAt(0) as? ViewGroup ?: return
-        if(dockApps().size>=Dock.most) return
+        if(drawn?.recent!=false || dockApps().size>=Dock.most) return
         val vertical=drawn?.side!=Gravity.BOTTOM
         val at=IntArray(2)
         val i=(0 until row.childCount).map(row::getChildAt).filter { it !is Space }.count { v ->
@@ -726,10 +735,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         snap(false)
         packageManager.getLaunchIntentForPackage(pkg)?.let { runCatching { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     }
-    // The App bar's row: its apps evenly spaced (a column on a side bar), each its round icon and, with labels, its name in
-    // the button colour (ink). Apps without a launcher entry are left out. Edited in place like Pixel's dock: a long press lifts an
+    // The App bar's row: its apps evenly spaced (a column on a side bar), each its round icon, its ripple in the button colour
+    // (ink). Apps without a launcher entry are left out. Picked apps are edited in place like Pixel's dock: a long press lifts an
     // app and drags it (ItemTouchHelper) to a new place, the others making room, or onto Remove above Kinn's bar.
-    private fun dockRow(side:Int,apps:List<String>,labels:Boolean,ink:Int) = FrameLayout(this).apply {
+    private fun dockRow(side:Int,apps:List<String>,recent:Boolean,ink:Int) = FrameLayout(this).apply {
         // A dragged app may leave the row.
         clipChildren=false
         clipToPadding=false
@@ -838,9 +847,6 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 // Unbounded, so it draws on Kinn's background; one slot wide, it stays inside the row and on the screen.
                 background=RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(ink,0x33)),null,null).apply { radius=dp(Dock.slot)/2 }
                 addView(ImageView(context))
-                if(labels) addView(TextView(context).apply {
-                    setTextColor(ink); textSize=11f; maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END; gravity=Gravity.CENTER
-                },-1,-2)
             }) {}
             // Moves and removals don't rebind, so each view keeps its app.
             override fun onBindViewHolder(h:RecyclerView.ViewHolder,i:Int) {
@@ -849,10 +855,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 (h.itemView as ViewGroup).run {
                     contentDescription=name
                     (getChildAt(0) as ImageView).setImageBitmap(roundIcon(info,dockIcon()))
-                    (getChildAt(1) as? TextView)?.text=name
                     setOnClickListener { launch(pkg) }
                     // Lifted for dragging while the finger stays down (not TalkBack's long press), with Android's long-press haptic.
-                    setOnLongClickListener { if(isPressed) drag.startDrag(h); isPressed }
+                    if(!recent) setOnLongClickListener { if(isPressed) drag.startDrag(h); isPressed }
                 }
             }
         }
@@ -1064,7 +1069,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
             val layout=Layout(side,inset,r,direct,buttons(side),brightness(),colours(),
-                dockApps().takeIf { prefs.getBoolean("appBar",false) && !direct },prefs.getBoolean("appBarLabels",false),prefs.getBoolean("appBarAbove",false))
+                (if(recentDock()) packages("recentApps").filter { it!=app }.take(Dock.recent) else dockApps()).takeIf { prefs.getBoolean("appBar",false) && !direct },
+                recentDock(),prefs.getBoolean("appBarAbove",false))
             val rebuilt=layout!=drawn
             if(rebuilt) {
                 // Only the look changed on the same edge (a settings slider, the keyboard switcher going as Kinn slides out):
@@ -1073,8 +1079,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 // Back is reused, so a rebuild (the keyboard switcher appearing) doesn't restart its turn.
                 val bar=row(side) { b -> (back?.takeIf { it.button==b }?.also { (it.parent as? ViewGroup)?.removeView(it) } ?: Key(this,b)).also { it.tint=layout.look.second } }
                 keys=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>()
-                dock=layout.dock?.let { dockRow(side,it,layout.labels,layout.look.second) }
-                remove=dock?.let { MaterialButton(material()).apply {
+                dock=layout.dock?.let { dockRow(side,it,layout.recent,layout.look.second) }
+                remove=dock?.takeUnless { layout.recent }?.let { MaterialButton(material()).apply {
                     setText(R.string.remove_item); setIconResource(R.drawable.ic_close); isClickable=false; isFocusable=false; visibility=View.INVISIBLE } }
                 sheet=FrameLayout(this).apply {
                     setBackgroundColor(layout.look.first)

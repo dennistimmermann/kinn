@@ -130,7 +130,8 @@ for(let i = 0; i < 40; i++) {
 }
 const popper = (u,list) => '<g transform="translate('+(flip ? P(BAR-SL,u) : P(u,SL-BAR)).join(' ')+')">'+list.join('')+'</g>';
 
-// The box is the phone's own, so it centres; the shadow is counted below it but hangs out on the left.
+// The box is the phone's own, so it centres; the shadow is counted below it but hangs out on the left (flipped: the right,
+// as if lit from the mirrored side).
 const K = R*(2-Math.SQRT2), x0 = c*(oL+oT+K), x1 = c*(oR+oB-K), y0 = s*(oT-oR+K), y1 = s*(oB-oL-K)+T+s*SHADOW;
 const box = [Math.floor(x0)-2, Math.floor(y0)-2, Math.ceil(x1-x0)+4, Math.ceil(y1-y0)+4];
 
@@ -143,7 +144,7 @@ console.log(
 '    <clipPath id="disc"><path d="'+disc+'"/></clipPath>\n'+
 '    '+nav('back')+nav('home')+nav('recents')+'\n'+
 '  </defs>\n'+
-'  <g transform="translate(0 '+T+') '+plane+'"><rect class="shadow" x="'+(oL-SHADOW)+'" y="'+oT+'" width="'+(oR-oL)+'" height="'+(oB-oT)+'" rx="'+R+'"/></g>\n'+
+'  <g transform="translate(0 '+T+') '+plane+'"><rect class="shadow" x="'+(flip ? oL : oL-SHADOW)+'" y="'+(flip ? oT+SHADOW : oT)+'" width="'+(oR-oL)+'" height="'+(oB-oT)+'" rx="'+R+'"/></g>\n'+
 '  <path class="side" d="'+side+'"/><path class="end" d="'+end+'"/>\n'+
 '  <g class="holes" transform="'+chinPlane+'">'+pill(SW/2,172,54)+pill(SW/2+330,230,22)+pill(SW/2-330,230,22)+'</g>\n'+
 '  <g class="seam"><path transform="'+chinPlane+'" d="'+seams(uL,uR,40)+'"/><path transform="'+edgePlane+'" d="'+(flip ? seams(-B,-vT,260) : seams(vT,B,260))+'"/></g>\n'+

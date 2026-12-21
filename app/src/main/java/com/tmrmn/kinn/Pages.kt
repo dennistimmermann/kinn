@@ -400,23 +400,26 @@ val helds = listOf(
     Held("recent_apps",R.string.recents,R.drawable.nav_recent,R.string.hold_own,Page.HoldRecents),
 )
 
-// "Long press": what holding each button does (see Hold); only Forward sees a hold, so with taps passing through the rows
-// are disabled under a notice that leads to Tap handling.
+// Only Forward sees holds and swipes: with taps passing through, this notice leads to Tap handling.
+@Composable
+private fun NeedsForward(text:Int) {
+    val nav = LocalNav.current
+    val colors = MaterialTheme.colorScheme
+    Notice(string(R.string.hold_needs),string(text),colors.secondaryContainer,colors.onSecondaryContainer,string(R.string.change)) { nav.open(Page.Press) }
+}
+
+// "Long press": what holding each button does (see Hold); with taps passing through the rows are disabled under
+// NeedsForward.
 @Composable
 fun HoldsPage() {
     val c = context()
-    val nav = LocalNav.current
-    val colors = MaterialTheme.colorScheme
     val direct = c.prefs.getBoolean("direct",false)
     // Read here, not inside the items (see BrightnessPage).
     val picked = helds.map { c.hold(it.id) }
 
     Screen(string(R.string.hold)) {
         item { Holds(null,centred) }
-        if(direct) item {
-            Notice(string(R.string.hold_needs),string(R.string.hold_needs_text),colors.secondaryContainer,colors.onSecondaryContainer,
-                string(R.string.change)) { nav.open(Page.Press) }
-        }
+        if(direct) item { NeedsForward(R.string.hold_needs_text) }
         item {
             Section(null,*helds.mapIndexed { i,h -> @Composable { s:ListItemShapes ->
                 Link(s,h.icon,string(h.name),string(picked[i].title),h.page,enabled=!direct)
@@ -443,13 +446,11 @@ fun HoldPage(held:Held) {
 }
 
 // "App bar": on or off (pref "appBar"), its apps in order with drag handles to reorder and buttons to remove, Add app (the
-// picker) and labels (pref "appBarLabels"). Only Forward sees a swipe, so with taps passing through a notice leads to Tap
-// handling, as on the Long press page.
+// picker) and labels (pref "appBarLabels"); NeedsForward as on the Long press page.
 @Composable
 fun AppBarPage() {
     val c = context()
     val nav = LocalNav.current
-    val colors = MaterialTheme.colorScheme
     val prefs = c.prefs
     val direct = prefs.getBoolean("direct",false)
     val on = prefs.getBoolean("appBar",false)
@@ -469,10 +470,7 @@ fun AppBarPage() {
 
     Screen(string(R.string.app_bar)) {
         item { Raised(centred) }
-        if(direct) item {
-            Notice(string(R.string.hold_needs),string(R.string.app_bar_needs),colors.secondaryContainer,colors.onSecondaryContainer,
-                string(R.string.change)) { nav.open(Page.Press) }
-        }
+        if(direct) item { NeedsForward(R.string.app_bar_needs) }
         item { MainSwitch(string(R.string.use_app_bar),on) { prefs.edit().putBoolean("appBar",it).apply() } }
         item {
             Column(verticalArrangement=Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {

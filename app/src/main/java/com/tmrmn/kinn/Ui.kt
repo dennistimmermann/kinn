@@ -433,17 +433,31 @@ fun Raised(modifier:Modifier=Modifier) = Preview(modifier,raised=true) { _,k,_ -
     dummies.forEachIndexed { i,colour -> drawCircle(colour,6.5f*k,Offset(70f+160f*(i+1)/6,228f)) }
 }
 
+// A picture's own clock in seconds, 0 while off: a picture is not a UI transition, so it ignores Android's animator scale.
+@Composable
+private fun clock(on:Boolean):Float {
+    var t by remember { mutableFloatStateOf(0f) }
+    if(on) LaunchedEffect(Unit) {
+        val start = withFrameNanos { it }
+        while(true) withFrameNanos { t = (it-start)/1e9f }
+    } else t = 0f
+    return t
+}
+
+// Back, Home and Recents of the close-up graphics at s times their size, centred on y and moved dx along the bar.
+private fun DrawScope.navKeys(y:Float, s:Float, color:Color, alpha:Float, dx:Float=0f) {
+    drawPath(Path().apply { moveTo(80f-6*s+dx,y); lineTo(80f+6*s+dx,y-7*s); lineTo(80f+6*s+dx,y+7*s); close() },color,alpha=alpha)
+    drawCircle(color,7.5f*s,Offset(150f+dx,y),alpha)
+    drawRoundRect(color,Offset(220f-6.5f*s+dx,y-6.5f*s),Size(13*s,13*s),CornerRadius(2.5f*s),alpha=alpha)
+}
+
 // "Long press": the phone of Preview with a held button, its press pill and a ring growing as the hold goes on; button is
-// Back, Home or Recents (0–2), or null for each in turn. A picture, not a UI transition: its own clock (as Shift), a fixed
-// 2 s per hold; still, on Back or the given button, while Android's animations are off.
+// Back, Home or Recents (0–2), or null for each in turn. Its own clock(), a fixed 2 s per hold; still, on Back or the
+// given button, while Android's animations are off.
 @Composable
 fun Holds(button:Int?, modifier:Modifier=Modifier) {
     val still = !ValueAnimator.areAnimatorsEnabled()
-    var t by remember { mutableFloatStateOf(0f) }
-    if(!still) LaunchedEffect(Unit) {
-        val start = withFrameNanos { it }
-        while(true) withFrameNanos { t = (it-start)/1e9f }
-    }
+    val t = clock(!still)
     val hold = 2f
     val at = button ?: ((t/hold).toInt()%3)
     val s = t%hold
@@ -467,12 +481,6 @@ fun Holds(button:Int?, modifier:Modifier=Modifier) {
 fun Taps(direct:Boolean, modifier:Modifier=Modifier) {
     val (bar,key) = looks()
     Art(modifier) { colors,dark ->
-        fun keys(y:Float, color:Color, alpha:Float) {
-            val s = .75f
-            drawPath(Path().apply { moveTo(80f-6*s,y); lineTo(80f+6*s,y-7*s); lineTo(80f+6*s,y+7*s); close() },color,alpha=alpha)
-            drawCircle(color,7.5f*s,Offset(150f,y),alpha)
-            drawRoundRect(color,Offset(220f-6.5f*s,y-6.5f*s),Size(13*s,13*s),CornerRadius(2.5f*s),alpha=alpha)
-        }
         fun pill(y:Float, color:Color, alpha:Float) = drawRoundRect(color,Offset(118f,y-12),Size(64f,24f),CornerRadius(12f),alpha=alpha)
         fun arrow(from:Float, dashed:Boolean) {
             drawLine(colors.primary,Offset(150f,from),Offset(150f,194f),3f,StrokeCap.Round,if(dashed) PathEffect.dashPathEffect(floatArrayOf(5f,6f)) else null)
@@ -481,10 +489,10 @@ fun Taps(direct:Boolean, modifier:Modifier=Modifier) {
         val android = if(dark) colors.surfaceContainerHighest else colors.surfaceContainerLowest
         drawRoundRect(android,Offset(40f,198f),Size(220f,30f),CornerRadius(10f))
         drawRoundRect(colors.outlineVariant,Offset(40f,198f),Size(220f,30f),CornerRadius(10f),style=Stroke(1.5f))
-        keys(213f,colors.onSurfaceVariant,1f)
+        navKeys(213f,.75f,colors.onSurfaceVariant,1f)
         val kinn = if(direct) .3f else 1f
         drawRoundRect(bar,Offset(40f,140f),Size(220f,30f),CornerRadius(10f),alpha=kinn)
-        keys(155f,key,if(direct) .5f else 1f)
+        navKeys(155f,.75f,key,if(direct) .5f else 1f)
         val finger = if(direct) 84f else 155f
         if(direct) { pill(213f,colors.onSurfaceVariant,.18f); arrow(90f,true) } else { pill(155f,key,.25f); arrow(172f,false) }
         drawCircle(colors.primary,15f,Offset(150f,finger),.18f)
@@ -507,20 +515,10 @@ private val glide = CubicBezierEasing(.4f,0f,.2f,1f)
 
 @Composable
 fun Shift(on:Boolean, modifier:Modifier=Modifier) {
-    // A picture, not a UI transition: its own clock, so it ignores Android's animator scale.
-    var t by remember { mutableFloatStateOf(0f) }
-    if(on) LaunchedEffect(Unit) {
-        val start = withFrameNanos { it }
-        while(true) withFrameNanos { t = ((it-start)/1e9f/0.7f)%bounce.size }
-    } else t = 0f
+    val t = clock(on)/0.7f%bounce.size
     val (bar,key) = looks()
     Art(modifier) { _,_ ->
-        fun keys(at:Offset, alpha:Float) {
-            val s = 1.5f; val y = 155f+at.y
-            drawPath(Path().apply { moveTo(80f-6*s+at.x,y); lineTo(80f+6*s+at.x,y-7*s); lineTo(80f+6*s+at.x,y+7*s); close() },key,alpha=alpha)
-            drawCircle(key,7.5f*s,Offset(150f+at.x,y),alpha)
-            drawRoundRect(key,Offset(220f-6.5f*s+at.x,y-6.5f*s),Size(13*s,13*s),CornerRadius(2.5f*s),alpha=alpha)
-        }
+        fun keys(at:Offset, alpha:Float) = navKeys(155f+at.y,1.5f,key,alpha,at.x)
         drawRoundRect(bar,Offset(20f,120f),Size(260f,70f),CornerRadius(16f))
         val i = t.toInt()%bounce.size
         fun point(k:Int) = bounce[(k+bounce.size)%bounce.size]

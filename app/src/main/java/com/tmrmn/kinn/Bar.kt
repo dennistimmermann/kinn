@@ -371,8 +371,10 @@ fun Context.shift():Pair<Float,Float> {
 // A view (key) for each of Android's buttons where Android has it: Kinn's keys, or the pills for presses while it is hidden.
 // BarService.zones lays the touch areas over it.
 fun Context.row(side:Int,key:(Button)->View) = LinearLayout(this).apply {
-    // Android's press pill can be wider than its button; the bar's own bounds still clip it.
+    // Android's press pill can be wider than its button; the row's own bounds still clip it, and the keys a slide uncovers (pin()).
     clipChildren=false
+    outlineProvider=ViewOutlineProvider.BOUNDS
+    clipToOutline=true
     if(side!=Gravity.BOTTOM) orientation = LinearLayout.VERTICAL
     fun weight(w:Float) = if(side==Gravity.BOTTOM) LinearLayout.LayoutParams(0,-1,w) else LinearLayout.LayoutParams(-1,0,w)
     var at=0f
@@ -409,7 +411,6 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         var held=false
             set(v) { field=v; live?.let { it.handler.post(it.refresh) } }
     }
-    private val windows = mutableListOf<View>()
     private val handler = Handler(Looper.getMainLooper())
     private val wm by lazy { getSystemService(WindowManager::class.java) }
     private val refresh = Runnable { drawBar() }
@@ -568,7 +569,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private fun clear() {
         runCatching {wm.removeViewImmediate(root)}
         root.removeAllViews()
-        windows.clear()
+        panel=null
+        sheet=null
         drawn=null
         keys=listOf()
         corners=null
@@ -621,8 +623,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val p=root.layoutParams as LP
         if(p.flags and LP.FLAG_NOT_TOUCHABLE!=0) wm.updateViewLayout(root,p.apply { flags=flags and LP.FLAG_NOT_TOUCHABLE.inv() })
     }
-    // The App bar: its row on the bar colour (null while off), how far it is open in px (0 to room), and whether it is open
-    // or snapping open. While it shows, Kinn shows too, also where it would hide.
+    // The App bar: its row (null while off), how far it is open in px (0 to room), and whether it is open or snapping open.
+    // While it shows, Kinn shows too, also where it would hide.
     private var dock:FrameLayout?=null
     private var lift=0f
     private var opened=false
@@ -631,18 +633,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var remove:MaterialButton?=null
     private val room get()=if(dock==null) 0 else dp(Dock.size)
     private val docked get()=swiping || opened || lift>0
-    // The bar and its touch areas rise, the corners riding on its top edge; below it the row slides in from beyond the
-    // screen's edge in step, its apps fading in. At 0 the keys are back over Android's buttons (pin()).
+    // Kinn's background (sheet) rises, the keys, their touch areas and the corners with it; the row below the keys, beyond
+    // the screen's edge while closed, slides in with it, its apps fading in. At 0 the keys are back over Android's buttons (pin()).
     private fun raise(to:Float) {
         lift=to
         val side=drawn?.side ?: return
-        // Whole pixels: at fractional offsets the bar's and the row's edges are each antialiased, and a seam shows between them.
-        val px=to.roundToInt().toFloat()
-        val (x,y)=offset(side,-px)
-        listOfNotNull((windows.getOrNull(0) as? ViewGroup)?.getChildAt(0),touch,corners).forEach { it.translationX=x; it.translationY=y }
-        val d=dock ?: return
-        offset(side,room-px).let { (x,y) -> d.translationX=x; d.translationY=y }
-        d.getChildAt(0).alpha=to/room
+        offset(side,room-to).let { (x,y) -> sheet?.run { translationX=x; translationY=y } }
+        offset(side,-to).let { (x,y) -> listOfNotNull(touch,corners).forEach { it.translationX=x; it.translationY=y } }
+        dock?.alpha=to/room
     }
     // Opening ticks. The touchable region follows at the end, as after a slide; once closed, Kinn may hide again.
     private fun snap(open:Boolean) {
@@ -650,7 +648,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(open==opened && (snap?.isRunning==true || lift==to)) return
         if(open && !opened) root.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         opened=open
-        snap?.run { removeAllListeners(); cancel() }
+        halt()
         snap=ValueAnimator.ofFloat(lift,to).apply {
             duration=Timing.snap
             interpolator=PathInterpolator(.2f,0f,0f,1f)
@@ -659,11 +657,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             start()
         }
     }
+    // Stops a snap without its end action.
+    private fun halt() { snap?.run { removeAllListeners(); cancel() } }
     // Closed at once, for a new layout; the touchable region shrinks with it.
     private fun rest() {
         val was=opened
-        snap?.run { removeAllListeners(); cancel() }
-        lift=0f; opened=false; swiping=false
+        halt()
+        opened=false; swiping=false
+        raise(0f)
         if(was) touchable(showing)
     }
     // A swipe across the bar, from the system's touch slop on, moves the App bar with the finger and on release snaps it the
@@ -684,7 +685,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 val d=across-mark.first
                 if(abs(d)>config.scaledTouchSlop && abs(d)>=abs(along-mark.second) && (if(d>0) lift<room else lift>0)) {
                     swiping=true
-                    snap?.run { removeAllListeners(); cancel() }
+                    halt()
                     mark=across to along
                     base=lift
                     // Kinn slides in if it was hidden.
@@ -719,11 +720,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         packageManager.getLaunchIntentForPackage(pkg)?.let { runCatching { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     }
     // The App bar's row: its apps evenly spaced (a column on a side bar), each its round icon and, with labels, its name in
-    // the button colour. Apps without a launcher entry are left out. Edited in place like Pixel's dock: a long press lifts an
+    // the button colour (ink). Apps without a launcher entry are left out. Edited in place like Pixel's dock: a long press lifts an
     // app and drags it (ItemTouchHelper) to a new place, the others making room, or onto Remove above Kinn's bar.
-    private fun dockRow(side:Int,apps:List<String>,labels:Boolean,look:Pair<Int,Int>) = FrameLayout(this).apply {
-        setBackgroundColor(look.first)
-        offset(side,dp(Dock.size).toFloat()).let { (x,y) -> translationX=x; translationY=y }
+    private fun dockRow(side:Int,apps:List<String>,labels:Boolean,ink:Int) = FrameLayout(this).apply {
         // A dragged app may leave the row.
         clipChildren=false
         val vertical=side!=Gravity.BOTTOM
@@ -823,11 +822,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 orientation=LinearLayout.VERTICAL
                 gravity=Gravity.CENTER_HORIZONTAL
                 layoutParams=RecyclerView.LayoutParams(dp(Dock.slot),-2)
-                // Unbounded ripples are clipped to the row they draw into: one slot wide, it stays inside the row and the screen.
-                background=RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(look.second,0x33)),null,null).apply { radius=dp(Dock.slot)/2 }
+                // Unbounded, so it draws on Kinn's background; one slot wide, it stays inside the row and on the screen.
+                background=RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(ink,0x33)),null,null).apply { radius=dp(Dock.slot)/2 }
                 addView(ImageView(context))
                 if(labels) addView(TextView(context).apply {
-                    setTextColor(look.second); textSize=11f; maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END; gravity=Gravity.CENTER
+                    setTextColor(ink); textSize=11f; maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END; gravity=Gravity.CENTER
                 },-1,-2)
             }) {}
             // Moves and removals don't rebind, so each view keeps its app.
@@ -879,14 +878,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val action=mapOf("back" to GLOBAL_ACTION_BACK,"home" to GLOBAL_ACTION_HOME,"recent_apps" to GLOBAL_ACTION_RECENTS)[b.id] ?: return
         performGlobalAction(action)
     }
-    // One full-screen, untouchable window holds Kinn's panels. It never moves: a bar-sized window had to move to the new edge
-    // on rotation, and Android animated that move across the screen.
+    // One full-screen, untouchable window holds Kinn's panel and touch areas. It never moves: a bar-sized window had to move to
+    // the new edge on rotation, and Android animated that move across the screen.
     // Touchable only over the bar (setTouchableRegion), or the whole screen while the App bar is open; touches elsewhere
     // reach apps, and arrive here as ACTION_OUTSIDE, which starts per-frame checks for 1 s, since a tap often makes an app
     // show or hide Android's bar.
     private val root by lazy { object:FrameLayout(this) {
-        // The bar rises out of its panel with the App bar (raise()).
-        init { clipChildren=false }
         override fun dispatchTouchEvent(e:MotionEvent):Boolean {
             if(e.actionMasked==MotionEvent.ACTION_OUTSIDE || e.actionMasked==MotionEvent.ACTION_DOWN) { watchUntil=SystemClock.uptimeMillis()+Timing.watch; drawBar() }
             // A tap on Kinn's Back is followed ~15 ms later by an ACTION_OUTSIDE of its own (no finger in an app): not a drag.
@@ -908,7 +905,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             return true
         }
     } }
-    private fun layer(i:Int,v:View,side:Int,size:Int) {
+    // The panel that slides Kinn in and out (visible()): its background (sheet), the corners and, with the App bar, Remove.
+    private var panel:FrameLayout?=null
+    // Kinn's background: one rectangle, the bar and beyond the screen's edge the App bar's row, which it rises to show (raise()).
+    private var sheet:FrameLayout?=null
+    private fun panel() = panel ?: FrameLayout(this).also {
         // Starts untouchable: the touchable region only applies once the window is attached (see touchable()).
         if(root.parent==null) wm.addView(root,LP(-1,-1,LP.TYPE_ACCESSIBILITY_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_LAYOUT_IN_SCREEN or
             LP.FLAG_NOT_TOUCH_MODAL or LP.FLAG_WATCH_OUTSIDE_TOUCH or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {
@@ -916,17 +917,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             softInputMode=LP.SOFT_INPUT_ADJUST_NOTHING
             layoutInDisplayCutoutMode=LP.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         })
-        val panel=windows.getOrNull(i) as FrameLayout? ?: FrameLayout(this).also {
-            // Slides are only a few frames long; ask for the high refresh rate instead of Android's 60 Hz default for views.
-            if(Build.VERSION.SDK_INT>=35) it.requestedFrameRate=View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
-            windows.add(it)
-            root.addView(it)
-        }
-        panel.removeAllViews()
-        panel.addView(v,-1,-1)
-        panel.layoutParams=edge(side,size)
+        // Slides are only a few frames long; ask for the high refresh rate instead of Android's 60 Hz default for views.
+        if(Build.VERSION.SDK_INT>=35) it.requestedFrameRate=View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
+        // A dragged app may leave the sheet.
+        it.clipChildren=false
+        root.addView(it)
+        panel=it
     }
-    // A panel along the bar's edge, size thick; from() moves it m px off the edge.
+    // A view along the bar's edge, size thick; from() moves it m px off the edge.
     private fun edge(side:Int,size:Int) = (side!=Gravity.BOTTOM).let { vertical -> FrameLayout.LayoutParams(if(vertical) size else -1,if(vertical) -1 else size,side) }
     private fun FrameLayout.LayoutParams.from(side:Int,m:Int) = apply { when(side) { Gravity.RIGHT -> rightMargin=m; Gravity.LEFT -> leftMargin=m; else -> bottomMargin=m } }
     // The touch areas, and the pills for presses while Kinn is hidden; they don't slide, so with Forward they can stay over
@@ -942,7 +940,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // ahead of it (slower lets Android's bar show near the end: 125 ms leaked up to 12 % of the bar). Hiding starts after
     // Android's bar is gone, so it leaves at the calm pace on Material's accelerating curve. All follow the animator scale.
     private var showing=false
-    // Kinn's panels are fully out of view: hidden and done sliding.
+    // Kinn's panel is fully out of view: hidden and done sliding.
     private var out=true
     // A panel's translation for being d px towards (positive) or off its edge.
     private fun offset(side:Int,d:Float) = when(side) { Gravity.BOTTOM -> 0f to d; Gravity.RIGHT -> d to 0f; else -> -d to 0f }
@@ -954,16 +952,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // Android's bar already showing for a while (leaving the Home screen or an excluded app, the keyboard closing):
         // nothing to catch up with, so Kinn slides in calmly from fully hidden (Material's standard curve).
         val calm=on && shown && SystemClock.uptimeMillis()-shownAt>=Timing.steady
-        // Touchability waits for the slide's end: a relayout mid-slide stalls it.
-        val touch={ if(showing==on) touchable(on) }
-        windows.forEachIndexed { i,v ->
-            v.animate().cancel()
-            if(on && !calm) { if(side==Gravity.BOTTOM) v.translationY=min(v.translationY,inset*.65f) else v.translationX=v.translationX.coerceIn(-inset*.65f,inset*.65f) }
-            v.animate().setDuration(if(on && !calm) Timing.catchup else Timing.calm).setUpdateListener(if(i==0) { _ -> pin() } else null)
-                .setInterpolator(when { calm -> PathInterpolator(.2f,0f,0f,1f); on -> DecelerateInterpolator(2.5f); else -> PathInterpolator(.3f,0f,1f,1f) })
-                .translationX(x).translationY(y)
-                .withEndAction { if(i==0) { touch(); if(!on && !showing) { out=true; handler.post(refresh) } } }
-        }
+        val v=panel ?: return
+        v.animate().cancel()
+        if(on && !calm) { if(side==Gravity.BOTTOM) v.translationY=min(v.translationY,inset*.65f) else v.translationX=v.translationX.coerceIn(-inset*.65f,inset*.65f) }
+        v.animate().setDuration(if(on && !calm) Timing.catchup else Timing.calm).setUpdateListener { pin() }
+            .setInterpolator(when { calm -> PathInterpolator(.2f,0f,0f,1f); on -> DecelerateInterpolator(2.5f); else -> PathInterpolator(.3f,0f,1f,1f) })
+            .translationX(x).translationY(y)
+            // Touchability waits for the slide's end: a relayout mid-slide stalls it.
+            .withEndAction { if(showing==on) touchable(on); if(!on && !showing) { out=true; handler.post(refresh) } }
         pin()
     }
     // After onboarding: Kinn slides in slowly, then two small poppers fire from the bar's corners.
@@ -974,25 +970,24 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val (side,inset)=drawn ?: return
         if(!showing || !ValueAnimator.areAnimatorsEnabled()) return
         val (x,y)=offset(side,travel().toFloat())
-        windows.forEachIndexed { i,v ->
-            v.animate().cancel()
-            v.translationX=x; v.translationY=y
-            v.animate().setDuration(Timing.arrival).setInterpolator(PathInterpolator(.2f,0f,0f,1f)).translationX(0f).translationY(0f)
-                .setUpdateListener(if(i==0) { _ -> pin() } else null).withEndAction { if(i==0) { if(showing) touchable(true); root.addView(Poppers(this,side,inset),-1,-1) } }
-        }
+        val v=panel ?: return
+        v.animate().cancel()
+        v.translationX=x; v.translationY=y
+        v.animate().setDuration(Timing.arrival).setInterpolator(PathInterpolator(.2f,0f,0f,1f)).translationX(0f).translationY(0f)
+            .setUpdateListener { pin() }.withEndAction { if(showing) touchable(true); root.addView(Poppers(this,side,inset),-1,-1) }
         pin()
     }
     // Only the black slides: Kinn's icons stay where Android's are, and the bar's moving edge (its clip) uncovers them. The
     // corners blend from the screen's radius, while Kinn is out of view, to the chosen one, once in place, so a smaller
     // radius isn't cut off by the screen's own rounded corners mid-slide.
     private fun pin() {
-        val bar=windows.getOrNull(0) ?: return
+        val bar=panel ?: return
         keys.forEach { it.translationX=-bar.translationX; it.translationY=-bar.translationY }
         // Eased in: the radius changes little while mostly out of view and settles fast as the bar arrives.
         val shown=(1-(abs(bar.translationX)+abs(bar.translationY))/travel()).coerceIn(0f,1f)
         corners?.radius=screenRadius()+(radius()-screenRadius())*shown*shown
     }
-    // How far the panels move to hide: the bar plus the corner panel's height.
+    // How far the panel moves to hide: the bar plus the corners' height.
     private fun travel()=(drawn?.inset ?: 0)+max(radius(),screenRadius())
     private var corners:Corners?=null
     // When an app hides Android's bar, its window stays in the window list for ~200 ms more, which would keep Kinn up
@@ -1000,17 +995,17 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var staleUntil=0L
     private fun drawBar() {
         val ins=wm.currentWindowMetrics.windowInsets
+        val now=SystemClock.uptimeMillis()
         val was=shown
         shown=ins.isVisible(WindowInsets.Type.navigationBars())
-        if(shown && !was) shownAt=SystemClock.uptimeMillis()
-        if(was && !shown && navWindow) { staleUntil=SystemClock.uptimeMillis()+Timing.stale; handler.postAtTime(refresh,staleUntil) }
+        if(shown && !was) shownAt=now
+        if(was && !shown && navWindow) { staleUntil=now+Timing.stale; handler.postAtTime(refresh,staleUntil) }
         Choreographer.getInstance().removeFrameCallback(watch)
         // Only a hidden bar is raced (swipe-to-peek); hides wait out Timing.grace anyway.
-        if(live===this && !shown && SystemClock.uptimeMillis()<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
-        // Switched off: Kinn slides out like any hide, and its windows go once it is out of view.
+        if(live===this && !shown && now<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
+        // Switched off: Kinn slides out like any hide, and its window goes once it is out of view.
         val off=!prefs.getBoolean("on",true)
         if(live!==this || (off && out)) { clear(); return }
-        val now=SystemClock.uptimeMillis()
         val locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
         // Windows stay for lock and screen-off too: re-adding them on unlock waited for the whole unlock transition.
         // While typing only "Hide while typing" counts: the keyboard brings Kinn back even on the Home screen, in a hidden app or
@@ -1042,7 +1037,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val want=ready && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && (!away || docked)
         // Kinn leaving takes the App bar with it.
         if(!want) snap(false)
-        reach=ready && shown && !prefs.getBoolean("direct",false)
+        val direct=prefs.getBoolean("direct",false)
+        reach=ready && shown && !direct
         // Only a hide because Android's bar went waits out the grace time; hiding on the Home screen, in a hidden app or
         // when switched off starts at once.
         val hold=!want && showing && !away && !held && !off && (hideAt==0L || now<hideAt)
@@ -1052,7 +1048,6 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         try {
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
-            val direct=prefs.getBoolean("direct",false)
             val layout=Layout(side,inset,r,direct,buttons(side),brightness(),colours(),
                 dockApps().takeIf { prefs.getBoolean("appBar",false) && !direct },prefs.getBoolean("appBarLabels",false))
             val rebuilt=layout!=drawn
@@ -1062,42 +1057,46 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 val keep=(showing || !out) && drawn?.side==side && drawn?.inset==inset
                 // Back is reused, so a rebuild (the keyboard switcher appearing) doesn't restart its turn.
                 val bar=row(side) { b -> (back?.takeIf { it.button==b }?.also { (it.parent as? ViewGroup)?.removeView(it) } ?: Key(this,b)).also { it.tint=layout.look.second } }
-                bar.setBackgroundColor(layout.look.first)
                 keys=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>()
-                var n=0
-                layer(n++,bar,side,inset)
-                // The corner panel also spans the bar (it ignores touches) so both slide out as one piece. It is tall enough for the
-                // screen's radius too, which the corners start from while sliding (see pin()), and for the App bar they ride up on.
-                val tall=max(r,screenRadius())
-                rest()
-                dock=layout.dock?.let { dockRow(side,it,layout.labels,layout.look) }
+                dock=layout.dock?.let { dockRow(side,it,layout.labels,layout.look.second) }
                 remove=dock?.let { MaterialButton(material()).apply {
                     setText(R.string.remove_item); setIconResource(R.drawable.ic_close); isClickable=false; isFocusable=false; visibility=View.INVISIBLE } }
-                // With the App bar full-screen, so a dragged app is never cut off; it is added last, to pass over the rest.
-                corners=Corners(this,side,layout.look.first).takeIf { tall>0 || dock!=null }?.also { c -> layer(n++,FrameLayout(this).apply {
-                    addView(c,edge(side,tall).from(side,inset))
+                sheet=FrameLayout(this).apply {
+                    setBackgroundColor(layout.look.first)
+                    // A dragged app may leave it (see panel()).
+                    clipChildren=false
+                    addView(bar,edge(side,inset).from(side,room))
+                    dock?.let { addView(it,edge(side,room)) }
+                }
+                corners=Corners(this,side,layout.look.first)
+                // The panel is tall enough for the corners at the screen's radius too, which they start from while sliding (see pin());
+                // with the App bar it is full-screen, so a dragged app is never cut off.
+                val tall=max(r,screenRadius())
+                panel().run {
+                    removeAllViews()
+                    layoutParams=edge(side,if(dock==null) tall+inset else -1)
+                    addView(corners,edge(side,tall).from(side,inset))
                     remove?.let { addView(it,FrameLayout.LayoutParams(-2,-2,side or if(side==Gravity.BOTTOM) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL).from(side,inset+room+dp(Dock.gap))) }
-                    dock?.let {
-                        clipChildren=false
-                        addView(it,edge(side,room))
-                        // While the App bar is open the whole screen takes touches (touchable()): one beyond Kinn only closes it, like
-                        // Android's menus, and never turns into a swipe.
-                        addView(View(context).apply { setOnTouchListener { v,e -> if(e.actionMasked==MotionEvent.ACTION_DOWN) {
-                            v.parent.requestDisallowInterceptTouchEvent(true); snap(false) }; true } },FrameLayout.LayoutParams(-1,-1).from(side,inset+room))
-                    }
-                },side,if(dock==null) tall+inset else -1) }
-                while(windows.size>n) root.removeView(windows.removeAt(windows.size-1))
+                    // While the App bar is open the whole screen takes touches (touchable()): one beyond Kinn only closes it, like
+                    // Android's menus, and never turns into a swipe.
+                    if(dock!=null) addView(View(context).apply { setOnTouchListener { v,e -> if(e.actionMasked==MotionEvent.ACTION_DOWN) {
+                        v.parent.requestDisallowInterceptTouchEvent(true); snap(false) }; true } },FrameLayout.LayoutParams(-1,-1).from(side,inset+room))
+                    // Last, so a dragged app passes over the rest.
+                    addView(sheet,edge(side,inset+room))
+                }
                 val pills=mutableListOf<View>()
                 val ghost=row(side) { View(this).apply { background=pill(Ghost.peak).also { it.color=Ghost.colour } }.also(pills::add) }
                 touch?.let(root::removeView)
                 touch=FrameLayout(this).apply { addView(ghost,-1,-1); addView(zones(side,pills),-1,-1) }.also { root.addView(it,edge(side,inset)) }
                 drawn=layout
+                rest()
                 // A new layout (a rotation) starts hidden, so Kinn slides in along the new edge instead of moving with the rotation.
-                // In place the panels keep their position, and a slide under way (the keyboard switcher appearing as Kinn slides
+                // In place the panel keeps its position, and a slide under way (the keyboard switcher appearing as Kinn slides
                 // in) carries on; the touch region must follow a switch of the tap mode now, else the slide's end sets it.
-                if(!keep) windows.forEach { v -> offset(side,travel().toFloat()).let { (x,y) -> v.translationX=x; v.translationY=y } }
+                val v=panel()
+                if(!keep) offset(side,travel().toFloat()).let { (x,y) -> v.translationX=x; v.translationY=y }
                 pin()
-                if(!keep) { showing=false; out=true } else if(windows[0].translationX==0f && windows[0].translationY==0f) touchable(true)
+                if(!keep) { showing=false; out=true } else if(v.translationX==0f && v.translationY==0f) touchable(true)
             }
             // Android's Back turns back only once the keyboard's window is gone.
             back?.point(ime || keyboard)
@@ -1112,7 +1111,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {
         // Slider drags write these on every step; redraw at once rather than after the debounce, or the bar lags in steps.
-        if(key=="radius" || key=="colours" || key=="seed" || key=="swatchMode" || listOf("brightness","buttons","bar","key").any { key?.startsWith(it)==true }) { handler.removeCallbacks(refresh); drawBar(); return }
+        if(key in listOf("radius","colours","seed","swatchMode") || listOf("brightness","buttons","bar","key").any { key?.startsWith(it)==true }) { handler.removeCallbacks(refresh); drawBar(); return }
         if(key?.startsWith("shift")==true) { keys.forEach { it.invalidate() }; return }
         schedule()
     }

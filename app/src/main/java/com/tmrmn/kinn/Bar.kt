@@ -87,13 +87,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         turn()
         return true
     }
-    // Kinn's window turns with the screen at once, but its layout follows only after the debounce, so for a few frames the old one
-    // showed in the turned window. Hidden until then; the new layout slides in with its corners growing from 0 (grow, pin()).
+    // Kinn's window turns with the screen at once, but its layout follows only after the debounce, so for a few frames the old
+    // corners showed in the turned window. They are hidden until then (the bar stays, as Android's does); the new layout slides
+    // in with its corners growing from 0 (grow, pin()).
     private var turnAt=0L
     private var grow=false
     private fun turn() {
         turnAt=SystemClock.uptimeMillis()+Timing.debounce
-        panel?.visibility=View.INVISIBLE
+        corners?.visibility=View.INVISIBLE
         schedule()
     }
     private var shown = true
@@ -557,7 +558,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 // in) carries on; the touch region must follow a switch of the tap mode now, else the slide's end sets it.
                 val v=panel()
                 if(!keep) offset(side,travel().toFloat()).let { (x,y) -> v.translationX=x; v.translationY=y }
-                if(turned) { turnAt=0L; grow=show; v.visibility=View.VISIBLE }
+                if(turned) { turnAt=0L; grow=show }
                 pin()
                 if(!keep) { showing=false; out=true } else if(v.translationX==0f && v.translationY==0f) touchable(true)
             }

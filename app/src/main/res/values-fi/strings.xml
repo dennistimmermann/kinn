@@ -210,4 +210,6 @@
   <item quantity="one">%d toiminto</item>
   <item quantity="other">%d toimintoa</item>
  </plurals>
+ <string name="shortcut_on">Ota käyttöön</string>
+ <string name="shortcut_off">Poista käytöstä</string>
 </resources>

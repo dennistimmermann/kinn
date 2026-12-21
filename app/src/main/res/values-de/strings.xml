@@ -210,4 +210,6 @@
   <item quantity="one">%d Aktion</item>
   <item quantity="other">%d Aktionen</item>
  </plurals>
+ <string name="shortcut_on">Einschalten</string>
+ <string name="shortcut_off">Ausschalten</string>
 </resources>

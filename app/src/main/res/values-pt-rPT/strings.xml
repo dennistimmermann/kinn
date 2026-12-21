@@ -212,4 +212,6 @@
   <item quantity="many">%d ações</item>
   <item quantity="other">%d ações</item>
  </plurals>
+ <string name="shortcut_on">Ativar</string>
+ <string name="shortcut_off">Desativar</string>
 </resources>

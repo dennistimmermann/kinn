@@ -210,4 +210,6 @@
   <item quantity="one">%d åtgärd</item>
   <item quantity="other">%d åtgärder</item>
  </plurals>
+ <string name="shortcut_on">Slå på</string>
+ <string name="shortcut_off">Stäng av</string>
 </resources>

@@ -7,7 +7,7 @@ import android.service.quicksettings.TileService
 class Toggle: TileService() {
     override fun onStartListening() = sync()
     override fun onClick() {
-        prefs.edit().putBoolean("on",!prefs.getBoolean("on",true)).apply()
+        turn(null)
         sync()
     }
     private fun sync() {

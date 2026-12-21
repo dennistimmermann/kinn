@@ -1,0 +1,8 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+ <shortcut android:shortcutId="on" android:icon="@drawable/icon" android:shortcutShortLabel="@string/shortcut_on">
+  <intent android:action="com.tmrmn.kinn.action.ON" android:targetPackage="com.tmrmn.kinn" android:targetClass="com.tmrmn.kinn.Shortcut"/>
+ </shortcut>
+ <shortcut android:shortcutId="off" android:icon="@drawable/icon" android:shortcutShortLabel="@string/shortcut_off">
+  <intent android:action="com.tmrmn.kinn.action.OFF" android:targetPackage="com.tmrmn.kinn" android:targetClass="com.tmrmn.kinn.Shortcut"/>
+ </shortcut>
+</shortcuts>

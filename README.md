@@ -94,6 +94,13 @@ Tap the version in *About Kinn* five times to see the welcome animation again.
   them.
 - **Force-stopping Kinn** makes Android turn off its accessibility service; turn it on again in Kinn.
 
+### Automation
+
+Kinn can be switched on and off from automation apps, the same way as *Use Kinn* and the Quick Settings tile:
+
+- **App shortcuts**: hold Kinn's icon for *Turn on* and *Turn off*; launchers and assistants that open app shortcuts can use them too.
+- **Broadcasts**: actions `com.tmrmn.kinn.action.ON`, `com.tmrmn.kinn.action.OFF` and `com.tmrmn.kinn.action.TOGGLE`, sent to package `com.tmrmn.kinn` (Android delivers them to apps only with the package set). In Tasker: *System › Send Intent*, Action `com.tmrmn.kinn.action.TOGGLE`, Package `com.tmrmn.kinn`, Target *Broadcast Receiver*. From a computer: `adb shell am broadcast -a com.tmrmn.kinn.action.TOGGLE -p com.tmrmn.kinn`.
+
 ## Building
 
 Requires JDK 17–25 and the Android SDK with platform 37.2.

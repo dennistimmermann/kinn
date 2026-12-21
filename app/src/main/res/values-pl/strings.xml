@@ -214,4 +214,6 @@
   <item quantity="many">%d działań</item>
   <item quantity="other">%d działania</item>
  </plurals>
+ <string name="shortcut_on">Włącz</string>
+ <string name="shortcut_off">Wyłącz</string>
 </resources>

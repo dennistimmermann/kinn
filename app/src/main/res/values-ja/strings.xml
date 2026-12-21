@@ -208,4 +208,6 @@
  <plurals name="hold_count">
   <item quantity="other">%d 件の操作</item>
  </plurals>
+ <string name="shortcut_on">オンにする</string>
+ <string name="shortcut_off">オフにする</string>
 </resources>

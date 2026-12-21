@@ -210,4 +210,6 @@
   <item quantity="one">%d actie</item>
   <item quantity="other">%d acties</item>
  </plurals>
+ <string name="shortcut_on">Aanzetten</string>
+ <string name="shortcut_off">Uitzetten</string>
 </resources>

@@ -52,7 +52,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 // Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, Colours, Shift, Press, Long press and Swipe (KindPage and one
-// GesturePage per gesture), App bar (and its picker), Theme and About; the permission pages are in Permissions.kt.
+// GesturePage per gesture), Dock (and its picker), Theme and About; the permission pages are in Permissions.kt.
 
 private class App(val name:String, val pkg:String, val icon:ImageBitmap)
 
@@ -73,17 +73,17 @@ fun AppsPage() {
     }
 }
 
-// Where the App bar's picker adds apps, from a tap on a free spot of the App bar (Main); -1 adds at the end.
+// Where the Dock's picker adds apps, from a tap on a free spot of the Dock (Main); -1 adds at the end.
 var insert = -1
 
-// The App bar's picker: up to Dock.most apps, added where the App bar was tapped or at the end.
+// The Dock's picker: up to Dock.most apps, added where the Dock was tapped or at the end.
 @Composable
 fun PickPage() {
     val c = context()
-    val picked = c.dockApps()
+    val pinned = c.dockApps()
     DisposableEffect(Unit) { onDispose { insert = -1 } }
-    AppList(string(R.string.choose_apps),string(R.string.pick_note,Dock.most),{ it in picked },{ it !in picked && picked.size>=Dock.most }) { pkg,on ->
-        c.saveDock(if(!on) picked-pkg else picked.toMutableList().apply { if(insert in 0..size) add(insert++,pkg) else add(pkg) })
+    AppList(string(R.string.choose_apps),string(R.string.pick_note,Dock.most),{ it in pinned },{ it !in pinned && pinned.size>=Dock.most }) { pkg,on ->
+        c.saveDock(if(!on) pinned-pkg else pinned.toMutableList().apply { if(insert in 0..size) add(insert++,pkg) else add(pkg) })
     }
 }
 
@@ -387,13 +387,13 @@ enum class Kind(val title:Int, val pref:String, val use:Int, val first:Int, val 
         Held(Gesture.Back,R.string.back,R.drawable.nav_back,R.string.hold_own,Page.HoldBack),
         Held(Gesture.Home,R.string.home,R.drawable.nav_home,R.string.hold_home_own,Page.HoldHome),
         Held(Gesture.Recents,R.string.recents,R.drawable.nav_recent,R.string.hold_own,Page.HoldRecents))),
-    Swipe(R.string.swipe,"swipeOn",R.string.use_swipe,R.string.nothing,R.string.app_bar,R.string.swipe_needs,R.string.swipe_note,Page.Swipes,listOf(
+    Swipe(R.string.swipe,"swipeOn",R.string.use_swipe,R.string.nothing,R.string.dock,R.string.swipe_needs,R.string.swipe_note,Page.Swipes,listOf(
         Held(Gesture.Up,R.string.up,R.drawable.ic_arrow_upward,0,Page.SwipeUp,R.string.swipe_up),
         Held(Gesture.Left,R.string.left,R.drawable.ic_arrow_back,0,Page.SwipeLeft,R.string.swipe_left),
         Held(Gesture.Right,R.string.right,R.drawable.ic_arrow_forward,0,Page.SwipeRight,R.string.swipe_right))),
 }
-// An action's name on a kind's pages; with dock false (the App bar off) App bar reads "App bar (off)".
-fun Kind.label(a:Action, dock:Boolean=true) = if(a==Action.System) first else if(a==Action.AppBar && !dock) R.string.app_bar_off else a.title
+// An action's name on a kind's pages; with dock false (the Dock off) Dock reads "Dock (off)".
+fun Kind.label(a:Action, dock:Boolean=true) = if(a==Action.System) first else if(a==Action.Dock && !dock) R.string.dock_off else a.title
 
 // What a feature still needs, with a button to the page that sets it up.
 @Composable
@@ -444,49 +444,49 @@ fun GesturePage(kind:Kind, row:Held) {
     Screen(if(row.title!=0) string(row.title) else stringResource(R.string.hold_title,string(row.name))) {
         item { kind.Art(kind.rows.indexOf(row)) }
         item {
-            // App bar is greyed out while it is off; a gesture set to it keeps it.
-            Choices(Action.entries.map { kind.label(it) to when { it==Action.System -> row.own; it==Action.AppBar && !on -> R.string.app_bar_first; else -> 0 } },
-                picked.ordinal,enabled={ on || it!=Action.AppBar.ordinal }) {
+            // Dock is greyed out while it is off; a gesture set to it keeps it.
+            Choices(Action.entries.map { kind.label(it) to when { it==Action.System -> row.own; it==Action.Dock && !on -> R.string.dock_first; else -> 0 } },
+                picked.ordinal,enabled={ on || it!=Action.Dock.ordinal }) {
                 c.prefs.edit().putInt(row.gesture.pref,it).apply()
             }
         }
     }
 }
 
-// "App bar": its apps (pref "appBarSource"): the recent ones, or the picked ones in order with drag
-// handles to reorder, buttons to remove and Add app (the picker); its position above or below the buttons (pref "appBarAbove");
-// NeedsForward as on the Long press page; its switch (pref "appBar"), the rest disabled while off; while on, a notice while no gesture
+// "Dock": its apps (pref "dockSource"): the recent ones, or the pinned ones in order with drag
+// handles to reorder, buttons to remove and Add app (the picker); its position above or below the buttons (pref "dockAbove");
+// NeedsForward as on the Long press page; its switch (pref "dock"), the rest disabled while off; while on, a notice while no gesture
 // opens it, and for the recent apps a notice while Usage access is off.
 @Composable
-fun AppBarPage() {
+fun DockPage() {
     val c = context()
     val nav = LocalNav.current
     val prefs = c.prefs
     val direct = prefs.getBoolean("direct",false)
     val on = c.dockOn()
     val fade = if(on) 1f else .38f
-    val above = prefs.getBoolean("appBarAbove",false)
+    val above = prefs.getBoolean("dockAbove",false)
     val recent = c.recentDock()
-    val picked = c.dockApps()
+    val pinned = c.dockApps()
     // Loaded again only when the set of apps changes, so a new order shows at once.
-    val loaded by produceState(mapOf<String,App>(),picked.toSet()) { value = withContext(Dispatchers.IO) { picked.mapNotNull { c.entry(it)?.let(c::app) }.associateBy { it.pkg } } }
+    val loaded by produceState(mapOf<String,App>(),pinned.toSet()) { value = withContext(Dispatchers.IO) { pinned.mapNotNull { c.entry(it)?.let(c::app) }.associateBy { it.pkg } } }
     // The order while a handle is dragged, the dragged app, how far it is from its slot, and a row's pitch.
     var order by remember { mutableStateOf<List<App>?>(null) }
     var held by remember { mutableStateOf<String?>(null) }
     var shift by remember { mutableFloatStateOf(0f) }
     var pitch by remember { mutableFloatStateOf(1f) }
-    val list = order ?: picked.mapNotNull(loaded::get)
+    val list = order ?: pinned.mapNotNull(loaded::get)
     val current by rememberUpdatedState(list)
     val gap = with(LocalDensity.current) { ListItemDefaults.SegmentedGap.toPx() }
     fun move(from:Int, to:Int) = current.toMutableList().apply { add(to,removeAt(from)) }
     val up = stringResource(R.string.move_up); val down = stringResource(R.string.move_down)
 
-    Screen(string(R.string.app_bar)) {
+    Screen(string(R.string.dock)) {
         item { Raised(above,centred) }
         if(direct) item { NeedsForward(R.string.swipe_needs) }
-        item { MainSwitch(string(R.string.use_app_bar),on) { prefs.edit().putBoolean("appBar",it).apply() } }
+        item { MainSwitch(string(R.string.use_dock),on) { prefs.edit().putBoolean("dock",it).apply() } }
         if(on && !direct && !c.dockUsed()) item { Needs(R.string.unused,R.string.unused_text,R.string.set_up,Page.Swipes) }
-        item { Choices(listOf(R.string.picked_apps to 0,R.string.recent_apps to R.string.recent_summary),if(recent) 1 else 0,string(R.string.app_list),{ on }) { prefs.edit().putInt("appBarSource",it).apply() } }
+        item { Choices(listOf(R.string.pinned_apps to 0,R.string.recent_apps to R.string.recent_summary),if(recent) 1 else 0,string(R.string.app_list),{ on }) { prefs.edit().putInt("dockSource",it).apply() } }
         if(on && recent && !Setup.done(c,Step.Usage)) item { Needs(R.string.usage_needs,R.string.usage_needs_text,R.string.turn_on,Page.Usage) }
         if(!recent) item {
             Column(verticalArrangement=Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
@@ -514,16 +514,16 @@ fun AppBarPage() {
                                     } }.wrapContentSize())
                                 Image(a.icon,null,Modifier.padding(start=4.dp).size(40.dp))
                             } },
-                            trailingContent={ IconButton({ c.saveDock(picked-a.pkg) },enabled=on) { Icon(painterResource(R.drawable.ic_close),stringResource(R.string.remove,a.name)) } },
+                            trailingContent={ IconButton({ c.saveDock(pinned-a.pkg) },enabled=on) { Icon(painterResource(R.drawable.ic_close),stringResource(R.string.remove,a.name)) } },
                             colors=rowColors()) { Text(a.name,Modifier.alpha(fade),style=MaterialTheme.typography.titleMedium) }
                     }
                 }
                 Item(segment(list.size,list.size+1),R.drawable.ic_add,string(R.string.add_app),stringResource(R.string.up_to,Dock.most),
-                    { nav.open(Page.Pick) },enabled=on && picked.size<Dock.most)
+                    { nav.open(Page.Pick) },enabled=on && pinned.size<Dock.most)
             }
         }
-        item { Choices(listOf(R.string.above_buttons to 0,R.string.below_buttons to 0),if(above) 0 else 1,string(R.string.position),{ on }) { prefs.edit().putBoolean("appBarAbove",it==0).apply() } }
-        if(!direct) item { Note(string(R.string.app_bar_note)) }
+        item { Choices(listOf(R.string.above_buttons to 0,R.string.below_buttons to 0),if(above) 0 else 1,string(R.string.position),{ on }) { prefs.edit().putBoolean("dockAbove",it==0).apply() } }
+        if(!direct) item { Note(string(R.string.dock_note)) }
     }
 }
 

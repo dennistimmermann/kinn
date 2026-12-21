@@ -58,7 +58,7 @@ fun Settings() {
         }
         item {
             Section(string(R.string.extras),
-                { Link(it,R.drawable.ic_dock_to_bottom,string(R.string.app_bar),if(!c.dockOn()) onOff(false) else if(!c.dockUsed()) string(R.string.not_used) else if(c.recentDock()) string(R.string.recent_apps) else c.dockApps().size.let { pluralStringResource(R.plurals.apps,it,it) },Page.AppBar) },
+                { Link(it,R.drawable.ic_dock_to_bottom,string(R.string.dock),if(!c.dockOn()) onOff(false) else if(!c.dockUsed()) string(R.string.not_used) else if(c.recentDock()) string(R.string.recent_apps) else c.dockApps().size.let { pluralStringResource(R.plurals.apps,it,it) },Page.Dock) },
             )
         }
         item {
@@ -75,16 +75,16 @@ fun Settings() {
     }
 }
 
-// Long press and Swipe: Off, the kind's default ("System actions", "App bar") while every gesture is at its default, else one or
-// two gestures that do something by name ("Back: Screenshot", "Up: App bar, Left: Previous app"), or how many.
+// Long press and Swipe: Off, the kind's default ("System actions", "Dock") while every gesture is at its default, else one or
+// two gestures that do something by name ("Back: Screenshot", "Up: Dock, Left: Previous app"), or how many.
 @Composable
 private fun summary(kind:Kind):String {
     val c = context()
     if(!c.prefs.getBoolean(kind.pref,false)) return onOff(false)
     val picked = kind.rows.map { it to c.picked(it.gesture) }
     val dock = c.dockOn()
-    // Swipe's default is the App bar, which says so while it is off.
-    if(picked.all { (h,a) -> a==h.gesture.default }) return string(if(kind.standard==R.string.app_bar) kind.label(Action.AppBar,dock) else kind.standard)
+    // Swipe's default is the Dock, which says so while it is off.
+    if(picked.all { (h,a) -> a==h.gesture.default }) return string(if(kind.standard==R.string.dock) kind.label(Action.Dock,dock) else kind.standard)
     val parts = picked.filter { it.second!=Action.System }.map { (h,a) -> stringResource(R.string.hold_pair,string(h.name),string(kind.label(a,dock))) }
     return when(parts.size) {
         0 -> string(R.string.none)

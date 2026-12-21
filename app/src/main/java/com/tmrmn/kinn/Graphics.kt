@@ -104,7 +104,7 @@ fun Graphic(modifier:Modifier=Modifier, hide:Boolean=false) {
 }
 
 // One phone with Kinn's bar at the current corner radius (scaled from the real screen), colours and icon brightness (S3);
-// raised, with the App bar open: the keys lifted, its apps below them, or above them, the keys staying. over draws on top, given the keys' centres, the phone's unit and the button colour.
+// raised, with the Dock open: the keys lifted, its apps below them, or above them, the keys staying. over draws on top, given the keys' centres, the phone's unit and the button colour.
 @Composable
 fun Preview(modifier:Modifier=Modifier, level:Int?=null, raised:Boolean=false, above:Boolean=false, over:DrawScope.(List<Offset>,Float,Color)->Unit={ _,_,_ -> }) {
     val c = context()
@@ -116,7 +116,7 @@ fun Preview(modifier:Modifier=Modifier, level:Int?=null, raised:Boolean=false, a
     Art(modifier) { colors,dark -> over(phone(70f,160f,if(raised) 188f else 218f,corner,outer,bar,keys,alpha,colors,dark,if(raised && !above) 201f else 231f),160f/116,keys) }
 }
 
-// "App bar": the phone of Preview with the App bar open, five apps as coloured circles below or above the keys.
+// "Dock": the phone of Preview with the Dock open, five apps as coloured circles below or above the keys.
 private val dummies = listOf(0xFFD3E3FD,0xFFC4EED0,0xFFFFE08A,0xFFFFD8E4,0xFFE9DDFF).map { Color(it) }
 @Composable
 fun Raised(above:Boolean, modifier:Modifier=Modifier) = Preview(modifier,raised=true,above=above) { _,k,_ ->

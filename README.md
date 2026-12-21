@@ -61,7 +61,7 @@ Optional: **Display over other apps** (*Smoother transitions* in Kinn). It place
 under Android's navigation bar, so Android tells Kinn as soon as an app shows or hides the bar.
 Without it, Kinn can be up to 0.2 seconds behind.
 
-Optional: **Usage access** (*Recent apps* in Kinn). With it, the App bar can show the apps you used
+Optional: **Usage access** (*Recent apps* in Kinn). With it, the Dock can show the apps you used
 last, in Recents' order, from Android's usage stats; Kinn reads them on the phone only and keeps nothing.
 
 ## Using it
@@ -76,7 +76,7 @@ Open Kinn and it walks you through 3-button navigation, its accessibility servic
 | **Hide while the keyboard is open** | Hides Kinn while the keyboard is open. Off by default: with the keyboard open, Kinn shows even where it would otherwise hide. |
 | **Hide in selected apps** | Hides Kinn while one of the apps you pick is in front. |
 | **Hide by theme** | Never, in dark theme, or in light theme. |
-| **Tap handling** | **Handled by Kinn** (default): Kinn shows the press and passes it to Android's own button, so long presses work as usual, and Long press, Swipe and the App bar work. **Handled by Android**: taps go straight to Android's buttons and Kinn is only a visual; in the brief moments Kinn shows before Android's bar, a tap then reaches the app underneath. |
+| **Tap handling** | **Handled by Kinn** (default): Kinn shows the press and passes it to Android's own button, so long presses work as usual, and Long press, Swipe and the Dock work. **Handled by Android**: taps go straight to Android's buttons and Kinn is only a visual; in the brief moments Kinn shows before Android's bar, a tap then reaches the app underneath. |
 | **Burn-in protection** | Moves Kinn's buttons by a few pixels each time the screen turns off, within a range you set, up to Samsung's own. On by default on Samsung phones, off on others. |
 | **Corner radius** | **Match system**, **Half of system** (default), **Custom** or **Square**. |
 | **Icon brightness** | **Follow screen brightness**, or a fixed brightness from 20 to 100 %. |

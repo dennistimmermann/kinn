@@ -35,7 +35,7 @@ fun Context.dismiss(pkg:String) {
 fun Context.labels():Map<String,String> = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)
     .groupBy({ it.loadLabel(packageManager).toString() },{ it.activityInfo.packageName }).mapNotNull { (k,v) -> v.distinct().singleOrNull()?.let { k to it } }.toMap()
 
-// Apps closed in Recents, while the App bar shows recent apps: usage stats can't tell closing an app there from switching
+// Apps closed in Recents, while the Dock shows recent apps: usage stats can't tell closing an app there from switching
 // away, so Kinn reads the launcher's cards. Pixel's launcher (Launcher3) names its state in a window state change ("Recent
 // apps"); every card (task_view) is listed, scrolled off or not, but only cards near the screen carry their app's name on
 // their snapshot. Scrolling keeps the number of cards; one card fewer is a swipe (dismiss()), its app the one name gone.
@@ -51,7 +51,7 @@ class Recents(private val service:AccessibilityService, private val handler:Hand
     // other things ("Selectable image"), which only this tells apart from apps.
     private var names:Map<String,String>?=null
 
-    // An accessibility event; on: the App bar shows recent apps.
+    // An accessibility event; on: the Dock shows recent apps.
     fun event(e:AccessibilityEvent, on:Boolean) {
         if(!on) { open=false; return }
 

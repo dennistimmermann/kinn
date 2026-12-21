@@ -22,8 +22,8 @@ import android.widget.*
 import kotlin.concurrent.thread
 import kotlin.math.*
 
-// BarService and its windows: when Kinn shows, sliding it in and out, laying out its keys, corners and App bar, and the
-// touches on them. The other concerns sit in their own files: Keys (what the bar draws), Touch, Actions, Dock (App bar),
+// BarService and its windows: when Kinn shows, sliding it in and out, laying out its keys, corners and Dock, and the
+// touches on them. The other concerns sit in their own files: Keys (what the bar draws), Touch, Actions, Dock,
 // Recents, Colours, Shift (burn-in protection) and Poppers.
 
 val Context.prefs get() = getSharedPreferences("kinn", 0)
@@ -54,7 +54,7 @@ object Timing {
     const val arrival=1250L  // celebration slide-in
     const val poppers=3000L
     const val quick=200L     // Previous app (experimental): Recents again this soon is Pixel's quick switch
-    const val snap=250L      // the App bar snapping open or closed
+    const val snap=250L      // the Dock snapping open or closed
 }
 
 class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceChangeListener {
@@ -204,7 +204,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             appWm.addView(sensor,LP(1,1,LP.TYPE_APPLICATION_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {alpha=0f})
     }
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
-    // dock: the App bar's apps, null while it is off or no gesture that is on opens it, and with taps handled by Android.
+    // dock: the Dock's apps, null while it is off or no gesture that is on opens it, and with taps handled by Android.
     private data class Layout(val side:Int, val inset:Int, val radius:Int, val direct:Boolean, val buttons:List<Button>, val look:Pair<Int,Int>,
         val dock:List<String>?, val recent:Boolean, val above:Boolean)
     private var drawn:Layout?=null
@@ -235,7 +235,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val control=root.rootSurfaceControl ?: run { root.post(refresh); return }
         reached=reach
         val b=wm.currentWindowMetrics.bounds; val w=b.width(); val h=b.height()
-        // An open App bar takes the whole screen, so a touch outside it only closes it (the shield in drawBar).
+        // An open Dock takes the whole screen, so a touch outside it only closes it (the shield in drawBar).
         control.setTouchableRegion(if(!(on || reach) || prefs.getBoolean("direct",false)) Region() else Region(when {
             opened -> Rect(0,0,w,h)
             side==Gravity.RIGHT -> Rect(w-inset,0,w,h)
@@ -245,7 +245,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val p=root.layoutParams as LP
         if(p.flags and LP.FLAG_NOT_TOUCHABLE!=0) wm.updateViewLayout(root,p.apply { flags=flags and LP.FLAG_NOT_TOUCHABLE.inv() })
     }
-    // The App bar: its row (null while off), how far it is open in px (0 to room), and whether it is open or snapping open.
+    // The Dock: its row (null while off), how far it is open in px (0 to room), and whether it is open or snapping open.
     // While it shows, Kinn shows too, also where it would hide.
     private var dock:DockRow?=null
     private var lift=0f
@@ -291,11 +291,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         raise(0f)
         if(was) touchable(showing)
     }
-    // Swipes on the bar: read while taps are handled by Kinn and Swipe is on, or while the App bar shows, which follows the finger.
-    // Made on the first touch that may be a swipe (Swipe on or the App bar there), so with neither the bar is plain taps.
+    // Swipes on the bar: read while taps are handled by Kinn and Swipe is on, or while the Dock shows, which follows the finger.
+    // Made on the first touch that may be a swipe (Swipe on or the Dock there), so with neither the bar is plain taps.
     private val recogniser:Lazy<Swipe> = lazy { Swipe(this,object:Swipe.Host {
         override fun side() = drawn?.takeUnless { it.direct || (!docked && !prefs.getBoolean("swipeOn",false)) }?.side
-        override fun drags(open:Boolean) = dock!=null && if(open) lift<room && (lift>0 || action(Gesture.Up)==Action.AppBar) else lift>0
+        override fun drags(open:Boolean) = dock!=null && if(open) lift<room && (lift>0 || action(Gesture.Up)==Action.Dock) else lift>0
         override fun grab():Float {
             if(lift==0f) recents()
             halt()
@@ -310,21 +310,21 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         override fun flick(g:Gesture) { act(action(g),root,HapticFeedbackConstants.GESTURE_END) }
     }) }
     private val swipe:Swipe by recogniser
-    // The recent apps, read as the App bar starts to open and when the app in front changes while it is open; off the main
+    // The recent apps, read as the Dock starts to open and when the app in front changes while it is open; off the main
     // thread, as a week of usage events takes a while to read. Nothing is kept.
     private fun recents() {
         if(drawn?.recent!=true) return
         val skip=setOf(app,launcher(),packageName)
         thread { val apps=recentApps(skip); handler.post { dock?.fill(apps) } }
     }
-    // A hold closes the App bar and does what was picked for its button with Kinn's long-press buzz; one set to the App bar opens
+    // A hold closes the Dock and does what was picked for its button with Kinn's long-press buzz; one set to the Dock opens
     // it, or leaves it closed. By default (and with Long press off) it is Android's own long press: forwarded, else Home opens the
     // assistant (no app can start Circle to Search) and the rest end as a plain tap.
     private fun longPress(b:Button,v:View):Boolean {
         val action=hold(b.id)
         val shown=opened || lift>0
         snap(false)
-        if(action==Action.AppBar && shown) return true
+        if(action==Action.Dock && shown) return true
         // Consumed even if it fails (no assistant), so it never ends as a tap.
         if(action!=Action.System) { act(action,v,HapticFeedbackConstants.LONG_PRESS); return true }
         if(forward(b,true)) return true
@@ -332,10 +332,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
         return assist()
     }
-    // Kinn's own Action (not System, perform()) with the given buzz, or the App bar snapping open (with its tick), Kinn sliding
+    // Kinn's own Action (not System, perform()) with the given buzz, or the Dock snapping open (with its tick), Kinn sliding
     // in if hidden.
     private fun act(action:Action,v:View,haptic:Int) {
-        if(action!=Action.AppBar) return perform(action,v,haptic,handler)
+        if(action!=Action.Dock) return perform(action,v,haptic,handler)
         if(dock==null) return
 
         recents()
@@ -344,7 +344,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     // One full-screen, untouchable window holds Kinn's panel and touch areas. It never moves: a bar-sized window had to move to
     // the new edge on rotation, and Android animated that move across the screen.
-    // Touchable only over the bar (setTouchableRegion), or the whole screen while the App bar is open; touches elsewhere
+    // Touchable only over the bar (setTouchableRegion), or the whole screen while the Dock is open; touches elsewhere
     // reach apps, and arrive here as ACTION_OUTSIDE, which starts per-frame checks for 1 s, since a tap often makes an app
     // show or hide Android's bar.
     private val root by lazy { object:FrameLayout(this) {
@@ -360,7 +360,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // Mid-turn, Kinn's window getting its new insets redraws; posted, since drawBar() may remove this window.
         override fun onApplyWindowInsets(i:WindowInsets):WindowInsets { if(turnAt!=0L) handler.post(refresh); return super.onApplyWindowInsets(i) }
         // A swipe takes over from the keys and apps it started on (they get a cancel). Touches nothing else takes are free
-        // spots of the open App bar.
+        // spots of the open Dock.
         override fun onInterceptTouchEvent(e:MotionEvent) = (dock!=null || prefs.getBoolean("swipeOn",false)) && swipe.track(e)
         override fun onTouchEvent(e:MotionEvent):Boolean {
             if(e.actionMasked==MotionEvent.ACTION_DOWN) return dock!=null
@@ -370,9 +370,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             return true
         }
     } }
-    // The panel that slides Kinn in and out (visible()): its background (sheet), the corners and, with the App bar, Remove.
+    // The panel that slides Kinn in and out (visible()): its background (sheet), the corners and, with the Dock, Remove.
     private var panel:FrameLayout?=null
-    // Kinn's background: one rectangle, the bar and beyond the screen's edge the App bar's row, which it rises to show (raise()).
+    // Kinn's background: one rectangle, the bar and beyond the screen's edge the Dock's row, which it rises to show (raise()).
     private var sheet:FrameLayout?=null
     // The keys' row in it.
     private var strip:View?=null
@@ -472,7 +472,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         Choreographer.getInstance().removeFrameCallback(watch)
         // Only a hidden bar is raced (swipe-to-peek); hides wait out Timing.grace anyway.
         if(live===this && !shown && now<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
-        // Switched off, or in battery saver with "Turn off in battery saver": Kinn slides out like any hide, and its window goes
+        // Switched off, or in battery saver with "Turn off while Battery Saver is on": Kinn slides out like any hide, and its window goes
         // once it is out of view. The saver leaves the "on" pref alone, so Kinn comes back when it ends.
         val power=getSystemService(PowerManager::class.java)
         val off=!prefs.getBoolean("on",true) || prefs.getBoolean("saver",false) && power.isPowerSaveMode
@@ -510,7 +510,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val (side,inset)=drawn?.takeIf { !usable }?.let { it.side to it.inset } ?: fresh
         val ready=!off && usable && !held && !locked && power.isInteractive
         val want=ready && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && (!away || docked)
-        // Kinn leaving takes the App bar with it.
+        // Kinn leaving takes the Dock with it.
         if(!want) snap(false)
         val direct=prefs.getBoolean("direct",false)
         reach=ready && shown && !direct
@@ -523,9 +523,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         try {
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
-            // The App bar's own prefs are read only while it is there.
+            // The Dock's own prefs are read only while it is there.
             val apps=if(dockUsed() && !direct) (if(recentDock()) listOf() else dockApps(false)) else null
-            val layout=Layout(side,inset,r,direct,buttons(side),colours(),apps,apps!=null && recentDock(),apps!=null && prefs.getBoolean("appBarAbove",false))
+            val layout=Layout(side,inset,r,direct,buttons(side),colours(),apps,apps!=null && recentDock(),apps!=null && prefs.getBoolean("dockAbove",false))
             // The turn ends with a fresh layout at the first redraw that finds Android's bar on a new edge, or after the fallback;
             // until then nothing rebuilds, so a rotation rebuilds once.
             // shortcut: a turn keeping the bar's edge (180°) waits for the fallback, its insets look the same; compare displayCutout if that matters.
@@ -538,7 +538,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 // Back is reused, so a rebuild (the keyboard switcher appearing) doesn't restart its turn.
                 val bar=row(side,layout.buttons) { b -> (back?.takeIf { it.button==b }?.also { (it.parent as? ViewGroup)?.removeView(it) } ?: Key(this,b)).also { it.tint=layout.look.second } }
                 keys=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>()
-                // A new order is saved as drawn too, so the preference change doesn't rebuild (and close) the App bar.
+                // A new order is saved as drawn too, so the preference change doesn't rebuild (and close) the Dock.
                 dock=layout.dock?.let { DockRow(this,side,it,layout.recent,layout.look.second,if(layout.above) 0 else inset,{ snap(false) }) { apps ->
                     drawn=drawn?.copy(dock=apps); saveDock(apps) } }
                 sheet=FrameLayout(this).apply {
@@ -552,14 +552,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 strip=bar
                 corners=Corners(this,side,layout.look.first)
                 // The panel is tall enough for the corners at the screen's radius too, which they start from while sliding (see pin());
-                // with the App bar it is full-screen, so a dragged app is never cut off.
+                // with the Dock it is full-screen, so a dragged app is never cut off.
                 val tall=max(r,screenRadius())
                 panel().run {
                     removeAllViews()
                     layoutParams=edge(side,if(dock==null) tall+inset else -1)
                     addView(corners,edge(side,tall+Corners.overlap).from(side,inset-Corners.overlap))
                     dock?.remove?.let { addView(it,FrameLayout.LayoutParams(-2,-2,side or if(side==Gravity.BOTTOM) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL).from(side,inset+room+dp(Dock.gap))) }
-                    // While the App bar is open the whole screen takes touches (touchable()): one beyond Kinn only closes it, like
+                    // While the Dock is open the whole screen takes touches (touchable()): one beyond Kinn only closes it, like
                     // Android's menus, and never turns into a swipe.
                     if(dock!=null) addView(View(context).apply { setOnTouchListener { v,e -> if(e.actionMasked==MotionEvent.ACTION_DOWN) {
                         v.parent.requestDisallowInterceptTouchEvent(true); snap(false) }; true } },FrameLayout.LayoutParams(-1,-1).from(side,inset+room))
@@ -571,7 +571,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 touch?.let(root::removeView)
                 touch=FrameLayout(this).apply {
                     addView(ghost,-1,-1)
-                    // A tap also closes the App bar.
+                    // A tap also closes the Dock.
                     addView(zones(side,keys,pills,{ showing },{ snap(false); press(it) }) { b,v -> longPress(b,v) },-1,-1)
                 }.also { root.addView(it,edge(side,inset)) }
                 drawn=layout
@@ -600,7 +600,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {
         // Slider drags write these on every step; redraw at once rather than after the debounce, or the bar lags in steps.
         if(key in listOf("radius","colours","seed","swatchMode") || listOf("buttons","bar","key").any { key?.startsWith(it)==true }) { handler.removeCallbacks(refresh); drawBar(); return }
-        // Only the keys draw these (Key.onDraw), so a slider step doesn't rebuild the bar and close the App bar.
+        // Only the keys draw these (Key.onDraw), so a slider step doesn't rebuild the bar and close the Dock.
         if(listOf("shift","brightness").any { key?.startsWith(it)==true }) { keys.forEach { it.invalidate() }; return }
         schedule()
     }
@@ -637,7 +637,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         checking=false
         if(changed()) drawBar()
     }
-    // Watches Android's Recents for apps closed there (Recents), only while the App bar shows recent apps.
+    // Watches Android's Recents for apps closed there (Recents), only while the Dock shows recent apps.
     // Only the watcher needs clicks (Recents' Clear all), so they're subscribed while it exists, not from every app always.
     private var overview:Recents?=null
         set(v) {

@@ -30,9 +30,9 @@ class Main:ComponentActivity() {
         local.registerOnSharedPreferenceChangeListener(changed)
         settle(this)
         getSystemService(AccessibilityManager::class.java).addAccessibilityServicesStateChangeListener(mainExecutor,services)
-        // From a free spot of the App bar: its picker, adding there.
+        // From a free spot of the Dock: its picker, adding there.
         insert = intent.getIntExtra("at",-1)
-        val start = if(Setup.next(this)!=null) listOf(Page.Welcome) else if(insert>=0) listOf(Page.Settings,Page.AppBar,Page.Pick) else listOf(Page.Settings)
+        val start = if(Setup.next(this)!=null) listOf(Page.Welcome) else if(insert>=0) listOf(Page.Settings,Page.Dock,Page.Pick) else listOf(Page.Settings)
         setContent { ChinTheme { App(start) } }
     }
 
@@ -74,7 +74,7 @@ private fun App(start:List<Page>) {
                 Page.Holds,Page.Swipes -> KindPage(Kind.entries.first { it.page==page })
                 Page.HoldBack,Page.HoldHome,Page.HoldRecents,Page.SwipeUp,Page.SwipeLeft,Page.SwipeRight ->
                     Kind.entries.firstNotNullOf { k -> k.rows.firstOrNull { it.page==page }?.let { k to it } }.let { (k,row) -> GesturePage(k,row) }
-                Page.AppBar -> AppBarPage()
+                Page.Dock -> DockPage()
                 Page.Pick -> PickPage()
                 Page.Radius -> RadiusPage()
                 Page.Theme -> ThemePage()

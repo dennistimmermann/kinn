@@ -8,7 +8,7 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 
 // What a long press or a swipe on Kinn's bar does (Gesture): 0 is Android's own, its long press, or for a swipe nothing (Android's
-// bar has none); Kinn's own actions are Android's global actions, apart from the assistant and the App bar. Prefs keep the
+// bar has none); Kinn's own actions are Android's global actions, apart from the assistant and the Dock. Prefs keep the
 // index, so new actions go at the end.
 enum class Action(val title:Int, val global:Int=0) {
     System(R.string.hold_system),
@@ -22,25 +22,25 @@ enum class Action(val title:Int, val global:Int=0) {
     Assistant(R.string.assistant),
     // Recents twice (see perform()).
     Previous(R.string.previous_app,AccessibilityService.GLOBAL_ACTION_RECENTS),
-    AppBar(R.string.app_bar),
+    Dock(R.string.dock),
 }
 // Where an Action is picked: holding Back, Home or Recents, or swiping up, left or right on Kinn's bar. pref keeps the Action's
 // index; each kind has its switch (on, off by default), and while it is off its gestures are Android's own.
 enum class Gesture(val pref:String, val on:String, val default:Action=Action.System) {
     Back("holdBack","holdOn"), Home("holdHome","holdOn"), Recents("holdRecents","holdOn"),
-    Up("swipeUp","swipeOn",Action.AppBar), Left("swipeLeft","swipeOn"), Right("swipeRight","swipeOn"),
+    Up("swipeUp","swipeOn",Action.Dock), Left("swipeLeft","swipeOn"), Right("swipeRight","swipeOn"),
 }
 fun Context.picked(g:Gesture) = Action.entries.getOrNull(prefs.getInt(g.pref,g.default.ordinal)) ?: g.default
-// The App bar picked while it is off stays picked but does Android's own (nothing for a swipe).
-fun Context.action(g:Gesture) = if(!prefs.getBoolean(g.on,false)) Action.System else picked(g).takeUnless { it==Action.AppBar && !dockOn() } ?: Action.System
+// The Dock picked while it is off stays picked but does Android's own (nothing for a swipe).
+fun Context.action(g:Gesture) = if(!prefs.getBoolean(g.on,false)) Action.System else picked(g).takeUnless { it==Action.Dock && !dockOn() } ?: Action.System
 // Holds by Android's view id; other buttons always do Android's own.
 val holds = mapOf("back" to Gesture.Back,"home" to Gesture.Home,"recent_apps" to Gesture.Recents)
 fun Context.hold(id:String) = holds[id]?.let(::action) ?: Action.System
-// The App bar's switch (pref "appBar", off by default); it is there only while it is on and a gesture that is on opens it.
-fun Context.dockOn() = prefs.getBoolean("appBar",false)
-fun Context.dockUsed() = dockOn() && Gesture.entries.any { action(it)==Action.AppBar }
+// The Dock's switch (pref "dock", off by default); it is there only while it is on and a gesture that is on opens it.
+fun Context.dockOn() = prefs.getBoolean("dock",false)
+fun Context.dockUsed() = dockOn() && Gesture.entries.any { action(it)==Action.Dock }
 
-// Kinn's own Action, apart from the App bar (BarService.act()), with the given buzz. A failed action does nothing.
+// Kinn's own Action, apart from the Dock (BarService.act()), with the given buzz. A failed action does nothing.
 fun AccessibilityService.perform(action:Action,v:View,haptic:Int,handler:Handler) {
     v.performHapticFeedback(haptic,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
     if(action==Action.Assistant) { assist(); return }

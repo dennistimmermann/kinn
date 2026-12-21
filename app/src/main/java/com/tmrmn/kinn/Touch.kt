@@ -8,7 +8,7 @@ import android.widget.LinearLayout
 import kotlin.math.abs
 import kotlin.math.max
 
-// A swipe that runs an action (not the App bar's, which follows the finger) runs on release once it went this far (dp) or this
+// A swipe that runs an action (not the Dock's, which follows the finger) runs on release once it went this far (dp) or this
 // fast (dp/s) its way: past the touch slop alone a tap or a long press drifting a little would trigger it.
 object Flick {
     const val reach=24
@@ -19,7 +19,7 @@ object Flick {
 // turned with the phone (on the right edge right is up, on the left edge down).
 fun axes(side:Int,x:Float,y:Float) = when(side) { Gravity.RIGHT -> -x to -y; Gravity.LEFT -> x to y; else -> -y to x }
 
-// A swipe on the bar, from the system's touch slop on, the dominant axis deciding (axes()). The App bar (Host) follows the
+// A swipe on the bar, from the system's touch slop on, the dominant axis deciding (axes()). The Dock (Host) follows the
 // finger when it shows, or opens with swipe up, and on release snaps the way it was flung, else to the nearer end; while it
 // shows only up and down count. Any other action (flick) runs on release (Flick), and only from a swipe starting before a long
 // press would.
@@ -27,7 +27,7 @@ class Swipe(private val c:Context, private val host:Host) {
     interface Host {
         // The bar's edge while swipes are read, else null.
         fun side():Int?
-        // The App bar: whether a swipe up (open) or down may drag it; grab() starts a drag and returns how far it is open,
+        // The Dock: whether a swipe up (open) or down may drag it; grab() starts a drag and returns how far it is open,
         // drag() moves it, drop() lets go, flung open or closed (null when not flung).
         fun drags(open:Boolean):Boolean
         fun grab():Float
@@ -38,7 +38,7 @@ class Swipe(private val c:Context, private val host:Host) {
         fun flick(g:Gesture)
     }
 
-    // Dragging the App bar.
+    // Dragging the Dock.
     var dragging=false
     private var flick:Gesture?=null
     // Taken by a drag or a flick.

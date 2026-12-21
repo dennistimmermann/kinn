@@ -21,7 +21,7 @@ import com.google.android.material.color.MaterialColors
 import kotlin.math.hypot
 import kotlin.math.min
 
-// The App bar: a row of apps you pick below Kinn's buttons, which rise with it, or above them (pref "appBarAbove"), opened by
+// The Dock: a row of pinned apps below Kinn's buttons, which rise with it, or above them (pref "dockAbove"), opened by
 // the gestures set to it (with taps handled by Kinn only); sizes in dp.
 object Dock {
     const val most=6     // apps it holds
@@ -36,13 +36,13 @@ object Dock {
 }
 // Like Pixel's dock: Dock.icon, but no wider than a slot leaves room for on a narrow screen.
 fun Context.dockIcon() = min(dp(Dock.icon),resources.displayMetrics.widthPixels.coerceAtMost(resources.displayMetrics.heightPixels)/Dock.most-dp(12))
-// The picked apps in order: package names joined by commas (pref "appBarApps"). Ones uninstalled since (no launcher entry)
+// The pinned apps in order: package names joined by commas (pref "dockApps"). Ones uninstalled since (no launcher entry)
 // are left out, so they don't hold a slot, and the next save drops them; installed=false skips that check for Kinn's bar,
 // which reads this on every touch and leaves them out of its row anyway (DockRow).
-fun Context.dockApps(installed:Boolean=true) = prefs.getString("appBarApps","")!!.split(',').filter { it.isNotEmpty() && (!installed || entry(it)!=null) }
-// The App bar shows the recent apps (pref "appBarSource" 1) instead of the picked ones (0).
-fun Context.recentDock() = prefs.getInt("appBarSource",0)==1
-fun Context.saveDock(list:List<String>) = prefs.edit().putString("appBarApps",list.joinToString(",")).apply()
+fun Context.dockApps(installed:Boolean=true) = prefs.getString("dockApps","")!!.split(',').filter { it.isNotEmpty() && (!installed || entry(it)!=null) }
+// The Dock shows the recent apps (pref "dockSource" 1) instead of the pinned ones (0).
+fun Context.recentDock() = prefs.getInt("dockSource",0)==1
+fun Context.saveDock(list:List<String>) = prefs.edit().putString("dockApps",list.joinToString(",")).apply()
 // An app's launcher entry, or null once it has none (uninstalled, disabled).
 fun Context.entry(pkg:String) = packageManager.getLaunchIntentForPackage(pkg)?.let { packageManager.resolveActivity(it,0)?.activityInfo }
 // An app's launcher icon in a circle, size px across. An adaptive icon's layers reach a quarter past its bounds, so they fill it.
@@ -55,14 +55,14 @@ fun Context.roundIcon(info:ActivityInfo,size:Int):Bitmap = Bitmap.createBitmap(s
     icon.foreground?.draw(canvas)
 }
 
-// The App bar's row: its apps evenly spaced (a column on a side bar), each its round icon, its ripple in the button colour
-// (ink). Apps without a launcher entry are left out. Picked apps are edited in place like Pixel's dock: a long press lifts an
+// The Dock's row: its apps evenly spaced (a column on a side bar), each its round icon, its ripple in the button colour
+// (ink). Apps without a launcher entry are left out. Pinned apps are edited in place like Pixel's dock: a long press lifts an
 // app and drags it (ItemTouchHelper) to a new place, the others making room, or onto remove above Kinn's bar, which is edge
 // px thick there (0 above the row); keep saves their new list. Recent apps are filled in as it opens (fill()). close closes
-// the App bar.
+// the Dock.
 class DockRow(c:Context, private val side:Int, apps:List<String>, private val recent:Boolean, private val ink:Int, private val edge:Int,
     private val close:()->Unit, private val keep:(List<String>)->Unit): FrameLayout(c) {
-    // Remove, the drop target above Kinn's bar while an app is dragged (picked apps only).
+    // Remove, the drop target above Kinn's bar while an app is dragged (pinned apps only).
     val remove = if(recent) null else MaterialButton(c.material()).apply {
         setText(R.string.remove_item); setIconResource(R.drawable.ic_close); isClickable=false; isFocusable=false; visibility=View.INVISIBLE }
     private val vertical=side!=Gravity.BOTTOM
@@ -80,7 +80,7 @@ class DockRow(c:Context, private val side:Int, apps:List<String>, private val re
         val p=context.dp(Dock.pad)
         when(side) { Gravity.RIGHT -> setPadding(0,0,p,0); Gravity.LEFT -> setPadding(p,0,0,0); else -> setPadding(0,0,0,p) }
         list.clipChildren=false
-        // Six apps always fit, and a swipe across the row is the App bar's own.
+        // Six apps always fit, and a swipe across the row is the Dock's own.
         list.layoutManager=object:LinearLayoutManager(context,if(vertical) RecyclerView.VERTICAL else RecyclerView.HORIZONTAL,false) {
             override fun canScrollHorizontally()=false
             override fun canScrollVertically()=false
@@ -138,7 +138,7 @@ class DockRow(c:Context, private val side:Int, apps:List<String>, private val re
                     hover(target,false)
                     target.visibility=View.VISIBLE
                 }
-                // Over Remove once the app's centre is past Remove's near edge, above the open App bar, towards the screen's middle.
+                // Over Remove once the app's centre is past Remove's near edge, above the open Dock, towards the screen's middle.
                 val toward=when(side) { Gravity.RIGHT -> -dx; Gravity.LEFT -> dx; else -> -dy }
                 val now=toward>context.dp(Dock.size)/2f+context.dp(Dock.gap)+edge
                 if(now==over) return
@@ -185,7 +185,7 @@ class DockRow(c:Context, private val side:Int, apps:List<String>, private val re
 
     private fun load(apps:List<String>) = apps.mapNotNull { pkg -> context.entry(pkg)?.let { pkg to it } }.toMutableList()
 
-    // The recent apps, read as the App bar opens.
+    // The recent apps, read as the Dock opens.
     fun fill(apps:List<String>) {
         if(!recent) return
 
@@ -194,7 +194,7 @@ class DockRow(c:Context, private val side:Int, apps:List<String>, private val re
         list.invalidateItemDecorations()
     }
 
-    // A tap on a free spot of the open App bar (along the bar, on screen) opens Kinn's app picker to add an app there.
+    // A tap on a free spot of the open Dock (along the bar, on screen) opens Kinn's app picker to add an app there.
     fun add(along:Float) {
         if(recent || context.dockApps().size>=Dock.most) return
 
@@ -207,7 +207,7 @@ class DockRow(c:Context, private val side:Int, apps:List<String>, private val re
         context.startActivity(Intent(context,Main::class.java).putExtra("at",i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
     }
 
-    // Opens an app; the App bar closes.
+    // Opens an app; the Dock closes.
     private fun launch(pkg:String) {
         close()
         context.packageManager.getLaunchIntentForPackage(pkg)?.let { runCatching { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }

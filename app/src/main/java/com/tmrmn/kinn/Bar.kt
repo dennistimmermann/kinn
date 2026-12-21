@@ -189,14 +189,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         getSystemService(DisplayManager::class.java).run { rotation=getDisplay(Display.DEFAULT_DISPLAY).rotation; registerDisplayListener(display,handler) }
         contentResolver.registerContentObserver(Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS),false,light)
         getSystemService(WallpaperManager::class.java).addOnColorsChangedListener(wallpaper,handler)
-        attachSensor()
         report()
     }
     // Opt-in ("Display over other apps"): an app overlay sits below Android's bar, so Android pushes it the bar's
     // visibility the moment it changes. Without it, touches and accessibility events trigger the checks.
     private val appWm by lazy { applicationContext.getSystemService(WindowManager::class.java) }
     private val sensor by lazy { View(this).apply { setOnApplyWindowInsetsListener { _,i -> drawBar(); i } } }
-    private var wasOff=false
+    // Starts off, so the first drawBar() attaches the sensor when Kinn is on.
+    private var wasOff=true
     // removeView, not Immediate: this can run from the sensor's own insets callback.
     private fun detachSensor() { if(sensor.parent!=null) appWm.removeView(sensor) }
     fun attachSensor() {
@@ -581,7 +581,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 // In place the panel keeps its position, and a slide under way (the keyboard switcher appearing as Kinn slides
                 // in) carries on; the touch region must follow a switch of the tap mode now, else the slide's end sets it.
                 val v=panel()
-                if(!keep) offset(side,travel().toFloat()).let { (x,y) -> v.translationX=x; v.translationY=y }
+                // A new layout drops a slide under way, which would carry it to the old layout's target.
+                if(!keep) { v.animate().cancel(); offset(side,travel().toFloat()).let { (x,y) -> v.translationX=x; v.translationY=y } }
                 if(turned) { turnAt=0L; grow=show; handler.removeCallbacks(fallback) }
                 pin()
                 if(!keep) { showing=false; out=true } else if(v.translationX==0f && v.translationY==0f) touchable(true)

@@ -1,4 +1,4 @@
-# Kinn 1.0.1
+# Kinn 1.0.2
 
 **Kinn** (codename Chin). Brand: logo mark `res/drawable/mark.xml` (coral #FF6B57 on black), wordmark in Unbounded Bold (`res/font`, OFL 1.1). Texts are in `res/values*/strings.xml`: British English, German, Italian, Spanish, Dutch, French, Japanese, Swedish, Danish, Norwegian, Finnish, Polish and Portuguese (Portugal); every text gets the name from `app_name` as `%1$s`, except the accessibility description `explain`, which Android shows without arguments.
 

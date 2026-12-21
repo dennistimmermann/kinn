@@ -33,7 +33,7 @@ Android hides its bar, Kinn hides too.
 - **Hide it when you like** — on the Home screen, while typing, in apps you pick, or in dark or light theme
 - **Corners to match** — your screen's own radius, half of it, your own, or square
 - **Icon brightness** — your own, or following the screen brightness
-- **Taps work like Android's** — forwarded to Android's own buttons, so holding Home still starts Circle to Search; or let them pass straight through
+- **Taps work like Android's** — handled by Kinn and passed to Android's own buttons, so holding Home still starts Circle to Search; or handled by Android directly
 - **Burn-in protection** — moves the buttons by a few pixels each time the screen turns off, as Samsung does for its own
 - **Quick Settings tile** — turn Kinn on and off without opening it
 - **No internet permission** — Kinn can't send anything anywhere; your settings stay on your phone
@@ -76,7 +76,7 @@ Open Kinn and it walks you through 3-button navigation, its accessibility servic
 | **Hide while typing** | Hides Kinn while the keyboard is open. Off by default: while you type, Kinn shows even where it would otherwise hide. |
 | **Hide in selected apps** | Hides Kinn while one of the apps you pick is in front. |
 | **Hide by theme** | Never, in dark theme, or in light theme. |
-| **Tap handling** | **Forwards taps** (default): Kinn shows the press and passes it to Android's own button, so long presses work as usual. **Pass through taps**: taps go straight to Android's buttons and Kinn is only a visual; in the brief moments Kinn shows before Android's bar, a tap then reaches the app underneath. |
+| **Tap handling** | **Handled by Kinn** (default): Kinn shows the press and passes it to Android's own button, so long presses work as usual, and Long press, Swipe and the App bar work. **Handled by Android**: taps go straight to Android's buttons and Kinn is only a visual; in the brief moments Kinn shows before Android's bar, a tap then reaches the app underneath. |
 | **Burn-in protection** | Moves Kinn's buttons by a few pixels each time the screen turns off, within a range you set, up to Samsung's own. On by default on Samsung phones, off on others. |
 | **Corner radius** | **Match system**, **Half of system** (default), **Custom** or **Square**. |
 | **Icon brightness** | **Follow screen brightness**, or a fixed brightness from 20 to 100 %. |

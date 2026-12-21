@@ -377,7 +377,7 @@ fun PressPage() {
 // and, for a swipe, that page's title (holds use "Hold %1$s").
 class Held(val gesture:Gesture, val name:Int, val icon:Int, val own:Int, val page:Page, val title:Int=0)
 // The Long press and Swipe pages: title, switch and its label, what Action.System is called there, the main screen's summary while
-// every gesture is at its default, the notice's text for Pass through taps, the note and the rows.
+// every gesture is at its default, the notice's text for taps handled by Android, the note and the rows.
 enum class Kind(val title:Int, val pref:String, val use:Int, val first:Int, val standard:Int, val needs:Int, val note:Int, val page:Page, val rows:List<Held>) {
     Hold(R.string.hold,"holdOn",R.string.use_hold,R.string.hold_system,R.string.hold_default,R.string.hold_needs_text,R.string.hold_note,Page.Holds,listOf(
         Held(Gesture.Back,R.string.back,R.drawable.nav_back,R.string.hold_own,Page.HoldBack),
@@ -398,7 +398,7 @@ private fun Needs(title:Int, text:Int, action:Int, page:Page) {
     val colors = MaterialTheme.colorScheme
     Notice(string(title),string(text),colors.secondaryContainer,colors.onSecondaryContainer,string(action)) { nav.open(page) }
 }
-// Only Forward sees holds and swipes: with taps passing through, this notice leads to Tap handling.
+// Only taps handled by Kinn see holds and swipes: with taps handled by Android, this notice leads to Tap handling.
 @Composable
 private fun NeedsForward(text:Int) = Needs(R.string.hold_needs,text,R.string.change,Page.Press)
 
@@ -406,7 +406,7 @@ private fun NeedsForward(text:Int) = Needs(R.string.hold_needs,text,R.string.cha
 @Composable
 private fun Kind.Art(row:Int?) = if(this==Kind.Hold) Holds(row,centred) else Swipes(row,centred)
 
-// "Long press" and "Swipe": the switch, then what each gesture does; with the switch off or taps passing through the rows are
+// "Long press" and "Swipe": the switch, then what each gesture does; with the switch off or taps handled by Android the rows are
 // disabled, the latter under NeedsForward.
 @Composable
 fun KindPage(kind:Kind) {
@@ -447,7 +447,7 @@ fun GesturePage(kind:Kind, row:Held) {
 
 // "App bar": its apps (pref "appBarSource"): the recent ones, or the picked ones in order with drag
 // handles to reorder, buttons to remove and Add app (the picker); its position above or below the buttons (pref "appBarAbove");
-// NeedsForward as on the Long press page, and for the recent apps a notice while Usage access is off.
+// NeedsForward as on the Long press page, else a notice while no gesture opens it, and for the recent apps a notice while Usage access is off.
 @Composable
 fun AppBarPage() {
     val c = context()
@@ -473,6 +473,7 @@ fun AppBarPage() {
     Screen(string(R.string.app_bar)) {
         item { Raised(above,centred) }
         if(direct) item { NeedsForward(R.string.swipe_needs) }
+        else if(!c.dockUsed()) item { Needs(R.string.unused,R.string.unused_text,R.string.set_up,Page.Swipes) }
         item { Choices(listOf(R.string.picked_apps to 0,R.string.recent_apps to R.string.recent_summary),if(recent) 1 else 0,string(R.string.app_list)) { prefs.edit().putInt("appBarSource",it).apply() } }
         if(recent && !Setup.done(c,Step.Usage)) item { Needs(R.string.usage_needs,R.string.usage_needs_text,R.string.turn_on,Page.Usage) }
         if(!recent) item {

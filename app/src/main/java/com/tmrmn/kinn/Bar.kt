@@ -172,7 +172,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             appWm.addView(sensor,LP(1,1,LP.TYPE_APPLICATION_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {alpha=0f})
     }
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
-    // dock: the App bar's apps, null while no gesture that is on opens it, and with Pass through taps.
+    // dock: the App bar's apps, null while no gesture that is on opens it, and with taps handled by Android.
     private data class Layout(val side:Int, val inset:Int, val radius:Int, val direct:Boolean, val buttons:List<Button>, val look:Pair<Int,Int>,
         val dock:List<String>?, val recent:Boolean, val above:Boolean)
     private var drawn:Layout?=null
@@ -356,11 +356,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // A view along the bar's edge, size thick; from() moves it m px off the edge.
     private fun edge(side:Int,size:Int) = (side!=Gravity.BOTTOM).let { vertical -> FrameLayout.LayoutParams(if(vertical) size else -1,if(vertical) -1 else size,side) }
     private fun FrameLayout.LayoutParams.from(side:Int,m:Int) = apply { when(side) { Gravity.RIGHT -> rightMargin=m; Gravity.LEFT -> leftMargin=m; else -> bottomMargin=m } }
-    // The touch areas, and the pills for presses while Kinn is hidden; they don't slide, so with Forward they can stay over
+    // The touch areas, and the pills for presses while Kinn is hidden; they don't slide, so with taps handled by Kinn they can stay over
     // Android's bar while Kinn is out of view (reach).
     private var touch:View?=null
     // Wherever Android's bar shows (not a transient one, which it reports as hidden, so swipe-to-peek stays Android's), with
-    // Forward Kinn's touch areas cover it even while Kinn is hidden, so taps are forwarded and holds do their action there too.
+    // taps handled by Kinn its touch areas cover it even while Kinn is hidden, so taps are forwarded and holds do their action there too.
     private var reach=false
     // The reach the touchable region was last set for.
     private var reached=false

@@ -22,7 +22,7 @@ import kotlin.math.hypot
 import kotlin.math.min
 
 // The App bar: a row of apps you pick below Kinn's buttons, which rise with it, or above them (pref "appBarAbove"), opened by
-// the gestures set to it (with Forward only); sizes in dp.
+// the gestures set to it (with taps handled by Kinn only); sizes in dp.
 object Dock {
     const val most=6     // apps it holds
     const val size=76    // the row's thickness around its icons

@@ -187,8 +187,8 @@ fun Swipes(direction:Int?, modifier:Modifier=Modifier) = with(loop(direction)) {
     }
 }
 
-// "Tap handling" (T3): Kinn's bar above Android's, side by side in section. Forwarded: the tap lands on Kinn, which presses
-// and hands it down; passed through: Kinn is faded and the tap drops straight to Android's bar.
+// "Tap handling" (T3): Kinn's bar above Android's, side by side in section. Handled by Kinn: the tap lands on Kinn, which presses
+// and hands it down; handled by Android: Kinn is faded and the tap drops straight to Android's bar.
 @Composable
 fun Taps(direct:Boolean, modifier:Modifier=Modifier) {
     val (bar,key) = looks()

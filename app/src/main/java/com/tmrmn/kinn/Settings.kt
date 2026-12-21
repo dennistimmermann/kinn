@@ -65,7 +65,7 @@ fun Settings() {
         item {
             Section(string(R.string.appearance),
                 { Link(it,R.drawable.ic_rounded_corner,string(R.string.radius),when(radius) { -1 -> string(R.string.radius_matches); -2 -> string(R.string.radius_half); 0 -> string(R.string.square); else -> stringResource(R.string.dp,radius) },Page.Radius) },
-                { Link(it,R.drawable.ic_palette,string(R.string.colours),string(colourings[colouring]),Page.Colours) },
+                { Link(it,R.drawable.ic_palette,string(R.string.colours),string(colourings.getOrElse(colouring) { colourings[0] }),Page.Colours) },
                 { Link(it,R.drawable.ic_brightness,string(R.string.icon_brightness),if(prefs.getInt("brightness",80)<0) string(R.string.brightness_follow) else stringResource(R.string.percent,c.brightness()),Page.Brightness) },
             )
         }

@@ -125,9 +125,11 @@
  <string name="shift_offset">Desplazamiento</string>
  <string name="shift_note">Mueve los botones de %1$s unos píxeles cada vez que se apaga la pantalla, para que no se iluminen siempre los mismos píxeles. Los teléfonos Samsung lo hacen con sus propios botones; los Pixel no lo hacen de forma predeterminada.</string>
  <string name="colours">Colores</string>
- <string name="white_on_black">Blanco sobre negro</string>
- <string name="black_on_white">Negro sobre blanco</string>
+ <string name="standard">Predeterminado</string>
  <string name="wallpaper_colours">Colores del fondo de pantalla</string>
+ <string name="light">Claro</string>
+ <string name="dark">Oscuro</string>
+ <string name="system">Sistema</string>
  <string name="bar">Barra</string>
  <string name="buttons">Botones</string>
  <string name="swatch">Color %1$d</string>

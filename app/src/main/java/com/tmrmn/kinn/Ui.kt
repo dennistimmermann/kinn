@@ -298,7 +298,9 @@ fun Notice(title:String, text:String, container:Color, content:Color, action:Str
 val themes = listOf(R.string.theme_never,R.string.theme_hide_dark,R.string.theme_hide_light)
 
 // The answers to "Colours" (pref "colours", see colours()).
-val colourings = listOf(R.string.white_on_black,R.string.black_on_white,R.string.wallpaper_colours,R.string.custom)
+val colourings = listOf(R.string.standard,R.string.wallpaper_colours,R.string.custom)
+// The answers to the swatches' mode, in the order shown, as pref "swatchMode" values (see swatchDark()).
+val swatchModes = listOf(R.string.light to 1,R.string.dark to 2,R.string.system to 0)
 
 // Kinn's bar and button colours as set, in dark or light mode, for the graphics that draw its bar.
 @Composable

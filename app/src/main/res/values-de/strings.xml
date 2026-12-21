@@ -125,9 +125,11 @@
  <string name="shift_offset">Versatz</string>
  <string name="shift_note">Verschiebt die Buttons von %1$s jedes Mal um ein paar Pixel, wenn sich das Display ausschaltet, damit nicht immer dieselben Pixel leuchten. Samsung-Smartphones machen das bei ihren eigenen Buttons, Pixel-Smartphones standardmäßig nicht.</string>
  <string name="colours">Farben</string>
- <string name="white_on_black">Weiß auf Schwarz</string>
- <string name="black_on_white">Schwarz auf Weiß</string>
+ <string name="standard">Standard</string>
  <string name="wallpaper_colours">Hintergrundfarben</string>
+ <string name="light">Hell</string>
+ <string name="dark">Dunkel</string>
+ <string name="system">System</string>
  <string name="bar">Leiste</string>
  <string name="buttons">Schaltflächen</string>
  <string name="swatch">Farbe %1$d</string>

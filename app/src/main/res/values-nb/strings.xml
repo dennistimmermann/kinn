@@ -125,9 +125,11 @@
  <string name="shift_offset">Forskyvning</string>
  <string name="shift_note">Flytter knappene i %1$s noen få piksler hver gang skjermen slås av, slik at det ikke alltid er de samme pikslene som lyser. Samsung-telefoner gjør dette med sine egne knapper, Pixel-telefoner gjør det ikke som standard.</string>
  <string name="colours">Farger</string>
- <string name="white_on_black">Hvitt på svart</string>
- <string name="black_on_white">Svart på hvitt</string>
+ <string name="standard">Standard</string>
  <string name="wallpaper_colours">Bakgrunnsfarger</string>
+ <string name="light">Lyst</string>
+ <string name="dark">Mørkt</string>
+ <string name="system">System</string>
  <string name="bar">Rad</string>
  <string name="buttons">Knapper</string>
  <string name="swatch">Farge %1$d</string>

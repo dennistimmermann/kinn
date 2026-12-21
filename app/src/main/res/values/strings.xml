@@ -15,7 +15,7 @@
  <string name="notice_material" translatable="false">Material Components for Android</string>
  <string name="notice_material_text" translatable="false">Copyright Google LLC
 
-%1$s’s wallpaper colours come from its colour utilities (HCT, tonal palettes).</string>
+%1$s’s wallpaper colours come from its dynamic colours.</string>
  <string name="notice_kotlin" translatable="false">Kotlin</string>
  <string name="notice_kotlin_text" translatable="false">Copyright JetBrains s.r.o. and Kotlin Programming Language contributors</string>
  <string name="notice_unbounded" translatable="false">Unbounded</string>
@@ -147,9 +147,11 @@
  <string name="shift_note">Moves %1$s’s buttons by a few pixels each time the screen turns off, so the same pixels aren’t always lit. Samsung phones do this for their own buttons; Pixel phones don’t by default.</string>
  <string name="degrees" translatable="false">%1$d°</string>
  <string name="colours">Colours</string>
- <string name="white_on_black">White on black</string>
- <string name="black_on_white">Black on white</string>
+ <string name="standard">Default</string>
  <string name="wallpaper_colours">Wallpaper colours</string>
+ <string name="light">Light</string>
+ <string name="dark">Dark</string>
+ <string name="system">System</string>
  <string name="bar">Bar</string>
  <string name="buttons">Buttons</string>
  <string name="swatch">Colour %1$d</string>

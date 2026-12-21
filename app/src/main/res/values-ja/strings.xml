@@ -125,9 +125,11 @@
  <string name="shift_offset">オフセット</string>
  <string name="shift_note">画面がオフになるたびに %1$s のボタンを数ピクセル動かし、同じピクセルばかりが点灯しないようにします。Samsung のスマートフォンは自社のボタンでこれを行いますが、Pixel はデフォルトでは行いません。</string>
  <string name="colours">色</string>
- <string name="white_on_black">黒地に白</string>
- <string name="black_on_white">白地に黒</string>
+ <string name="standard">デフォルト</string>
  <string name="wallpaper_colours">壁紙の色</string>
+ <string name="light">ライト</string>
+ <string name="dark">ダーク</string>
+ <string name="system">システム</string>
  <string name="bar">バー</string>
  <string name="buttons">ボタン</string>
  <string name="swatch">色 %1$d</string>

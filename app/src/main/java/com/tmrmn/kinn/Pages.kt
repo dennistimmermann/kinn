@@ -198,16 +198,17 @@ fun BrightnessPage() {
     }
 }
 
-// "Colours" (see colours()): white on black, black on white, the wallpaper colours' swatches or custom bar and button colours.
+// "Colours" (see colours()): white on black, the wallpaper colours' swatches in light, dark or the system's mode, or custom
+// bar and button colours.
 @Composable
 fun ColoursPage() {
     val c = context()
     val prefs = c.prefs
     val mode = prefs.getInt("colours",0)
     // Read here, not inside the items (see BrightnessPage).
-    val swatches = c.swatches()
+    val swatchMode = prefs.getInt("swatchMode",0)
+    val swatches = c.swatches(c.swatchDark(isSystemInDarkTheme()))
     val seed = prefs.getInt("seed",0).takeIf { it in swatches.indices } ?: 0
-    val dark = isSystemInDarkTheme()
     val parts = listOf("bar" to R.string.bar,"key" to R.string.buttons)
     val values = parts.map { (key) -> hsl.map { prefs.getInt(key+it,0) } }
 
@@ -218,15 +219,23 @@ fun ColoursPage() {
                 if(it==mode) return@Choices
                 val e = prefs.edit().putInt("colours",it)
                 // The first Custom starts from the colours shown now; after that it keeps its own, also while unused.
-                if(it==3 && !prefs.contains("barHue")) c.colours().toList().forEachIndexed { i,colour ->
+                if(it==2 && !prefs.contains("barHue")) c.colours().toList().forEachIndexed { i,colour ->
                     val f = FloatArray(3).also { f -> ColorUtils.colorToHSL(colour,f) }
                     listOf(f[0],f[1]*100,f[2]*100).forEachIndexed { j,v -> e.putInt(parts[i].first+hsl[j],v.roundToInt()) }
                 }
                 e.apply()
             }
         }
-        if(mode==2) item { Swatches(swatches.map { it.shown(dark).map(::Color) },seed) { prefs.edit().putInt("seed",it).apply() } }
-        if(mode==3) parts.forEachIndexed { i,(key,title) ->
+        if(mode==1) item {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                swatchModes.forEachIndexed { i,(title,value) ->
+                    SegmentedButton(value==swatchMode,{ prefs.edit().putInt("swatchMode",value).apply() },
+                        SegmentedButtonDefaults.itemShape(i,swatchModes.size)) { Text(string(title)) }
+                }
+            }
+        }
+        if(mode==1) item { Swatches(swatches.map { it.shown.map(::Color) },seed) { prefs.edit().putInt("seed",it).apply() } }
+        if(mode==2) parts.forEachIndexed { i,(key,title) ->
             item { Picker(string(title),values[i]) { j,v -> prefs.edit().putInt(key+hsl[j],v).apply() } }
         }
     }

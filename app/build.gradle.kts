@@ -41,7 +41,7 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.13.1")
-    // Material's colour science (HCT, tonal palettes) for the wallpaper colours' swatches; Compose Material3 keeps its copy internal.
+    // Material's dynamic colours (public API) for the wallpaper colours' swatches; Compose Material3 has none for a seed.
     implementation("com.google.android.material:material:1.14.0")
     "playImplementation"("com.android.billingclient:billing:9.2.1")
     androidTestImplementation("androidx.test:runner:1.7.0")

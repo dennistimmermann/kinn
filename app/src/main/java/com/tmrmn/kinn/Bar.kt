@@ -4,7 +4,6 @@ import android.accessibilityservice.AccessibilityService
 import android.animation.*
 import android.app.KeyguardManager
 import android.app.WallpaperManager
-import android.annotation.SuppressLint
 import android.content.*
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -25,9 +24,10 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.*
 import androidx.core.graphics.ColorUtils
-import com.google.android.material.color.utilities.Hct
-import com.google.android.material.color.utilities.MathUtils
-import com.google.android.material.color.utilities.SchemeTonalSpot
+import com.google.android.material.R as M
+import com.google.android.material.color.DynamicColors
+import com.google.android.material.color.DynamicColorsOptions
+import com.google.android.material.color.MaterialColors
 import java.util.Random
 import kotlin.math.*
 
@@ -226,44 +226,52 @@ fun Context.brightness():Int {
 // Following the screen: the icons' brightness at its lowest and at its highest.
 fun Context.span() = prefs.getInt("brightnessMin",20)..prefs.getInt("brightnessMax",80)
 
-// Material tones (0 black to 100 white) of the wallpaper colours: bar and buttons in dark and light mode, and the swatches'.
-private object Tone {
-    const val darkBar=10
-    const val darkKey=90
-    const val lightBar=95
-    const val lightKey=20
-    const val darkSwatch=80
-    const val lightSwatch=40
-    const val apart=15.0     // seeds closer in hue (degrees) are one swatch
+// Material roles (public theme attributes) a "Wallpaper colours" swatch takes its colours from. Material's dynamic colours
+// expose no fixed roles for a seed, so these are roles whose tones don't depend on the seed (tones in comments).
+private object Role {
+    val dark = M.attr.colorOnPrimary to android.R.attr.colorPrimary        // bar 20, buttons 80
+    val light = M.attr.colorPrimaryInverse to M.attr.colorOnSurface  // bar 80, buttons 10
+    val shown = listOf(android.R.attr.colorPrimary,M.attr.colorSecondary,M.attr.colorTertiary)  // the swatch's quadrants
+    const val apart = 15f    // seeds closer in hue (degrees) are one swatch
 }
 
-// A swatch of "Wallpaper colours": its primary, secondary and tertiary palettes, each tone to colour. The first is the
-// system's own theme (its accent resources, so it matches exactly); then one per distinct seed of the wallpaper, through
-// Material's tonal spot scheme, as Android derives its theme.
-typealias Palette = (Int)->Int
-@SuppressLint("RestrictedApi","DiscouragedApi")
-fun Context.swatches():List<List<Palette>> {
-    // Android's accent resources are named by shade: tone 100 is shade 0, 95 is 50, then 10 shades a tone down to 0.
-    fun shade(tone:Int) = when(tone) { 100 -> 0; 95 -> 50; else -> (100-tone)*10 }
-    val system = (1..3).map { n -> { tone:Int -> getColor(resources.getIdentifier("system_accent${n}_${shade(tone)}","color","android")) } }
-    val seeds = getSystemService(WallpaperManager::class.java).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-        ?.run { listOfNotNull(primaryColor,secondaryColor,tertiaryColor) }.orEmpty().map { Hct.fromInt(it.toArgb()) }
-    val kept = seeds.fold(listOf(Hct.fromInt(system[0](40)))) { list,s ->
-        if(list.any { MathUtils.differenceDegrees(it.hue,s.hue)<Tone.apart }) list else list+s }.drop(1)
-    return listOf(system)+kept.map { s -> SchemeTonalSpot(s,false,0.0).run { listOf(primaryPalette,secondaryPalette,tertiaryPalette) }.map { p -> p::tone } }
-}
-// A swatch's own colours (primary, secondary, tertiary), in the mode's tone.
-fun List<Palette>.shown(dark:Boolean) = map { it(if(dark) Tone.darkSwatch else Tone.lightSwatch) }
+// A swatch of "Wallpaper colours" in light or dark mode: Kinn's (bar, buttons) and its quadrants' colours.
+class Swatch(val look:Pair<Int,Int>, val shown:List<Int>)
+// By dark mode, with what they were computed from; a new wallpaper or system theme changes the key.
+private val computed = HashMap<Boolean,Pair<List<Any?>,List<Swatch>>>()
 
-// Kinn's bar (corners too) and button colours. Pref "colours": 0 white on black, 1 black on white, 2 the wallpaper colours'
-// swatch at pref "seed" (the system's theme when out of range), following dark mode, 3 custom from the "<part>Hue" (°),
-// "<part>Sat" and "<part>Light" (%) prefs of the bar ("bar") and the buttons ("key"). Icon brightness stays the buttons' alpha.
+// The first swatch is the system's own theme (Material's dynamic colours without a seed, so it matches exactly); then one
+// per distinct seed of the wallpaper, through Material's content-based dynamic colours.
+fun Context.swatches(dark:Boolean):List<Swatch> {
+    val wallpaper = getSystemService(WallpaperManager::class.java).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+    val system = getColor(android.R.color.system_accent1_500)
+    val key = listOf(wallpaper,system)
+    computed[dark]?.takeIf { it.first==key }?.let { return it.second }
+
+    fun hue(c:Int) = FloatArray(3).also { ColorUtils.colorToM3HCT(c,it) }[0]
+    val seeds = wallpaper?.run { listOfNotNull(primaryColor,secondaryColor,tertiaryColor) }.orEmpty().map { it.toArgb() }
+        .fold(listOf(system)) { kept,s -> if(kept.all { abs(hue(it)-hue(s)).let { d -> min(d,360-d) }>=Role.apart }) kept+s else kept }.drop(1)
+    val mode = Configuration(resources.configuration).apply {
+        uiMode = uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or if(dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO }
+    val base = ContextThemeWrapper(createConfigurationContext(mode),M.style.Theme_Material3_DayNight)
+    val (bar,buttons) = if(dark) Role.dark else Role.light
+    return (listOf(null)+seeds).map { seed ->
+        val c = DynamicColors.wrapContextIfAvailable(base,DynamicColorsOptions.Builder().apply { seed?.let { setContentBasedSource(it) } }.build())
+        fun role(attr:Int) = MaterialColors.getColor(c,attr,0)
+        Swatch(role(bar) to role(buttons),Role.shown.map(::role))
+    }.also { computed[dark] = key to it }
+}
+
+// Whether the swatches show dark mode: pref "swatchMode" 0 follows the system (dark), 1 light, 2 dark.
+fun Context.swatchDark(dark:Boolean) = when(prefs.getInt("swatchMode",0)) { 1 -> false; 2 -> true; else -> dark }
+
+// Kinn's bar (corners too) and button colours. Pref "colours": 0 white on black, 1 the wallpaper colours' swatch at pref
+// "seed" (the system's theme when out of range), 2 custom from the "<part>Hue" (°), "<part>Sat" and "<part>Light" (%) prefs
+// of the bar ("bar") and the buttons ("key"). Icon brightness stays the buttons' alpha.
 val hsl = listOf("Hue","Sat","Light")
 fun Context.colours(dark:Boolean=resources.configuration.isNightModeActive):Pair<Int,Int> = when(prefs.getInt("colours",0)) {
-    1 -> Color.WHITE to Color.BLACK
-    2 -> swatches().let { it.getOrElse(prefs.getInt("seed",0)) { _ -> it[0] } }[0]
-        .let { p -> if(dark) p(Tone.darkBar) to p(Tone.darkKey) else p(Tone.lightBar) to p(Tone.lightKey) }
-    3 -> listOf("bar","key").map { part -> hsl.map { prefs.getInt(part+it,0) }.let { (h,s,l) -> ColorUtils.HSLToColor(floatArrayOf(h.toFloat(),s/100f,l/100f)) } }
+    1 -> swatches(swatchDark(dark)).let { it.getOrElse(prefs.getInt("seed",0)) { _ -> it[0] } }.look
+    2 -> listOf("bar","key").map { part -> hsl.map { prefs.getInt(part+it,0) }.let { (h,s,l) -> ColorUtils.HSLToColor(floatArrayOf(h.toFloat(),s/100f,l/100f)) } }
         .let { (bar,key) -> bar to key }
     else -> Color.BLACK to Color.WHITE
 }
@@ -738,7 +746,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {
         // Slider drags write these on every step; redraw at once rather than after the debounce, or the bar lags in steps.
-        if(key=="radius" || key=="colours" || key=="seed" || listOf("brightness","buttons","bar","key").any { key?.startsWith(it)==true }) { handler.removeCallbacks(refresh); drawBar(); return }
+        if(key=="radius" || key=="colours" || key=="seed" || key=="swatchMode" || listOf("brightness","buttons","bar","key").any { key?.startsWith(it)==true }) { handler.removeCallbacks(refresh); drawBar(); return }
         if(key?.startsWith("shift")==true) { keys.forEach { it.invalidate() }; return }
         schedule()
     }

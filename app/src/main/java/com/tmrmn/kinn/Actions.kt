@@ -31,12 +31,14 @@ enum class Gesture(val pref:String, val on:String, val default:Action=Action.Sys
     Up("swipeUp","swipeOn",Action.AppBar), Left("swipeLeft","swipeOn"), Right("swipeRight","swipeOn"),
 }
 fun Context.picked(g:Gesture) = Action.entries.getOrNull(prefs.getInt(g.pref,g.default.ordinal)) ?: g.default
-fun Context.action(g:Gesture) = if(prefs.getBoolean(g.on,false)) picked(g) else Action.System
+// The App bar picked while it is off stays picked but does Android's own (nothing for a swipe).
+fun Context.action(g:Gesture) = if(!prefs.getBoolean(g.on,false)) Action.System else picked(g).takeUnless { it==Action.AppBar && !dockOn() } ?: Action.System
 // Holds by Android's view id; other buttons always do Android's own.
 val holds = mapOf("back" to Gesture.Back,"home" to Gesture.Home,"recent_apps" to Gesture.Recents)
 fun Context.hold(id:String) = holds[id]?.let(::action) ?: Action.System
-// The App bar is there while a gesture that is on opens it.
-fun Context.dockUsed() = Gesture.entries.any { action(it)==Action.AppBar }
+// The App bar's switch (pref "appBar", off by default); it is there only while it is on and a gesture that is on opens it.
+fun Context.dockOn() = prefs.getBoolean("appBar",false)
+fun Context.dockUsed() = dockOn() && Gesture.entries.any { action(it)==Action.AppBar }
 
 // Kinn's own Action, apart from the App bar (BarService.act()), with the given buzz. A failed action does nothing.
 fun AccessibilityService.perform(action:Action,v:View,haptic:Int,handler:Handler) {

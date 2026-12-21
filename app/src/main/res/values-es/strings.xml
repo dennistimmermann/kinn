@@ -179,6 +179,9 @@
  <string name="swipe_note">Desliza hacia arriba, a la izquierda o a la derecha en la barra de %1$s. Con la barra en un lateral, arriba apunta al centro de la pantalla, y la izquierda y la derecha giran con el teléfono. Funciona en cualquier lugar donde se muestre la barra de navegación de Android, incluso cuando %1$s está oculto.</string>
  <string name="not_used">Sin usar</string>
  <string name="app_bar">Barra de aplicaciones</string>
+ <string name="use_app_bar">Usar la barra de aplicaciones</string>
+ <string name="app_bar_first">Activa primero la barra de aplicaciones</string>
+ <string name="app_bar_off">Barra de aplicaciones (desactivada)</string>
  <string name="app_list">Aplicaciones</string>
  <string name="add_app">Añadir aplicación</string>
  <string name="up_to">Hasta %1$d</string>

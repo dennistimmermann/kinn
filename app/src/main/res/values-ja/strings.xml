@@ -179,6 +179,9 @@
  <string name="swipe_note">%1$s のバーで上、左、右にスワイプします。バーが画面の横にあるときは、上は画面の中央の方向で、左右はスマートフォンの向きに合わせて回転します。Android のナビゲーション バーが表示されている場所ならどこでも、%1$s が非表示のときでも使えます。</string>
  <string name="not_used">未使用</string>
  <string name="app_bar">アプリバー</string>
+ <string name="use_app_bar">アプリバーを使用</string>
+ <string name="app_bar_first">先にアプリバーをオンにしてください</string>
+ <string name="app_bar_off">アプリバー（オフ）</string>
  <string name="app_list">アプリ</string>
  <string name="add_app">アプリを追加</string>
  <string name="up_to">最大 %1$d 個</string>

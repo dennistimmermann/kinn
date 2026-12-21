@@ -201,6 +201,9 @@
  <string name="swipe_note">Swipe up, left or right on %1$s’s bar. With the bar at the side, up points to the middle of the screen, and left and right turn with the phone. Works wherever Android’s navigation bar shows, even while %1$s is hidden.</string>
  <string name="not_used">Not used</string>
  <string name="app_bar">App bar</string>
+ <string name="use_app_bar">Use App bar</string>
+ <string name="app_bar_first">Turn on the App bar first</string>
+ <string name="app_bar_off">App bar (off)</string>
  <string name="app_list">Apps</string>
  <string name="add_app">Add app</string>
  <string name="up_to">Up to %1$d</string>

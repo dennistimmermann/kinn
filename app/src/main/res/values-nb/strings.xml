@@ -179,6 +179,9 @@
  <string name="swipe_note">Sveip opp, til venstre eller til høyre på raden til %1$s. Når raden er på siden, peker opp mot midten av skjermen, og venstre og høyre dreies med telefonen. Fungerer overalt der Androids navigasjonsrad vises, også når %1$s er skjult.</string>
  <string name="not_used">Ikke i bruk</string>
  <string name="app_bar">Apprad</string>
+ <string name="use_app_bar">Bruk appraden</string>
+ <string name="app_bar_first">Slå på appraden først</string>
+ <string name="app_bar_off">Apprad (av)</string>
  <string name="app_list">Apper</string>
  <string name="add_app">Legg til app</string>
  <string name="up_to">Opptil %1$d</string>

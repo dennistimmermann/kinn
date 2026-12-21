@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -135,9 +136,10 @@ private fun Panel(content:@Composable ()->Unit) = Surface(shape=RoundedCornerSha
 
 // Radio rows with a summary (A9), under an optional title.
 @Composable
-private fun Choices(options:List<Pair<Int,Int>>, selected:Int, title:String?=null, pick:(Int)->Unit) =
+// enabled: whether option i can be picked.
+private fun Choices(options:List<Pair<Int,Int>>, selected:Int, title:String?=null, enabled:(Int)->Boolean={ true }, pick:(Int)->Unit) =
     Section(title,*options.mapIndexed { i,(title,summary) -> @Composable { s:ListItemShapes ->
-        SegmentedListItem(selected=i==selected,onClick={ pick(i) },shapes=s,modifier=radio,leadingContent={ RadioButton(i==selected,null,mute) },
+        SegmentedListItem(selected=i==selected,onClick={ pick(i) },shapes=s,modifier=radio,enabled=enabled(i),leadingContent={ RadioButton(i==selected,null,mute,enabled=enabled(i)) },
             supportingContent=if(summary==0) null else { { Text(string(summary)) } },colors=rowColors()) { Text(string(title)) }
     } }.toTypedArray(),modifier=Modifier.selectableGroup())
 
@@ -388,8 +390,8 @@ enum class Kind(val title:Int, val pref:String, val use:Int, val first:Int, val 
         Held(Gesture.Left,R.string.left,R.drawable.ic_arrow_back,0,Page.SwipeLeft,R.string.swipe_left),
         Held(Gesture.Right,R.string.right,R.drawable.ic_arrow_forward,0,Page.SwipeRight,R.string.swipe_right))),
 }
-// An action's name on a kind's pages.
-fun Kind.label(a:Action) = if(a==Action.System) first else a.title
+// An action's name on a kind's pages; with dock false (the App bar off) App bar reads "App bar (off)".
+fun Kind.label(a:Action, dock:Boolean=true) = if(a==Action.System) first else if(a==Action.AppBar && !dock) R.string.app_bar_off else a.title
 
 // What a feature still needs, with a button to the page that sets it up.
 @Composable
@@ -415,6 +417,7 @@ fun KindPage(kind:Kind) {
     val on = c.prefs.getBoolean(kind.pref,false)
     // Read here, not inside the items (see BrightnessPage).
     val picked = kind.rows.map { c.picked(it.gesture) }
+    val dock = c.dockOn()
 
     Screen(string(kind.title)) {
         item { kind.Art(null) }
@@ -422,7 +425,7 @@ fun KindPage(kind:Kind) {
         item { MainSwitch(string(kind.use),on) { c.prefs.edit().putBoolean(kind.pref,it).apply() } }
         item {
             Section(null,*kind.rows.mapIndexed { i,h -> @Composable { s:ListItemShapes ->
-                Link(s,h.icon,string(h.name),string(kind.label(picked[i])),h.page,enabled=on && !direct)
+                Link(s,h.icon,string(h.name),string(kind.label(picked[i],dock)),h.page,enabled=on && !direct)
             } }.toTypedArray())
         }
         if(!direct) item { Note(string(kind.note)) }
@@ -434,11 +437,14 @@ fun KindPage(kind:Kind) {
 fun GesturePage(kind:Kind, row:Held) {
     val c = context()
     val picked = c.picked(row.gesture)
+    val on = c.dockOn()
 
     Screen(if(row.title!=0) string(row.title) else stringResource(R.string.hold_title,string(row.name))) {
         item { kind.Art(kind.rows.indexOf(row)) }
         item {
-            Choices(Action.entries.map { kind.label(it) to if(it==Action.System) row.own else 0 },picked.ordinal) {
+            // App bar is greyed out while it is off; a gesture set to it keeps it.
+            Choices(Action.entries.map { kind.label(it) to when { it==Action.System -> row.own; it==Action.AppBar && !on -> R.string.app_bar_first; else -> 0 } },
+                picked.ordinal,enabled={ on || it!=Action.AppBar.ordinal }) {
                 c.prefs.edit().putInt(row.gesture.pref,it).apply()
             }
         }
@@ -447,13 +453,16 @@ fun GesturePage(kind:Kind, row:Held) {
 
 // "App bar": its apps (pref "appBarSource"): the recent ones, or the picked ones in order with drag
 // handles to reorder, buttons to remove and Add app (the picker); its position above or below the buttons (pref "appBarAbove");
-// NeedsForward as on the Long press page, else a notice while no gesture opens it, and for the recent apps a notice while Usage access is off.
+// NeedsForward as on the Long press page; its switch (pref "appBar"), the rest disabled while off; while on, a notice while no gesture
+// opens it, and for the recent apps a notice while Usage access is off.
 @Composable
 fun AppBarPage() {
     val c = context()
     val nav = LocalNav.current
     val prefs = c.prefs
     val direct = prefs.getBoolean("direct",false)
+    val on = c.dockOn()
+    val fade = if(on) 1f else .38f
     val above = prefs.getBoolean("appBarAbove",false)
     val recent = c.recentDock()
     val picked = c.dockApps()
@@ -473,24 +482,25 @@ fun AppBarPage() {
     Screen(string(R.string.app_bar)) {
         item { Raised(above,centred) }
         if(direct) item { NeedsForward(R.string.swipe_needs) }
-        else if(!c.dockUsed()) item { Needs(R.string.unused,R.string.unused_text,R.string.set_up,Page.Swipes) }
-        item { Choices(listOf(R.string.picked_apps to 0,R.string.recent_apps to R.string.recent_summary),if(recent) 1 else 0,string(R.string.app_list)) { prefs.edit().putInt("appBarSource",it).apply() } }
-        if(recent && !Setup.done(c,Step.Usage)) item { Needs(R.string.usage_needs,R.string.usage_needs_text,R.string.turn_on,Page.Usage) }
+        item { MainSwitch(string(R.string.use_app_bar),on) { prefs.edit().putBoolean("appBar",it).apply() } }
+        if(on && !direct && !c.dockUsed()) item { Needs(R.string.unused,R.string.unused_text,R.string.set_up,Page.Swipes) }
+        item { Choices(listOf(R.string.picked_apps to 0,R.string.recent_apps to R.string.recent_summary),if(recent) 1 else 0,string(R.string.app_list),{ on }) { prefs.edit().putInt("appBarSource",it).apply() } }
+        if(on && recent && !Setup.done(c,Step.Usage)) item { Needs(R.string.usage_needs,R.string.usage_needs_text,R.string.turn_on,Page.Usage) }
         if(!recent) item {
             Column(verticalArrangement=Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                 list.forEachIndexed { i,a ->
                     // Keyed by app, so a swap moves its row instead of handing its drag to the neighbour (which cancels it).
                     key(a.pkg) {
                         val dragged = a.pkg==held
-                        val actions = listOfNotNull(
+                        val actions = if(!on) listOf() else listOfNotNull(
                             CustomAccessibilityAction(up) { c.saveDock(move(i,i-1).map { it.pkg }); true }.takeIf { i>0 },
                             CustomAccessibilityAction(down) { c.saveDock(move(i,i+1).map { it.pkg }); true }.takeIf { i<list.lastIndex })
                         SegmentedListItem(segment(i,list.size+1),modifier=Modifier.onSizeChanged { pitch=it.height+gap }.zIndex(if(dragged) 1f else 0f)
                                 .graphicsLayer { translationY=if(dragged) shift else 0f }.semantics { customActions=actions },
-                            leadingContent={ Row(verticalAlignment=Alignment.CenterVertically) {
+                            leadingContent={ Row(Modifier.alpha(fade),verticalAlignment=Alignment.CenterVertically) {
                                 // Dragged past half a row, it swaps with its neighbour; saved when let go.
                                 Icon(painterResource(R.drawable.ic_drag_indicator),stringResource(R.string.reorder,a.name),Modifier.size(40.dp,48.dp)
-                                    .pointerInput(a.pkg) { detectVerticalDragGestures(
+                                    .pointerInput(a.pkg,on) { if(on) detectVerticalDragGestures(
                                         onDragStart={ order=current; held=a.pkg; shift=0f },
                                         onDragEnd={ order?.let { o -> c.saveDock(o.map { it.pkg }) }; order=null; held=null },
                                         onDragCancel={ order=null; held=null }) { change,d ->
@@ -502,15 +512,15 @@ fun AppBarPage() {
                                     } }.wrapContentSize())
                                 Image(a.icon,null,Modifier.padding(start=4.dp).size(40.dp))
                             } },
-                            trailingContent={ IconButton({ c.saveDock(picked-a.pkg) }) { Icon(painterResource(R.drawable.ic_close),stringResource(R.string.remove,a.name)) } },
-                            colors=rowColors()) { Text(a.name,style=MaterialTheme.typography.titleMedium) }
+                            trailingContent={ IconButton({ c.saveDock(picked-a.pkg) },enabled=on) { Icon(painterResource(R.drawable.ic_close),stringResource(R.string.remove,a.name)) } },
+                            colors=rowColors()) { Text(a.name,Modifier.alpha(fade),style=MaterialTheme.typography.titleMedium) }
                     }
                 }
                 Item(segment(list.size,list.size+1),R.drawable.ic_add,string(R.string.add_app),stringResource(R.string.up_to,Dock.most),
-                    { nav.open(Page.Pick) },enabled=picked.size<Dock.most)
+                    { nav.open(Page.Pick) },enabled=on && picked.size<Dock.most)
             }
         }
-        item { Choices(listOf(R.string.above_buttons to 0,R.string.below_buttons to 0),if(above) 0 else 1,string(R.string.position)) { prefs.edit().putBoolean("appBarAbove",it==0).apply() } }
+        item { Choices(listOf(R.string.above_buttons to 0,R.string.below_buttons to 0),if(above) 0 else 1,string(R.string.position),{ on }) { prefs.edit().putBoolean("appBarAbove",it==0).apply() } }
         if(!direct) item { Note(string(R.string.app_bar_note)) }
     }
 }

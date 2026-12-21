@@ -179,6 +179,9 @@
  <string name="swipe_note">Wische auf der Leiste von %1$s nach oben, links oder rechts. Steht die Leiste seitlich, zeigt oben zur Bildschirmmitte, und links und rechts drehen sich mit dem Smartphone mit. Funktioniert überall, wo die Navigationsleiste von Android angezeigt wird, auch wenn %1$s ausgeblendet ist.</string>
  <string name="not_used">Nicht verwendet</string>
  <string name="app_bar">App-Leiste</string>
+ <string name="use_app_bar">App-Leiste verwenden</string>
+ <string name="app_bar_first">Zuerst die App-Leiste einschalten</string>
+ <string name="app_bar_off">App-Leiste (aus)</string>
  <string name="app_list">Apps</string>
  <string name="add_app">App hinzufügen</string>
  <string name="up_to">Bis zu %1$d</string>

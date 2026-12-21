@@ -179,6 +179,9 @@
  <string name="swipe_note">Pyyhkäise sovelluksen %1$s palkissa ylös, vasemmalle tai oikealle. Kun palkki on sivussa, ylös osoittaa näytön keskelle, ja vasen ja oikea kääntyvät puhelimen mukana. Toimii kaikkialla, missä Androidin navigointipalkki näkyy, myös kun %1$s on piilotettu.</string>
  <string name="not_used">Ei käytössä</string>
  <string name="app_bar">Sovelluspalkki</string>
+ <string name="use_app_bar">Käytä sovelluspalkkia</string>
+ <string name="app_bar_first">Ota sovelluspalkki ensin käyttöön</string>
+ <string name="app_bar_off">Sovelluspalkki (pois)</string>
  <string name="app_list">Sovellukset</string>
  <string name="add_app">Lisää sovellus</string>
  <string name="up_to">Enintään %1$d</string>

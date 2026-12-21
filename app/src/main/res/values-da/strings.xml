@@ -179,6 +179,9 @@
  <string name="swipe_note">Stryg opad, til venstre eller til højre på bjælken fra %1$s. Når bjælken sidder i siden, peger op mod skærmens midte, og venstre og højre drejer med telefonen. Virker overalt, hvor Androids navigationslinje vises, også når %1$s er skjult.</string>
  <string name="not_used">Bruges ikke</string>
  <string name="app_bar">Appbjælke</string>
+ <string name="use_app_bar">Brug appbjælken</string>
+ <string name="app_bar_first">Slå appbjælken til først</string>
+ <string name="app_bar_off">Appbjælke (fra)</string>
  <string name="app_list">Apps</string>
  <string name="add_app">Tilføj app</string>
  <string name="up_to">Op til %1$d</string>

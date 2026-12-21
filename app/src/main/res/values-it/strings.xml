@@ -179,6 +179,9 @@
  <string name="swipe_note">Scorri verso l’alto, verso sinistra o verso destra sulla barra di %1$s. Con la barra di lato, l’alto punta al centro dello schermo, e sinistra e destra ruotano con il telefono. Funziona ovunque sia visibile la barra di navigazione di Android, anche quando %1$s è nascosto.</string>
  <string name="not_used">Non usata</string>
  <string name="app_bar">Barra delle app</string>
+ <string name="use_app_bar">Usa la barra delle app</string>
+ <string name="app_bar_first">Prima attiva la barra delle app</string>
+ <string name="app_bar_off">Barra delle app (disattivata)</string>
  <string name="app_list">App</string>
  <string name="add_app">Aggiungi app</string>
  <string name="up_to">Fino a %1$d</string>

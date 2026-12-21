@@ -179,6 +179,9 @@
  <string name="swipe_note">Przesuń palcem w górę, w lewo lub w prawo po pasku %1$s. Gdy pasek jest z boku, w górę oznacza w stronę środka ekranu, a lewo i prawo obracają się razem z telefonem. Działa wszędzie tam, gdzie widać pasek nawigacji Androida, także gdy aplikacja %1$s jest ukryta.</string>
  <string name="not_used">Nieużywany</string>
  <string name="app_bar">Pasek aplikacji</string>
+ <string name="use_app_bar">Używaj paska aplikacji</string>
+ <string name="app_bar_first">Najpierw włącz pasek aplikacji</string>
+ <string name="app_bar_off">Pasek aplikacji (wył.)</string>
  <string name="app_list">Aplikacje</string>
  <string name="add_app">Dodaj aplikację</string>
  <string name="up_to">Maksymalnie %1$d</string>

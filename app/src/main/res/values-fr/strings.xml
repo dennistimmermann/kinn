@@ -179,6 +179,9 @@
  <string name="swipe_note">Balayez vers le haut, la gauche ou la droite sur la barre de %1$s. Quand la barre est sur le côté, le haut pointe vers le centre de l’écran, et la gauche et la droite tournent avec le téléphone. Fonctionne partout où la barre de navigation d’Android s’affiche, même quand %1$s est masqué.</string>
  <string name="not_used">Non utilisée</string>
  <string name="app_bar">Barre d’applis</string>
+ <string name="use_app_bar">Utiliser la barre d’applis</string>
+ <string name="app_bar_first">Activez d’abord la barre d’applis</string>
+ <string name="app_bar_off">Barre d’applis (désactivée)</string>
  <string name="app_list">Applis</string>
  <string name="add_app">Ajouter une appli</string>
  <string name="up_to">Jusqu’à %1$d</string>

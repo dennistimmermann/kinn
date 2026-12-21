@@ -23,7 +23,6 @@ fun Settings() {
     val radius = prefs.getInt("radius",-2)
     val theme = prefs.getInt("theme",0)
     val colouring = prefs.getInt("colours",0)
-    val docked = c.dockApps().size
 
     Screen(string(R.string.app_name),lockup=true) {
         // One problem at a time: navigation first, as Kinn can't work under gestures even with its service on.
@@ -66,7 +65,7 @@ fun Settings() {
         }
         item {
             Section(string(R.string.extras),
-                { Link(it,R.drawable.ic_dock_to_bottom,string(R.string.app_bar),if(!c.dockUsed()) string(R.string.not_used) else if(c.recentDock()) string(R.string.recent_apps) else pluralStringResource(R.plurals.apps,docked,docked),Page.AppBar) },
+                { Link(it,R.drawable.ic_dock_to_bottom,string(R.string.app_bar),if(!c.dockOn()) onOff(false) else if(!c.dockUsed()) string(R.string.not_used) else if(c.recentDock()) string(R.string.recent_apps) else c.dockApps().size.let { pluralStringResource(R.plurals.apps,it,it) },Page.AppBar) },
             )
         }
         item {
@@ -90,8 +89,10 @@ private fun summary(kind:Kind):String {
     val c = context()
     if(!c.prefs.getBoolean(kind.pref,false)) return onOff(false)
     val picked = kind.rows.map { it to c.picked(it.gesture) }
-    if(picked.all { (h,a) -> a==h.gesture.default }) return string(kind.standard)
-    val parts = picked.filter { it.second!=Action.System }.map { (h,a) -> stringResource(R.string.hold_pair,string(h.name),string(kind.label(a))) }
+    val dock = c.dockOn()
+    // Swipe's default is the App bar, which says so while it is off.
+    if(picked.all { (h,a) -> a==h.gesture.default }) return string(if(kind.standard==R.string.app_bar) kind.label(Action.AppBar,dock) else kind.standard)
+    val parts = picked.filter { it.second!=Action.System }.map { (h,a) -> stringResource(R.string.hold_pair,string(h.name),string(kind.label(a,dock))) }
     return when(parts.size) {
         0 -> string(R.string.none)
         1 -> parts[0]

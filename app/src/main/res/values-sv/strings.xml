@@ -179,6 +179,9 @@
  <string name="swipe_note">Svep uppåt, åt vänster eller åt höger på fältet från %1$s. När fältet sitter på sidan pekar uppåt mot skärmens mitt, och vänster och höger vrids med telefonen. Fungerar överallt där Androids navigeringsfält visas, även när %1$s är dold.</string>
  <string name="not_used">Används inte</string>
  <string name="app_bar">Appfält</string>
+ <string name="use_app_bar">Använd appfältet</string>
+ <string name="app_bar_first">Aktivera appfältet först</string>
+ <string name="app_bar_off">Appfält (av)</string>
  <string name="app_list">Appar</string>
  <string name="add_app">Lägg till app</string>
  <string name="up_to">Upp till %1$d</string>

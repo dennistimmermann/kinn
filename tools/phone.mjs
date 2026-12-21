@@ -46,7 +46,7 @@ const sections = [
   [t('behaviour'),[['touch_app',t('taps'),t('forward')],['animation',t('shift'),t('off')]]],
   [t('appearance'),[['rounded_corner',t('radius'),t('radius_half')],['brightness',t('icon_brightness'),'100%']]],
   [t('permissions'),[['shield',t('accessibility'),t('on')],['bolt',t('smooth'),t('on')]]],
-  [t('about'),[['coffee',t('coffee'),t('coffee_summary')],['info',t('about_app'),t('version_summary').replace('Kinn','1.0.0')]]],
+  [t('about'),[['coffee',t('coffee'),t('coffee_summary')],['info',t('about_app'),t('version_summary').replace('Kinn','1.0.1')]]],
 ];
 const GAP = 2*DP, PAD = 16*DP, OUT = 20*DP, IN = 4*DP, TEXT = 2*PAD+56*DP, LINE = 20*DP;
 // shortcut: wraps by character count (about 34 of Jost at 16 dp fit a row), not by measured width.

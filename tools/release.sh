@@ -1,11 +1,11 @@
 #!/bin/sh
 # Builds the signed release bundle for Google Play and the signed GitHub APK on the build VM (ssh host "compute") into dist/.
-# The upload key (README, Release signing) is copied to the VM only for the build and removed afterwards with the VM folder.
+# The upload key (ARCHITECTURE.md, Release signing) is copied to the VM only for the build and removed afterwards with the VM folder.
 set -e
 root=$(cd "$(dirname "$0")/.." && pwd)
 props=${KINN_UPLOAD_PROPERTIES:-$HOME/.android/kinn-upload.properties}
 if [ ! -f "$props" ]; then
-    echo "No upload key settings at $props. Create the upload key first: README.md, Release signing." >&2
+    echo "No upload key settings at $props. Create the upload key first: ARCHITECTURE.md, Release signing." >&2
     exit 1
 fi
 store=$(sed -n 's/^storeFile=//p' "$props")

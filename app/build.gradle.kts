@@ -17,7 +17,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
-    // Upload key from outside the repo (README, Release signing); without the file release builds stay unsigned.
+    // Upload key from outside the repo (ARCHITECTURE.md, Release signing); without the file release builds stay unsigned.
     val upload = File(System.getenv("KINN_UPLOAD_PROPERTIES") ?: "${System.getProperty("user.home")}/.android/kinn-upload.properties")
     if (upload.exists()) {
         val key = Properties().apply { upload.inputStream().use(::load) }

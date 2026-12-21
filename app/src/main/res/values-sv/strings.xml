@@ -88,7 +88,7 @@
  <string name="smooth_note">Android kallar den här behörigheten Visa ovanpå andra appar. Utan den kan %1$s ligga upp till 0,2 sekunder efter Androids navigeringsfält.</string>
  <string name="press_note">Om tryck släpps igenom och %1$s syns medan Androids navigeringsfält är dolt, hamnar trycken i appen under.</string>
  <string name="forward">Vidarebefordra tryck</string>
- <string name="forward_summary">%1$s vidarebefordrar tryck till systemet</string>
+ <string name="forward_summary">%1$s vidarebefordrar tryck till systemet. Behövs för åtgärder vid långt tryck.</string>
  <string name="through">Släpp igenom tryck</string>
  <string name="through_summary">Androids navigeringsfält hanterar trycken, %1$s är bara grafik</string>
  <string name="made_by">Skapad av Dennis Timmermann</string>
@@ -136,8 +136,33 @@
  <string name="hue">Nyans</string>
  <string name="saturation">Mättnad</string>
  <string name="lightness">Ljushet</string>
+ <string name="hold">Långt tryck</string>
+ <string name="hold_default">Systemåtgärder</string>
+ <string name="hold_pair">%1$s: %2$s</string>
+ <string name="hold_two">%1$s, %2$s</string>
+ <string name="hold_title">Håll ned %1$s</string>
+ <string name="hold_system">Systemåtgärd</string>
+ <string name="hold_own">Androids egen</string>
+ <string name="hold_home_own">Circle to Search eller din assistent</string>
+ <string name="lock_screen">Lås skärmen</string>
+ <string name="screenshot">Skärmbild</string>
+ <string name="notifications">Aviseringar</string>
+ <string name="quick_settings">Snabbinställningar</string>
+ <string name="power_menu">Strömmeny</string>
+ <string name="split_screen">Delad skärm</string>
+ <string name="play_pause">Spela upp/pausa</string>
+ <string name="assistant">Assistent</string>
+ <string name="previous_app">Föregående app</string>
+ <string name="hold_needs">Kräver Vidarebefordra tryck</string>
+ <string name="hold_needs_text">Med Släpp igenom tryck får Androids navigeringsfält dina tryck, så %1$s kan inte känna av ett långt tryck.</string>
+ <string name="change">Ändra</string>
+ <string name="hold_note">Håll ned en knapp i en halv sekund. Fungerar överallt där Androids navigeringsfält visas, även när %1$s är dold.</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="other">%d appar</item>
+ </plurals>
+ <plurals name="hold_count">
+  <item quantity="one">%d åtgärd</item>
+  <item quantity="other">%d åtgärder</item>
  </plurals>
 </resources>

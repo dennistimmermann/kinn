@@ -88,7 +88,7 @@
  <string name="smooth_note">In Android questa autorizzazione si chiama Mostra sopra altre app. Senza di essa, %1$s può avere fino a 0,2 secondi di ritardo rispetto alla barra di navigazione di Android.</string>
  <string name="press_note">Se i tocchi passano attraverso e %1$s è visibile mentre la barra di navigazione di Android è nascosta, i tocchi arrivano all’app sottostante.</string>
  <string name="forward">Inoltra i tocchi</string>
- <string name="forward_summary">%1$s inoltra i tocchi al sistema</string>
+ <string name="forward_summary">%1$s inoltra i tocchi al sistema. Necessario per le azioni di pressione prolungata.</string>
  <string name="through">Lascia passare i tocchi</string>
  <string name="through_summary">I tocchi sono gestiti dalla barra di navigazione di Android, %1$s è solo grafica</string>
  <string name="made_by">Creato da Dennis Timmermann</string>
@@ -136,9 +136,35 @@
  <string name="hue">Tonalità</string>
  <string name="saturation">Saturazione</string>
  <string name="lightness">Luminosità</string>
+ <string name="hold">Pressione prolungata</string>
+ <string name="hold_default">Azioni di sistema</string>
+ <string name="hold_pair">%1$s: %2$s</string>
+ <string name="hold_two">%1$s, %2$s</string>
+ <string name="hold_title">Tieni premuto %1$s</string>
+ <string name="hold_system">Azione di sistema</string>
+ <string name="hold_own">Quella di Android</string>
+ <string name="hold_home_own">Cerchia e Cerca o il tuo assistente</string>
+ <string name="lock_screen">Blocca schermo</string>
+ <string name="screenshot">Screenshot</string>
+ <string name="notifications">Notifiche</string>
+ <string name="quick_settings">Impostazioni rapide</string>
+ <string name="power_menu">Menu di accensione</string>
+ <string name="split_screen">Schermo diviso</string>
+ <string name="play_pause">Riproduci/Metti in pausa</string>
+ <string name="assistant">Assistente</string>
+ <string name="previous_app">App precedente</string>
+ <string name="hold_needs">Richiede Inoltra i tocchi</string>
+ <string name="hold_needs_text">Con Lascia passare i tocchi, i tuoi tocchi arrivano alla barra di navigazione di Android, quindi %1$s non può riconoscere una pressione prolungata.</string>
+ <string name="change">Cambia</string>
+ <string name="hold_note">Tieni premuto un pulsante per mezzo secondo. Funziona ovunque sia visibile la barra di navigazione di Android, anche quando %1$s è nascosto.</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="many">%d app</item>
   <item quantity="other">%d app</item>
+ </plurals>
+ <plurals name="hold_count">
+  <item quantity="one">%d azione</item>
+  <item quantity="many">%d azioni</item>
+  <item quantity="other">%d azioni</item>
  </plurals>
 </resources>

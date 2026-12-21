@@ -88,7 +88,7 @@
  <string name="smooth_note">Android nazywa to uprawnienie Wyświetlanie nad innymi. Bez niego aplikacja %1$s może reagować na pasek nawigacji Androida z opóźnieniem do 0,2 sekundy.</string>
  <string name="press_note">Jeśli dotknięcia są przepuszczane, a aplikacja %1$s jest widoczna, gdy pasek nawigacji Androida jest ukryty, dotknięcia trafią do aplikacji pod spodem.</string>
  <string name="forward">Przekazuj dotknięcia</string>
- <string name="forward_summary">%1$s przekazuje dotknięcia do systemu</string>
+ <string name="forward_summary">%1$s przekazuje dotknięcia do systemu. Wymagane do działań po długim naciśnięciu.</string>
  <string name="through">Przepuszczaj dotknięcia</string>
  <string name="through_summary">Dotknięcia obsługuje pasek nawigacji Androida, a %1$s jest tylko warstwą wizualną</string>
  <string name="made_by">Autor: Dennis Timmermann</string>
@@ -136,10 +136,37 @@
  <string name="hue">Odcień</string>
  <string name="saturation">Nasycenie</string>
  <string name="lightness">Jasność</string>
+ <string name="hold">Długie naciśnięcie</string>
+ <string name="hold_default">Działania systemowe</string>
+ <string name="hold_pair">%1$s: %2$s</string>
+ <string name="hold_two">%1$s, %2$s</string>
+ <string name="hold_title">Przytrzymaj %1$s</string>
+ <string name="hold_system">Działanie systemowe</string>
+ <string name="hold_own">Działanie Androida</string>
+ <string name="hold_home_own">Zaznacz, aby wyszukać lub asystent</string>
+ <string name="lock_screen">Zablokuj ekran</string>
+ <string name="screenshot">Zrzut ekranu</string>
+ <string name="notifications">Powiadomienia</string>
+ <string name="quick_settings">Szybkie ustawienia</string>
+ <string name="power_menu">Menu zasilania</string>
+ <string name="split_screen">Podzielony ekran</string>
+ <string name="play_pause">Odtwórz/wstrzymaj</string>
+ <string name="assistant">Asystent</string>
+ <string name="previous_app">Poprzednia aplikacja</string>
+ <string name="hold_needs">Wymaga opcji Przekazuj dotknięcia</string>
+ <string name="hold_needs_text">Przy opcji Przepuszczaj dotknięcia Twoje dotknięcia trafiają do paska nawigacji Androida, więc aplikacja %1$s nie rozpozna długiego naciśnięcia.</string>
+ <string name="change">Zmień</string>
+ <string name="hold_note">Przytrzymaj przycisk przez pół sekundy. Działa wszędzie tam, gdzie widać pasek nawigacji Androida, także gdy aplikacja %1$s jest ukryta.</string>
  <plurals name="apps">
   <item quantity="one">%d aplikacja</item>
   <item quantity="few">%d aplikacje</item>
   <item quantity="many">%d aplikacji</item>
   <item quantity="other">%d aplikacji</item>
+ </plurals>
+ <plurals name="hold_count">
+  <item quantity="one">%d działanie</item>
+  <item quantity="few">%d działania</item>
+  <item quantity="many">%d działań</item>
+  <item quantity="other">%d działania</item>
  </plurals>
 </resources>

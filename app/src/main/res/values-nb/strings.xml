@@ -88,7 +88,7 @@
  <string name="smooth_note">Android kaller denne tillatelsen Vis over andre apper. Uten den kan %1$s ligge opptil 0,2 sekunder etter Androids navigasjonsrad.</string>
  <string name="press_note">Hvis trykk slippes gjennom og %1$s er synlig mens Androids navigasjonsrad er skjult, havner trykkene i appen under.</string>
  <string name="forward">Videresend trykk</string>
- <string name="forward_summary">%1$s videresender trykk til systemet</string>
+ <string name="forward_summary">%1$s videresender trykk til systemet. Nødvendig for handlinger ved langt trykk.</string>
  <string name="through">Slipp gjennom trykk</string>
  <string name="through_summary">Androids navigasjonsrad håndterer trykkene, %1$s er bare grafikk</string>
  <string name="made_by">Laget av Dennis Timmermann</string>
@@ -136,8 +136,33 @@
  <string name="hue">Fargetone</string>
  <string name="saturation">Metning</string>
  <string name="lightness">Lyshet</string>
+ <string name="hold">Langt trykk</string>
+ <string name="hold_default">Systemhandlinger</string>
+ <string name="hold_pair">%1$s: %2$s</string>
+ <string name="hold_two">%1$s, %2$s</string>
+ <string name="hold_title">Hold inne %1$s</string>
+ <string name="hold_system">Systemhandling</string>
+ <string name="hold_own">Androids egen</string>
+ <string name="hold_home_own">Circle to Search eller assistenten din</string>
+ <string name="lock_screen">Lås skjermen</string>
+ <string name="screenshot">Skjermdump</string>
+ <string name="notifications">Varsler</string>
+ <string name="quick_settings">Hurtiginnstillinger</string>
+ <string name="power_menu">Av/på-meny</string>
+ <string name="split_screen">Delt skjerm</string>
+ <string name="play_pause">Spill av / sett på pause</string>
+ <string name="assistant">Assistent</string>
+ <string name="previous_app">Forrige app</string>
+ <string name="hold_needs">Krever Videresend trykk</string>
+ <string name="hold_needs_text">Med Slipp gjennom trykk får Androids navigasjonsrad trykkene dine, så %1$s kan ikke oppdage et langt trykk.</string>
+ <string name="change">Endre</string>
+ <string name="hold_note">Hold inne en knapp i et halvt sekund. Fungerer overalt der Androids navigasjonsrad vises, også når %1$s er skjult.</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="other">%d apper</item>
+ </plurals>
+ <plurals name="hold_count">
+  <item quantity="one">%d handling</item>
+  <item quantity="other">%d handlinger</item>
  </plurals>
 </resources>

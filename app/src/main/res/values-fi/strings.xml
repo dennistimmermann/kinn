@@ -88,7 +88,7 @@
  <string name="smooth_note">Android kutsuu tätä lupaa nimellä Näkyminen muiden päällä. Ilman sitä %1$s voi olla jopa 0,2 sekuntia Androidin navigointipalkkia jäljessä.</string>
  <string name="press_note">Jos napautukset päästetään läpi ja %1$s näkyy, kun Androidin navigointipalkki on piilotettu, napautukset menevät alla olevalle sovellukselle.</string>
  <string name="forward">Välitä napautukset</string>
- <string name="forward_summary">%1$s välittää napautukset järjestelmälle</string>
+ <string name="forward_summary">%1$s välittää napautukset järjestelmälle. Tarvitaan pitkän painalluksen toimintoihin.</string>
  <string name="through">Päästä napautukset läpi</string>
  <string name="through_summary">Androidin navigointipalkki käsittelee napautukset, %1$s on vain ulkoasu</string>
  <string name="made_by">Tekijä: Dennis Timmermann</string>
@@ -136,8 +136,33 @@
  <string name="hue">Sävy</string>
  <string name="saturation">Kylläisyys</string>
  <string name="lightness">Vaaleus</string>
+ <string name="hold">Pitkä painallus</string>
+ <string name="hold_default">Järjestelmätoiminnot</string>
+ <string name="hold_pair">%1$s: %2$s</string>
+ <string name="hold_two">%1$s, %2$s</string>
+ <string name="hold_title">Pitkä painallus: %1$s</string>
+ <string name="hold_system">Järjestelmätoiminto</string>
+ <string name="hold_own">Androidin oma</string>
+ <string name="hold_home_own">Circle to Search tai avustaja</string>
+ <string name="lock_screen">Lukitse näyttö</string>
+ <string name="screenshot">Kuvakaappaus</string>
+ <string name="notifications">Ilmoitukset</string>
+ <string name="quick_settings">Pika-asetukset</string>
+ <string name="power_menu">Virtavalikko</string>
+ <string name="split_screen">Jaettu näyttö</string>
+ <string name="play_pause">Toista/keskeytä</string>
+ <string name="assistant">Avustaja</string>
+ <string name="previous_app">Edellinen sovellus</string>
+ <string name="hold_needs">Vaatii asetuksen Välitä napautukset</string>
+ <string name="hold_needs_text">Kun Päästä napautukset läpi on valittu, kosketuksesi menevät Androidin navigointipalkille, joten %1$s ei tunnista pitkää painallusta.</string>
+ <string name="change">Vaihda</string>
+ <string name="hold_note">Paina painiketta puolen sekunnin ajan. Toimii kaikkialla, missä Androidin navigointipalkki näkyy, myös kun %1$s on piilotettu.</string>
  <plurals name="apps">
   <item quantity="one">%d sovellus</item>
   <item quantity="other">%d sovellusta</item>
+ </plurals>
+ <plurals name="hold_count">
+  <item quantity="one">%d toiminto</item>
+  <item quantity="other">%d toimintoa</item>
  </plurals>
 </resources>

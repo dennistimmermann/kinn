@@ -2,6 +2,7 @@
 
 package com.tmrmn.kinn
 
+import android.animation.ValueAnimator
 import android.content.Context
 import androidx.compose.animation.core.*
 import androidx.compose.ui.geometry.lerp
@@ -20,6 +21,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -74,7 +76,8 @@ fun context():Context {
 
 // Every screen. Pages that differ only by permission carry their Setup step and share PermissionPage; AgreeBar, the
 // standalone disclosure (StepPage), comes last, so a step's first page is its PermissionPage.
-enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Radius, Brightness, Colours, Shift, Theme, Bar(Step.Bar), Smooth(Step.Smooth), About,
+enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Holds, HoldBack, HoldHome, HoldRecents, Radius, Brightness, Colours, Shift, Theme,
+    Bar(Step.Bar), Smooth(Step.Smooth), About,
     AgreeBar(Step.Bar) }
 
 class Nav(private val stack:MutableState<List<Page>>) {
@@ -230,14 +233,14 @@ fun Section(title:String?, vararg rows:@Composable (ListItemShapes)->Unit, modif
 fun Note(text:String, inset:Dp=16.dp) = Text(text,Modifier.padding(horizontal=inset),MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodyMedium)
 
 @Composable
-fun Glyph(icon:Int) = Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(MaterialTheme.colorScheme.secondaryContainer),
+fun Glyph(icon:Int, modifier:Modifier=Modifier) = Box(modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(MaterialTheme.colorScheme.secondaryContainer),
     Alignment.Center) {
     Icon(painterResource(icon),null,Modifier.size(22.dp),MaterialTheme.colorScheme.onSecondaryContainer)
 }
 
 // Pixel Settings look: bright rows on a tinted page; a checked or selected row keeps the plain colour.
 @Composable
-fun rowColors() = MaterialTheme.colorScheme.surfaceBright.let { ListItemDefaults.segmentedColors(containerColor=it,selectedContainerColor=it) }
+fun rowColors() = MaterialTheme.colorScheme.surfaceBright.let { ListItemDefaults.segmentedColors(containerColor=it,selectedContainerColor=it,disabledContainerColor=it) }
 
 // A row's title in Settings' weight (Material's title medium, one step heavier than list items' default).
 @Composable
@@ -247,17 +250,18 @@ private fun Title(text:String) = Text(text,style=MaterialTheme.typography.titleM
 private fun Summary(text:String?):(@Composable ()->Unit)? = text?.let { { Text(it) } }
 
 @Composable
-fun Item(shapes:ListItemShapes, icon:Int, title:String, summary:String?=null, onClick:(()->Unit)?=null, trailing:(@Composable ()->Unit)?=null) {
-    val leading:@Composable ()->Unit = { Glyph(icon) }
+fun Item(shapes:ListItemShapes, icon:Int, title:String, summary:String?=null, onClick:(()->Unit)?=null, trailing:(@Composable ()->Unit)?=null, enabled:Boolean=true) {
+    // Disabled, the glyph fades like the texts (Material's 38 %).
+    val leading:@Composable ()->Unit = { Glyph(icon,Modifier.alpha(if(enabled) 1f else .38f)) }
     if(onClick==null) SegmentedListItem(shapes,leadingContent=leading,supportingContent=Summary(summary),trailingContent=trailing,colors=rowColors()) { Title(title) }
-    else SegmentedListItem(onClick,shapes,leadingContent=leading,supportingContent=Summary(summary),trailingContent=trailing,colors=rowColors()) { Title(title) }
+    else SegmentedListItem(onClick,shapes,enabled=enabled,leadingContent=leading,supportingContent=Summary(summary),trailingContent=trailing,colors=rowColors()) { Title(title) }
 }
 
 // A row that opens another page.
 @Composable
-fun Link(shapes:ListItemShapes, icon:Int, title:String, summary:String?, page:Page) {
+fun Link(shapes:ListItemShapes, icon:Int, title:String, summary:String?, page:Page, enabled:Boolean=true) {
     val nav = LocalNav.current
-    Item(shapes,icon,title,summary,{ nav.open(page) })
+    Item(shapes,icon,title,summary,{ nav.open(page) },enabled=enabled)
 }
 
 // A switch row bound to a boolean preference.
@@ -355,8 +359,8 @@ private fun foot(left:Float, right:Float, bottom:Float, r:Float) = Path().apply 
 
 // One phone of graphic A, cut off at the top: its body ends at 250, sizes scale with its width (116 in K10).
 // corner and outer: the radius of the content's and the screen's own bottom corners as a share of the screen's width; bar:
-// the colour of the screen below the content; keys: colour and alpha of Back, Home, Recents.
-private fun DrawScope.phone(left:Float, width:Float, screen:Float, corner:Float, outer:Float, bar:Color, keys:Color, alpha:Float, colors:ColorScheme, dark:Boolean) {
+// the colour of the screen below the content; keys: colour and alpha of Back, Home, Recents. Returns the keys' centres.
+private fun DrawScope.phone(left:Float, width:Float, screen:Float, corner:Float, outer:Float, bar:Color, keys:Color, alpha:Float, colors:ColorScheme, dark:Boolean):List<Offset> {
     val k = width/116
     val inner = width-12*k
     // The body's corners are concentric with the screen's, whatever the screen's radius.
@@ -378,6 +382,7 @@ private fun DrawScope.phone(left:Float, width:Float, screen:Float, corner:Float,
     drawPath(back,key,style=Stroke(1.44f*k,join=StrokeJoin.Round))
     drawCircle(key,4.95f*k,Offset(x,y))
     drawRoundRect(key,Offset(x+23.5f*k,y-4.5f*k),Size(9*k,9*k),CornerRadius(1.62f*k))
+    return listOf(Offset(x-28.5f*k,y),Offset(x,y),Offset(x+28f*k,y))
 }
 
 // A small phone of graphic A, with Kinn's bar (look: its colours, see looks()) or only Android's.
@@ -399,15 +404,44 @@ fun Graphic(modifier:Modifier=Modifier) {
 }
 
 // One phone with Kinn's bar at the current corner radius (scaled from the real screen), colours and icon brightness (S3).
+// over draws on top, given the keys' centres, the phone's unit and the button colour.
 @Composable
-fun Preview(modifier:Modifier=Modifier, level:Int?=null) {
+fun Preview(modifier:Modifier=Modifier, level:Int?=null, over:DrawScope.(List<Offset>,Float,Color)->Unit={ _,_,_ -> }) {
     val c = context()
     val screen = c.resources.displayMetrics.let { minOf(it.widthPixels,it.heightPixels) }
     val corner = c.radius().toFloat()/screen
     val outer = c.screenRadius().toFloat()/screen
     val alpha = (level ?: c.brightness())/100f
     val (bar,keys) = looks()
-    Art(modifier) { colors,dark -> phone(70f,160f,218f,corner,outer,bar,keys,alpha,colors,dark) }
+    Art(modifier) { colors,dark -> over(phone(70f,160f,218f,corner,outer,bar,keys,alpha,colors,dark),160f/116,keys) }
+}
+
+// "Long press": the phone of Preview with a held button, its press pill and a ring growing as the hold goes on; button is
+// Back, Home or Recents (0–2), or null for each in turn. A picture, not a UI transition: its own clock (as Shift), a fixed
+// 2 s per hold; still, on Back or the given button, while Android's animations are off.
+@Composable
+fun Holds(button:Int?, modifier:Modifier=Modifier) {
+    val still = !ValueAnimator.areAnimatorsEnabled()
+    var t by remember { mutableFloatStateOf(0f) }
+    if(!still) LaunchedEffect(Unit) {
+        val start = withFrameNanos { it }
+        while(true) withFrameNanos { t = (it-start)/1e9f }
+    }
+    val hold = 2f
+    val at = button ?: ((t/hold).toInt()%3)
+    val s = t%hold
+    fun ramp(from:Float, to:Float) = ((s-from)/(to-from)).coerceIn(0f,1f)
+    // In: the pill fades in growing, stays and fades out; the ring shows, then grows and fades out. Still: both mid-hold.
+    val pill = if(still) 1f else ramp(.18f,.54f)*(1-ramp(1.62f,1.98f))
+    val grow = if(still) 1f else .7f+.3f*ramp(.18f,.54f)
+    val ring = if(still) .55f else .9f*ramp(.48f,.72f)*(1-ramp(.72f,1.8f))
+    val spread = if(still) 1.25f else .5f+.3f*ramp(.48f,.72f)+1.1f*ramp(.72f,1.8f)
+    Preview(modifier) { keys,k,key ->
+        val c = keys[at]
+        val w = 25*k*grow; val h = 12*k*grow
+        drawRoundRect(key,Offset(c.x-w/2,c.y-h/2),Size(w,h),CornerRadius(h/2),alpha=.3f*pill)
+        drawCircle(key,8*k*spread,c,ring,Stroke(k))
+    }
 }
 
 // "Button taps" (T3): Kinn's bar above Android's, side by side in section. Forwarded: the tap lands on Kinn, which presses

@@ -28,6 +28,7 @@ fun Settings() {
     val radius = prefs.getInt("radius",-2)
     val theme = prefs.getInt("theme",0)
     val colouring = prefs.getInt("colours",0)
+    val holds = helds.mapNotNull { h -> c.hold(h.id).takeIf { it!=Hold.System }?.let { h to it } }
 
     Screen(string(R.string.app_name),lockup=true) {
         // One problem at a time: navigation first, as Kinn can't work under gestures even with its service on.
@@ -59,6 +60,7 @@ fun Settings() {
         item {
             Section(string(R.string.behaviour),
                 { Link(it,R.drawable.ic_touch_app,string(R.string.taps),string(presses[if(direct) 1 else 0].first),Page.Press) },
+                { Link(it,R.drawable.ic_touch_long,string(R.string.hold),holdSummary(holds),Page.Holds) },
                 { Link(it,R.drawable.ic_animation,string(R.string.shift),if(!c.shifting()) onOff(false) else stringResource(R.string.percent,c.range()),Page.Shift) },
             )
         }
@@ -83,3 +85,15 @@ fun Settings() {
     }
 }
 
+// Long press: "System actions" while all are Android's own, one or two changed buttons by name ("Back: Screenshot"), or how
+// many.
+@Composable
+private fun holdSummary(changed:List<Pair<Held,Hold>>):String {
+    val parts = changed.map { (h,hold) -> stringResource(R.string.hold_pair,string(h.name),string(hold.title)) }
+    return when(parts.size) {
+        0 -> string(R.string.hold_default)
+        1 -> parts[0]
+        2 -> stringResource(R.string.hold_two,parts[0],parts[1])
+        else -> pluralStringResource(R.plurals.hold_count,parts.size,parts.size)
+    }
+}

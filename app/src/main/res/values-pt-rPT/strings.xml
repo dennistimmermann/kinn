@@ -88,7 +88,7 @@
  <string name="smooth_note">O Android chama a esta autorização Sobrepor a outras apps. Sem ela, a app %1$s pode reagir às alterações da barra de navegação do Android com um atraso de até 0,2 segundos.</string>
  <string name="press_note">Se os toques passarem e a app %1$s estiver visível enquanto a barra de navegação do Android está oculta, os toques chegam à app por baixo.</string>
  <string name="forward">Reencaminhar toques</string>
- <string name="forward_summary">A app %1$s reencaminha os toques para o sistema</string>
+ <string name="forward_summary">A app %1$s reencaminha os toques para o sistema. Necessário para as ações de toque longo.</string>
  <string name="through">Deixar passar toques</string>
  <string name="through_summary">Os toques são processados pela barra de navegação do Android; a app %1$s é apenas visual</string>
  <string name="made_by">Criado por Dennis Timmermann</string>
@@ -136,9 +136,35 @@
  <string name="hue">Matiz</string>
  <string name="saturation">Saturação</string>
  <string name="lightness">Luminosidade</string>
+ <string name="hold">Toque longo</string>
+ <string name="hold_default">Ações do sistema</string>
+ <string name="hold_pair">%1$s: %2$s</string>
+ <string name="hold_two">%1$s, %2$s</string>
+ <string name="hold_title">Manter %1$s premido</string>
+ <string name="hold_system">Ação do sistema</string>
+ <string name="hold_own">A do Android</string>
+ <string name="hold_home_own">Circundar para pesquisar ou o seu assistente</string>
+ <string name="lock_screen">Bloquear ecrã</string>
+ <string name="screenshot">Captura de ecrã</string>
+ <string name="notifications">Notificações</string>
+ <string name="quick_settings">Definições rápidas</string>
+ <string name="power_menu">Menu ligar/desligar</string>
+ <string name="split_screen">Ecrã dividido</string>
+ <string name="play_pause">Reproduzir/pausar</string>
+ <string name="assistant">Assistente</string>
+ <string name="previous_app">App anterior</string>
+ <string name="hold_needs">Requer Reencaminhar toques</string>
+ <string name="hold_needs_text">Com Deixar passar toques, a barra de navegação do Android recebe os seus toques, pelo que a app %1$s não consegue detetar um toque longo.</string>
+ <string name="change">Alterar</string>
+ <string name="hold_note">Mantenha um botão premido durante meio segundo. Funciona em qualquer lado onde a barra de navegação do Android seja apresentada, mesmo quando a app %1$s está oculta.</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="many">%d apps</item>
   <item quantity="other">%d apps</item>
+ </plurals>
+ <plurals name="hold_count">
+  <item quantity="one">%d ação</item>
+  <item quantity="many">%d ações</item>
+  <item quantity="other">%d ações</item>
  </plurals>
 </resources>

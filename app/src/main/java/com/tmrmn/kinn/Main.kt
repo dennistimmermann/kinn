@@ -66,6 +66,8 @@ private fun App(start:Page) {
                 Page.Settings -> Settings()
                 Page.Apps -> AppsPage()
                 Page.Press -> PressPage()
+                Page.Holds -> HoldsPage()
+                Page.HoldBack,Page.HoldHome,Page.HoldRecents -> HoldPage(helds.first { it.page==page })
                 Page.Radius -> RadiusPage()
                 Page.Theme -> ThemePage()
                 Page.Brightness -> BrightnessPage()

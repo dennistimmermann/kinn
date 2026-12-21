@@ -88,7 +88,7 @@
  <string name="smooth_note">Android appelle cette autorisation Superposition sur d’autres applis. Sans elle, %1$s peut avoir jusqu’à 0,2 seconde de retard sur la barre de navigation d’Android.</string>
  <string name="press_note">Si les appuis passent à travers et que %1$s est visible alors que la barre de navigation d’Android est masquée, ils atteignent l’appli en dessous.</string>
  <string name="forward">Transférer les appuis</string>
- <string name="forward_summary">%1$s transmet les appuis au système</string>
+ <string name="forward_summary">%1$s transmet les appuis au système. Nécessaire pour les actions d’appui prolongé.</string>
  <string name="through">Laisser passer les appuis</string>
  <string name="through_summary">La barre de navigation d’Android gère les appuis, %1$s n’est qu’un affichage</string>
  <string name="made_by">Créé par Dennis Timmermann</string>
@@ -136,9 +136,35 @@
  <string name="hue">Teinte</string>
  <string name="saturation">Saturation</string>
  <string name="lightness">Luminosité</string>
+ <string name="hold">Appui prolongé</string>
+ <string name="hold_default">Actions du système</string>
+ <string name="hold_pair">%1$s : %2$s</string>
+ <string name="hold_two">%1$s, %2$s</string>
+ <string name="hold_title">Appui prolongé sur %1$s</string>
+ <string name="hold_system">Action du système</string>
+ <string name="hold_own">Celle d’Android</string>
+ <string name="hold_home_own">Entourer pour chercher ou votre assistant</string>
+ <string name="lock_screen">Verrouiller l’écran</string>
+ <string name="screenshot">Capture d’écran</string>
+ <string name="notifications">Notifications</string>
+ <string name="quick_settings">Réglages rapides</string>
+ <string name="power_menu">Menu Marche/Arrêt</string>
+ <string name="split_screen">Écran partagé</string>
+ <string name="play_pause">Lecture/Pause</string>
+ <string name="assistant">Assistant</string>
+ <string name="previous_app">Appli précédente</string>
+ <string name="hold_needs">Nécessite Transférer les appuis</string>
+ <string name="hold_needs_text">Avec Laisser passer les appuis, la barre de navigation d’Android reçoit vos appuis, donc %1$s ne peut pas détecter un appui prolongé.</string>
+ <string name="change">Modifier</string>
+ <string name="hold_note">Maintenez un bouton appuyé pendant une demi-seconde. Fonctionne partout où la barre de navigation d’Android s’affiche, même quand %1$s est masqué.</string>
  <plurals name="apps">
   <item quantity="one">%d appli</item>
   <item quantity="many">%d applis</item>
   <item quantity="other">%d applis</item>
+ </plurals>
+ <plurals name="hold_count">
+  <item quantity="one">%d action</item>
+  <item quantity="many">%d actions</item>
+  <item quantity="other">%d actions</item>
  </plurals>
 </resources>

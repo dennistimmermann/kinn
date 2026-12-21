@@ -88,7 +88,7 @@
  <string name="smooth_note">Android noemt dit recht Weergeven vóór andere apps. Zonder dit recht kan %1$s tot 0,2 seconden achterlopen op de navigatiebalk van Android.</string>
  <string name="press_note">Als tikken worden doorgelaten en %1$s zichtbaar is terwijl de navigatiebalk van Android verborgen is, komen tikken bij de app eronder terecht.</string>
  <string name="forward">Tikken doorsturen</string>
- <string name="forward_summary">%1$s stuurt tikken door naar het systeem</string>
+ <string name="forward_summary">%1$s stuurt tikken door naar het systeem. Nodig voor acties bij lang indrukken.</string>
  <string name="through">Tikken doorlaten</string>
  <string name="through_summary">De navigatiebalk van Android verwerkt tikken, %1$s is alleen visueel</string>
  <string name="made_by">Gemaakt door Dennis Timmermann</string>
@@ -136,8 +136,33 @@
  <string name="hue">Tint</string>
  <string name="saturation">Verzadiging</string>
  <string name="lightness">Lichtheid</string>
+ <string name="hold">Lang indrukken</string>
+ <string name="hold_default">Systeemacties</string>
+ <string name="hold_pair">%1$s: %2$s</string>
+ <string name="hold_two">%1$s, %2$s</string>
+ <string name="hold_title">%1$s lang indrukken</string>
+ <string name="hold_system">Systeemactie</string>
+ <string name="hold_own">Die van Android</string>
+ <string name="hold_home_own">Circle to Search of je assistent</string>
+ <string name="lock_screen">Scherm vergrendelen</string>
+ <string name="screenshot">Screenshot</string>
+ <string name="notifications">Meldingen</string>
+ <string name="quick_settings">Snelle instellingen</string>
+ <string name="power_menu">Aan/uit-menu</string>
+ <string name="split_screen">Gesplitst scherm</string>
+ <string name="play_pause">Afspelen/pauzeren</string>
+ <string name="assistant">Assistent</string>
+ <string name="previous_app">Vorige app</string>
+ <string name="hold_needs">Vereist Tikken doorsturen</string>
+ <string name="hold_needs_text">Met Tikken doorlaten krijgt de navigatiebalk van Android je aanrakingen, dus kan %1$s lang indrukken niet herkennen.</string>
+ <string name="change">Wijzigen</string>
+ <string name="hold_note">Houd een knop een halve seconde ingedrukt. Werkt overal waar de navigatiebalk van Android wordt getoond, ook als %1$s verborgen is.</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="other">%d apps</item>
+ </plurals>
+ <plurals name="hold_count">
+  <item quantity="one">%d actie</item>
+  <item quantity="other">%d acties</item>
  </plurals>
 </resources>

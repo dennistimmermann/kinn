@@ -109,7 +109,7 @@
  <string name="smooth_note">Android calls this permission Display over other apps. Without it, %1$s can be up to 0.2 seconds behind Android’s navigation bar.</string>
  <string name="press_note">With taps passing through and %1$s visible while Android’s navigation bar is hidden, taps will then reach the app underneath.</string>
  <string name="forward">Forwards taps</string>
- <string name="forward_summary">%1$s forwards taps to the system</string>
+ <string name="forward_summary">%1$s forwards taps to the system. Needed for long press actions.</string>
  <string name="through">Pass through taps</string>
  <string name="through_summary">Taps are handled by Android’s navigation bar, %1$s is only a visual</string>
  <string name="made_by">Made by Dennis Timmermann</string>
@@ -158,8 +158,33 @@
  <string name="hue">Hue</string>
  <string name="saturation">Saturation</string>
  <string name="lightness">Lightness</string>
+ <string name="hold">Long press</string>
+ <string name="hold_default">System actions</string>
+ <string name="hold_pair">%1$s: %2$s</string>
+ <string name="hold_two">%1$s, %2$s</string>
+ <string name="hold_title">Hold %1$s</string>
+ <string name="hold_system">System action</string>
+ <string name="hold_own">Android’s own</string>
+ <string name="hold_home_own">Circle to Search or your assistant</string>
+ <string name="lock_screen">Lock screen</string>
+ <string name="screenshot">Screenshot</string>
+ <string name="notifications">Notifications</string>
+ <string name="quick_settings">Quick Settings</string>
+ <string name="power_menu">Power menu</string>
+ <string name="split_screen">Split screen</string>
+ <string name="play_pause">Play / pause</string>
+ <string name="assistant">Assistant</string>
+ <string name="previous_app">Previous app</string>
+ <string name="hold_needs">Needs Button taps set to Forward</string>
+ <string name="hold_needs_text">With Pass through taps, Android’s navigation bar gets your touches, so %1$s can’t tell a long press.</string>
+ <string name="change">Change</string>
+ <string name="hold_note">Hold a button for half a second. Works wherever Android’s navigation bar shows, even while %1$s is hidden.</string>
  <plurals name="apps">
   <item quantity="one">%d app</item>
   <item quantity="other">%d apps</item>
+ </plurals>
+ <plurals name="hold_count">
+  <item quantity="one">%d action</item>
+  <item quantity="other">%d actions</item>
  </plurals>
 </resources>

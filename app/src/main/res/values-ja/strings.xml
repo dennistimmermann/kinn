@@ -88,7 +88,7 @@
  <string name="smooth_note">Android ではこの権限を [他のアプリの上に重ねて表示] と呼びます。許可しない場合、%1$s が Android のナビゲーション バーより最大 0.2 秒遅れることがあります。</string>
  <string name="press_note">タップを通過させる設定で、Android のナビゲーション バーが非表示のときに %1$s が表示されていると、タップは下のアプリに届きます。</string>
  <string name="forward">タップを転送</string>
- <string name="forward_summary">%1$s がタップをシステムに転送します</string>
+ <string name="forward_summary">%1$s がタップをシステムに転送します。長押し操作に必要です。</string>
  <string name="through">タップを通過させる</string>
  <string name="through_summary">タップは Android のナビゲーション バーが処理し、%1$s は表示のみです</string>
  <string name="made_by">作成者: Dennis Timmermann</string>
@@ -136,7 +136,31 @@
  <string name="hue">色相</string>
  <string name="saturation">彩度</string>
  <string name="lightness">明度</string>
+ <string name="hold">長押し</string>
+ <string name="hold_default">システム操作</string>
+ <string name="hold_pair">%1$s：%2$s</string>
+ <string name="hold_two">%1$s、%2$s</string>
+ <string name="hold_title">%1$s を長押し</string>
+ <string name="hold_system">システム操作</string>
+ <string name="hold_own">Android の標準動作</string>
+ <string name="hold_home_own">かこって検索またはアシスタント</string>
+ <string name="lock_screen">画面をロック</string>
+ <string name="screenshot">スクリーンショット</string>
+ <string name="notifications">通知</string>
+ <string name="quick_settings">クイック設定</string>
+ <string name="power_menu">電源メニュー</string>
+ <string name="split_screen">分割画面</string>
+ <string name="play_pause">再生 / 一時停止</string>
+ <string name="assistant">アシスタント</string>
+ <string name="previous_app">前のアプリ</string>
+ <string name="hold_needs">[タップを転送] が必要です</string>
+ <string name="hold_needs_text">[タップを通過させる] では Android のナビゲーション バーがタップを受け取るため、%1$s は長押しを検出できません。</string>
+ <string name="change">変更</string>
+ <string name="hold_note">ボタンを 0.5 秒間長押しします。Android のナビゲーション バーが表示されている場所ならどこでも、%1$s が非表示のときでも使えます。</string>
  <plurals name="apps">
   <item quantity="other">%d 個のアプリ</item>
+ </plurals>
+ <plurals name="hold_count">
+  <item quantity="other">%d 件の操作</item>
  </plurals>
 </resources>

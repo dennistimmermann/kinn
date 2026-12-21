@@ -88,7 +88,7 @@
  <string name="smooth_note">Android nennt diese Berechtigung „Über anderen Apps einblenden“. Ohne diese Berechtigung kann %1$s auf Änderungen der Navigationsleiste von Android bis zu 0,2 Sekunden verzögert reagieren.</string>
  <string name="press_note">Wenn Tippen durchgelassen wird und %1$s sichtbar ist, während die Navigationsleiste von Android ausgeblendet ist, landet dein Tippen in der App darunter.</string>
  <string name="forward">Tippen weiterleiten</string>
- <string name="forward_summary">%1$s leitet dein Tippen an das System weiter</string>
+ <string name="forward_summary">%1$s leitet dein Tippen an das System weiter. Erforderlich für Aktionen bei langem Drücken.</string>
  <string name="through">Tippen durchlassen</string>
  <string name="through_summary">Die Navigationsleiste von Android verarbeitet das Tippen, %1$s ist nur Optik</string>
  <string name="made_by">Von Dennis Timmermann</string>
@@ -136,8 +136,33 @@
  <string name="hue">Farbton</string>
  <string name="saturation">Sättigung</string>
  <string name="lightness">Helligkeit</string>
+ <string name="hold">Langes Drücken</string>
+ <string name="hold_default">Systemaktionen</string>
+ <string name="hold_pair">%1$s: %2$s</string>
+ <string name="hold_two">%1$s, %2$s</string>
+ <string name="hold_title">%1$s gedrückt halten</string>
+ <string name="hold_system">Systemaktion</string>
+ <string name="hold_own">Wie bei Android</string>
+ <string name="hold_home_own">Circle to Search oder dein Assistent</string>
+ <string name="lock_screen">Bildschirm sperren</string>
+ <string name="screenshot">Screenshot</string>
+ <string name="notifications">Benachrichtigungen</string>
+ <string name="quick_settings">Schnelleinstellungen</string>
+ <string name="power_menu">Ein/Aus-Menü</string>
+ <string name="split_screen">Splitscreen</string>
+ <string name="play_pause">Wiedergabe/Pause</string>
+ <string name="assistant">Assistent</string>
+ <string name="previous_app">Vorherige App</string>
+ <string name="hold_needs">Erfordert „Tippen weiterleiten“</string>
+ <string name="hold_needs_text">Mit „Tippen durchlassen“ gehen deine Berührungen an die Navigationsleiste von Android, daher kann %1$s langes Drücken nicht erkennen.</string>
+ <string name="change">Ändern</string>
+ <string name="hold_note">Halte einen Button eine halbe Sekunde lang gedrückt. Funktioniert überall, wo die Navigationsleiste von Android angezeigt wird, auch wenn %1$s ausgeblendet ist.</string>
  <plurals name="apps">
   <item quantity="one">%d App</item>
   <item quantity="other">%d Apps</item>
+ </plurals>
+ <plurals name="hold_count">
+  <item quantity="one">%d Aktion</item>
+  <item quantity="other">%d Aktionen</item>
  </plurals>
 </resources>

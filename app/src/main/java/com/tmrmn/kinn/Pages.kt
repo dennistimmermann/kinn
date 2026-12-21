@@ -41,7 +41,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, Colours, Shift, one page per permission Step, Press, Theme and About.
+// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, Colours, Shift, one page per permission Step, Press, Long press
+// (Holds and one Hold page per button), Theme and About.
 
 private class App(val name:String, val pkg:String, val icon:ImageBitmap)
 
@@ -359,6 +360,57 @@ fun PressPage() {
         item { Taps(direct,centred) }
         item { Choices(presses,if(direct) 1 else 0) { prefs.edit().putBoolean("direct",it==1).apply() } }
         item { Note(string(R.string.press_note)) }
+    }
+}
+
+// Back, Home and Recents on the Long press pages: Android's view id, name, glyph (Kinn's bundled icon), what holding it does
+// in Android itself, and its page.
+class Held(val id:String, val name:Int, val icon:Int, val own:Int, val page:Page)
+val helds = listOf(
+    Held("back",R.string.back,R.drawable.nav_back,R.string.hold_own,Page.HoldBack),
+    Held("home",R.string.home,R.drawable.nav_home,R.string.hold_home_own,Page.HoldHome),
+    Held("recent_apps",R.string.recents,R.drawable.nav_recent,R.string.hold_own,Page.HoldRecents),
+)
+
+// "Long press": what holding each button does (see Hold); only Forward sees a hold, so with taps passing through the rows
+// are disabled under a notice that leads to Button taps.
+@Composable
+fun HoldsPage() {
+    val c = context()
+    val nav = LocalNav.current
+    val colors = MaterialTheme.colorScheme
+    val direct = c.prefs.getBoolean("direct",false)
+    // Read here, not inside the items (see BrightnessPage).
+    val picked = helds.map { c.hold(it.id) }
+
+    Screen(string(R.string.hold)) {
+        item { Holds(null,centred) }
+        if(direct) item {
+            Notice(string(R.string.hold_needs),string(R.string.hold_needs_text),colors.secondaryContainer,colors.onSecondaryContainer,
+                string(R.string.change)) { nav.open(Page.Press) }
+        }
+        item {
+            Section(null,*helds.mapIndexed { i,h -> @Composable { s:ListItemShapes ->
+                Link(s,h.icon,string(h.name),string(picked[i].title),h.page,enabled=!direct)
+            } }.toTypedArray())
+        }
+        if(!direct) item { Note(string(R.string.hold_note)) }
+    }
+}
+
+// "Hold Back", "Hold Home", "Hold Recents": the action for one button (its pref in holdPrefs).
+@Composable
+fun HoldPage(held:Held) {
+    val c = context()
+    val picked = c.hold(held.id)
+
+    Screen(stringResource(R.string.hold_title,string(held.name))) {
+        item { Holds(helds.indexOf(held),centred) }
+        item {
+            Choices(Hold.entries.map { it.title to if(it==Hold.System) held.own else 0 },picked.ordinal) {
+                c.prefs.edit().putInt(holdPrefs.getValue(held.id),it).apply()
+            }
+        }
     }
 }
 

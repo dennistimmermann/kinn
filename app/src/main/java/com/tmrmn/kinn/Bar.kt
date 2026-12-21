@@ -148,7 +148,7 @@ class Key(c:Context,val button:Button): View(c) {
         contentDescription = button.name
         isFocusable = true
         // Pressed by the touch areas above it.
-        background = Pill(c.launcherDimen("key_button_ripple_max_width") ?: c.dp(95),c.dp(2))
+        background = c.pill()
     }
     override fun onDraw(canvas:Canvas) {
         (background as Pill).color=tint
@@ -175,8 +175,8 @@ fun Context.launcherDimen(name:String):Int? = cached("dimen $name") {
 
 // Android's own nav-button press (SystemUI's KeyButtonRipple): a faint pill in the button colour at the button's centre, as tall as the
 // button (the bar less inset each side), growing to 1.35 times the button's length (at most max), fading out on release.
-// Sizes, timings and alpha from AOSP, checked against a recording on a Pixel 11 Pro.
-class Pill(private val max:Int, private val inset:Int): Drawable() {
+// Sizes, timings and alpha (peak) from AOSP, checked against a recording on a Pixel 11 Pro.
+class Pill(private val max:Int, private val inset:Int, private val peak:Float=.2f): Drawable() {
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
     var color=Color.WHITE
     private var grow=0f
@@ -191,7 +191,7 @@ class Pill(private val max:Int, private val inset:Int): Drawable() {
         pressed=p
         if(p) {
             fade?.cancel(); anim?.cancel()
-            glow=.2f
+            glow=peak
             anim=ValueAnimator.ofFloat(0f,1.35f).apply { duration=350; interpolator=PathInterpolator(0f,0f,.2f,1f)
                 addUpdateListener { grow=it.animatedValue as Float; invalidateSelf() }; start() }
         } else fade=ValueAnimator.ofFloat(glow,0f).apply { duration=450; interpolator=PathInterpolator(0f,0f,.8f,1f)
@@ -213,6 +213,33 @@ class Pill(private val max:Int, private val inset:Int): Drawable() {
     override fun setColorFilter(f:ColorFilter?) {}
     @Deprecated("Deprecated in Java") override fun getOpacity()=PixelFormat.TRANSLUCENT
 }
+fun Context.pill(peak:Float=.2f) = Pill(launcherDimen("key_button_ripple_max_width") ?: dp(95),dp(2),peak)
+
+// The press pill while Kinn is hidden, drawn without its bar over Android's, light or dark: mid grey at 35 % shows about as
+// strongly as Android's own pills (white at 20 % on a dark bar, black at 10 % on a light one).
+private object Ghost {
+    const val colour=Color.GRAY
+    const val peak=.35f
+}
+
+// What holding Back, Home or Recents does: 0, the default, is Android's own long press; Kinn's own actions are Android's
+// global actions, apart from the assistant. Prefs (holdPrefs) keep the index, so new actions go at the end.
+enum class Hold(val title:Int, val global:Int=0) {
+    System(R.string.hold_system),
+    Lock(R.string.lock_screen,AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN),
+    Screenshot(R.string.screenshot,AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT),
+    Notifications(R.string.notifications,AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS),
+    QuickSettings(R.string.quick_settings,AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS),
+    Power(R.string.power_menu,AccessibilityService.GLOBAL_ACTION_POWER_DIALOG),
+    Split(R.string.split_screen,AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN),
+    Media(R.string.play_pause,AccessibilityService.GLOBAL_ACTION_KEYCODE_HEADSETHOOK),
+    Assistant(R.string.assistant),
+    // Recents twice (see BarService.longPress).
+    Previous(R.string.previous_app,AccessibilityService.GLOBAL_ACTION_RECENTS),
+}
+// The pref with each button's Hold, by Android's view id; other buttons always do Android's own.
+val holdPrefs = mapOf("back" to "holdBack","home" to "holdHome","recent_apps" to "holdRecents")
+fun Context.hold(id:String) = holdPrefs[id]?.let { Hold.entries.getOrNull(prefs.getInt(it,0)) } ?: Hold.System
 
 // Of Kinn's icons, in %; dimmer icons for a bar that blends in. Pref -1 follows the screen's brightness: its setting is
 // linear in light, so the square root gives roughly what the brightness slider shows; 20 % at the dimmest.
@@ -308,11 +335,9 @@ fun Context.shift():Pair<Float,Float> {
     return ceil(prefs.getInt("shiftH",0)*scale) to ceil(prefs.getInt("shiftV",0)*scale)
 }
 
-// What Kinn draws: Android's buttons where Android has them. BarService.zones lays the touch areas over it.
-// keep: a key to reuse for its button, so a rebuild (the keyboard switcher appearing) doesn't restart its animation.
-// look: the bar and button colours (see colours()).
-fun Context.row(side:Int,keep:Key?,look:Pair<Int,Int>) = LinearLayout(this).apply {
-    setBackgroundColor(look.first)
+// A view (key) for each of Android's buttons where Android has it: Kinn's keys, or the pills for presses while it is hidden.
+// BarService.zones lays the touch areas over it.
+fun Context.row(side:Int,key:(Button)->View) = LinearLayout(this).apply {
     // Android's press pill can be wider than its button; the bar's own bounds still clip it.
     clipChildren=false
     if(side!=Gravity.BOTTOM) orientation = LinearLayout.VERTICAL
@@ -320,7 +345,7 @@ fun Context.row(side:Int,keep:Key?,look:Pair<Int,Int>) = LinearLayout(this).appl
     var at=0f
     for(b in buttons(side)) {
         addView(Space(context),weight(b.start-at))
-        addView((keep?.takeIf { it.button==b }?.also { (it.parent as? ViewGroup)?.removeView(it) } ?: Key(context,b)).also { it.tint=look.second },weight(b.end-b.start))
+        addView(key(b),weight(b.end-b.start))
         at=b.end
     }
     addView(Space(context),weight(1-at))
@@ -340,6 +365,7 @@ private object Timing {
     const val calm=250L      // the other slides
     const val arrival=1250L  // celebration slide-in
     const val poppers=3000L
+    const val quick=200L     // Previous app (experimental): Recents again this soon is Pixel's quick switch
 }
 
 class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceChangeListener {
@@ -510,13 +536,15 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         drawn=null
         keys=listOf()
         corners=null
+        touch=null
+        reached=false
         out=true
         showing=false
     }
     // Touch areas over Kinn's keys, each reaching halfway to its neighbours and the outer ones to the bar's ends, pressing the
-    // drawn key for its pill. Presses are forwarded to Android's own buttons, so holding Home starts Circle to Search with
-    // Android's own vibrations.
-    private fun zones(side:Int) = LinearLayout(this).apply {
+    // drawn key for its pill, or while Kinn is hidden its pill in pills. Presses are forwarded to Android's own buttons, so
+    // holding Home starts Circle to Search with Android's own vibrations.
+    private fun zones(side:Int,pills:List<View>) = LinearLayout(this).apply {
         val vertical=side!=Gravity.BOTTOM
         if(vertical) orientation=LinearLayout.VERTICAL
         keys.forEachIndexed { i,key ->
@@ -529,20 +557,21 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 // handles the long press (Android's Home when forwarded), never both.
                 isHapticFeedbackEnabled=false
                 setOnTouchListener { v,e -> when(e.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> { key.isPressed=true; v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING) }
-                    MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> key.isPressed=false }; false }
+                    MotionEvent.ACTION_DOWN -> { (if(showing) key else pills[i]).isPressed=true; v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING) }
+                    MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> { key.isPressed=false; pills[i].isPressed=false } }; false }
                 setOnClickListener { press(b) }
-                // A hold that can't be forwarded ends as a plain tap, except Home, which opens the assistant.
-                setOnLongClickListener { v -> forward(b,true) || (b.id=="home" && assist(v)) }
+                setOnLongClickListener { v -> longPress(b,v) }
             }, if(vertical) LinearLayout.LayoutParams(-1,0,to-from) else LinearLayout.LayoutParams(0,-1,to-from))
         }
     }
-    // Only the bar takes touches, and only while shown and not passing taps through.
+    // Only the bar takes touches: while Kinn is shown (on) or reaches Android's bar while hidden, never when passing taps through.
     private fun touchable(on:Boolean) {
         val (side,inset)=drawn ?: return
-        val control=root.rootSurfaceControl ?: return
+        // Not attached yet: drawBar tries again once it is.
+        val control=root.rootSurfaceControl ?: run { root.post(refresh); return }
+        reached=reach
         val b=wm.currentWindowMetrics.bounds; val w=b.width(); val h=b.height()
-        control.setTouchableRegion(if(!on || prefs.getBoolean("direct",false)) Region() else Region(when(side) {
+        control.setTouchableRegion(if(!(on || reach) || prefs.getBoolean("direct",false)) Region() else Region(when(side) {
             Gravity.RIGHT -> Rect(w-inset,0,w,h)
             Gravity.LEFT -> Rect(0,0,inset,h)
             else -> Rect(0,h-inset,w,h)
@@ -561,6 +590,18 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val root=navBar(getWindows())?.root ?: return false
         val node=root.buttons().firstOrNull { it.viewIdResourceName?.substringAfter(":id/")==b.id }
         return node?.performAction(if(long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK)==true
+    }
+    // A hold does what was picked for its button (Hold) with Kinn's long-press buzz, or by default Android's own long press:
+    // forwarded, else Home opens the assistant and the rest end as a plain tap. A failed action does nothing.
+    private fun longPress(b:Button,v:View):Boolean {
+        val hold=hold(b.id)
+        if(hold==Hold.System) return forward(b,true) || (b.id=="home" && assist(v))
+        if(hold==Hold.Assistant) return assist(v)
+        v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
+        performGlobalAction(hold.global)
+        // Experimental: Recents again while the first is still opening switches to the previous app on Pixels (quick switch).
+        if(hold==Hold.Previous) handler.postDelayed({ performGlobalAction(GLOBAL_ACTION_RECENTS) },Timing.quick)
+        return true
     }
     // Android's own button when found, so it behaves exactly as Android's; else the global action for Back, Home and Recents.
     private fun press(b:Button) {
@@ -599,9 +640,18 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         }
         panel.removeAllViews()
         panel.addView(v,-1,-1)
-        val vertical=side!=Gravity.BOTTOM
-        panel.layoutParams=FrameLayout.LayoutParams(if(vertical) size else -1,if(vertical) -1 else size,side)
+        panel.layoutParams=edge(side,size)
     }
+    // A panel along the bar's edge, size thick.
+    private fun edge(side:Int,size:Int) = (side!=Gravity.BOTTOM).let { vertical -> FrameLayout.LayoutParams(if(vertical) size else -1,if(vertical) -1 else size,side) }
+    // The touch areas, and the pills for presses while Kinn is hidden; they don't slide, so with Forward they can stay over
+    // Android's bar while Kinn is out of view (reach).
+    private var touch:View?=null
+    // Wherever Android's bar shows (not a transient one, which it reports as hidden, so swipe-to-peek stays Android's), with
+    // Forward Kinn's touch areas cover it even while Kinn is hidden, so taps are forwarded and holds do their action there too.
+    private var reach=false
+    // The reach the touchable region was last set for.
+    private var reached=false
     // Windows stay on screen and only their content slides: re-adding or hiding a window makes it wait for Android's transition.
     // Showing starts a frame or two after Android's bar, so it slides in from 35 % shown in 80 ms, decelerating, to stay
     // ahead of it (slower lets Android's bar show near the end: 125 ms leaked up to 12 % of the bar). Hiding starts after
@@ -703,7 +753,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // Kinn late once the bar was back, so they stay in the last layout and only hide.
         val usable=fresh.second>0 && !ins.gestures()
         val (side,inset)=drawn?.takeIf { !usable }?.let { it.side to it.inset } ?: fresh
-        val want=!off && usable && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && !away && !held && !locked && getSystemService(PowerManager::class.java).isInteractive
+        val ready=!off && usable && !held && !locked && getSystemService(PowerManager::class.java).isInteractive
+        val want=ready && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && !away
+        reach=ready && shown && !prefs.getBoolean("direct",false)
         // Only a hide because Android's bar went waits out the grace time; hiding on the Home screen, in a hidden app or
         // when switched off starts at once.
         val hold=!want && showing && !away && !held && !off && (hideAt==0L || now<hideAt)
@@ -714,20 +766,27 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
             val layout=Layout(side,inset,r,prefs.getBoolean("direct",false),buttons(side),brightness(),colours())
-            if(layout!=drawn) {
+            val rebuilt=layout!=drawn
+            if(rebuilt) {
                 // Only the look changed on the same edge (a settings slider, the keyboard switcher going as Kinn slides out):
                 // stay in place instead of sliding in again, and let a slide under way carry on.
                 val keep=(showing || !out) && drawn?.side==side && drawn?.inset==inset
-                val bar=row(side,back,layout.look)
+                // Back is reused, so a rebuild (the keyboard switcher appearing) doesn't restart its turn.
+                val bar=row(side) { b -> (back?.takeIf { it.button==b }?.also { (it.parent as? ViewGroup)?.removeView(it) } ?: Key(this,b)).also { it.tint=layout.look.second } }
+                bar.setBackgroundColor(layout.look.first)
                 keys=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>()
                 var n=0
-                layer(n++,FrameLayout(this).apply { addView(bar,-1,-1); addView(zones(side),-1,-1) },side,inset)
+                layer(n++,bar,side,inset)
                 // The corner panel also spans the bar (it ignores touches) so both slide out as one piece. It is tall enough for the
                 // screen's radius too, which the corners start from while sliding (see pin()).
                 val tall=max(r,screenRadius())
                 corners=Corners(this,side,layout.look.first).takeIf { tall>0 }?.also { c -> layer(n++,FrameLayout(this).apply { addView(c,
                     if(side==Gravity.BOTTOM) FrameLayout.LayoutParams(-1,tall,Gravity.TOP) else FrameLayout.LayoutParams(tall,-1,if(side==Gravity.RIGHT) Gravity.LEFT else Gravity.RIGHT)) },side,tall+inset) }
                 while(windows.size>n) root.removeView(windows.removeAt(windows.size-1))
+                val pills=mutableListOf<View>()
+                val ghost=row(side) { View(this).apply { background=pill(Ghost.peak).also { it.color=Ghost.colour } }.also(pills::add) }
+                touch?.let(root::removeView)
+                touch=FrameLayout(this).apply { addView(ghost,-1,-1); addView(zones(side,pills),-1,-1) }.also { root.addView(it,edge(side,inset)) }
                 drawn=layout
                 // A new layout (a rotation) starts hidden, so Kinn slides in along the new edge instead of moving with the rotation.
                 // In place the panels keep their position, and a slide under way (the keyboard switcher appearing as Kinn slides
@@ -739,6 +798,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             // Android's Back turns back only once the keyboard's window is gone.
             back?.point(ime || keyboard)
             visible(show,side,inset,travel())
+            // Out of view nothing slides, so the touchable region follows reach (and a new layout) at once; else the slide's end sets it.
+            if(out && !showing && (rebuilt || reach!=reached)) touchable(false)
         } catch(e:RuntimeException) {
             clear()
             Log.w("Kinn","Could not attach bar",e)

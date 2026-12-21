@@ -18,7 +18,7 @@ enum class Step(val required:Boolean) { Navigation(true), Bar(true), Smooth(fals
 
 object Setup {
     // Bump when a disclosure text changes materially, so users are asked again (Play wants consent to the current text).
-    const val disclosure = 6
+    const val disclosure = 7
 
     fun done(c:Context,s:Step):Boolean = when(s) {
         Step.Navigation -> !c.getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets.gestures()

@@ -36,7 +36,7 @@
  <string name="version">Version</string>
  <string name="version_summary">Version %1$s</string>
  <string name="agree_continue">Acceptér og fortsæt</string>
- <string name="whats_new">Nyt siden du sidst gav samtykke: %1$s kan også udføre de handlinger ved langt tryk, du vælger, og åbne apps fra dens appbjælke.</string>
+ <string name="whats_new">Nyt siden du sidst gav samtykke: %1$s kan også udføre de handlinger ved langt tryk, du vælger, åbne apps fra dens appbjælke og se, hvilke apps du lukker i Seneste.</string>
  <string name="agree_open">Acceptér og åbn indstillinger</string>
  <string name="skip">Spring over</string>
  <string name="not_now">Ikke nu</string>
@@ -115,13 +115,13 @@
  <string name="act">Trykke på Tilbage, Hjem eller Seneste for dig, udføre de handlinger ved langt tryk, du vælger, f.eks. låse skærmen, tage et screenshot eller vise notifikationer, og åbne de apps, du lægger i dens appbjælke</string>
  <string name="fullscreen">Se, hvornår apps skifter til fuld skærm, kun ud fra vinduesændringer</string>
  <string name="windows">Se, hvilke systemvinduer der er på skærmen, og hvor</string>
- <string name="front">Se, hvilken app der er i forgrunden, så %1$s kan skjules i valgte apps</string>
- <string name="content">Læse, hvad apps viser, eller hvad du skriver</string>
+ <string name="front">Se, hvilken app der er i forgrunden, så %1$s kan skjules i valgte apps, og hvilke apps du lukker i Seneste, så appbjælken udelader dem</string>
+ <string name="content">Læse, hvad apps viser, ud over appnavnene i Seneste, eller hvad du skriver</string>
  <string name="place">Placere et usynligt vindue under Androids navigationslinje</string>
  <string name="told">Få besked med det samme, når Androids navigationslinje vises eller skjules</string>
  <string name="overlay">Vise noget over dine apps eller blokere dine tryk</string>
  <string name="attach_failed">%1$s kunne ikke starte. Androids navigation er stadig aktiv.</string>
- <string name="explain">Kinn bruger Androids hjælpefunktionstjeneste, den eneste måde en app kan tegne over navigationslinjen på. Den trykker på Androids knapper for dig, udfører de handlinger ved langt tryk, du vælger, og åbner de apps, du lægger i dens appbjælke, også når Kinn er skjult. Den tjekker, hvor systemvinduer er, så den også kan dække Androids navigationslinje, når den vises kortvarigt, og hvilken app der er i forgrunden, så den kan skjules i valgte apps. Den læser aldrig, hvad apps viser, eller hvad du skriver.</string>
+ <string name="explain">Kinn bruger Androids hjælpefunktionstjeneste, den eneste måde en app kan tegne over navigationslinjen på. Den trykker på Androids knapper for dig, udfører de handlinger ved langt tryk, du vælger, og åbner de apps, du lægger i dens appbjælke, også når Kinn er skjult. Den tjekker, hvor systemvinduer er, så den også kan dække Androids navigationslinje, når den vises kortvarigt, og hvilken app der er i forgrunden, så den kan skjules i valgte apps. Den ser også, hvilke apps du lukker i Seneste, så appbjælken udelader dem. Ud over appnavnene i Seneste læser den aldrig, hvad apps viser, eller hvad du skriver.</string>
  <string name="theme_hide">Skjul efter tema</string>
  <string name="theme_never">Aldrig</string>
  <string name="theme_hide_dark">Med mørkt tema</string>

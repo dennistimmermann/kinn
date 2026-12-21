@@ -36,7 +36,7 @@
  <string name="version">Versión</string>
  <string name="version_summary">Versión %1$s</string>
  <string name="agree_continue">Aceptar y continuar</string>
- <string name="whats_new">Novedades desde la última vez que aceptaste: %1$s también puede ejecutar las acciones de mantener pulsado que elijas y abrir aplicaciones desde su barra de aplicaciones.</string>
+ <string name="whats_new">Novedades desde la última vez que aceptaste: %1$s también puede ejecutar las acciones de mantener pulsado que elijas, abrir aplicaciones desde su barra de aplicaciones y ver qué aplicaciones cierras en Recientes.</string>
  <string name="agree_open">Aceptar y abrir ajustes</string>
  <string name="skip">Saltar</string>
  <string name="not_now">Ahora no</string>
@@ -115,13 +115,13 @@
  <string name="act">Pulsar Atrás, Inicio o Recientes por ti, ejecutar las acciones de mantener pulsado que elijas, como bloquear la pantalla, hacer una captura o ver las notificaciones, y abrir las aplicaciones que pongas en su barra de aplicaciones</string>
  <string name="fullscreen">Saber cuándo las aplicaciones pasan a pantalla completa, solo a partir de los cambios de ventana</string>
  <string name="windows">Ver qué ventanas del sistema hay en pantalla y dónde</string>
- <string name="front">Ver qué aplicación está en primer plano para que %1$s pueda ocultarse en las aplicaciones seleccionadas</string>
- <string name="content">Leer el contenido de las aplicaciones o lo que escribes</string>
+ <string name="front">Ver qué aplicación está en primer plano para que %1$s pueda ocultarse en las aplicaciones seleccionadas, y qué aplicaciones cierras en Recientes para que su barra de aplicaciones no las muestre</string>
+ <string name="content">Leer el contenido de las aplicaciones, salvo los nombres de las aplicaciones en Recientes, o lo que escribes</string>
  <string name="place">Colocar una ventana invisible bajo la barra de navegación de Android</string>
  <string name="told">Saber al instante cuándo se muestra u oculta la barra de navegación de Android</string>
  <string name="overlay">Mostrar algo sobre tus aplicaciones o bloquear tus toques</string>
  <string name="attach_failed">No se ha podido iniciar %1$s. La navegación de Android sigue activa.</string>
- <string name="explain">Kinn usa el servicio de accesibilidad de Android, la única forma en que una aplicación puede dibujar sobre la barra de navegación. Pulsa los botones de Android por ti, ejecuta las acciones de mantener pulsado que elijas y abre las aplicaciones que pongas en su barra de aplicaciones, incluso cuando Kinn está oculto. Comprueba dónde están las ventanas del sistema para poder tapar también la barra de navegación de Android cuando aparece un momento, y qué aplicación está en primer plano para poder ocultarse en las aplicaciones seleccionadas. Nunca lee el contenido de las aplicaciones ni lo que escribes.</string>
+ <string name="explain">Kinn usa el servicio de accesibilidad de Android, la única forma en que una aplicación puede dibujar sobre la barra de navegación. Pulsa los botones de Android por ti, ejecuta las acciones de mantener pulsado que elijas y abre las aplicaciones que pongas en su barra de aplicaciones, incluso cuando Kinn está oculto. Comprueba dónde están las ventanas del sistema para poder tapar también la barra de navegación de Android cuando aparece un momento, y qué aplicación está en primer plano para poder ocultarse en las aplicaciones seleccionadas. También ve qué aplicaciones cierras en Recientes para que su barra de aplicaciones no las muestre. Salvo los nombres de las aplicaciones en Recientes, nunca lee el contenido de las aplicaciones ni lo que escribes.</string>
  <string name="theme_hide">Ocultar según el tema</string>
  <string name="theme_never">Nunca</string>
  <string name="theme_hide_dark">Con el tema oscuro</string>

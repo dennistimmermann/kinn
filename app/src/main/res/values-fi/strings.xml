@@ -36,7 +36,7 @@
  <string name="version">Versio</string>
  <string name="version_summary">Versio %1$s</string>
  <string name="agree_continue">Hyväksy ja jatka</string>
- <string name="whats_new">Uutta edellisen hyväksyntäsi jälkeen: %1$s voi myös suorittaa valitsemasi pitkän painalluksen toiminnot ja avata sovelluksia sovelluspalkistaan.</string>
+ <string name="whats_new">Uutta edellisen hyväksyntäsi jälkeen: %1$s voi myös suorittaa valitsemasi pitkän painalluksen toiminnot, avata sovelluksia sovelluspalkistaan ja nähdä, mitkä sovellukset suljet Viimeaikaisista.</string>
  <string name="agree_open">Hyväksy ja avaa asetukset</string>
  <string name="skip">Ohita</string>
  <string name="not_now">Ei nyt</string>
@@ -115,13 +115,13 @@
  <string name="act">Painaa puolestasi Takaisin, Etusivu tai Viimeaikaiset, suorittaa valitsemasi pitkän painalluksen toiminnot, kuten lukita näytön, ottaa kuvakaappauksen tai avata ilmoitukset, ja avata sovelluspalkkiin lisäämäsi sovellukset</string>
  <string name="fullscreen">Tunnistaa koko näytön tilan pelkkien ikkunamuutosten perusteella</string>
  <string name="windows">Nähdä, mitkä järjestelmäikkunat ovat näytöllä ja missä</string>
- <string name="front">Nähdä, mikä sovellus on etualalla, jotta %1$s voi piiloutua valituissa sovelluksissa</string>
- <string name="content">Lukea sovellusten sisältöä tai kirjoittamaasi tekstiä</string>
+ <string name="front">Nähdä, mikä sovellus on etualalla, jotta %1$s voi piiloutua valituissa sovelluksissa, ja mitkä sovellukset suljet Viimeaikaisista, jotta sovelluspalkki jättää ne pois</string>
+ <string name="content">Lukea sovellusten sisältöä Viimeaikaisten sovellusnimiä lukuun ottamatta tai kirjoittamaasi tekstiä</string>
  <string name="place">Sijoittaa näkymättömän ikkunan Androidin navigointipalkin alle</string>
  <string name="told">Saada heti tiedon, kun Androidin navigointipalkki tulee näkyviin tai piiloutuu</string>
  <string name="overlay">Näyttää mitään sovellustesi päällä tai estää napautuksiasi</string>
  <string name="attach_failed">%1$s ei käynnistynyt. Androidin navigointi on edelleen käytössä.</string>
- <string name="explain">Kinn käyttää Androidin saavutettavuuspalvelua, joka on ainoa tapa, jolla sovellus voi piirtää navigointipalkin päälle. Se painaa Androidin painikkeita puolestasi, suorittaa valitsemasi pitkän painalluksen toiminnot ja avaa sovelluspalkkiinsa lisäämäsi sovellukset, myös kun Kinn on piilotettu. Se tarkistaa, missä järjestelmäikkunat ovat, jotta se voi peittää Androidin navigointipalkin myös silloin, kun se näkyy hetken, ja mikä sovellus on etualalla, jotta se voi piiloutua valituissa sovelluksissa. Se ei koskaan lue sovellusten sisältöä tai kirjoittamaasi tekstiä.</string>
+ <string name="explain">Kinn käyttää Androidin saavutettavuuspalvelua, joka on ainoa tapa, jolla sovellus voi piirtää navigointipalkin päälle. Se painaa Androidin painikkeita puolestasi, suorittaa valitsemasi pitkän painalluksen toiminnot ja avaa sovelluspalkkiinsa lisäämäsi sovellukset, myös kun Kinn on piilotettu. Se tarkistaa, missä järjestelmäikkunat ovat, jotta se voi peittää Androidin navigointipalkin myös silloin, kun se näkyy hetken, ja mikä sovellus on etualalla, jotta se voi piiloutua valituissa sovelluksissa. Se näkee myös, mitkä sovellukset suljet Viimeaikaisista, jotta sovelluspalkki jättää ne pois. Viimeaikaisten sovellusnimiä lukuun ottamatta se ei koskaan lue sovellusten sisältöä tai kirjoittamaasi tekstiä.</string>
  <string name="theme_hide">Piilota teeman mukaan</string>
  <string name="theme_never">Ei koskaan</string>
  <string name="theme_hide_dark">Tummalla teemalla</string>

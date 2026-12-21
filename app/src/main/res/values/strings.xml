@@ -12,6 +12,10 @@
  <string name="notice_symbols_text" translatable="false">Copyright Google LLC\n\n%1$s’s icons are Material Symbols (Outlined), unchanged.</string>
  <string name="notice_androidx" translatable="false">AndroidX and Jetpack Compose</string>
  <string name="notice_androidx_text" translatable="false">Copyright The Android Open Source Project</string>
+ <string name="notice_material" translatable="false">Material Components for Android</string>
+ <string name="notice_material_text" translatable="false">Copyright Google LLC
+
+%1$s’s wallpaper colours come from its colour utilities (HCT, tonal palettes).</string>
  <string name="notice_kotlin" translatable="false">Kotlin</string>
  <string name="notice_kotlin_text" translatable="false">Copyright JetBrains s.r.o. and Kotlin Programming Language contributors</string>
  <string name="notice_unbounded" translatable="false">Unbounded</string>
@@ -142,12 +146,13 @@
  <string name="shift_offset">Offset</string>
  <string name="shift_note">Moves %1$s’s buttons by a few pixels each time the screen turns off, so the same pixels aren’t always lit. Samsung phones do this for their own buttons; Pixel phones don’t by default.</string>
  <string name="degrees" translatable="false">%1$d°</string>
- <string name="bar_colour">Bar colour</string>
- <string name="key_colour">Button colour</string>
- <string name="black">Black</string>
- <string name="white">White</string>
- <string name="wallpaper">Wallpaper</string>
- <string name="wallpaper_summary">Colours from your wallpaper</string>
+ <string name="colours">Colours</string>
+ <string name="white_on_black">White on black</string>
+ <string name="black_on_white">Black on white</string>
+ <string name="wallpaper_colours">Wallpaper colours</string>
+ <string name="bar">Bar</string>
+ <string name="buttons">Buttons</string>
+ <string name="swatch">Colour %1$d</string>
  <string name="hue">Hue</string>
  <string name="saturation">Saturation</string>
  <string name="lightness">Lightness</string>

@@ -27,6 +27,7 @@ fun Settings() {
     val apps = prefs.getStringSet("except",emptySet())!!.size
     val radius = prefs.getInt("radius",-2)
     val theme = prefs.getInt("theme",0)
+    val colouring = prefs.getInt("colours",0)
 
     Screen(string(R.string.app_name),lockup=true) {
         // One problem at a time: navigation first, as Kinn can't work under gestures even with its service on.
@@ -64,7 +65,7 @@ fun Settings() {
         item {
             Section(string(R.string.appearance),
                 { Link(it,R.drawable.ic_rounded_corner,string(R.string.radius),when(radius) { -1 -> string(R.string.radius_matches); -2 -> string(R.string.radius_half); 0 -> string(R.string.square); else -> stringResource(R.string.dp,radius) },Page.Radius) },
-                *parts.map { p -> @Composable { s:ListItemShapes -> Link(s,p.icon,string(p.title),string(p.options[prefs.getInt(p.key+"Colour",0)]),p.page) } }.toTypedArray(),
+                { Link(it,R.drawable.ic_palette,string(R.string.colours),string(colourings[colouring]),Page.Colours) },
                 { Link(it,R.drawable.ic_brightness,string(R.string.icon_brightness),if(prefs.getInt("brightness",80)<0) string(R.string.brightness_follow) else stringResource(R.string.percent,c.brightness()),Page.Brightness) },
             )
         }

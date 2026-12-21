@@ -4,7 +4,13 @@ package com.tmrmn.kinn
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
@@ -35,7 +41,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, Bar and Button colour, Shift, one page per permission Step, Press, Theme and About.
+// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, Colours, Shift, one page per permission Step, Press, Theme and About.
 
 private class App(val name:String, val pkg:String, val icon:ImageBitmap)
 
@@ -192,36 +198,69 @@ fun BrightnessPage() {
     }
 }
 
-// "Bar colour" or "Button colour" (see colour()): the default, the wallpaper's or a custom colour.
+// "Colours" (see colours()): white on black, black on white, the wallpaper colours' swatches or custom bar and button colours.
 @Composable
-fun ColourPage(part:Part) {
+fun ColoursPage() {
     val c = context()
     val prefs = c.prefs
-    val key = part.key
-    val mode = prefs.getInt(key+"Colour",0)
+    val mode = prefs.getInt("colours",0)
     // Read here, not inside the items (see BrightnessPage).
-    val values = hsl.map { prefs.getInt(key+it,0) }
+    val swatches = c.swatches()
+    val seed = prefs.getInt("seed",0).takeIf { it in swatches.indices } ?: 0
+    val dark = isSystemInDarkTheme()
+    val parts = listOf("bar" to R.string.bar,"key" to R.string.buttons)
+    val values = parts.map { (key) -> hsl.map { prefs.getInt(key+it,0) } }
 
-    Screen(string(part.title)) {
+    Screen(string(R.string.colours)) {
         item { Preview(centred) }
         item {
-            Choices(part.options.mapIndexed { i,title -> title to if(i==1) R.string.wallpaper_summary else 0 },mode) {
+            Choices(colourings.map { it to 0 },mode) {
                 if(it==mode) return@Choices
-                val e = prefs.edit().putInt(key+"Colour",it)
-                // The first Custom starts from the colour shown now; after that it keeps its own, also while unused.
-                if(it==2 && !prefs.contains(key+"Hue")) FloatArray(3).also { f -> ColorUtils.colorToHSL(c.colour(key),f) }
-                    .let { (h,s,l) -> listOf(h,s*100,l*100) }.forEachIndexed { i,v -> e.putInt(key+hsl[i],v.roundToInt()) }
+                val e = prefs.edit().putInt("colours",it)
+                // The first Custom starts from the colours shown now; after that it keeps its own, also while unused.
+                if(it==3 && !prefs.contains("barHue")) c.colours().toList().forEachIndexed { i,colour ->
+                    val f = FloatArray(3).also { f -> ColorUtils.colorToHSL(colour,f) }
+                    listOf(f[0],f[1]*100,f[2]*100).forEachIndexed { j,v -> e.putInt(parts[i].first+hsl[j],v.roundToInt()) }
+                }
                 e.apply()
             }
         }
-        if(mode==2) item { Picker(values) { i,v -> prefs.edit().putInt(key+hsl[i],v).apply() } }
+        if(mode==2) item { Swatches(swatches.map { it.shown(dark).map(::Color) },seed) { prefs.edit().putInt("seed",it).apply() } }
+        if(mode==3) parts.forEachIndexed { i,(key,title) ->
+            item { Picker(string(title),values[i]) { j,v -> prefs.edit().putInt(key+hsl[j],v).apply() } }
+        }
     }
 }
 
-// Custom colour: hue, saturation and lightness in one card. Each track shows where its slider leads (a rainbow, grey to the
-// colour, black through the colour to white), so the ends need no labels.
+// The wallpaper colours as Pixel's Wallpaper & style shows them: a circle with its primary colour on top, secondary bottom
+// left and tertiary bottom right, ringed when selected.
 @Composable
-private fun Picker(values:List<Int>, change:(Int,Int)->Unit) {
+private fun Swatches(swatches:List<List<Color>>, selected:Int, pick:(Int)->Unit) {
+    val ring = MaterialTheme.colorScheme.primary
+    Surface(shape=RoundedCornerShape(28.dp),color=MaterialTheme.colorScheme.surfaceBright) {
+        Row(Modifier.fillMaxWidth().padding(12.dp).selectableGroup(),Arrangement.SpaceEvenly) {
+            swatches.forEachIndexed { i,(primary,secondary,tertiary) ->
+                val name = stringResource(R.string.swatch,i+1)
+                Canvas(Modifier.size(64.dp).clip(CircleShape).selectable(i==selected,role=Role.RadioButton) { pick(i) }
+                    .semantics { contentDescription=name }) {
+                    val r = size.minDimension/2
+                    // Selected: a ring with a gap, and the swatch shrinks inside it.
+                    val inner = if(i==selected) r-8.dp.toPx() else r-4.dp.toPx()
+                    if(i==selected) drawCircle(ring,r-2.dp.toPx(),style=Stroke(2.dp.toPx()))
+                    val box = Rect(center,inner)
+                    drawArc(primary,180f,180f,true,box.topLeft,box.size)
+                    drawArc(secondary,90f,90f,true,box.topLeft,box.size)
+                    drawArc(tertiary,0f,90f,true,box.topLeft,box.size)
+                }
+            }
+        }
+    }
+}
+
+// Custom colour: hue, saturation and lightness in one card, under its title. Each track shows where its slider leads (a
+// rainbow, grey to the colour, black through the colour to white), so the ends need no labels.
+@Composable
+private fun Picker(title:String, values:List<Int>, change:(Int,Int)->Unit) {
     val (h,s,l) = values.map { it.toFloat() }
     fun hsl(h:Float,s:Float,l:Float) = Color.hsl(h.coerceIn(0f,360f),s/100,l/100)
     val tracks = listOf(
@@ -231,6 +270,7 @@ private fun Picker(values:List<Int>, change:(Int,Int)->Unit) {
     val titles = listOf(R.string.hue,R.string.saturation,R.string.lightness)
     Surface(shape=RoundedCornerShape(28.dp),color=MaterialTheme.colorScheme.surfaceBright) {
         Column(Modifier.padding(18.dp),Arrangement.spacedBy(4.dp)) {
+            Text(title,style=MaterialTheme.typography.titleMedium)
             values.forEachIndexed { i,value ->
                 val title = string(titles[i])
                 val shown = stringResource(if(i==0) R.string.degrees else R.string.percent,value)
@@ -332,6 +372,7 @@ private val notices = listOf(
     Triple(R.string.notice_icons,R.string.notice_icons_text,apacheLicence),
     Triple(R.string.notice_symbols,R.string.notice_symbols_text,apacheLicence),
     Triple(R.string.notice_androidx,R.string.notice_androidx_text,apacheLicence),
+    Triple(R.string.notice_material,R.string.notice_material_text,apacheLicence),
     Triple(R.string.notice_kotlin,R.string.notice_kotlin_text,apacheLicence),
     Triple(R.string.notice_unbounded,R.string.notice_unbounded_text,R.string.ofl to R.raw.ofl),
 )

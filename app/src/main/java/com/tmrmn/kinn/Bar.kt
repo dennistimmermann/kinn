@@ -3,6 +3,8 @@ package com.tmrmn.kinn
 import android.accessibilityservice.AccessibilityService
 import android.animation.*
 import android.app.KeyguardManager
+import android.app.WallpaperManager
+import android.annotation.SuppressLint
 import android.content.*
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -23,6 +25,9 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.*
 import androidx.core.graphics.ColorUtils
+import com.google.android.material.color.utilities.Hct
+import com.google.android.material.color.utilities.MathUtils
+import com.google.android.material.color.utilities.SchemeTonalSpot
 import java.util.Random
 import kotlin.math.*
 
@@ -46,8 +51,8 @@ fun Context.radius():Int {
 
 // Drawn for a bottom bar; side bars rotate the canvas so the bar edge stays at the bottom.
 // radius: the corners' radius in px, drawn against the bar edge.
-class Corners(c:Context,val side:Int): View(c) {
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color=c.colour("bar") }
+class Corners(c:Context,val side:Int,color:Int): View(c) {
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).also { it.color=color }
     var radius = 0f
         set(v) { if(field!=v) { field=v; invalidate() } }
     override fun onDraw(canvas:Canvas) {
@@ -122,6 +127,9 @@ class Key(c:Context,val button:Button): View(c) {
     // right-to-left), so it points down, with an animator's defaults both ways: 300 ms, accelerate-decelerate (Launcher3's
     // RotateDrawable, -90°, in NavbarButtonsViewController); Android's animator scale applies.
     private var turn = 0f
+    // The button colour, set by row(); Back outlives rebuilds, so a colour change reaches it there.
+    var tint = Color.WHITE
+        set(v) { if(field!=v) { field=v; invalidate() } }
     private var target = 0f
     private var spin:ValueAnimator?=null
     fun point(down:Boolean) {
@@ -143,11 +151,10 @@ class Key(c:Context,val button:Button): View(c) {
         background = Pill(c.launcherDimen("key_button_ripple_max_width") ?: c.dp(95),c.dp(2))
     }
     override fun onDraw(canvas:Canvas) {
-        // Read at each draw: Back outlives rebuilds (for its turn), so a brightness or colour change must reach it too.
-        val tint=context.colour("key")
         (background as Pill).color=tint
         val icon=icon ?: return
         icon.setTint(tint)
+        // Read at each draw: Back outlives rebuilds (for its turn), so a brightness change must reach it too.
         icon.alpha=255*context.brightness()/100
         val l=(width-icon.intrinsicWidth)/2; val t=(height-icon.intrinsicHeight)/2
         icon.setBounds(l,t,l+icon.intrinsicWidth,t+icon.intrinsicHeight)
@@ -219,17 +226,46 @@ fun Context.brightness():Int {
 // Following the screen: the icons' brightness at its lowest and at its highest.
 fun Context.span() = prefs.getInt("brightnessMin",20)..prefs.getInt("brightnessMax",80)
 
-// Pref "<part>Colour" for the bar ("bar", corners too) or the buttons ("key"): 0 the default (black bar, white buttons),
-// 1 the wallpaper's (Material You: a dark tone for the bar, a light one for the buttons), 2 custom from the "<part>Hue" (°),
-// "<part>Sat" and "<part>Light" (%) prefs. Icon brightness stays the buttons' alpha.
+// Material tones (0 black to 100 white) of the wallpaper colours: bar and buttons in dark and light mode, and the swatches'.
+private object Tone {
+    const val darkBar=10
+    const val darkKey=90
+    const val lightBar=95
+    const val lightKey=20
+    const val darkSwatch=80
+    const val lightSwatch=40
+    const val apart=15.0     // seeds closer in hue (degrees) are one swatch
+}
+
+// A swatch of "Wallpaper colours": its primary, secondary and tertiary palettes, each tone to colour. The first is the
+// system's own theme (its accent resources, so it matches exactly); then one per distinct seed of the wallpaper, through
+// Material's tonal spot scheme, as Android derives its theme.
+typealias Palette = (Int)->Int
+@SuppressLint("RestrictedApi","DiscouragedApi")
+fun Context.swatches():List<List<Palette>> {
+    // Android's accent resources are named by shade: tone 100 is shade 0, 95 is 50, then 10 shades a tone down to 0.
+    fun shade(tone:Int) = when(tone) { 100 -> 0; 95 -> 50; else -> (100-tone)*10 }
+    val system = (1..3).map { n -> { tone:Int -> getColor(resources.getIdentifier("system_accent${n}_${shade(tone)}","color","android")) } }
+    val seeds = getSystemService(WallpaperManager::class.java).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+        ?.run { listOfNotNull(primaryColor,secondaryColor,tertiaryColor) }.orEmpty().map { Hct.fromInt(it.toArgb()) }
+    val kept = seeds.fold(listOf(Hct.fromInt(system[0](40)))) { list,s ->
+        if(list.any { MathUtils.differenceDegrees(it.hue,s.hue)<Tone.apart }) list else list+s }.drop(1)
+    return listOf(system)+kept.map { s -> SchemeTonalSpot(s,false,0.0).run { listOf(primaryPalette,secondaryPalette,tertiaryPalette) }.map { p -> p::tone } }
+}
+// A swatch's own colours (primary, secondary, tertiary), in the mode's tone.
+fun List<Palette>.shown(dark:Boolean) = map { it(if(dark) Tone.darkSwatch else Tone.lightSwatch) }
+
+// Kinn's bar (corners too) and button colours. Pref "colours": 0 white on black, 1 black on white, 2 the wallpaper colours'
+// swatch at pref "seed" (the system's theme when out of range), following dark mode, 3 custom from the "<part>Hue" (°),
+// "<part>Sat" and "<part>Light" (%) prefs of the bar ("bar") and the buttons ("key"). Icon brightness stays the buttons' alpha.
 val hsl = listOf("Hue","Sat","Light")
-fun Context.colour(part:String):Int {
-    val bar = part=="bar"
-    return when(prefs.getInt(part+"Colour",0)) {
-        1 -> getColor(if(bar) android.R.color.system_accent1_900 else android.R.color.system_accent1_100)
-        2 -> hsl.map { prefs.getInt(part+it,0) }.let { (h,s,l) -> ColorUtils.HSLToColor(floatArrayOf(h.toFloat(),s/100f,l/100f)) }
-        else -> if(bar) Color.BLACK else Color.WHITE
-    }
+fun Context.colours(dark:Boolean=resources.configuration.isNightModeActive):Pair<Int,Int> = when(prefs.getInt("colours",0)) {
+    1 -> Color.WHITE to Color.BLACK
+    2 -> swatches().let { it.getOrElse(prefs.getInt("seed",0)) { _ -> it[0] } }[0]
+        .let { p -> if(dark) p(Tone.darkBar) to p(Tone.darkKey) else p(Tone.lightBar) to p(Tone.lightKey) }
+    3 -> listOf("bar","key").map { part -> hsl.map { prefs.getInt(part+it,0) }.let { (h,s,l) -> ColorUtils.HSLToColor(floatArrayOf(h.toFloat(),s/100f,l/100f)) } }
+        .let { (bar,key) -> bar to key }
+    else -> Color.BLACK to Color.WHITE
 }
 
 // Burn-in protection, Samsung's pattern (One UI SystemUI's marqueeNavigationBarIcon): a counter along the bar and one across
@@ -265,8 +301,9 @@ fun Context.shift():Pair<Float,Float> {
 
 // What Kinn draws: Android's buttons where Android has them. BarService.zones lays the touch areas over it.
 // keep: a key to reuse for its button, so a rebuild (the keyboard switcher appearing) doesn't restart its animation.
-fun Context.row(side:Int,keep:Key?) = LinearLayout(this).apply {
-    setBackgroundColor(colour("bar"))
+// look: the bar and button colours (see colours()).
+fun Context.row(side:Int,keep:Key?,look:Pair<Int,Int>) = LinearLayout(this).apply {
+    setBackgroundColor(look.first)
     // Android's press pill can be wider than its button; the bar's own bounds still clip it.
     clipChildren=false
     if(side!=Gravity.BOTTOM) orientation = LinearLayout.VERTICAL
@@ -274,7 +311,7 @@ fun Context.row(side:Int,keep:Key?) = LinearLayout(this).apply {
     var at=0f
     for(b in buttons(side)) {
         addView(Space(context),weight(b.start-at))
-        addView(keep?.takeIf { it.button==b }?.also { (it.parent as? ViewGroup)?.removeView(it) } ?: Key(context,b),weight(b.end-b.start))
+        addView((keep?.takeIf { it.button==b }?.also { (it.parent as? ViewGroup)?.removeView(it) } ?: Key(context,b)).also { it.tint=look.second },weight(b.end-b.start))
         at=b.end
     }
     addView(Space(context),weight(1-at))
@@ -329,6 +366,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private val light = object: ContentObserver(handler) {
         override fun onChange(self:Boolean) { if(prefs.getInt("brightness",80)<0) drawBar() }
     }
+    // A new wallpaper recolours the "Wallpaper colours" swatches.
+    private val wallpaper = WallpaperManager.OnColorsChangedListener { _,_ -> schedule() }
     // When Android last reported its bar shown.
     private var shownAt = 0L
     // Apps mostly show Android's bar in response to a tap and only report it ~100 ms after it slid in,
@@ -437,6 +476,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         })
         getSystemService(DisplayManager::class.java).run { rotation=getDisplay(Display.DEFAULT_DISPLAY).rotation; registerDisplayListener(display,handler) }
         contentResolver.registerContentObserver(Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS),false,light)
+        getSystemService(WallpaperManager::class.java).addOnColorsChangedListener(wallpaper,handler)
         attachSensor()
         report()
     }
@@ -449,7 +489,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             appWm.addView(sensor,LP(1,1,LP.TYPE_APPLICATION_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {alpha=0f})
     }
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
-    private data class Layout(val side:Int, val inset:Int, val radius:Int, val direct:Boolean, val buttons:List<Button>, val brightness:Int, val bar:Int, val key:Int)
+    private data class Layout(val side:Int, val inset:Int, val radius:Int, val direct:Boolean, val buttons:List<Button>, val brightness:Int, val look:Pair<Int,Int>)
     private var drawn:Layout?=null
     // Kinn's keys, and its Back, which turns while the keyboard is open.
     private var keys=listOf<Key>()
@@ -664,19 +704,19 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         try {
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
-            val layout=Layout(side,inset,r,prefs.getBoolean("direct",false),buttons(side),brightness(),colour("bar"),colour("key"))
+            val layout=Layout(side,inset,r,prefs.getBoolean("direct",false),buttons(side),brightness(),colours())
             if(layout!=drawn) {
                 // Only the look changed on the same edge (a settings slider, the keyboard switcher going as Kinn slides out):
                 // stay in place instead of sliding in again, and let a slide under way carry on.
                 val keep=(showing || !out) && drawn?.side==side && drawn?.inset==inset
-                val bar=row(side,back)
+                val bar=row(side,back,layout.look)
                 keys=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>()
                 var n=0
                 layer(n++,FrameLayout(this).apply { addView(bar,-1,-1); addView(zones(side),-1,-1) },side,inset)
                 // The corner panel also spans the bar (it ignores touches) so both slide out as one piece. It is tall enough for the
                 // screen's radius too, which the corners start from while sliding (see pin()).
                 val tall=max(r,screenRadius())
-                corners=Corners(this,side).takeIf { tall>0 }?.also { c -> layer(n++,FrameLayout(this).apply { addView(c,
+                corners=Corners(this,side,layout.look.first).takeIf { tall>0 }?.also { c -> layer(n++,FrameLayout(this).apply { addView(c,
                     if(side==Gravity.BOTTOM) FrameLayout.LayoutParams(-1,tall,Gravity.TOP) else FrameLayout.LayoutParams(tall,-1,if(side==Gravity.RIGHT) Gravity.LEFT else Gravity.RIGHT)) },side,tall+inset) }
                 while(windows.size>n) root.removeView(windows.removeAt(windows.size-1))
                 drawn=layout
@@ -698,7 +738,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {
         // Slider drags write these on every step; redraw at once rather than after the debounce, or the bar lags in steps.
-        if(key=="radius" || listOf("brightness","buttons","bar","key").any { key?.startsWith(it)==true }) { handler.removeCallbacks(refresh); drawBar(); return }
+        if(key=="radius" || key=="colours" || key=="seed" || listOf("brightness","buttons","bar","key").any { key?.startsWith(it)==true }) { handler.removeCallbacks(refresh); drawBar(); return }
         if(key?.startsWith("shift")==true) { keys.forEach { it.invalidate() }; return }
         schedule()
     }
@@ -745,6 +785,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         unregisterReceiver(receiver)
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(display)
         contentResolver.unregisterContentObserver(light)
+        getSystemService(WallpaperManager::class.java).removeOnColorsChangedListener(wallpaper)
     }
     override fun onUnbind(i:Intent?):Boolean { stop(); return super.onUnbind(i) }
     override fun onDestroy() {stop(); super.onDestroy()}

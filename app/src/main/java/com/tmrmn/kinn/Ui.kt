@@ -74,7 +74,7 @@ fun context():Context {
 
 // Every screen. Pages that differ only by permission carry their Setup step and share PermissionPage; AgreeBar, the
 // standalone disclosure (StepPage), comes last, so a step's first page is its PermissionPage.
-enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Radius, Brightness, BarColour, KeyColour, Shift, Theme, Bar(Step.Bar), Smooth(Step.Smooth), About,
+enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Radius, Brightness, Colours, Shift, Theme, Bar(Step.Bar), Smooth(Step.Smooth), About,
     AgreeBar(Step.Bar) }
 
 class Nav(private val stack:MutableState<List<Page>>) {
@@ -297,16 +297,12 @@ fun Notice(title:String, text:String, container:Color, content:Color, action:Str
 // The answers to "Hide by theme" (pref "theme"): 0 never hidden, 1 hidden in dark theme, 2 hidden in light theme.
 val themes = listOf(R.string.theme_never,R.string.theme_hide_dark,R.string.theme_hide_light)
 
-// "Bar colour" and "Button colour": pref prefix (see colour()), title, the default's name, icon and page.
-class Part(val key:String, val title:Int, val default:Int, val icon:Int, val page:Page) {
-    val options get() = listOf(default,R.string.wallpaper,R.string.custom)
-}
-val parts = listOf(Part("bar",R.string.bar_colour,R.string.black,R.drawable.ic_format_color_fill,Page.BarColour),
-    Part("key",R.string.key_colour,R.string.white,R.drawable.ic_palette,Page.KeyColour))
+// The answers to "Colours" (pref "colours", see colours()).
+val colourings = listOf(R.string.white_on_black,R.string.black_on_white,R.string.wallpaper_colours,R.string.custom)
 
-// Kinn's bar and button colours as set, for the graphics that draw its bar.
+// Kinn's bar and button colours as set, in dark or light mode, for the graphics that draw its bar.
 @Composable
-fun looks() = context().let { Color(it.colour("bar")) to Color(it.colour("key")) }
+fun looks(dark:Boolean=isSystemInDarkTheme()) = context().colours(dark).let { (bar,key) -> Color(bar) to Color(key) }
 
 // The two answers to "Button taps" (pref "direct", false = the first), each with its explanation.
 val presses = listOf(R.string.forward to R.string.forward_summary,R.string.through to R.string.through_summary)
@@ -488,9 +484,11 @@ fun Themes(theme:Int, modifier:Modifier=Modifier) {
     val c = context()
     val light = dynamicLightColorScheme(c)
     val dark = dynamicDarkColorScheme(c)
-    val look = looks()
+    // Each phone in its mode's colours: wallpaper colours follow dark mode.
+    val day = looks(false)
+    val night = looks(true)
     Art(modifier) { _,_ ->
-        small(22f,theme!=2,look,light,false)
-        small(162f,theme!=1,look,dark,true)
+        small(22f,theme!=2,day,light,false)
+        small(162f,theme!=1,night,dark,true)
     }
 }

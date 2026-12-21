@@ -25,11 +25,11 @@ data class Button(val id:String, val name:String, val start:Float, val end:Float
 
 // Android's buttons as last read from its bar on this edge, kept for the next start; until then Back, Home and Recents
 // at 11 % margins, as on a Pixel 11 Pro. Side bars stack keys like the native bar: Back at the bottom on the right edge.
-fun Context.buttons(side:Int):List<Button> = prefs.getString("buttons$side",null)?.lines()?.map { it.split('\t').let { (id,name,s,e) -> Button(id,name,s.toFloat(),e.toFloat()) } }
+fun Context.buttons(side:Int):List<Button> = local.getString("buttons$side",null)?.lines()?.map { it.split('\t').let { (id,name,s,e) -> Button(id,name,s.toFloat(),e.toFloat()) } }
     ?: listOf("back" to R.string.back,"home" to R.string.home,"recent_apps" to R.string.recents).let { if(side==Gravity.RIGHT) it.reversed() else it }
         .mapIndexed { pos,(id,name) -> Button(id,getString(name),.11f+pos*.26f,.11f+(pos+1)*.26f) }
 fun Context.save(side:Int,list:List<Button>) =
-    prefs.edit().putString("buttons$side",list.joinToString("\n") { listOf(it.id,it.name,it.start,it.end).joinToString("\t") }).apply()
+    local.edit().putString("buttons$side",list.joinToString("\n") { listOf(it.id,it.name,it.start,it.end).joinToString("\t") }).apply()
 
 // Android's navigation bar: the system window overlapping the bar's strip and no larger than it (the status bar and
 // shade are system windows too).

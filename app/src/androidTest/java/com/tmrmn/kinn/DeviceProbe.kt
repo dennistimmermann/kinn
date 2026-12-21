@@ -35,7 +35,7 @@ class DeviceProbe {
     private var shots = 0
     // Settings as found before their first change, restored in reverse order.
     private val changed = LinkedHashMap<String,String>()
-    private val keys = listOf("on","home","consent_Bar")
+    private val keys = listOf("on","home")
 
     @Test fun probe() {
         read("rm -rf ${dir.path}")
@@ -43,6 +43,7 @@ class DeviceProbe {
         ui.serviceInfo = ui.serviceInfo.apply { flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
             AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS }
         val prefs = app.prefs.all.filterKeys { it in keys }
+        val consent = app.local.getInt("consent_Bar",0)
         var mode:String? = null
         var overlay:String? = null
         try {
@@ -71,7 +72,8 @@ class DeviceProbe {
                 shot("navigation")
             }
             step("Kinn on") {
-                app.prefs.edit().putBoolean("on",true).putBoolean("home",true).putInt("consent_Bar",Setup.disclosure).commit()
+                app.prefs.edit().putBoolean("on",true).putBoolean("home",true).commit()
+                app.local.edit().putInt("consent_Bar",Setup.disclosure).commit()
                 val me = ComponentName(app,BarService::class.java)
                 val enabled = sh("settings get secure enabled_accessibility_services")
                 // Remembered before the delete below, which put() doesn't see, so the end restores it.
@@ -102,7 +104,7 @@ class DeviceProbe {
                     "active=${w.isActive} focused=${w.isFocused} pkg=${w.root?.packageName}") }
                 dumpNav()
                 Thread.sleep(3000)
-                note("saved buttons: ${app.prefs.all.filterKeys { it.startsWith("buttons") }}")
+                note("saved buttons: ${app.local.all.filterKeys { it.startsWith("buttons") }}")
             }
             step("home") { key("HOME"); after("home") }
             step("settings") { settings(); after("settings",true) }
@@ -147,7 +149,8 @@ class DeviceProbe {
             step("restore prefs") { app.prefs.edit().apply {
                 keys.forEach { remove(it) }
                 prefs.forEach { (k,v) -> if(v is Boolean) putBoolean(k,v) else putInt(k,v as Int) }
-            }.commit() }
+            }.commit()
+                app.local.edit().putInt("consent_Bar",consent).commit() }
         }
     }
 

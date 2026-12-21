@@ -27,6 +27,9 @@ import kotlin.math.*
 // Recents, Colours, Shift (burn-in protection) and Poppers.
 
 val Context.prefs get() = getSharedPreferences("kinn", 0)
+// What belongs to this phone only (consents, offered steps, Android's button layouts, apps closed in Recents, burn-in counters):
+// left out of Android's backup, which takes only "kinn" (res/xml/data_extraction_rules.xml).
+val Context.local get() = getSharedPreferences("local", 0)
 private fun android.graphics.Insets.side() = maxOf(left,right,bottom)
 // Gesture navigation still reports a navigation inset (the handle) but nothing tappable in it.
 fun WindowInsets.gestures() = getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).side()>0 &&
@@ -178,9 +181,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(live===this) return
         live=this
         prefs.registerOnSharedPreferenceChangeListener(this)
+        local.registerOnSharedPreferenceChangeListener(this)
         registerReceiver(receiver, IntentFilter().apply {
             addAction(Intent.ACTION_USER_PRESENT); addAction(Intent.ACTION_SCREEN_OFF)
-            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_ON); addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
         })
         getSystemService(DisplayManager::class.java).run { rotation=getDisplay(Display.DEFAULT_DISPLAY).rotation; registerDisplayListener(display,handler) }
         contentResolver.registerContentObserver(Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS),false,light)
@@ -455,7 +459,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // for that long. Bounded, so a transient bar that replaces it at once still shows Kinn.
     private var staleUntil=0L
     private fun drawBar() {
-        val ins=wm.currentWindowMetrics.windowInsets
+        val metrics=wm.currentWindowMetrics
+        val ins=metrics.windowInsets
         val now=SystemClock.uptimeMillis()
         val was=shown
         shown=ins.isVisible(WindowInsets.Type.navigationBars())
@@ -464,13 +469,15 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         Choreographer.getInstance().removeFrameCallback(watch)
         // Only a hidden bar is raced (swipe-to-peek); hides wait out Timing.grace anyway.
         if(live===this && !shown && now<watchUntil) Choreographer.getInstance().postFrameCallback(watch)
-        // Switched off: Kinn slides out like any hide, and its window goes once it is out of view.
-        val off=!prefs.getBoolean("on",true)
+        // Switched off, or in battery saver with "Turn off in battery saver": Kinn slides out like any hide, and its window goes
+        // once it is out of view. The saver leaves the "on" pref alone, so Kinn comes back when it ends.
+        val power=getSystemService(PowerManager::class.java)
+        val off=!prefs.getBoolean("on",true) || prefs.getBoolean("saver",false) && power.isPowerSaveMode
         if(live!==this || (off && out)) { clear(); return }
         val locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
         // Windows stay for lock and screen-off too: re-adding them on unlock waited for the whole unlock transition.
-        // While typing only "Hide while typing" counts: the keyboard brings Kinn back even on the Home screen, in a hidden app or
-        // in the theme it hides in.
+        // While typing only "Hide while typing" counts: the keyboard brings Kinn back even on the Home screen, in a hidden app,
+        // in landscape or in the theme it hides in.
         // The keyboard counts from its insets (they report it first when it opens). Its window outlives them by 100-250 ms
         // when it closes, but during a drag that closes it (pulling the app drawer down) the insets drop while it is still
         // on screen: if they drop right after a touch in an app, the window keeps it counted until it goes, however long the
@@ -483,7 +490,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val dark=resources.configuration.isNightModeActive
         val away=if(typing) prefs.getBoolean("typing",false)
             else (atHome && prefs.getBoolean("home",true)) || app in prefs.getStringSet("except",emptySet())!! ||
-                prefs.getInt("theme",0).let { (it==1 && dark) || (it==2 && !dark) }
+                prefs.getInt("theme",0).let { (it==1 && dark) || (it==2 && !dark) } ||
+                prefs.getBoolean("landscape",false) && metrics.bounds.let { it.width()>it.height() }
         val nav=ins.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
         val fresh=when {
             nav.right>0 -> Gravity.RIGHT to nav.right
@@ -494,7 +502,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // Kinn late once the bar was back, so they stay in the last layout and only hide.
         val usable=fresh.second>0 && !ins.gestures()
         val (side,inset)=drawn?.takeIf { !usable }?.let { it.side to it.inset } ?: fresh
-        val ready=!off && usable && !held && !locked && getSystemService(PowerManager::class.java).isInteractive
+        val ready=!off && usable && !held && !locked && power.isInteractive
         val want=ready && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && (!away || docked)
         // Kinn leaving takes the App bar with it.
         if(!want) snap(false)
@@ -641,6 +649,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         clear()
         if(sensor.parent!=null) appWm.removeViewImmediate(sensor)
         prefs.unregisterOnSharedPreferenceChangeListener(this)
+        local.unregisterOnSharedPreferenceChangeListener(this)
         unregisterReceiver(receiver)
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(display)
         contentResolver.unregisterContentObserver(light)

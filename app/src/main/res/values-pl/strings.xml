@@ -11,6 +11,8 @@
  <string name="hide_home">Ukryj na ekranie głównym</string>
  <string name="hide_home_summary">Dotyczy też ostatnich aplikacji</string>
  <string name="hide_typing">Ukryj podczas pisania</string>
+ <string name="hide_landscape">Ukryj w poziomie</string>
+ <string name="saver_off">Wyłącz w trybie oszczędzania baterii</string>
  <string name="hide_apps">Ukryj w wybranych aplikacjach</string>
  <string name="none">Brak</string>
  <string name="behaviour">Działanie</string>

@@ -27,6 +27,7 @@ class Main:ComponentActivity() {
         // No scrim behind Android's buttons: while Kinn slides, Android's bar shows over the page's own background.
         window.isNavigationBarContrastEnforced = false
         prefs.registerOnSharedPreferenceChangeListener(changed)
+        local.registerOnSharedPreferenceChangeListener(changed)
         settle(this)
         getSystemService(AccessibilityManager::class.java).addAccessibilityServicesStateChangeListener(mainExecutor,services)
         // From a free spot of the App bar: its picker, adding there.
@@ -37,6 +38,7 @@ class Main:ComponentActivity() {
 
     override fun onDestroy() {
         prefs.unregisterOnSharedPreferenceChangeListener(changed)
+        local.unregisterOnSharedPreferenceChangeListener(changed)
         getSystemService(AccessibilityManager::class.java).removeAccessibilityServicesStateChangeListener(services)
         super.onDestroy()
     }

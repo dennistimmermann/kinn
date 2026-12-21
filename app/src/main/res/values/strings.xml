@@ -32,6 +32,8 @@
  <string name="hide_home">Hide on the Home screen</string>
  <string name="hide_home_summary">Includes recent apps</string>
  <string name="hide_typing">Hide while typing</string>
+ <string name="hide_landscape">Hide in landscape</string>
+ <string name="saver_off">Turn off in battery saver</string>
  <string name="hide_apps">Hide in selected apps</string>
  <string name="none">None</string>
  <string name="behaviour">Behaviour</string>

@@ -11,6 +11,8 @@
  <string name="hide_home">Piilota aloitusnäytöllä</string>
  <string name="hide_home_summary">Koskee myös viimeaikaisia sovelluksia</string>
  <string name="hide_typing">Piilota kirjoittaessa</string>
+ <string name="hide_landscape">Piilota vaakasuunnassa</string>
+ <string name="saver_off">Poista käytöstä virransäästössä</string>
  <string name="hide_apps">Piilota valituissa sovelluksissa</string>
  <string name="none">Ei mitään</string>
  <string name="behaviour">Toiminta</string>

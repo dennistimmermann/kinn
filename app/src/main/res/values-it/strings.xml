@@ -11,6 +11,8 @@
  <string name="hide_home">Nascondi nella schermata Home</string>
  <string name="hide_home_summary">Incluse le app recenti</string>
  <string name="hide_typing">Nascondi durante la digitazione</string>
+ <string name="hide_landscape">Nascondi in orizzontale</string>
+ <string name="saver_off">Disattiva con risparmio energetico</string>
  <string name="hide_apps">Nascondi in app selezionate</string>
  <string name="none">Nessuna</string>
  <string name="behaviour">Comportamento</string>

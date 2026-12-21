@@ -11,6 +11,8 @@
  <string name="hide_home">Ocultar en la pantalla de inicio</string>
  <string name="hide_home_summary">Incluidas las aplicaciones recientes</string>
  <string name="hide_typing">Ocultar al escribir</string>
+ <string name="hide_landscape">Ocultar en horizontal</string>
+ <string name="saver_off">Desactivar con ahorro de batería</string>
  <string name="hide_apps">Ocultar en aplicaciones seleccionadas</string>
  <string name="none">Ninguna</string>
  <string name="behaviour">Comportamiento</string>

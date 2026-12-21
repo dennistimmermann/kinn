@@ -11,6 +11,8 @@
  <string name="hide_home">Dölj på startskärmen</string>
  <string name="hide_home_summary">Gäller även senaste appar</string>
  <string name="hide_typing">Dölj vid skrivning</string>
+ <string name="hide_landscape">Dölj i liggande läge</string>
+ <string name="saver_off">Stäng av i batterisparläge</string>
  <string name="hide_apps">Dölj i valda appar</string>
  <string name="none">Inga</string>
  <string name="behaviour">Beteende</string>

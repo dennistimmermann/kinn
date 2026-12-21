@@ -11,6 +11,8 @@
  <string name="hide_home">Skjul på startskærmen</string>
  <string name="hide_home_summary">Gælder også seneste apps</string>
  <string name="hide_typing">Skjul under indtastning</string>
+ <string name="hide_landscape">Skjul i liggende format</string>
+ <string name="saver_off">Slå fra i batterisparetilstand</string>
  <string name="hide_apps">Skjul i valgte apps</string>
  <string name="none">Ingen</string>
  <string name="behaviour">Adfærd</string>

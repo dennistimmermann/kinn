@@ -30,17 +30,17 @@ object Setup {
 
     // First required step not done, then optional steps not yet offered.
     fun next(c:Context):Step? = Step.entries.firstOrNull { it.required && !done(c,it) }
-        ?: Step.entries.firstOrNull { !it.required && !done(c,it) && !c.prefs.getBoolean("offered_${it.name}",false) }
+        ?: Step.entries.firstOrNull { !it.required && !done(c,it) && !c.local.getBoolean("offered_${it.name}",false) }
 
     // Permission already on but no consent to the current text (e.g. enabled over adb, or the text changed):
     // onboarding and the permission page ask for consent only ("Agree and continue"), without a trip to Settings.
     fun consentOnly(c:Context,s:Step) = s==Step.Bar && !consented(c,s) && enabled(c)
     // Agreed to an older text, so the new one says what changed.
-    fun outdated(c:Context,s:Step) = c.prefs.getInt("consent_${s.name}",0) in 1 until disclosure
+    fun outdated(c:Context,s:Step) = c.local.getInt("consent_${s.name}",0) in 1 until disclosure
 
-    fun offered(c:Context,s:Step) = c.prefs.edit().putBoolean("offered_${s.name}",true).apply()
-    fun consented(c:Context,s:Step) = c.prefs.getInt("consent_${s.name}",0)>=disclosure
-    fun consent(c:Context,s:Step) = c.prefs.edit().putInt("consent_${s.name}",disclosure).apply()
+    fun offered(c:Context,s:Step) = c.local.edit().putBoolean("offered_${s.name}",true).apply()
+    fun consented(c:Context,s:Step) = c.local.getInt("consent_${s.name}",0)>=disclosure
+    fun consent(c:Context,s:Step) = c.local.edit().putInt("consent_${s.name}",disclosure).apply()
 
     // An app can't open its own accessibility-service page (that needs a system permission), so this opens the list
     // with Kinn's entry highlighted; the extras are Settings' own deep-link arguments and are ignored elsewhere.

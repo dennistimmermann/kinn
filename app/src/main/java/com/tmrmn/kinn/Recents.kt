@@ -23,13 +23,13 @@ fun Context.recentApps(skip:Set<String?>):List<String> {
     return last.entries.filter { it.value>maxOf(closed[it.key] ?: 0,closed["*"] ?: 0) }.sortedByDescending { it.value }.asSequence().map { it.key }.filter { it !in skip && entry(it)!=null }.take(Dock.recent).toList().asReversed()
 }
 // Apps closed in Recents (see Recents), "*" for all (Clear all), by when: pref "dismissed", package=time joined by commas.
-fun Context.dismissed() = prefs.getString("dismissed","")!!.split(',').mapNotNull { p ->
+fun Context.dismissed() = local.getString("dismissed","")!!.split(',').mapNotNull { p ->
     p.substringAfter('=').toLongOrNull()?.let { p.substringBefore('=') to it } }.toMap()
 fun Context.dismiss(pkg:String) {
     val now=System.currentTimeMillis()
     // Older ones can't matter: recent apps only go back Dock.days.
     val keep=dismissed().filterValues { now-it<Dock.days*86_400_000L }+(pkg to now)
-    prefs.edit().putString("dismissed",keep.entries.joinToString(",") { "${it.key}=${it.value}" }).apply()
+    local.edit().putString("dismissed",keep.entries.joinToString(",") { "${it.key}=${it.value}" }).apply()
 }
 // Launcher apps by name; a name two apps share is left out.
 fun Context.labels():Map<String,String> = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)

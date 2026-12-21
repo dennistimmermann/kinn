@@ -11,6 +11,8 @@
  <string name="hide_home">ホーム画面で非表示にする</string>
  <string name="hide_home_summary">最近使ったアプリを含む</string>
  <string name="hide_typing">入力中は非表示にする</string>
+ <string name="hide_landscape">横向きで非表示にする</string>
+ <string name="saver_off">バッテリー セーバー中はオフにする</string>
  <string name="hide_apps">選択したアプリで非表示にする</string>
  <string name="none">なし</string>
  <string name="behaviour">動作</string>

@@ -11,6 +11,8 @@
  <string name="hide_home">Auf dem Startbildschirm ausblenden</string>
  <string name="hide_home_summary">Auch bei den zuletzt verwendeten Apps</string>
  <string name="hide_typing">Beim Tippen ausblenden</string>
+ <string name="hide_landscape">Im Querformat ausblenden</string>
+ <string name="saver_off">Im Energiesparmodus ausschalten</string>
  <string name="hide_apps">In ausgewählten Apps ausblenden</string>
  <string name="none">Keine</string>
  <string name="behaviour">Verhalten</string>

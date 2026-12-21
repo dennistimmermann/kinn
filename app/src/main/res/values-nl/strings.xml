@@ -11,6 +11,8 @@
  <string name="hide_home">Verbergen op startscherm</string>
  <string name="hide_home_summary">Inclusief recente apps</string>
  <string name="hide_typing">Verbergen tijdens typen</string>
+ <string name="hide_landscape">Verbergen in liggende stand</string>
+ <string name="saver_off">Uitzetten bij batterijbesparing</string>
  <string name="hide_apps">Verbergen in geselecteerde apps</string>
  <string name="none">Geen</string>
  <string name="behaviour">Gedrag</string>

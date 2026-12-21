@@ -49,8 +49,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, Colours, Shift, one page per permission Step, Press, Long press
-// and Swipe (KindPage and one GesturePage per gesture), App bar (and its picker), Theme and About.
+// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, Colours, Shift, Press, Long press and Swipe (KindPage and one
+// GesturePage per gesture), App bar (and its picker), Theme and About; the permission pages are in Permissions.kt.
 
 private class App(val name:String, val pkg:String, val icon:ImageBitmap)
 
@@ -118,6 +118,21 @@ private fun AppList(title:String, note:String, on:(String)->Boolean, full:(Strin
 
 private val centred = Modifier.fillMaxWidth().wrapContentWidth()
 
+// The answers to "Hide by theme" (pref "theme"): 0 never hidden, 1 hidden in dark theme, 2 hidden in light theme.
+val themes = listOf(R.string.theme_never,R.string.theme_hide_dark,R.string.theme_hide_light)
+
+// The answers to "Colours" (pref "colours", see colours()).
+val colourings = listOf(R.string.standard,R.string.wallpaper_colours,R.string.custom)
+// The answers to the swatches' mode, in the order shown, as pref "swatchMode" values (see swatchDark()).
+val swatchModes = listOf(R.string.light to 1,R.string.dark to 2,R.string.system to 0)
+
+// The two answers to "Tap handling" (pref "direct", false = the first), each with its explanation.
+val presses = listOf(R.string.forward to R.string.forward_summary,R.string.through to R.string.through_summary)
+
+// A page's card for sliders and swatches.
+@Composable
+private fun Panel(content:@Composable ()->Unit) = Surface(shape=RoundedCornerShape(28.dp),color=MaterialTheme.colorScheme.surfaceBright,content=content)
+
 // Radio rows with a summary (A9), under an optional title.
 @Composable
 private fun Choices(options:List<Pair<Int,Int>>, selected:Int, title:String?=null, pick:(Int)->Unit) =
@@ -161,7 +176,7 @@ private fun AdjustRange(title:String, value:IntRange, range:IntRange, unit:Int, 
 @Composable
 private fun Tuner(title:String, shown:String, range:IntRange, unit:Int, slider:@Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Surface(shape=RoundedCornerShape(28.dp),color=colors.surfaceBright) {
+    Panel {
         Column(Modifier.padding(18.dp),Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text(title,Modifier.weight(1f),style=MaterialTheme.typography.bodyLarge)
@@ -275,7 +290,7 @@ fun ColoursPage() {
 @Composable
 private fun Swatches(swatches:List<List<Color>>, selected:Int, pick:(Int)->Unit) {
     val ring = MaterialTheme.colorScheme.primary
-    Surface(shape=RoundedCornerShape(28.dp),color=MaterialTheme.colorScheme.surfaceBright) {
+    Panel {
         Row(Modifier.fillMaxWidth().padding(12.dp).selectableGroup(),Arrangement.SpaceEvenly) {
             swatches.forEachIndexed { i,(primary,secondary,tertiary) ->
                 val name = stringResource(R.string.swatch,i+1)
@@ -306,7 +321,7 @@ private fun Picker(title:String, values:List<Int>, change:(Int,Int)->Unit) {
         listOf(hsl(h,0f,l),hsl(h,100f,l)),
         listOf(hsl(h,s,0f),hsl(h,s,50f),hsl(h,s,100f)))
     val titles = listOf(R.string.hue,R.string.saturation,R.string.lightness)
-    Surface(shape=RoundedCornerShape(28.dp),color=MaterialTheme.colorScheme.surfaceBright) {
+    Panel {
         Column(Modifier.padding(18.dp),Arrangement.spacedBy(4.dp)) {
             Text(title,style=MaterialTheme.typography.titleMedium)
             values.forEachIndexed { i,value ->
@@ -343,44 +358,6 @@ fun ShiftPage() {
         item { Choices(listOf(R.string.off to 0,R.string.on to 0),if(on) 1 else 0) { c.prefs.edit().putBoolean("shiftOn",it==1).apply() } }
         if(on) item { Adjust(string(R.string.shift_offset),range,10..100,R.string.percent,{ c.prefs.edit().putInt("shift",it).apply() },8) }
         item { Note(string(R.string.shift_note)) }
-    }
-}
-
-// A permission page's status line for on and off, the button to Android's settings when on, and a footnote.
-class Status(val on:Int, val off:Int, val action:Int, val note:Int)
-
-val statuses = mapOf(
-    Step.Bar to Status(R.string.bar_on,R.string.bar_off,R.string.open_accessibility,R.string.bar_note),
-    Step.Smooth to Status(R.string.smooth_on,R.string.smooth_off,R.string.manage,R.string.smooth_note),
-    Step.Usage to Status(R.string.usage_on,R.string.usage_off,R.string.manage,R.string.usage_note),
-)
-
-@Composable
-fun PermissionPage(step:Step) {
-    val c = context()
-    val nav = LocalNav.current
-    val colors = MaterialTheme.colorScheme
-    val on = c.granted(step)
-    val only = Setup.consentOnly(c,step)
-    val status = statuses.getValue(step)
-
-    Screen(string(permissions.getValue(step).title)) {
-        item {
-            // Green when on; red only while Kinn can't work, neutral for an optional permission that is off.
-            if(only) Renewal(step,16.dp)
-            else if(on) OnNotice(string(status.on))
-            else (if(step.required) colors.errorContainer to colors.onErrorContainer else colors.secondaryContainer to colors.onSecondaryContainer)
-                .let { (bg,fg) -> Notice(onOff(false),string(status.off),bg,fg,string(R.string.turn_on)) { turnOn(c,nav,step) } }
-        }
-        item { Uses(step) }
-        // The big button stays in both states (Dennis): "Turn on" repeats the card's action, filled, where people look for it.
-        item {
-            // Agreeing is all that's left; the page then shows the usual on state.
-            if(only) Button({ Setup.consent(c,step) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(string(R.string.agree_continue)) }
-            else if(on) FilledTonalButton({ Setup.open(c,step) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(string(status.action)) }
-            else Button({ turnOn(c,nav,step) },Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(string(R.string.turn_on)) }
-        }
-        item { Note(string(status.note)) }
     }
 }
 

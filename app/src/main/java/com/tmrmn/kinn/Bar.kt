@@ -4,44 +4,27 @@ import android.accessibilityservice.AccessibilityService
 import android.animation.*
 import android.app.KeyguardManager
 import android.app.WallpaperManager
-import android.app.usage.UsageEvents
-import android.app.usage.UsageStatsManager
 import android.content.*
-import android.content.pm.ActivityInfo
-import android.content.pm.PackageManager
-import android.content.res.ColorStateList
 import android.content.res.Configuration
-import android.content.res.Resources
 import android.database.ContentObserver
 import android.hardware.display.DisplayManager
 import android.graphics.*
-import android.graphics.drawable.AdaptiveIconDrawable
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.RippleDrawable
 import android.os.*
 import android.provider.Settings
 import android.util.Log
 import android.view.*
 import android.view.WindowManager.LayoutParams as LP
 import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import android.view.animation.DecelerateInterpolator
-import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.*
-import androidx.core.graphics.ColorUtils
-import androidx.recyclerview.widget.ItemTouchHelper
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.R as M
-import com.google.android.material.color.DynamicColors
-import com.google.android.material.color.DynamicColorsOptions
-import com.google.android.material.color.MaterialColors
-import java.util.Random
 import kotlin.concurrent.thread
 import kotlin.math.*
+
+// BarService and its windows: when Kinn shows, sliding it in and out, laying out its keys, corners and App bar, and the
+// touches on them. The other concerns sit in their own files: Keys (what the bar draws), Touch, Actions, Dock (App bar),
+// Recents, Colours, Shift (burn-in protection) and Poppers.
 
 val Context.prefs get() = getSharedPreferences("kinn", 0)
 private fun android.graphics.Insets.side() = maxOf(left,right,bottom)
@@ -49,399 +32,9 @@ private fun android.graphics.Insets.side() = maxOf(left,right,bottom)
 fun WindowInsets.gestures() = getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).side()>0 &&
     getInsetsIgnoringVisibility(WindowInsets.Type.tappableElement()).side()==0
 fun Context.dp(n:Int) = (resources.displayMetrics.density*n).roundToInt()
-fun Context.screenRadius() = getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
-    .getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: dp(32)
-// Pref "radius": -1 the screen's own corner radius, -2 (default) half of it, else dp.
-fun Context.radius():Int {
-    val r = prefs.getInt("radius", -2)
-    return when {
-        r >= 0 -> dp(r)
-        r == -2 -> screenRadius()/2
-        else -> screenRadius()
-    }
-}
-
-// Drawn for a bottom bar; side bars rotate the canvas so the bar edge stays at the bottom.
-// radius: the corners' radius in px, drawn against the bar edge. The view reaches Corners.overlap px into the bar and fills it:
-// at a fractional offset (the App bar mid-drag) both soft edges would otherwise leave a faint line between them.
-// shortcut: needs an opaque bar colour (the overlap would show darker with alpha); round the offsets instead if colours get alpha.
-class Corners(c:Context,val side:Int,color:Int): View(c) {
-    companion object { const val overlap=1 }
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG).also { it.color=color }
-    var radius = 0f
-        set(v) { if(field!=v) { field=v; invalidate() } }
-    override fun onDraw(canvas:Canvas) {
-        when(side) {
-            Gravity.RIGHT -> { canvas.translate(0f,height.toFloat()); canvas.rotate(-90f) }
-            Gravity.LEFT -> { canvas.translate(width.toFloat(),0f); canvas.rotate(90f) }
-        }
-        val vertical = side!=Gravity.BOTTOM
-        val length = (if(vertical) height else width).toFloat()
-        val thickness = if(vertical) width.toFloat() else height.toFloat()
-        val r = min(radius, length/2)
-        canvas.translate(0f,thickness-overlap-r)
-        canvas.drawRect(0f,r,length,r+overlap,paint)
-        val path = Path().apply {
-            moveTo(0f,0f)
-            arcTo(0f,-r,2*r,r,180f,-90f,false)
-            lineTo(0f,r)
-            close()
-        }
-        canvas.drawPath(path,paint)
-        canvas.translate(length,0f)
-        canvas.scale(-1f,1f)
-        canvas.drawPath(path,paint)
-    }
-}
-
-// One of the buttons on Android's navigation bar: its view id ("back", "home", "recent_apps", "ime_switcher", …), its
-// spoken name, and where it sits along the bar, as fractions of the bar's length from its left or top end.
-data class Button(val id:String, val name:String, val start:Float, val end:Float)
-
-// Android's buttons as last read from its bar on this edge, kept for the next start; until then Back, Home and Recents
-// at 11 % margins, as on a Pixel 11 Pro. Side bars stack keys like the native bar: Back at the bottom on the right edge.
-fun Context.buttons(side:Int):List<Button> = prefs.getString("buttons$side",null)?.lines()?.map { it.split('\t').let { (id,name,s,e) -> Button(id,name,s.toFloat(),e.toFloat()) } }
-    ?: listOf("back" to R.string.back,"home" to R.string.home,"recent_apps" to R.string.recents).let { if(side==Gravity.RIGHT) it.reversed() else it }
-        .mapIndexed { pos,(id,name) -> Button(id,getString(name),.11f+pos*.26f,.11f+(pos+1)*.26f) }
-fun Context.save(side:Int,list:List<Button>) =
-    prefs.edit().putString("buttons$side",list.joinToString("\n") { listOf(it.id,it.name,it.start,it.end).joinToString("\t") }).apply()
-
-// Each button's icon is Android's own, from the package that draws the bar (the launcher on Pixels, SystemUI on One UI;
-// Android itself for the keyboard switcher), so it follows system updates; else, for Back, Home and Recents, copies
-// bundled from a Pixel. Buttons without an icon are left out (see read()).
-// One UI keeps its own icons under ic_samsung_sysbar_*; its ic_sysbar_* take their colour from a SystemUI theme Kinn can't load.
-private val icons=mapOf("back" to listOf("ic_samsung_sysbar_back","ic_sysbar_back"),"home" to listOf("ic_samsung_sysbar_home","ic_sysbar_home"),
-    "recent_apps" to listOf("ic_samsung_sysbar_recent","ic_sysbar_recent"),"accessibility_button" to listOf("ic_sysbar_accessibility_button"),
-    "rotate_suggestion" to listOf("ic_sysbar_rotate_button_ccw_start_0"),"ime_switcher" to listOf("ic_ime_switcher"))
-private val bundled=mapOf("back" to R.drawable.nav_back,"home" to R.drawable.nav_home,"recent_apps" to R.drawable.nav_recent)
-// The package that draws Android's bar: the launcher's taskbar on Pixels, SystemUI on One UI; set when its buttons are read.
-var navPackage:String?=null
-// Icons and launcher dimensions are looked up once and kept in memory; a configuration change (a theme, dark mode, a
-// rotation) empties the cache, so themed icons follow.
-// shortcut: a launcher or SystemUI updated from a store while Kinn runs shows its new icons only after the next
-// configuration change or restart; add a package-replaced listener if that matters.
-private val cache = HashMap<String,Any?>()
-fun clearCache() = cache.clear()
-@Suppress("UNCHECKED_CAST")
-private fun <T> cached(key:String, load:()->T?):T? = if(cache.containsKey(key)) cache[key] as T? else load().also { cache[key]=it }
-
-fun Context.navIcon(id:String):Drawable? {
-    val pkg=if(id=="ime_switcher") "android" else navPackage ?: launcher()
-    return cached<Drawable.ConstantState>("icon $pkg/$id") {
-        (runCatching { packageManager.getResourcesForApplication(pkg!!).let { r ->
-            r.getDrawable(icons.getValue(id).map { r.getIdentifier(it,"drawable",pkg) }.first { it!=0 },null) } }.getOrNull()
-            ?: bundled[id]?.let { getDrawable(it) })?.constantState
-    }?.newDrawable(resources)
-}
-
-// The default launcher's package.
-fun Context.launcher() = packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
-
-class Key(c:Context,val button:Button): View(c) {
-    private val icon = c.navIcon(button.id)?.mutate()
-    // While the keyboard is open Android turns Back into "hide keyboard": a quarter turn counter-clockwise (clockwise
-    // right-to-left), so it points down, with an animator's defaults both ways: 300 ms, accelerate-decelerate (Launcher3's
-    // RotateDrawable, -90°, in NavbarButtonsViewController); Android's animator scale applies.
-    private var turn = 0f
-    // The button colour, set by row(); Back outlives rebuilds, so a colour change reaches it there.
-    var tint = Color.WHITE
-        set(v) { if(field!=v) { field=v; invalidate() } }
-    private var target = 0f
-    private var spin:ValueAnimator?=null
-    fun point(down:Boolean) {
-        val to=if(!down) 0f else if(resources.configuration.layoutDirection==View.LAYOUT_DIRECTION_RTL) 90f else -90f
-        if(to==target) return
-        target=to
-        spin?.cancel()
-        spin=ValueAnimator.ofFloat(turn,to).apply {
-            duration=300
-            interpolator=AccelerateDecelerateInterpolator()
-            addUpdateListener { turn=it.animatedValue as Float; invalidate() }
-            start()
-        }
-    }
-    init {
-        contentDescription = button.name
-        isFocusable = true
-        // Pressed by the touch areas above it.
-        background = c.pill()
-    }
-    override fun onDraw(canvas:Canvas) {
-        (background as Pill).color=tint
-        val icon=icon ?: return
-        icon.setTint(tint)
-        // Read at each draw: Back outlives rebuilds (for its turn), so a brightness change must reach it too.
-        icon.alpha=255*context.brightness()/100
-        val l=(width-icon.intrinsicWidth)/2; val t=(height-icon.intrinsicHeight)/2
-        icon.setBounds(l,t,l+icon.intrinsicWidth,t+icon.intrinsicHeight)
-        // Only the icon moves; the touch zones and the press pill stay.
-        val (along,across)=context.shift()
-        if((parent as? LinearLayout)?.orientation==LinearLayout.VERTICAL) canvas.translate(across,along) else canvas.translate(along,across)
-        canvas.rotate(turn,width/2f,height/2f)
-        icon.draw(canvas)
-    }
-}
-
-// A resource of the current launcher by name, or null when it has none.
-private fun <T> Context.fromLauncher(name:String,type:String,get:(Resources,Int)->T):T? = cached("$type $name") {
-    val home=launcher()
-    runCatching { packageManager.getResourcesForApplication(home!!).let { r ->
-        get(r,r.getIdentifier(name,type,home).also { require(it!=0) }) } }.getOrNull()
-}
-// A dimension in px.
-fun Context.launcherDimen(name:String) = fromLauncher(name,"dimen",Resources::getDimensionPixelSize)
-fun Context.launcherText(name:String) = fromLauncher<String>(name,"string",Resources::getString)
-
-// Android's own nav-button press (SystemUI's KeyButtonRipple): a faint pill in the button colour at the button's centre, as tall as the
-// button (the bar less inset each side), growing to 1.35 times the button's length (at most max), fading out on release.
-// Sizes, timings and alpha (peak) from AOSP, checked against a recording on a Pixel 11 Pro.
-class Pill(private val max:Int, private val inset:Int, private val peak:Float=.2f): Drawable() {
-    private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
-    var color=Color.WHITE
-    private var grow=0f
-    private var glow=0f
-    private var pressed=false
-    private var anim:ValueAnimator?=null
-    private var fade:ValueAnimator?=null
-    override fun isStateful()=true
-    override fun onStateChange(state:IntArray):Boolean {
-        val p=android.R.attr.state_pressed in state
-        if(p==pressed) return false
-        pressed=p
-        if(p) {
-            fade?.cancel(); anim?.cancel()
-            glow=peak
-            anim=ValueAnimator.ofFloat(0f,1.35f).apply { duration=350; interpolator=PathInterpolator(0f,0f,.2f,1f)
-                addUpdateListener { grow=it.animatedValue as Float; invalidateSelf() }; start() }
-        } else fade=ValueAnimator.ofFloat(glow,0f).apply { duration=450; interpolator=PathInterpolator(0f,0f,.8f,1f)
-            addUpdateListener { glow=it.animatedValue as Float; invalidateSelf() }; start() }
-        return true
-    }
-    override fun draw(canvas:Canvas) {
-        if(glow<=0f) return
-        val b=bounds
-        val across=b.width()>=b.height()
-        val thick=(if(across) b.height() else b.width())-2f*inset
-        val long=min(if(across) b.width() else b.height(),max)*grow
-        val (w,h)=if(across) long to thick else thick to long
-        paint.color=color
-        paint.alpha=(255*glow).toInt()
-        canvas.drawRoundRect(b.exactCenterX()-w/2,b.exactCenterY()-h/2,b.exactCenterX()+w/2,b.exactCenterY()+h/2,thick/2,thick/2,paint)
-    }
-    override fun setAlpha(a:Int) {}
-    override fun setColorFilter(f:ColorFilter?) {}
-    @Deprecated("Deprecated in Java") override fun getOpacity()=PixelFormat.TRANSLUCENT
-}
-fun Context.pill(peak:Float=.2f) = Pill(launcherDimen("key_button_ripple_max_width") ?: dp(95),dp(2),peak)
-
-// The press pill while Kinn is hidden, drawn without its bar over Android's, light or dark: mid grey at 35 % shows about as
-// strongly as Android's own pills (white at 20 % on a dark bar, black at 10 % on a light one).
-private object Ghost {
-    const val colour=Color.GRAY
-    const val peak=.35f
-}
-
-// What a long press or a swipe on Kinn's bar does (Gesture): 0 is Android's own, its long press, or for a swipe nothing (Android's
-// bar has none); Kinn's own actions are Android's global actions, apart from the assistant and the App bar. Prefs keep the
-// index, so new actions go at the end.
-enum class Action(val title:Int, val global:Int=0) {
-    System(R.string.hold_system),
-    Lock(R.string.lock_screen,AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN),
-    Screenshot(R.string.screenshot,AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT),
-    Notifications(R.string.notifications,AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS),
-    QuickSettings(R.string.quick_settings,AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS),
-    Power(R.string.power_menu,AccessibilityService.GLOBAL_ACTION_POWER_DIALOG),
-    Split(R.string.split_screen,AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN),
-    Media(R.string.play_pause,AccessibilityService.GLOBAL_ACTION_KEYCODE_HEADSETHOOK),
-    Assistant(R.string.assistant),
-    // Recents twice (see BarService.act).
-    Previous(R.string.previous_app,AccessibilityService.GLOBAL_ACTION_RECENTS),
-    AppBar(R.string.app_bar),
-}
-// Where an Action is picked: holding Back, Home or Recents, or swiping up, left or right on Kinn's bar. pref keeps the Action's
-// index; each kind has its switch (on, off by default), and while it is off its gestures are Android's own.
-enum class Gesture(val pref:String, val on:String, val default:Action=Action.System) {
-    Back("holdBack","holdOn"), Home("holdHome","holdOn"), Recents("holdRecents","holdOn"),
-    Up("swipeUp","swipeOn",Action.AppBar), Left("swipeLeft","swipeOn"), Right("swipeRight","swipeOn"),
-}
-fun Context.picked(g:Gesture) = Action.entries.getOrNull(prefs.getInt(g.pref,g.default.ordinal)) ?: g.default
-fun Context.action(g:Gesture) = if(prefs.getBoolean(g.on,false)) picked(g) else Action.System
-// Holds by Android's view id; other buttons always do Android's own.
-val holds = mapOf("back" to Gesture.Back,"home" to Gesture.Home,"recent_apps" to Gesture.Recents)
-fun Context.hold(id:String) = holds[id]?.let(::action) ?: Action.System
-// The App bar is there while a gesture that is on opens it.
-fun Context.dockUsed() = Gesture.entries.any { action(it)==Action.AppBar }
-
-// The App bar: a row of apps you pick below Kinn's buttons, which rise with it, or above them (pref "appBarAbove"), opened by
-// the gestures set to it (with Forward only); sizes in dp.
-object Dock {
-    const val most=6     // apps it holds
-    const val size=76    // the row's thickness around its icons
-    const val pad=8      // and more on its edge side: between the icons and the screen's edge (below) or the bar (above)
-    const val icon=52    // the visible circle: Pixel's dock icon (57 dp box, its art ~92 % of it), the same at every density
-    const val slot=64    // an app's width, its label's too
-    const val gap=8      // between the bar and Remove, shown while an app is dragged
-    const val recent=5   // recent apps shown, the one in front aside
-    const val days=7     // how far back recent apps are looked for
-    const val lift=1.1f  // a held app's scale
-}
-// Like Pixel's dock: Dock.icon, but no wider than a slot leaves room for on a narrow screen.
-fun Context.dockIcon() = min(dp(Dock.icon),resources.displayMetrics.widthPixels.coerceAtMost(resources.displayMetrics.heightPixels)/Dock.most-dp(12))
-// The picked apps in order: package names joined by commas (pref "appBarApps").
-fun Context.dockApps() = prefs.getString("appBarApps","")!!.split(',').filter { it.isNotEmpty() }
-// Apps by when they last came to the front, newest first, from Android's usage stats (empty without Usage access): up to
-// Dock.recent launcher apps, newest last (on the right, next to the app in front, as in Pixel's Recents), those in skip and
-// those closed in Recents since (dismissed()) left out.
-fun Context.recentApps(skip:Set<String?>):List<String> {
-    val now=System.currentTimeMillis()
-    val events=getSystemService(UsageStatsManager::class.java).queryEvents(now-Dock.days*86_400_000L,now)
-    val last=HashMap<String,Long>()
-    val e=UsageEvents.Event()
-    while(events.getNextEvent(e)) if(e.eventType==UsageEvents.Event.ACTIVITY_RESUMED) last[e.packageName]=e.timeStamp
-    val closed=dismissed()
-    return last.entries.filter { it.value>maxOf(closed[it.key] ?: 0,closed["*"] ?: 0) }.sortedByDescending { it.value }.asSequence().map { it.key }.filter { it !in skip && entry(it)!=null }.take(Dock.recent).toList().asReversed()
-}
-// Apps closed in Recents (BarService.closed), "*" for all (Clear all), by when: pref "dismissed", package=time joined by commas.
-fun Context.dismissed() = prefs.getString("dismissed","")!!.split(',').mapNotNull { p ->
-    p.substringAfter('=').toLongOrNull()?.let { p.substringBefore('=') to it } }.toMap()
-fun Context.dismiss(pkg:String) {
-    val now=System.currentTimeMillis()
-    // Older ones can't matter: recent apps only go back Dock.days.
-    val keep=dismissed().filterValues { now-it<Dock.days*86_400_000L }+(pkg to now)
-    prefs.edit().putString("dismissed",keep.entries.joinToString(",") { "${it.key}=${it.value}" }).apply()
-}
-// Launcher apps by name; a name two apps share is left out.
-fun Context.labels():Map<String,String> = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)
-    .groupBy({ it.loadLabel(packageManager).toString() },{ it.activityInfo.packageName }).mapNotNull { (k,v) -> v.distinct().singleOrNull()?.let { k to it } }.toMap()
-// The App bar shows the recent apps (pref "appBarSource" 1) instead of the picked ones (0).
-fun Context.recentDock() = prefs.getInt("appBarSource",0)==1
-fun Context.saveDock(list:List<String>) = prefs.edit().putString("appBarApps",list.joinToString(",")).apply()
-// An app's launcher entry, or null once it has none (uninstalled, disabled).
-fun Context.entry(pkg:String) = packageManager.getLaunchIntentForPackage(pkg)?.let { packageManager.resolveActivity(it,0)?.activityInfo }
-// An app's launcher icon in a circle, size px across. An adaptive icon's layers reach a quarter past its bounds, so they fill it.
-fun Context.roundIcon(info:ActivityInfo,size:Int):Bitmap = Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888).also { b ->
-    val icon=info.loadIcon(packageManager).apply { setBounds(0,0,size,size) }
-    val canvas=Canvas(b)
-    if(icon !is AdaptiveIconDrawable) return@also icon.draw(canvas)
-    canvas.clipPath(Path().apply { addCircle(size/2f,size/2f,size/2f,Path.Direction.CW) })
-    icon.background?.draw(canvas)
-    icon.foreground?.draw(canvas)
-}
-
-// Of Kinn's icons, in %; dimmer icons for a bar that blends in. Pref -1 follows the screen's brightness: its setting is
-// linear in light, so the square root gives roughly what the brightness slider shows; 20 % at the dimmest.
-fun Context.brightness():Int {
-    val b = prefs.getInt("brightness",80)
-    if (b >= 0) return b
-    val screen = Settings.System.getInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,255)/255f
-    val span = span()
-    return (span.first+(span.last-span.first)*sqrt(screen)).roundToInt()
-}
-// Following the screen: the icons' brightness at its lowest and at its highest.
-fun Context.span() = prefs.getInt("brightnessMin",20)..prefs.getInt("brightnessMax",80)
-
-// Material roles (public theme attributes) a "Wallpaper colours" swatch takes its colours from. Material's dynamic colours
-// expose no fixed roles for a seed, so these are roles whose tones don't depend on the seed (tones in comments).
-private object Role {
-    val dark = M.attr.colorOnPrimary to android.R.attr.colorPrimary  // bar 20, buttons 80: calmer than the container pair (a content-based seed's own tone)
-    val light = M.attr.colorPrimaryInverse to M.attr.colorOnSurface  // bar 80, buttons 10
-    // The swatch's lower right quadrant; the top half is the bar and the lower left the buttons, so it shows what Kinn gets.
-    val accent = M.attr.colorTertiaryContainer
-    const val apart = 15f    // seeds closer in hue (degrees) are one swatch
-}
-
-// A swatch of "Wallpaper colours" in light or dark mode: Kinn's (bar, buttons) and its quadrants' colours.
-class Swatch(val look:Pair<Int,Int>, val shown:List<Int>)
-// By dark mode, with what they were computed from; a new wallpaper or system theme changes the key.
-private val computed = HashMap<Boolean,Pair<List<Any?>,List<Swatch>>>()
-
-// The first swatch is the system's own theme (Material's dynamic colours without a seed, so it matches exactly); then one
-// per distinct seed of the wallpaper, through Material's content-based dynamic colours.
-fun Context.swatches(dark:Boolean):List<Swatch> {
-    val wallpaper = getSystemService(WallpaperManager::class.java).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-    val system = getColor(android.R.color.system_accent1_500)
-    val key = listOf(wallpaper,system)
-    computed[dark]?.takeIf { it.first==key }?.let { return it.second }
-
-    fun hue(c:Int) = FloatArray(3).also { ColorUtils.colorToM3HCT(c,it) }[0]
-    val seeds = wallpaper?.run { listOfNotNull(primaryColor,secondaryColor,tertiaryColor) }.orEmpty().map { it.toArgb() }
-        .fold(listOf(system)) { kept,s -> if(kept.all { abs(hue(it)-hue(s)).let { d -> min(d,360-d) }>=Role.apart }) kept+s else kept }.drop(1)
-    val mode = Configuration(resources.configuration).apply {
-        uiMode = uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or if(dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO }
-    val base = ContextThemeWrapper(createConfigurationContext(mode),M.style.Theme_Material3_DayNight)
-    val (bar,buttons) = if(dark) Role.dark else Role.light
-    return (listOf(null)+seeds).map { seed ->
-        val c = DynamicColors.wrapContextIfAvailable(base,DynamicColorsOptions.Builder().apply { seed?.let { setContentBasedSource(it) } }.build())
-        fun role(attr:Int) = MaterialColors.getColor(c,attr,0)
-        Swatch(role(bar) to role(buttons),listOf(role(bar),role(buttons),role(Role.accent)))
-    }.also { computed[dark] = key to it }
-}
-
-// Whether the swatches show dark mode: pref "swatchMode" 0 follows the system (dark), 1 light, 2 dark.
-fun Context.swatchDark(dark:Boolean) = when(prefs.getInt("swatchMode",0)) { 1 -> false; 2 -> true; else -> dark }
-
-// Kinn's bar (corners too) and button colours. Pref "colours": 0 white on black, 1 the wallpaper colours' swatch at pref
-// "seed" (the system's theme when out of range), 2 custom from the "<part>Hue" (°), "<part>Sat" and "<part>Light" (%) prefs
-// of the bar ("bar") and the buttons ("key"). Icon brightness stays the buttons' alpha.
-val hsl = listOf("Hue","Sat","Light")
-fun Context.colours(dark:Boolean=resources.configuration.isNightModeActive):Pair<Int,Int> = when(prefs.getInt("colours",0)) {
-    1 -> swatches(swatchDark(dark)).let { it.getOrElse(prefs.getInt("seed",0)) { _ -> it[0] } }.look
-    2 -> listOf("bar","key").map { part -> hsl.map { prefs.getInt(part+it,0) }.let { (h,s,l) -> ColorUtils.HSLToColor(floatArrayOf(h.toFloat(),s/100f,l/100f)) } }
-        .let { (bar,key) -> bar to key }
-    else -> Color.BLACK to Color.WHITE
-}
-
-// Burn-in protection, Samsung's pattern (One UI SystemUI's marqueeNavigationBarIcon): a counter along the bar and one across
-// it, each moving 1 per step and bouncing within its range; a count is a quarter dp.
-private object Shift {
-    const val along=16
-    const val across=10
-}
-
-// On by default where Android's own bar moves its icons too (One UI); pref "shift" keeps the range (% of Samsung's) while off.
-fun Context.shifting()=prefs.getBoolean("shiftOn",Build.MANUFACTURER.equals("samsung",true))
-fun Context.range()=prefs.getInt("shift",100).coerceIn(10,100)
-
-// Steps both counters (while on); kept in prefs so the position survives restarts.
-fun Context.step() {
-    if(!shifting()) return
-    val e=prefs.edit()
-    for((axis,range) in listOf("H" to Shift.along,"V" to Shift.across)) {
-        var dir=prefs.getInt("shiftDir$axis",1)
-        var at=prefs.getInt("shift$axis",0)+dir
-        if(abs(at)>range) { dir=-dir; at+=2*dir }
-        e.putInt("shift$axis",at).putInt("shiftDir$axis",dir)
-    }
-    e.apply()
-}
-
-// The icons' offset in px along and across the bar, scaled by the range.
-fun Context.shift():Pair<Float,Float> {
-    if(!shifting()) return 0f to 0f
-    val scale=range()/100f*resources.displayMetrics.density/4
-    return ceil(prefs.getInt("shiftH",0)*scale) to ceil(prefs.getInt("shiftV",0)*scale)
-}
-
-// A view (key) for each of Android's buttons where Android has it: Kinn's keys, or the pills for presses while it is hidden.
-// BarService.zones lays the touch areas over it.
-fun Context.row(side:Int,key:(Button)->View) = LinearLayout(this).apply {
-    // Android's press pill can be wider than its button; the row's own bounds still clip it, and the keys a slide uncovers (pin()).
-    clipChildren=false
-    outlineProvider=ViewOutlineProvider.BOUNDS
-    clipToOutline=true
-    if(side!=Gravity.BOTTOM) orientation = LinearLayout.VERTICAL
-    fun weight(w:Float) = if(side==Gravity.BOTTOM) LinearLayout.LayoutParams(0,-1,w) else LinearLayout.LayoutParams(-1,0,w)
-    var at=0f
-    for(b in buttons(side)) {
-        addView(Space(context),weight(b.start-at))
-        addView(key(b),weight(b.end-b.start))
-        at=b.end
-    }
-    addView(Space(context),weight(1-at))
-}
 
 // BarService's timings in ms, in one place; slides follow Android's animator scale.
-private object Timing {
+object Timing {
     const val grace=120L     // a hide waits this long for a transient bar replacing Android's
     const val hint=500L      // the Game Dashboard hint lapses without Android's bar
     const val stale=500L     // at most this long, Android's bar window outlives a hide
@@ -456,13 +49,6 @@ private object Timing {
     const val poppers=3000L
     const val quick=200L     // Previous app (experimental): Recents again this soon is Pixel's quick switch
     const val snap=250L      // the App bar snapping open or closed
-}
-
-// A swipe that runs an action (not the App bar's, which follows the finger) runs on release once it went this far (dp) or this
-// fast (dp/s) its way: past the touch slop alone a tap or a long press drifting a little would trigger it.
-private object Flick {
-    const val reach=24
-    const val speed=1000
 }
 
 class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceChangeListener {
@@ -514,26 +100,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // swipe in games, so its appearance right after a touch shows Kinn early; without the bar it lapses after 500 ms.
     private var hinted=false
     private var hintUntil=0L
-    // Android's navigation bar: the system window overlapping the bar's strip and no larger than it (the status bar and
-    // shade are system windows too).
-    private fun navBar(list:List<AccessibilityWindowInfo>):AccessibilityWindowInfo? {
-        val m=wm.currentWindowMetrics
-        val ins=m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
-        val b=m.bounds
-        val strip=when { ins.right>0 -> Rect(b.right-ins.right,b.top,b.right,b.bottom); ins.left>0 -> Rect(b.left,b.top,b.left+ins.left,b.bottom)
-            else -> Rect(b.left,b.bottom-ins.bottom,b.right,b.bottom) }
-        val r=Rect()
-        return list.firstOrNull { w -> w.type==AccessibilityWindowInfo.TYPE_SYSTEM &&
-            w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } }
-    }
-    private fun AccessibilityNodeInfo.children()=(0 until childCount).mapNotNull { getChild(it) }
-    // Android's buttons: the clickable nodes in its bar, at any depth (One UI groups them in layouts accessibility reports).
-    private fun AccessibilityNodeInfo.buttons():List<AccessibilityNodeInfo> = children().flatMap { if(it.isClickable) listOf(it) else it.buttons() }
     private var navId=-1
     private var navBounds:Rect?=null
     // Opening the keyboard sends a burst of changes from Android's bar, and each read takes several calls to Android
     // (up to 30 ms), which stalled Kinn's animations; the buttons are read once the burst is over.
-    private val reread=Runnable { navBar(getWindows())?.let(::read) }
+    private val reread=Runnable { navBar(getWindows())?.let { read(it) } }
     // Reads the window list, and Android's buttons from its bar.
     private fun report() {
         val list=getWindows()
@@ -566,29 +137,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         appWindow=w.id
         app=p
         atHome=p==launcher()
-        if(!atHome) overview=false
+        if(!atHome) overview.open=false
         if(opened) recents()
-    }
-    // Android's buttons: its bar's clickable children, saved per edge when they change (which redraws Kinn). Mid-transition
-    // (rotation) they can be listed outside the bar or laid out for the other edge; only settled layouts count: every button
-    // inside the bar, none overlapping.
-    private fun read(bar:AccessibilityWindowInfo) {
-        val root=bar.root ?: return
-        val r=Rect().also { bar.getBoundsInScreen(it) }
-        val vertical=r.height()>r.width()
-        val length=(if(vertical) r.height() else r.width()).toFloat()
-        navPackage=root.packageName?.toString()
-        val nodes=root.buttons()
-        if(nodes.isEmpty() || nodes.any { !r.contains(Rect().also { b -> it.getBoundsInScreen(b) }) }) return
-        val list=nodes.map { n ->
-            val b=Rect().also { n.getBoundsInScreen(it) }
-            val (s,e)=if(vertical) (b.top-r.top) to (b.bottom-r.top) else (b.left-r.left) to (b.right-r.left)
-            Button(n.viewIdResourceName?.substringAfter(":id/") ?: "",n.contentDescription?.toString() ?: "",s/length,e/length)
-        // A button Kinn has no icon for (One UI's voice input, from the keyboard app) is left out: black, not an invisible key.
-        }.filter { navIcon(it.id)!=null }.sortedBy { it.start }
-        if(list.isEmpty() || list.zipWithNext().any { (a,b) -> a.end>b.start }) return
-        val side=if(!vertical) Gravity.BOTTOM else if(r.left>0) Gravity.RIGHT else Gravity.LEFT
-        if(list!=buttons(side)) save(side,list)
     }
     // Android can swap its bar for a transient one within a few frames (51 ms after unlock); hides wait briefly so
     // Kinn doesn't start sliding out and back in.
@@ -640,35 +190,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         corners=null
         touch=null
         dock=null
-        remove=null
         rest()
         reached=false
         out=true
         showing=false
-    }
-    // Touch areas over Kinn's keys, each reaching halfway to its neighbours and the outer ones to the bar's ends, pressing the
-    // drawn key for its pill, or while Kinn is hidden its pill in pills. Presses are forwarded to Android's own buttons, so
-    // holding Home starts Circle to Search with Android's own vibrations.
-    private fun zones(side:Int,pills:List<View>) = LinearLayout(this).apply {
-        val vertical=side!=Gravity.BOTTOM
-        if(vertical) orientation=LinearLayout.VERTICAL
-        keys.forEachIndexed { i,key ->
-            val b=key.button
-            val from=if(i==0) 0f else (keys[i-1].button.end+b.start)/2
-            val to=if(i==keys.lastIndex) 1f else (b.end+keys[i+1].button.start)/2
-            addView(View(context).apply {
-                contentDescription=key.contentDescription
-                // Haptics like Android's own buttons: a tick on touch down, and a long-press buzz only from whoever
-                // handles the long press (Android's Home when forwarded), never both.
-                isHapticFeedbackEnabled=false
-                setOnTouchListener { v,e -> when(e.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> { (if(showing) key else pills[i]).isPressed=true; v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING) }
-                    MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> { key.isPressed=false; pills[i].isPressed=false } }; false }
-                // Each also closes the App bar.
-                setOnClickListener { snap(false); press(b) }
-                setOnLongClickListener { v -> longPress(b,v) }
-            }, if(vertical) LinearLayout.LayoutParams(-1,0,to-from) else LinearLayout.LayoutParams(0,-1,to-from))
-        }
     }
     // Only the bar takes touches: while Kinn is shown (on) or reaches Android's bar while hidden, never when passing taps through.
     private fun touchable(on:Boolean) {
@@ -689,14 +214,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     // The App bar: its row (null while off), how far it is open in px (0 to room), and whether it is open or snapping open.
     // While it shows, Kinn shows too, also where it would hide.
-    private var dock:FrameLayout?=null
+    private var dock:DockRow?=null
     private var lift=0f
     private var opened=false
     private var snap:ValueAnimator?=null
-    // Remove, the drop target above Kinn's bar while an app is dragged (null while the App bar is off).
-    private var remove:MaterialButton?=null
     private val room get()=if(dock==null) 0 else dp(Dock.size+Dock.pad)
-    private val docked get()=swiping || opened || lift>0
+    private val docked get()=swipe.dragging || opened || lift>0
     // Kinn's background (sheet) rises, the keys, their touch areas and the corners with it; the row below the keys, beyond
     // the screen's edge while closed, slides in with it, its apps fading in. Above, the keys and their touch areas stay and the
     // row comes out from behind them. At 0 the keys are back over Android's buttons (pin()).
@@ -730,234 +253,33 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private fun rest() {
         val was=opened
         halt()
-        opened=false; swiping=false
+        opened=false; swipe.dragging=false
         raise(0f)
         if(was) touchable(showing)
     }
-    // A swipe on the bar, from the system's touch slop on, the dominant axis deciding: across it is up (towards the screen's
-    // middle), along it left or right as on a bottom bar turned with the phone (on the right edge right is up, on the left edge
-    // down). With Swipe off nothing is read, unless the App bar shows. An App bar that shows, or opens with swipe up, follows the
-    // finger and on release snaps the way it was flung, else to the nearer end; while it shows only up and down count. Any other
-    // action (flick) runs on release (Flick), and only from a swipe starting before a long press would.
-    private var swiping=false
-    private var flick:Gesture?=null
-    private var mark=0f to 0f
-    private var base=0f
-    private val tracker by lazy { VelocityTracker.obtain() }
-    private val config by lazy { ViewConfiguration.get(this) }
-    private fun swipe(e:MotionEvent):Boolean {
-        if(e.actionMasked==MotionEvent.ACTION_DOWN) { swiping=false; flick=null }
-        val layout=drawn ?: return false
-        if(layout.direct || (!docked && !prefs.getBoolean("swipeOn",false))) return false
-        val side=layout.side
-        val (across,along)=when(side) { Gravity.RIGHT -> -e.rawX to -e.rawY; Gravity.LEFT -> e.rawX to e.rawY; else -> -e.rawY to e.rawX }
-        if(e.actionMasked==MotionEvent.ACTION_DOWN) { tracker.clear(); mark=across to along }
-        tracker.addMovement(e)
-        val d=across-mark.first
-        val a=along-mark.second
-        when(e.actionMasked) {
-            MotionEvent.ACTION_MOVE -> if(swiping) raise((base+d).coerceIn(0f,room.toFloat())) else if(flick==null && max(abs(d),abs(a))>config.scaledTouchSlop) {
-                val up=abs(d)>=abs(a)
-                if(dock!=null && up && (if(d>0) lift<room && (lift>0 || action(Gesture.Up)==Action.AppBar) else lift>0)) {
-                    swiping=true
-                    if(lift==0f) recents()
-                    halt()
-                    mark=across to along
-                    base=lift
-                    // Kinn slides in if it was hidden.
-                    drawBar()
-                } else {
-                    val g=if(up) Gesture.Up.takeIf { d>0 } else if(a>0) Gesture.Right else Gesture.Left
-                    if(g!=null && lift==0f && action(g)!=Action.System && e.eventTime-e.downTime<ViewConfiguration.getLongPressTimeout()) flick=g
-                }
-            }
-            MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> {
-                tracker.computeCurrentVelocity(1000)
-                val (vAcross,vAlong)=when(side) { Gravity.RIGHT -> -tracker.xVelocity to -tracker.yVelocity; Gravity.LEFT -> tracker.xVelocity to tracker.yVelocity; else -> -tracker.yVelocity to tracker.xVelocity }
-                if(swiping) {
-                    swiping=false
-                    snap(if(abs(vAcross)>=config.scaledMinimumFlingVelocity) vAcross>0 else lift>room/2f)
-                }
-                val g=flick ?: return false
-                flick=null
-                val (gone,speed)=when(g) { Gesture.Up -> d to vAcross; Gesture.Right -> a to vAlong; else -> -a to -vAlong }
-                if(e.actionMasked==MotionEvent.ACTION_UP && (gone>=dp(Flick.reach) || speed>=dp(Flick.speed))) act(action(g),root,HapticFeedbackConstants.GESTURE_END)
-                return true
-            }
+    // Swipes on the bar: read while taps are forwarded and Swipe is on, or while the App bar shows, which follows the finger.
+    private val swipe:Swipe by lazy { Swipe(this,object:Swipe.Host {
+        override fun side() = drawn?.takeUnless { it.direct || (!docked && !prefs.getBoolean("swipeOn",false)) }?.side
+        override fun drags(open:Boolean) = dock!=null && if(open) lift<room && (lift>0 || action(Gesture.Up)==Action.AppBar) else lift>0
+        override fun grab():Float {
+            if(lift==0f) recents()
+            halt()
+            val at=lift
+            // Kinn slides in if it was hidden.
+            drawBar()
+            return at
         }
-        return swiping || flick!=null
-    }
-    // A tap on a free spot of the open App bar (along the bar, on screen) opens Kinn's app picker to add an app there.
-    private fun add(along:Float) {
-        val row=dock?.getChildAt(0) as? ViewGroup ?: return
-        if(drawn?.recent!=false || dockApps().size>=Dock.most) return
-        val vertical=drawn?.side!=Gravity.BOTTOM
-        val at=IntArray(2)
-        val i=(0 until row.childCount).map(row::getChildAt).filter { it !is Space }.count { v ->
-            v.getLocationOnScreen(at)
-            (if(vertical) at[1]+v.height/2 else at[0]+v.width/2)<along
-        }
-        snap(false)
-        startActivity(Intent(this,Main::class.java).putExtra("at",i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-    }
+        override fun drag(to:Float) = raise(to.coerceIn(0f,room.toFloat()))
+        override fun drop(open:Boolean?) = snap(open ?: (lift>room/2f))
+        override fun flicks(g:Gesture) = lift==0f && action(g)!=Action.System
+        override fun flick(g:Gesture) { act(action(g),root,HapticFeedbackConstants.GESTURE_END) }
+    }) }
     // The recent apps, read as the App bar starts to open and when the app in front changes while it is open; off the main
     // thread, as a week of usage events takes a while to read. Nothing is kept.
     private fun recents() {
         if(drawn?.recent!=true) return
         val skip=setOf(app,launcher(),packageName)
-        thread { val apps=recentApps(skip); handler.post { fill(apps) } }
-    }
-    private fun fill(apps:List<String>) {
-        val list=dock?.getChildAt(0) as? RecyclerView ?: return
-        if(drawn?.recent!=true) return
-        items=apps.mapNotNull { pkg -> entry(pkg)?.let { pkg to it } }.toMutableList()
-        list.adapter!!.notifyDataSetChanged()
-        list.invalidateItemDecorations()
-    }
-    // Opens an app from the App bar, which closes.
-    private fun launch(pkg:String) {
-        snap(false)
-        packageManager.getLaunchIntentForPackage(pkg)?.let { runCatching { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
-    }
-    // The App bar's row: its apps evenly spaced (a column on a side bar), each its round icon, its ripple in the button colour
-    // (ink). Apps without a launcher entry are left out. Picked apps are edited in place like Pixel's dock: a long press lifts an
-    // app and drags it (ItemTouchHelper) to a new place, the others making room, or onto Remove above Kinn's bar. items: its apps
-    // with their launcher entries; the recent ones are filled in as it opens (fill()).
-    private var items=mutableListOf<Pair<String,ActivityInfo>>()
-    private fun dockRow(side:Int,apps:List<String>,recent:Boolean,ink:Int) = FrameLayout(this).apply {
-        // A dragged app may leave the row.
-        clipChildren=false
-        clipToPadding=false
-        val p=dp(Dock.pad)
-        when(side) { Gravity.RIGHT -> setPadding(0,0,p,0); Gravity.LEFT -> setPadding(p,0,0,0); else -> setPadding(0,0,0,p) }
-        val vertical=side!=Gravity.BOTTOM
-        items=apps.mapNotNull { pkg -> entry(pkg)?.let { pkg to it } }.toMutableList()
-        val list=object:RecyclerView(context) {
-            // Touches between the apps are free spots (add()).
-            override fun onTouchEvent(e:MotionEvent) = (e.actionMasked!=MotionEvent.ACTION_DOWN || findChildViewUnder(e.x,e.y)!=null) && super.onTouchEvent(e)
-        }
-        list.clipChildren=false
-        // Six apps always fit, and a swipe across the row is the App bar's own.
-        list.layoutManager=object:LinearLayoutManager(context,if(vertical) RecyclerView.VERTICAL else RecyclerView.HORIZONTAL,false) {
-            override fun canScrollHorizontally()=false
-            override fun canScrollVertically()=false
-        }
-        // Equal gaps between the apps and at both ends.
-        list.addItemDecoration(object:RecyclerView.ItemDecoration() {
-            override fun getItemOffsets(out:Rect,v:View,rv:RecyclerView,state:RecyclerView.State) {
-                val n=state.itemCount
-                val gap=(rv.layoutManager!!.run { if(vertical) height else width }-n*dp(Dock.slot))/(n+1)
-                val end=if(rv.getChildAdapterPosition(v)==n-1) gap else 0
-                when {
-                    vertical -> out.set(0,gap,0,end)
-                    rv.layoutDirection==View.LAYOUT_DIRECTION_RTL -> out.set(end,0,gap,0)
-                    else -> out.set(gap,0,end,0)
-                }
-            }
-        })
-        // Saved as drawn too, so the preference change doesn't rebuild (and close) the App bar.
-        fun save() = items.map { it.first }.let { drawn=drawn?.copy(dock=it); saveDock(it) }
-        fun drop(i:Int) {
-            if(i<0) return
-            items.removeAt(i)
-            list.adapter!!.notifyItemRemoved(i)
-            list.invalidateItemDecorations()
-            save()
-        }
-        // Remove's colours: tonal, or the error colours while a dragged app is over it.
-        fun hover(target:MaterialButton,over:Boolean) {
-            val c=material()
-            val (fill,ink)=(if(over) M.attr.colorErrorContainer to M.attr.colorOnErrorContainer else M.attr.colorSecondaryContainer to M.attr.colorOnSecondaryContainer)
-                .let { (f,i) -> MaterialColors.getColor(c,f,0) to MaterialColors.getColor(c,i,0) }
-            target.backgroundTintList=ColorStateList.valueOf(fill)
-            target.setTextColor(ink)
-            target.iconTint=ColorStateList.valueOf(ink)
-        }
-        var over=false
-        val drag=ItemTouchHelper(object:ItemTouchHelper.Callback() {
-            // Any direction, so the app follows the finger.
-            override fun getMovementFlags(rv:RecyclerView,h:RecyclerView.ViewHolder) =
-                makeMovementFlags(ItemTouchHelper.UP or ItemTouchHelper.DOWN or ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT,0)
-            // Started by the app's own long press, so a long press never ends as a tap.
-            override fun isLongPressDragEnabled()=false
-            override fun onSwiped(h:RecyclerView.ViewHolder,direction:Int) {}
-            override fun onMove(rv:RecyclerView,from:RecyclerView.ViewHolder,to:RecyclerView.ViewHolder):Boolean {
-                val a=from.bindingAdapterPosition; val b=to.bindingAdapterPosition
-                items.add(b,items.removeAt(a))
-                rv.adapter!!.notifyItemMoved(a,b)
-                rv.invalidateItemDecorations()
-                rv.performHapticFeedback(HapticFeedbackConstants.SEGMENT_TICK)
-                return true
-            }
-            override fun onSelectedChanged(h:RecyclerView.ViewHolder?,state:Int) {
-                super.onSelectedChanged(h,state)
-                h?.itemView?.animate()?.scaleX(Dock.lift)?.scaleY(Dock.lift)
-                // A dragged app passes over the bar too.
-                if(h!=null) this@apply.translationZ=1f
-            }
-            override fun onChildDraw(c:Canvas,rv:RecyclerView,h:RecyclerView.ViewHolder,dx:Float,dy:Float,state:Int,active:Boolean) {
-                super.onChildDraw(c,rv,h,dx,dy,state,active)
-                val target=remove ?: return
-                if(!active) return
-                // Moving on from the long press shows Remove.
-                if(target.visibility!=View.VISIBLE) {
-                    if(hypot(dx,dy)<=config.scaledTouchSlop) return
-                    hover(target,false)
-                    target.visibility=View.VISIBLE
-                }
-                // Over Remove once the app's centre is past Remove's near edge, above the open App bar, towards the screen's middle.
-                val toward=when(side) { Gravity.RIGHT -> -dx; Gravity.LEFT -> dx; else -> -dy }
-                val now=toward>dp(Dock.size)/2f+dp(Dock.gap)+(drawn?.takeUnless { it.above }?.inset ?: 0)
-                if(now==over) return
-                over=now
-                hover(target,over)
-                target.performHapticFeedback(if(over) HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE else HapticFeedbackConstants.GESTURE_THRESHOLD_DEACTIVATE)
-            }
-            // Dropped on Remove, the app goes without flying back to its place first.
-            override fun getAnimationDuration(rv:RecyclerView,type:Int,dx:Float,dy:Float) = if(over) 0L else super.getAnimationDuration(rv,type,dx,dy)
-            override fun clearView(rv:RecyclerView,h:RecyclerView.ViewHolder) {
-                super.clearView(rv,h)
-                h.itemView.animate().scaleX(1f).scaleY(1f)
-                this@apply.translationZ=0f
-                remove?.visibility=View.INVISIBLE
-                if(over) { h.itemView.alpha=0f; drop(h.bindingAdapterPosition) } else save()
-                over=false
-            }
-        })
-        list.adapter=object:RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-            override fun getItemCount()=items.size
-            override fun onCreateViewHolder(parent:ViewGroup,type:Int) = object:RecyclerView.ViewHolder(LinearLayout(context).apply {
-                orientation=LinearLayout.VERTICAL
-                gravity=Gravity.CENTER_HORIZONTAL
-                layoutParams=RecyclerView.LayoutParams(dp(Dock.slot),-2)
-                // Unbounded, so it draws on Kinn's background; one slot wide, it stays inside the row and on the screen.
-                background=RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(ink,0x33)),null,null).apply { radius=dp(Dock.slot)/2 }
-                addView(ImageView(context))
-            }) {}
-            // Moves and removals don't rebind, so each view keeps its app.
-            override fun onBindViewHolder(h:RecyclerView.ViewHolder,i:Int) {
-                val (pkg,info)=items[i]
-                val name=info.loadLabel(packageManager)
-                (h.itemView as ViewGroup).run {
-                    contentDescription=name
-                    (getChildAt(0) as ImageView).setImageBitmap(roundIcon(info,dockIcon()))
-                    setOnClickListener { launch(pkg) }
-                    // Lifted for dragging while the finger stays down (not TalkBack's long press), with Android's long-press haptic.
-                    if(!recent) setOnLongClickListener { if(isPressed) drag.startDrag(h); isPressed }
-                }
-            }
-        }
-        drag.attachToRecyclerView(list)
-        addView(list,if(vertical) FrameLayout.LayoutParams(-2,-1,Gravity.CENTER) else FrameLayout.LayoutParams(-1,-2,Gravity.CENTER))
-    }
-    // Material 3 in the system's dynamic colours, for Remove.
-    private fun material() = DynamicColors.wrapContextIfAvailable(ContextThemeWrapper(this,M.style.Theme_Material3_DayNight))
-    private fun assist() = runCatching { startActivity(Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-    // Clicks Android's own button, so long presses and anything Android attaches to them work as usual.
-    private fun forward(b:Button,long:Boolean):Boolean {
-        val root=navBar(getWindows())?.root ?: return false
-        val node=root.buttons().firstOrNull { it.viewIdResourceName?.substringAfter(":id/")==b.id }
-        return node?.performAction(if(long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK)==true
+        thread { val apps=recentApps(skip); handler.post { dock?.fill(apps) } }
     }
     // A hold closes the App bar and does what was picked for its button with Kinn's long-press buzz; one set to the App bar opens
     // it, or leaves it closed. By default (and with Long press off) it is Android's own long press: forwarded, else Home opens the
@@ -973,28 +295,16 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
         return assist()
     }
-    // Kinn's own Action (not System) with the given buzz, or the App bar snapping open (with its tick), Kinn sliding in if hidden.
-    // A failed action does nothing; false when the assistant didn't start, so a hold ends as a tap.
+    // Kinn's own Action (not System, perform()) with the given buzz, or the App bar snapping open (with its tick), Kinn sliding
+    // in if hidden.
     private fun act(action:Action,v:View,haptic:Int):Boolean {
-        if(action==Action.AppBar) {
-            if(dock==null) return false
-            recents()
-            snap(true)
-            drawBar()
-            return true
-        }
-        v.performHapticFeedback(haptic,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
-        if(action==Action.Assistant) return assist()
-        performGlobalAction(action.global)
-        // Experimental: Recents again while the first is still opening switches to the previous app on Pixels (quick switch).
-        if(action==Action.Previous) handler.postDelayed({ performGlobalAction(GLOBAL_ACTION_RECENTS) },Timing.quick)
+        if(action!=Action.AppBar) return perform(action,v,haptic,handler)
+        if(dock==null) return false
+
+        recents()
+        snap(true)
+        drawBar()
         return true
-    }
-    // Android's own button when found, so it behaves exactly as Android's; else the global action for Back, Home and Recents.
-    private fun press(b:Button) {
-        if(forward(b,false)) return
-        val action=mapOf("back" to GLOBAL_ACTION_BACK,"home" to GLOBAL_ACTION_HOME,"recent_apps" to GLOBAL_ACTION_RECENTS)[b.id] ?: return
-        performGlobalAction(action)
     }
     // One full-screen, untouchable window holds Kinn's panel and touch areas. It never moves: a bar-sized window had to move to
     // the new edge on rotation, and Android animated that move across the screen.
@@ -1013,12 +323,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         }
         // A swipe takes over from the keys and apps it started on (they get a cancel). Touches nothing else takes are free
         // spots of the open App bar.
-        override fun onInterceptTouchEvent(e:MotionEvent) = swipe(e)
+        override fun onInterceptTouchEvent(e:MotionEvent) = swipe.track(e)
         override fun onTouchEvent(e:MotionEvent):Boolean {
             if(e.actionMasked==MotionEvent.ACTION_DOWN) return dock!=null
-            val tap=!swiping && flick==null && e.actionMasked==MotionEvent.ACTION_UP && opened
-            swipe(e)
-            if(tap) add(if(drawn?.side==Gravity.BOTTOM) e.rawX else e.rawY)
+            val tap=!swipe.busy && e.actionMasked==MotionEvent.ACTION_UP && opened
+            swipe.track(e)
+            if(tap) dock?.add(if(drawn?.side==Gravity.BOTTOM) e.rawX else e.rawY)
             return true
         }
     } }
@@ -1178,9 +488,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 // Back is reused, so a rebuild (the keyboard switcher appearing) doesn't restart its turn.
                 val bar=row(side) { b -> (back?.takeIf { it.button==b }?.also { (it.parent as? ViewGroup)?.removeView(it) } ?: Key(this,b)).also { it.tint=layout.look.second } }
                 keys=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>()
-                dock=layout.dock?.let { dockRow(side,it,layout.recent,layout.look.second) }
-                remove=dock?.takeUnless { layout.recent }?.let { MaterialButton(material()).apply {
-                    setText(R.string.remove_item); setIconResource(R.drawable.ic_close); isClickable=false; isFocusable=false; visibility=View.INVISIBLE } }
+                // A new order is saved as drawn too, so the preference change doesn't rebuild (and close) the App bar.
+                dock=layout.dock?.let { DockRow(this,side,it,layout.recent,layout.look.second,if(layout.above) 0 else inset,{ snap(false) }) { apps ->
+                    drawn=drawn?.copy(dock=apps); saveDock(apps) } }
                 sheet=FrameLayout(this).apply {
                     setBackgroundColor(layout.look.first)
                     // A dragged app may leave it (see panel()).
@@ -1198,7 +508,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                     removeAllViews()
                     layoutParams=edge(side,if(dock==null) tall+inset else -1)
                     addView(corners,edge(side,tall+Corners.overlap).from(side,inset-Corners.overlap))
-                    remove?.let { addView(it,FrameLayout.LayoutParams(-2,-2,side or if(side==Gravity.BOTTOM) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL).from(side,inset+room+dp(Dock.gap))) }
+                    dock?.remove?.let { addView(it,FrameLayout.LayoutParams(-2,-2,side or if(side==Gravity.BOTTOM) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL).from(side,inset+room+dp(Dock.gap))) }
                     // While the App bar is open the whole screen takes touches (touchable()): one beyond Kinn only closes it, like
                     // Android's menus, and never turns into a swipe.
                     if(dock!=null) addView(View(context).apply { setOnTouchListener { v,e -> if(e.actionMasked==MotionEvent.ACTION_DOWN) {
@@ -1209,7 +519,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 val pills=mutableListOf<View>()
                 val ghost=row(side) { View(this).apply { background=pill(Ghost.peak).also { it.color=Ghost.colour } }.also(pills::add) }
                 touch?.let(root::removeView)
-                touch=FrameLayout(this).apply { addView(ghost,-1,-1); addView(zones(side,pills),-1,-1) }.also { root.addView(it,edge(side,inset)) }
+                touch=FrameLayout(this).apply {
+                    addView(ghost,-1,-1)
+                    // A tap also closes the App bar.
+                    addView(zones(side,keys,pills,{ showing },{ snap(false); press(it) }) { b,v -> longPress(b,v) },-1,-1)
+                }.also { root.addView(it,edge(side,inset)) }
                 drawn=layout
                 rest()
                 // A new layout (a rotation) starts hidden, so Kinn slides in along the new edge instead of moving with the rotation.
@@ -1254,7 +568,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var keyboard=false
     // Apps relayout, and report it, whenever the nav bar or the keyboard shows or hides.
     override fun onAccessibilityEvent(e:AccessibilityEvent?) {
-        if(e!=null && (overview || e.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)) closed(e)
+        if(e!=null && (overview.open || e.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)) overview.event(e,drawn?.dock!=null && drawn?.recent==true)
         // Clicks only matter in Recents.
         if(e?.eventType==AccessibilityEvent.TYPE_VIEW_CLICKED) return
         // Window changes and app switches re-read the window list, which decides the foreground app.
@@ -1270,53 +584,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         checking=false
         if(changed()) drawBar()
     }
-    // Apps closed in Recents, while the App bar shows recent apps: usage stats can't tell closing an app there from switching
-    // away, so Kinn reads the launcher's cards. Pixel's launcher (Launcher3) names its state in a window state change ("Recent
-    // apps"); every card (task_view) is listed, scrolled off or not, but only cards near the screen carry their app's name on
-    // their snapshot. Scrolling keeps the number of cards; one card fewer is a swipe (dismiss()), its app the one name gone.
-    // Clear all dismisses every app; any other click (a card, Android's buttons) leaves Recents.
-    private var overview=false
-    private var cardsWindow=-1
-    private var seen=setOf<String>()
-    private var count=0
-    private var reading=false
-    // Launcher apps by name, read when Recents opens (reading every label takes a while). Cards also hold frames named for
-    // other things ("Selectable image"), which only this tells apart from apps.
-    private var names:Map<String,String>?=null
-    private fun closed(e:AccessibilityEvent) {
-        if(drawn?.dock==null || drawn?.recent!=true) { overview=false; return }
-        when(e.eventType) {
-            // Only Recents' own window ends it (on Pixels the launcher draws Android's bar too).
-            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> if(e.packageName?.toString()==launcher() && (!overview || e.windowId==cardsWindow)) {
-                val shown=e.text.joinToString()==launcherText("accessibility_recent_apps")
-                if(shown && !overview) { cardsWindow=e.windowId; seen=setOf(); count=0; names=null; thread { labels().let { handler.post { names=it } } }; read() }
-                overview=shown
-            }
-            AccessibilityEvent.TYPE_VIEW_CLICKED -> {
-                if(e.windowId==cardsWindow && e.text.joinToString()==launcherText("recents_clear_all")) dismiss("*")
-                overview=false
-            }
-            AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> if(e.windowId==cardsWindow) read()
-        }
-    }
-    private fun read() { if(!reading) { reading=true; handler.postDelayed(scan,Timing.throttle) } }
-    private val scan=Runnable {
-        reading=false
-        val root=getWindows().firstOrNull { it.id==cardsWindow }?.root
-        if(!overview || root==null) return@Runnable
-        val apps=names ?: return@Runnable read()
-        val tasks=root.tasks()
-        val now=tasks.flatMap { it.names() }.mapNotNull(apps::get).toSet()
-        val gone=seen-now
-        if(tasks.size==count-1 && gone.size==1) dismiss(gone.first())
-        seen=now
-        count=tasks.size
-    }
-    // Recents' cards (task_view_single, task_view_grouped for a split pair), and the app names on their snapshots.
-    private fun AccessibilityNodeInfo.tasks():List<AccessibilityNodeInfo> =
-        children().flatMap { c -> if(c.viewIdResourceName?.contains(":id/task_view")==true) listOf(c) else c.tasks() }
-    private fun AccessibilityNodeInfo.names():List<String> =
-        children().flatMap { c -> if(c.viewIdResourceName?.endsWith(":id/snapshot")==true) listOfNotNull(c.contentDescription?.toString()) else c.names() }
+    // Watches Android's Recents for apps closed there (Recents).
+    private val overview=Recents(this,handler)
     private fun changed()=wm.currentWindowMetrics.windowInsets.let { it.isVisible(WindowInsets.Type.navigationBars())!=shown || it.isVisible(WindowInsets.Type.ime())!=ime }
     override fun onInterrupt() {}
     private fun stop() {
@@ -1334,46 +603,4 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onUnbind(i:Intent?):Boolean { stop(); return super.onUnbind(i) }
     override fun onDestroy() {stop(); super.onDestroy()}
-}
-
-// Two small party poppers firing from the bar's two ends: rounded streamers arc away from the bar and inward, then drift
-// down the screen and fade, and the view removes itself.
-class Poppers(c:Context,private val side:Int,inset:Int): View(c) {
-    private class Bit(val left:Boolean,val x:Float,val y:Float,val spin:Float,val w:Float,val h:Float,val color:Int)
-    private val colors=listOf(0xFFF5532E,0xFF415F91,0xFFE8B400,0xFF8E4A63,0xFFFFFFFF).map { it.toInt() }
-    private val bits=Random(7).let { r -> List(40) { i ->
-        fun f(a:Float,b:Float)=a+(b-a)*r.nextFloat()
-        Bit(i%2==0,c.dp(30)+f(0f,1f)*c.dp(170),c.dp(120)+f(0f,1f)*c.dp(200),f(180f,900f),f(6f,9f)*c.resources.displayMetrics.density,
-            f(12f,18f)*c.resources.displayMetrics.density,colors[i%colors.size]) } }
-    private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
-    private val edge=c.dp(14).toFloat(); private val bottom=inset.toFloat(); private val drop=c.dp(160).toFloat(); private val flutter=c.dp(10).toFloat()
-    private var t=0f
-    init {
-        ValueAnimator.ofFloat(0f,1f).apply {
-            duration=Timing.poppers
-            addUpdateListener { t=it.animatedValue as Float; invalidate() }
-            addListener(object:AnimatorListenerAdapter() {
-                override fun onAnimationEnd(a:Animator) { (parent as? ViewGroup)?.removeView(this@Poppers) }
-            })
-            start()
-        }
-    }
-    override fun onDraw(canvas:Canvas) {
-        // Up to the peak in the first 30 %, decelerating; then drifting down while fluttering, fading out towards the end.
-        val rise=min(t/.3f,1f).let { 1-(1-it)*(1-it) }
-        val fall=((t-.3f)/.7f).coerceIn(0f,1f)
-        for(b in bits) {
-            val wobble=flutter*sin(fall*12f+b.spin)*fall
-            // Along the bar (a) and away from it (d), then turned to the bar's edge; the drop is always down the screen.
-            val long=if(side==Gravity.BOTTOM) width else height
-            val a=(if(b.left) edge+b.x*rise*.8f+b.x*.2f*fall else long-edge-b.x*rise*.8f-b.x*.2f*fall)+wobble
-            val d=bottom+b.y*rise
-            val (x,y0)=when(side) { Gravity.RIGHT -> width-d to height-a; Gravity.LEFT -> d to a; else -> a to height-d }
-            val y=y0+drop*fall*fall
-            paint.color=b.color; paint.alpha=(255*(1-fall*fall*fall)).toInt()
-            canvas.save(); canvas.rotate(b.spin*t,x,y)
-            canvas.drawRoundRect(x-b.w/2,y-b.h/2,x+b.w/2,y+b.h/2,b.w/2,b.w/2,paint)
-            canvas.restore()
-        }
-    }
 }

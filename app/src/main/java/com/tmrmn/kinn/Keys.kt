@@ -1,0 +1,280 @@
+package com.tmrmn.kinn
+
+import android.animation.ValueAnimator
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Resources
+import android.graphics.*
+import android.graphics.drawable.Drawable
+import android.provider.Settings
+import android.view.*
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.PathInterpolator
+import android.widget.LinearLayout
+import android.widget.Space
+import kotlin.math.*
+
+// What Kinn's bar draws: Android's buttons as keys with Android's icons and press pill, laid out in a row, and the corners.
+
+// One of the buttons on Android's navigation bar: its view id ("back", "home", "recent_apps", "ime_switcher", …), its
+// spoken name, and where it sits along the bar, as fractions of the bar's length from its left or top end.
+data class Button(val id:String, val name:String, val start:Float, val end:Float)
+
+// Android's buttons as last read from its bar on this edge, kept for the next start; until then Back, Home and Recents
+// at 11 % margins, as on a Pixel 11 Pro. Side bars stack keys like the native bar: Back at the bottom on the right edge.
+fun Context.buttons(side:Int):List<Button> = prefs.getString("buttons$side",null)?.lines()?.map { it.split('\t').let { (id,name,s,e) -> Button(id,name,s.toFloat(),e.toFloat()) } }
+    ?: listOf("back" to R.string.back,"home" to R.string.home,"recent_apps" to R.string.recents).let { if(side==Gravity.RIGHT) it.reversed() else it }
+        .mapIndexed { pos,(id,name) -> Button(id,getString(name),.11f+pos*.26f,.11f+(pos+1)*.26f) }
+fun Context.save(side:Int,list:List<Button>) =
+    prefs.edit().putString("buttons$side",list.joinToString("\n") { listOf(it.id,it.name,it.start,it.end).joinToString("\t") }).apply()
+
+// Android's navigation bar: the system window overlapping the bar's strip and no larger than it (the status bar and
+// shade are system windows too).
+fun Context.navBar(list:List<AccessibilityWindowInfo>):AccessibilityWindowInfo? {
+    val m=getSystemService(WindowManager::class.java).currentWindowMetrics
+    val ins=m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
+    val b=m.bounds
+    val strip=when { ins.right>0 -> Rect(b.right-ins.right,b.top,b.right,b.bottom); ins.left>0 -> Rect(b.left,b.top,b.left+ins.left,b.bottom)
+        else -> Rect(b.left,b.bottom-ins.bottom,b.right,b.bottom) }
+    val r=Rect()
+    return list.firstOrNull { w -> w.type==AccessibilityWindowInfo.TYPE_SYSTEM &&
+        w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } }
+}
+fun AccessibilityNodeInfo.children()=(0 until childCount).mapNotNull { getChild(it) }
+// Android's buttons: the clickable nodes in its bar, at any depth (One UI groups them in layouts accessibility reports).
+fun AccessibilityNodeInfo.buttons():List<AccessibilityNodeInfo> = children().flatMap { if(it.isClickable) listOf(it) else it.buttons() }
+
+// Android's buttons: its bar's clickable children, saved per edge when they change (which redraws Kinn). Mid-transition
+// (rotation) they can be listed outside the bar or laid out for the other edge; only settled layouts count: every button
+// inside the bar, none overlapping.
+fun Context.read(bar:AccessibilityWindowInfo) {
+    val root=bar.root ?: return
+    val r=Rect().also { bar.getBoundsInScreen(it) }
+    val vertical=r.height()>r.width()
+    val length=(if(vertical) r.height() else r.width()).toFloat()
+    navPackage=root.packageName?.toString()
+    val nodes=root.buttons()
+    if(nodes.isEmpty() || nodes.any { !r.contains(Rect().also { b -> it.getBoundsInScreen(b) }) }) return
+    val list=nodes.map { n ->
+        val b=Rect().also { n.getBoundsInScreen(it) }
+        val (s,e)=if(vertical) (b.top-r.top) to (b.bottom-r.top) else (b.left-r.left) to (b.right-r.left)
+        Button(n.viewIdResourceName?.substringAfter(":id/") ?: "",n.contentDescription?.toString() ?: "",s/length,e/length)
+    // A button Kinn has no icon for (One UI's voice input, from the keyboard app) is left out: black, not an invisible key.
+    }.filter { navIcon(it.id)!=null }.sortedBy { it.start }
+    if(list.isEmpty() || list.zipWithNext().any { (a,b) -> a.end>b.start }) return
+    val side=if(!vertical) Gravity.BOTTOM else if(r.left>0) Gravity.RIGHT else Gravity.LEFT
+    if(list!=buttons(side)) save(side,list)
+}
+
+// Each button's icon is Android's own, from the package that draws the bar (the launcher on Pixels, SystemUI on One UI;
+// Android itself for the keyboard switcher), so it follows system updates; else, for Back, Home and Recents, copies
+// bundled from a Pixel. Buttons without an icon are left out (see read()).
+// One UI keeps its own icons under ic_samsung_sysbar_*; its ic_sysbar_* take their colour from a SystemUI theme Kinn can't load.
+private val icons=mapOf("back" to listOf("ic_samsung_sysbar_back","ic_sysbar_back"),"home" to listOf("ic_samsung_sysbar_home","ic_sysbar_home"),
+    "recent_apps" to listOf("ic_samsung_sysbar_recent","ic_sysbar_recent"),"accessibility_button" to listOf("ic_sysbar_accessibility_button"),
+    "rotate_suggestion" to listOf("ic_sysbar_rotate_button_ccw_start_0"),"ime_switcher" to listOf("ic_ime_switcher"))
+private val bundled=mapOf("back" to R.drawable.nav_back,"home" to R.drawable.nav_home,"recent_apps" to R.drawable.nav_recent)
+// The package that draws Android's bar: the launcher's taskbar on Pixels, SystemUI on One UI; set when its buttons are read.
+var navPackage:String?=null
+// Icons and launcher dimensions are looked up once and kept in memory; a configuration change (a theme, dark mode, a
+// rotation) empties the cache, so themed icons follow.
+// shortcut: a launcher or SystemUI updated from a store while Kinn runs shows its new icons only after the next
+// configuration change or restart; add a package-replaced listener if that matters.
+private val cache = HashMap<String,Any?>()
+fun clearCache() = cache.clear()
+@Suppress("UNCHECKED_CAST")
+private fun <T> cached(key:String, load:()->T?):T? = if(cache.containsKey(key)) cache[key] as T? else load().also { cache[key]=it }
+
+fun Context.navIcon(id:String):Drawable? {
+    val pkg=if(id=="ime_switcher") "android" else navPackage ?: launcher()
+    return cached<Drawable.ConstantState>("icon $pkg/$id") {
+        (runCatching { packageManager.getResourcesForApplication(pkg!!).let { r ->
+            r.getDrawable(icons.getValue(id).map { r.getIdentifier(it,"drawable",pkg) }.first { it!=0 },null) } }.getOrNull()
+            ?: bundled[id]?.let { getDrawable(it) })?.constantState
+    }?.newDrawable(resources)
+}
+
+// The default launcher's package.
+fun Context.launcher() = packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+
+class Key(c:Context,val button:Button): View(c) {
+    private val icon = c.navIcon(button.id)?.mutate()
+    // While the keyboard is open Android turns Back into "hide keyboard": a quarter turn counter-clockwise (clockwise
+    // right-to-left), so it points down, with an animator's defaults both ways: 300 ms, accelerate-decelerate (Launcher3's
+    // RotateDrawable, -90°, in NavbarButtonsViewController); Android's animator scale applies.
+    private var turn = 0f
+    // The button colour, set by row(); Back outlives rebuilds, so a colour change reaches it there.
+    var tint = Color.WHITE
+        set(v) { if(field!=v) { field=v; invalidate() } }
+    private var target = 0f
+    private var spin:ValueAnimator?=null
+    fun point(down:Boolean) {
+        val to=if(!down) 0f else if(resources.configuration.layoutDirection==View.LAYOUT_DIRECTION_RTL) 90f else -90f
+        if(to==target) return
+        target=to
+        spin?.cancel()
+        spin=ValueAnimator.ofFloat(turn,to).apply {
+            duration=300
+            interpolator=AccelerateDecelerateInterpolator()
+            addUpdateListener { turn=it.animatedValue as Float; invalidate() }
+            start()
+        }
+    }
+    init {
+        contentDescription = button.name
+        isFocusable = true
+        // Pressed by the touch areas above it.
+        background = c.pill()
+    }
+    override fun onDraw(canvas:Canvas) {
+        (background as Pill).color=tint
+        val icon=icon ?: return
+        icon.setTint(tint)
+        // Read at each draw: Back outlives rebuilds (for its turn), so a brightness change must reach it too.
+        icon.alpha=255*context.brightness()/100
+        val l=(width-icon.intrinsicWidth)/2; val t=(height-icon.intrinsicHeight)/2
+        icon.setBounds(l,t,l+icon.intrinsicWidth,t+icon.intrinsicHeight)
+        // Only the icon moves; the touch zones and the press pill stay.
+        val (along,across)=context.shift()
+        if((parent as? LinearLayout)?.orientation==LinearLayout.VERTICAL) canvas.translate(across,along) else canvas.translate(along,across)
+        canvas.rotate(turn,width/2f,height/2f)
+        icon.draw(canvas)
+    }
+}
+
+// A resource of the current launcher by name, or null when it has none.
+private fun <T> Context.fromLauncher(name:String,type:String,get:(Resources,Int)->T):T? = cached("$type $name") {
+    val home=launcher()
+    runCatching { packageManager.getResourcesForApplication(home!!).let { r ->
+        get(r,r.getIdentifier(name,type,home).also { require(it!=0) }) } }.getOrNull()
+}
+// A dimension in px.
+fun Context.launcherDimen(name:String) = fromLauncher(name,"dimen",Resources::getDimensionPixelSize)
+fun Context.launcherText(name:String) = fromLauncher<String>(name,"string",Resources::getString)
+
+// Android's own nav-button press (SystemUI's KeyButtonRipple): a faint pill in the button colour at the button's centre, as tall as the
+// button (the bar less inset each side), growing to 1.35 times the button's length (at most max), fading out on release.
+// Sizes, timings and alpha (peak) from AOSP, checked against a recording on a Pixel 11 Pro.
+class Pill(private val max:Int, private val inset:Int, private val peak:Float=.2f): Drawable() {
+    private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+    var color=Color.WHITE
+    private var grow=0f
+    private var glow=0f
+    private var pressed=false
+    private var anim:ValueAnimator?=null
+    private var fade:ValueAnimator?=null
+    override fun isStateful()=true
+    override fun onStateChange(state:IntArray):Boolean {
+        val p=android.R.attr.state_pressed in state
+        if(p==pressed) return false
+        pressed=p
+        if(p) {
+            fade?.cancel(); anim?.cancel()
+            glow=peak
+            anim=ValueAnimator.ofFloat(0f,1.35f).apply { duration=350; interpolator=PathInterpolator(0f,0f,.2f,1f)
+                addUpdateListener { grow=it.animatedValue as Float; invalidateSelf() }; start() }
+        } else fade=ValueAnimator.ofFloat(glow,0f).apply { duration=450; interpolator=PathInterpolator(0f,0f,.8f,1f)
+            addUpdateListener { glow=it.animatedValue as Float; invalidateSelf() }; start() }
+        return true
+    }
+    override fun draw(canvas:Canvas) {
+        if(glow<=0f) return
+        val b=bounds
+        val across=b.width()>=b.height()
+        val thick=(if(across) b.height() else b.width())-2f*inset
+        val long=min(if(across) b.width() else b.height(),max)*grow
+        val (w,h)=if(across) long to thick else thick to long
+        paint.color=color
+        paint.alpha=(255*glow).toInt()
+        canvas.drawRoundRect(b.exactCenterX()-w/2,b.exactCenterY()-h/2,b.exactCenterX()+w/2,b.exactCenterY()+h/2,thick/2,thick/2,paint)
+    }
+    override fun setAlpha(a:Int) {}
+    override fun setColorFilter(f:ColorFilter?) {}
+    @Deprecated("Deprecated in Java") override fun getOpacity()=PixelFormat.TRANSLUCENT
+}
+fun Context.pill(peak:Float=.2f) = Pill(launcherDimen("key_button_ripple_max_width") ?: dp(95),dp(2),peak)
+
+// The press pill while Kinn is hidden, drawn without its bar over Android's, light or dark: mid grey at 35 % shows about as
+// strongly as Android's own pills (white at 20 % on a dark bar, black at 10 % on a light one).
+object Ghost {
+    const val colour=Color.GRAY
+    const val peak=.35f
+}
+
+// A view (key) for each of Android's buttons where Android has it: Kinn's keys, or the pills for presses while it is hidden.
+// zones() lays the touch areas over it.
+fun Context.row(side:Int,key:(Button)->View) = LinearLayout(this).apply {
+    // Android's press pill can be wider than its button; the row's own bounds still clip it, and the keys a slide uncovers (pin()).
+    clipChildren=false
+    outlineProvider=ViewOutlineProvider.BOUNDS
+    clipToOutline=true
+    if(side!=Gravity.BOTTOM) orientation = LinearLayout.VERTICAL
+    fun weight(w:Float) = if(side==Gravity.BOTTOM) LinearLayout.LayoutParams(0,-1,w) else LinearLayout.LayoutParams(-1,0,w)
+    var at=0f
+    for(b in buttons(side)) {
+        addView(Space(context),weight(b.start-at))
+        addView(key(b),weight(b.end-b.start))
+        at=b.end
+    }
+    addView(Space(context),weight(1-at))
+}
+
+// Of Kinn's icons, in %; dimmer icons for a bar that blends in. Pref -1 follows the screen's brightness: its setting is
+// linear in light, so the square root gives roughly what the brightness slider shows; 20 % at the dimmest.
+fun Context.brightness():Int {
+    val b = prefs.getInt("brightness",80)
+    if (b >= 0) return b
+    val screen = Settings.System.getInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,255)/255f
+    val span = span()
+    return (span.first+(span.last-span.first)*sqrt(screen)).roundToInt()
+}
+// Following the screen: the icons' brightness at its lowest and at its highest.
+fun Context.span() = prefs.getInt("brightnessMin",20)..prefs.getInt("brightnessMax",80)
+
+fun Context.screenRadius() = getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
+    .getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: dp(32)
+// Pref "radius": -1 the screen's own corner radius, -2 (default) half of it, else dp.
+fun Context.radius():Int {
+    val r = prefs.getInt("radius", -2)
+    return when {
+        r >= 0 -> dp(r)
+        r == -2 -> screenRadius()/2
+        else -> screenRadius()
+    }
+}
+
+// Drawn for a bottom bar; side bars rotate the canvas so the bar edge stays at the bottom.
+// radius: the corners' radius in px, drawn against the bar edge. The view reaches Corners.overlap px into the bar and fills it:
+// at a fractional offset (the App bar mid-drag) both soft edges would otherwise leave a faint line between them.
+// shortcut: needs an opaque bar colour (the overlap would show darker with alpha); round the offsets instead if colours get alpha.
+class Corners(c:Context,val side:Int,color:Int): View(c) {
+    companion object { const val overlap=1 }
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).also { it.color=color }
+    var radius = 0f
+        set(v) { if(field!=v) { field=v; invalidate() } }
+    override fun onDraw(canvas:Canvas) {
+        when(side) {
+            Gravity.RIGHT -> { canvas.translate(0f,height.toFloat()); canvas.rotate(-90f) }
+            Gravity.LEFT -> { canvas.translate(width.toFloat(),0f); canvas.rotate(90f) }
+        }
+        val vertical = side!=Gravity.BOTTOM
+        val length = (if(vertical) height else width).toFloat()
+        val thickness = if(vertical) width.toFloat() else height.toFloat()
+        val r = min(radius, length/2)
+        canvas.translate(0f,thickness-overlap-r)
+        canvas.drawRect(0f,r,length,r+overlap,paint)
+        val path = Path().apply {
+            moveTo(0f,0f)
+            arcTo(0f,-r,2*r,r,180f,-90f,false)
+            lineTo(0f,r)
+            close()
+        }
+        canvas.drawPath(path,paint)
+        canvas.translate(length,0f)
+        canvas.scale(-1f,1f)
+        canvas.drawPath(path,paint)
+    }
+}

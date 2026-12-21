@@ -1,0 +1,52 @@
+package com.tmrmn.kinn
+
+import android.accessibilityservice.AccessibilityService
+import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.view.HapticFeedbackConstants
+import android.view.View
+
+// What a long press or a swipe on Kinn's bar does (Gesture): 0 is Android's own, its long press, or for a swipe nothing (Android's
+// bar has none); Kinn's own actions are Android's global actions, apart from the assistant and the App bar. Prefs keep the
+// index, so new actions go at the end.
+enum class Action(val title:Int, val global:Int=0) {
+    System(R.string.hold_system),
+    Lock(R.string.lock_screen,AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN),
+    Screenshot(R.string.screenshot,AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT),
+    Notifications(R.string.notifications,AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS),
+    QuickSettings(R.string.quick_settings,AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS),
+    Power(R.string.power_menu,AccessibilityService.GLOBAL_ACTION_POWER_DIALOG),
+    Split(R.string.split_screen,AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN),
+    Media(R.string.play_pause,AccessibilityService.GLOBAL_ACTION_KEYCODE_HEADSETHOOK),
+    Assistant(R.string.assistant),
+    // Recents twice (see perform()).
+    Previous(R.string.previous_app,AccessibilityService.GLOBAL_ACTION_RECENTS),
+    AppBar(R.string.app_bar),
+}
+// Where an Action is picked: holding Back, Home or Recents, or swiping up, left or right on Kinn's bar. pref keeps the Action's
+// index; each kind has its switch (on, off by default), and while it is off its gestures are Android's own.
+enum class Gesture(val pref:String, val on:String, val default:Action=Action.System) {
+    Back("holdBack","holdOn"), Home("holdHome","holdOn"), Recents("holdRecents","holdOn"),
+    Up("swipeUp","swipeOn",Action.AppBar), Left("swipeLeft","swipeOn"), Right("swipeRight","swipeOn"),
+}
+fun Context.picked(g:Gesture) = Action.entries.getOrNull(prefs.getInt(g.pref,g.default.ordinal)) ?: g.default
+fun Context.action(g:Gesture) = if(prefs.getBoolean(g.on,false)) picked(g) else Action.System
+// Holds by Android's view id; other buttons always do Android's own.
+val holds = mapOf("back" to Gesture.Back,"home" to Gesture.Home,"recent_apps" to Gesture.Recents)
+fun Context.hold(id:String) = holds[id]?.let(::action) ?: Action.System
+// The App bar is there while a gesture that is on opens it.
+fun Context.dockUsed() = Gesture.entries.any { action(it)==Action.AppBar }
+
+// Kinn's own Action, apart from the App bar (BarService.act()), with the given buzz. A failed action does nothing; false when
+// the assistant didn't start, so a hold ends as a tap.
+fun AccessibilityService.perform(action:Action,v:View,haptic:Int,handler:Handler):Boolean {
+    v.performHapticFeedback(haptic,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
+    if(action==Action.Assistant) return assist()
+
+    performGlobalAction(action.global)
+    // Experimental: Recents again while the first is still opening switches to the previous app on Pixels (quick switch).
+    if(action==Action.Previous) handler.postDelayed({ performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS) },Timing.quick)
+    return true
+}
+fun Context.assist() = runCatching { startActivity(Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess

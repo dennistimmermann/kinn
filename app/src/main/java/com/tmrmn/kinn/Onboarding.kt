@@ -4,7 +4,6 @@ package com.tmrmn.kinn
 
 import android.app.StatusBarManager
 import android.content.ComponentName
-import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -47,12 +46,6 @@ fun Onboarding() {
         step!=null -> StepPage(step,listOf(true)+Step.entries.map { it.ordinal<=at }) { at++ }
         else -> Ready()
     }
-}
-
-// "Turn on" on a permission page: the disclosure first while consent is missing, else straight to Android's settings.
-fun turnOn(c:Context, nav:Nav, step:Step) {
-    if(step==Step.Bar && !Setup.consented(c,step)) nav.open(Page.AgreeBar)
-    else Setup.open(c,step)
 }
 
 // One step, in onboarding with its progress and next, or standalone (progress null) from a permission page, which it

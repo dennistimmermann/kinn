@@ -124,6 +124,15 @@
  <string name="range">Alue</string>
  <string name="shift_offset">Siirtymä</string>
  <string name="shift_note">Siirtää sovelluksen %1$s painikkeita muutaman pikselin aina, kun näyttö sammuu, jotta samat pikselit eivät pala koko ajan. Samsung-puhelimet tekevät näin omille painikkeilleen, Pixel-puhelimet eivät oletuksena.</string>
+ <string name="bar_colour">Palkin väri</string>
+ <string name="key_colour">Painikkeiden väri</string>
+ <string name="black">Musta</string>
+ <string name="white">Valkoinen</string>
+ <string name="wallpaper">Taustakuva</string>
+ <string name="wallpaper_summary">Värit taustakuvasta</string>
+ <string name="hue">Sävy</string>
+ <string name="saturation">Kylläisyys</string>
+ <string name="lightness">Vaaleus</string>
  <plurals name="apps">
   <item quantity="one">%d sovellus</item>
   <item quantity="other">%d sovellusta</item>

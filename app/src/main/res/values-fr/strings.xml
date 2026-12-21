@@ -124,6 +124,15 @@
  <string name="range">Amplitude</string>
  <string name="shift_offset">Décalage</string>
  <string name="shift_note">Décale les boutons de %1$s de quelques pixels chaque fois que l’écran s’éteint, pour que ce ne soient pas toujours les mêmes pixels qui restent allumés. Les téléphones Samsung le font pour leurs propres boutons ; les téléphones Pixel ne le font pas par défaut.</string>
+ <string name="bar_colour">Couleur de la barre</string>
+ <string name="key_colour">Couleur des boutons</string>
+ <string name="black">Noir</string>
+ <string name="white">Blanc</string>
+ <string name="wallpaper">Fond d’écran</string>
+ <string name="wallpaper_summary">Couleurs de votre fond d’écran</string>
+ <string name="hue">Teinte</string>
+ <string name="saturation">Saturation</string>
+ <string name="lightness">Luminosité</string>
  <plurals name="apps">
   <item quantity="one">%d appli</item>
   <item quantity="many">%d applis</item>

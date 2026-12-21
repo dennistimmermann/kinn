@@ -124,6 +124,15 @@
  <string name="range">Zakres</string>
  <string name="shift_offset">Przesunięcie</string>
  <string name="shift_note">Przesuwa przyciski aplikacji %1$s o kilka pikseli przy każdym wyłączeniu ekranu, żeby nie świeciły zawsze te same piksele. Telefony Samsung robią tak ze swoimi przyciskami, a telefony Pixel domyślnie nie.</string>
+ <string name="bar_colour">Kolor paska</string>
+ <string name="key_colour">Kolor przycisków</string>
+ <string name="black">Czarny</string>
+ <string name="white">Biały</string>
+ <string name="wallpaper">Tapeta</string>
+ <string name="wallpaper_summary">Kolory z tapety</string>
+ <string name="hue">Odcień</string>
+ <string name="saturation">Nasycenie</string>
+ <string name="lightness">Jasność</string>
  <plurals name="apps">
   <item quantity="one">%d aplikacja</item>
   <item quantity="few">%d aplikacje</item>

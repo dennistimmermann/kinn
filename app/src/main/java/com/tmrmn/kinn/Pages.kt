@@ -26,12 +26,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, Shift, one page per permission Step, Press, Theme and About.
+// Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, Bar and Button colour, Shift, one page per permission Step, Press, Theme and About.
 
 private class App(val name:String, val pkg:String, val icon:ImageBitmap)
 
@@ -185,6 +186,34 @@ fun BrightnessPage() {
         if(follow) item { AdjustRange(string(R.string.range),span,0..100,R.string.percent,
             { prefs.edit().putInt("brightnessMin",it.first).putInt("brightnessMax",it.last).apply() },{ end=it }) }
         if(!follow) item { Adjust(string(R.string.brightness),level,0..100,R.string.percent,{ prefs.edit().putInt("brightness",it).apply() }) }
+    }
+}
+
+// "Bar colour" or "Button colour" (see colour()): the default, the wallpaper's or a custom colour.
+@Composable
+fun ColourPage(part:Part) {
+    val c = context()
+    val prefs = c.prefs
+    val key = part.key
+    val mode = prefs.getInt(key+"Colour",0)
+    // Read here, not inside the items (see BrightnessPage).
+    val values = hsl.map { prefs.getInt(key+it,0) }
+
+    Screen(string(part.title)) {
+        item { Preview(centred) }
+        item {
+            Choices(part.options.mapIndexed { i,title -> title to if(i==1) R.string.wallpaper_summary else 0 },mode) {
+                if(it==mode) return@Choices
+                val e = prefs.edit().putInt(key+"Colour",it)
+                // The first Custom starts from the colour shown now; after that it keeps its own, also while unused.
+                if(it==2 && !prefs.contains(key+"Hue")) FloatArray(3).also { f -> ColorUtils.colorToHSL(c.colour(key),f) }
+                    .let { (h,s,l) -> listOf(h,s*100,l*100) }.forEachIndexed { i,v -> e.putInt(key+hsl[i],v.roundToInt()) }
+                e.apply()
+            }
+        }
+        if(mode==2) listOf(R.string.hue to 0..360,R.string.saturation to 0..100,R.string.lightness to 0..100).forEachIndexed { i,(title,range) ->
+            item { Adjust(string(title),values[i],range,if(i==0) R.string.degrees else R.string.percent,{ prefs.edit().putInt(key+hsl[i],it).apply() }) }
+        }
     }
 }
 

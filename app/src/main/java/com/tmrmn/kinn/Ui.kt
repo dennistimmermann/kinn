@@ -73,7 +73,7 @@ fun context():Context {
 
 // Every screen. Pages that differ only by permission carry their Setup step and share PermissionPage; AgreeBar, the
 // standalone disclosure (StepPage), comes last, so a step's first page is its PermissionPage.
-enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Radius, Brightness, Shift, Theme, Bar(Step.Bar), Smooth(Step.Smooth), About,
+enum class Page(val step:Step?=null) { Welcome, Settings, Apps, Press, Radius, Brightness, BarColour, KeyColour, Shift, Theme, Bar(Step.Bar), Smooth(Step.Smooth), About,
     AgreeBar(Step.Bar) }
 
 class Nav(private val stack:MutableState<List<Page>>) {
@@ -296,6 +296,17 @@ fun Notice(title:String, text:String, container:Color, content:Color, action:Str
 // The answers to "Hide by theme" (pref "theme"): 0 never hidden, 1 hidden in dark theme, 2 hidden in light theme.
 val themes = listOf(R.string.theme_never,R.string.theme_hide_dark,R.string.theme_hide_light)
 
+// "Bar colour" and "Button colour": pref prefix (see colour()), title, the default's name, icon and page.
+class Part(val key:String, val title:Int, val default:Int, val icon:Int, val page:Page) {
+    val options get() = listOf(default,R.string.wallpaper,R.string.custom)
+}
+val parts = listOf(Part("bar",R.string.bar_colour,R.string.black,R.drawable.ic_format_color_fill,Page.BarColour),
+    Part("key",R.string.key_colour,R.string.white,R.drawable.ic_palette,Page.KeyColour))
+
+// Kinn's bar and button colours as set, for the graphics that draw its bar.
+@Composable
+fun looks() = context().let { Color(it.colour("bar")) to Color(it.colour("key")) }
+
 // The two answers to "Button taps" (pref "direct", false = the first), each with its explanation.
 val presses = listOf(R.string.forward to R.string.forward_summary,R.string.through to R.string.through_summary)
 
@@ -344,13 +355,15 @@ private fun foot(left:Float, right:Float, bottom:Float, r:Float) = Path().apply 
 }
 
 // One phone of graphic A, cut off at the top: its body ends at 250, sizes scale with its width (116 in K10).
-// corner: the screen's bottom corner radius as a share of the screen's width; keys: colour and alpha of Back, Home, Recents.
-private fun DrawScope.phone(left:Float, width:Float, screen:Float, corner:Float, keys:Color, alpha:Float, colors:ColorScheme, dark:Boolean) {
+// corner and outer: the radius of the content's and the screen's own bottom corners as a share of the screen's width; bar:
+// the colour of the screen below the content; keys: colour and alpha of Back, Home, Recents.
+private fun DrawScope.phone(left:Float, width:Float, screen:Float, corner:Float, outer:Float, bar:Color, keys:Color, alpha:Float, colors:ColorScheme, dark:Boolean) {
     val k = width/116
     val body = foot(left,left+width,250f,26*k)
     drawPath(body,Color.Black)
     if(dark) drawPath(body,colors.outline,style=Stroke(1.5f))
     val inner = width-12*k
+    drawPath(foot(left+6*k,left+width-6*k,250f-6*k,outer*inner),bar)
     drawPath(foot(left+6*k,left+width-6*k,screen,corner*inner),colors.primaryContainer)
 
     val card = if(dark) colors.surfaceContainerHighest else colors.surfaceContainerLowest
@@ -365,56 +378,65 @@ private fun DrawScope.phone(left:Float, width:Float, screen:Float, corner:Float,
     drawRoundRect(keys,Offset(x+23.5f*k,y-4.5f*k),Size(9*k,9*k),CornerRadius(1.62f*k),alpha=alpha)
 }
 
-// A small phone of graphic A, with Kinn's bar or only Android's.
-private fun DrawScope.small(left:Float, kinn:Boolean, colors:ColorScheme, dark:Boolean) =
-    if(kinn) phone(left,116f,218f,16f/104,Color.White,1f,colors,dark) else phone(left,116f,244f,20f/104,colors.onSurfaceVariant,1f,colors,dark)
+// A small phone of graphic A, with Kinn's bar (look: its colours, see looks()) or only Android's.
+private fun DrawScope.small(left:Float, kinn:Boolean, look:Pair<Color,Color>, colors:ColorScheme, dark:Boolean) =
+    if(kinn) phone(left,116f,218f,16f/104,20f/104,look.first,look.second,1f,colors,dark)
+    else phone(left,116f,244f,20f/104,20f/104,Color.Black,colors.onSurfaceVariant,1f,colors,dark)
 
-// Welcome graphic A: Android's own bar, then Kinn's black bar with rounded corners above it.
+// Welcome graphic A: Android's own bar, then Kinn's bar with rounded corners above it.
 @Composable
-fun Graphic(modifier:Modifier=Modifier) = Art(modifier) { colors,dark ->
-    small(22f,false,colors,dark)
-    small(162f,true,colors,dark)
-    drawCircle(colors.primary,14f,Offset(150f,150f))
-    drawPath(Path().apply { moveTo(144f,150f); lineTo(156f,150f); moveTo(151.5f,145f); lineTo(156.5f,150f); lineTo(151.5f,155f) },colors.onPrimary,
-        style=Stroke(2.2f,cap=StrokeCap.Round,join=StrokeJoin.Round))
+fun Graphic(modifier:Modifier=Modifier) {
+    val look = looks()
+    Art(modifier) { colors,dark ->
+        small(22f,false,look,colors,dark)
+        small(162f,true,look,colors,dark)
+        drawCircle(colors.primary,14f,Offset(150f,150f))
+        drawPath(Path().apply { moveTo(144f,150f); lineTo(156f,150f); moveTo(151.5f,145f); lineTo(156.5f,150f); lineTo(151.5f,155f) },colors.onPrimary,
+            style=Stroke(2.2f,cap=StrokeCap.Round,join=StrokeJoin.Round))
+    }
 }
 
-// One phone with Kinn's bar at the current corner radius (scaled from the real screen) and icon brightness (S3).
+// One phone with Kinn's bar at the current corner radius (scaled from the real screen), colours and icon brightness (S3).
 @Composable
 fun Preview(modifier:Modifier=Modifier, level:Int?=null) {
     val c = context()
     val screen = c.resources.displayMetrics.let { minOf(it.widthPixels,it.heightPixels) }
     val corner = c.radius().toFloat()/screen
+    val outer = c.screenRadius().toFloat()/screen
     val alpha = (level ?: c.brightness())/100f
-    Art(modifier) { colors,dark -> phone(70f,160f,218f,corner,Color.White,alpha,colors,dark) }
+    val (bar,keys) = looks()
+    Art(modifier) { colors,dark -> phone(70f,160f,218f,corner,outer,bar,keys,alpha,colors,dark) }
 }
 
 // "Button taps" (T3): Kinn's bar above Android's, side by side in section. Forwarded: the tap lands on Kinn, which presses
 // and hands it down; passed through: Kinn is faded and the tap drops straight to Android's bar.
 @Composable
-fun Taps(direct:Boolean, modifier:Modifier=Modifier) = Art(modifier) { colors,dark ->
-    fun keys(y:Float, color:Color, alpha:Float) {
-        val s = .75f
-        drawPath(Path().apply { moveTo(80f-6*s,y); lineTo(80f+6*s,y-7*s); lineTo(80f+6*s,y+7*s); close() },color,alpha=alpha)
-        drawCircle(color,7.5f*s,Offset(150f,y),alpha)
-        drawRoundRect(color,Offset(220f-6.5f*s,y-6.5f*s),Size(13*s,13*s),CornerRadius(2.5f*s),alpha=alpha)
+fun Taps(direct:Boolean, modifier:Modifier=Modifier) {
+    val (bar,key) = looks()
+    Art(modifier) { colors,dark ->
+        fun keys(y:Float, color:Color, alpha:Float) {
+            val s = .75f
+            drawPath(Path().apply { moveTo(80f-6*s,y); lineTo(80f+6*s,y-7*s); lineTo(80f+6*s,y+7*s); close() },color,alpha=alpha)
+            drawCircle(color,7.5f*s,Offset(150f,y),alpha)
+            drawRoundRect(color,Offset(220f-6.5f*s,y-6.5f*s),Size(13*s,13*s),CornerRadius(2.5f*s),alpha=alpha)
+        }
+        fun pill(y:Float, color:Color, alpha:Float) = drawRoundRect(color,Offset(118f,y-12),Size(64f,24f),CornerRadius(12f),alpha=alpha)
+        fun arrow(from:Float, dashed:Boolean) {
+            drawLine(colors.primary,Offset(150f,from),Offset(150f,194f),3f,StrokeCap.Round,if(dashed) PathEffect.dashPathEffect(floatArrayOf(5f,6f)) else null)
+            drawPath(Path().apply { moveTo(144f,188f); lineTo(150f,196f); lineTo(156f,188f) },colors.primary,style=Stroke(3f,cap=StrokeCap.Round,join=StrokeJoin.Round))
+        }
+        val android = if(dark) colors.surfaceContainerHighest else colors.surfaceContainerLowest
+        drawRoundRect(android,Offset(40f,198f),Size(220f,30f),CornerRadius(10f))
+        drawRoundRect(colors.outlineVariant,Offset(40f,198f),Size(220f,30f),CornerRadius(10f),style=Stroke(1.5f))
+        keys(213f,colors.onSurfaceVariant,1f)
+        val kinn = if(direct) .3f else 1f
+        drawRoundRect(bar,Offset(40f,140f),Size(220f,30f),CornerRadius(10f),alpha=kinn)
+        keys(155f,key,if(direct) .5f else 1f)
+        val finger = if(direct) 84f else 155f
+        if(direct) { pill(213f,colors.onSurfaceVariant,.18f); arrow(90f,true) } else { pill(155f,key,.25f); arrow(172f,false) }
+        drawCircle(colors.primary,15f,Offset(150f,finger),.18f)
+        drawCircle(colors.primary,7f,Offset(150f,finger))
     }
-    fun pill(y:Float, color:Color, alpha:Float) = drawRoundRect(color,Offset(118f,y-12),Size(64f,24f),CornerRadius(12f),alpha=alpha)
-    fun arrow(from:Float, dashed:Boolean) {
-        drawLine(colors.primary,Offset(150f,from),Offset(150f,194f),3f,StrokeCap.Round,if(dashed) PathEffect.dashPathEffect(floatArrayOf(5f,6f)) else null)
-        drawPath(Path().apply { moveTo(144f,188f); lineTo(150f,196f); lineTo(156f,188f) },colors.primary,style=Stroke(3f,cap=StrokeCap.Round,join=StrokeJoin.Round))
-    }
-    val android = if(dark) colors.surfaceContainerHighest else colors.surfaceContainerLowest
-    drawRoundRect(android,Offset(40f,198f),Size(220f,30f),CornerRadius(10f))
-    drawRoundRect(colors.outlineVariant,Offset(40f,198f),Size(220f,30f),CornerRadius(10f),style=Stroke(1.5f))
-    keys(213f,colors.onSurfaceVariant,1f)
-    val kinn = if(direct) .3f else 1f
-    drawRoundRect(Color.Black,Offset(40f,140f),Size(220f,30f),CornerRadius(10f),alpha=kinn)
-    keys(155f,Color.White,if(direct) .5f else 1f)
-    val finger = if(direct) 84f else 155f
-    if(direct) { pill(213f,colors.onSurfaceVariant,.18f); arrow(90f,true) } else { pill(155f,Color.White,.25f); arrow(172f,false) }
-    drawCircle(colors.primary,15f,Offset(150f,finger),.18f)
-    drawCircle(colors.primary,7f,Offset(150f,finger))
 }
 
 // "Burn-in protection": Kinn's bar up close. When on, the icons glide along Samsung's diagonal bounce, eased between
@@ -438,14 +460,15 @@ fun Shift(on:Boolean, modifier:Modifier=Modifier) {
         val start = withFrameNanos { it }
         while(true) withFrameNanos { t = ((it-start)/1e9f/0.7f)%bounce.size }
     } else t = 0f
+    val (bar,key) = looks()
     Art(modifier) { _,_ ->
         fun keys(at:Offset, alpha:Float) {
             val s = 1.5f; val y = 155f+at.y
-            drawPath(Path().apply { moveTo(80f-6*s+at.x,y); lineTo(80f+6*s+at.x,y-7*s); lineTo(80f+6*s+at.x,y+7*s); close() },Color.White,alpha=alpha)
-            drawCircle(Color.White,7.5f*s,Offset(150f+at.x,y),alpha)
-            drawRoundRect(Color.White,Offset(220f-6.5f*s+at.x,y-6.5f*s),Size(13*s,13*s),CornerRadius(2.5f*s),alpha=alpha)
+            drawPath(Path().apply { moveTo(80f-6*s+at.x,y); lineTo(80f+6*s+at.x,y-7*s); lineTo(80f+6*s+at.x,y+7*s); close() },key,alpha=alpha)
+            drawCircle(key,7.5f*s,Offset(150f+at.x,y),alpha)
+            drawRoundRect(key,Offset(220f-6.5f*s+at.x,y-6.5f*s),Size(13*s,13*s),CornerRadius(2.5f*s),alpha=alpha)
         }
-        drawRoundRect(Color.Black,Offset(20f,120f),Size(260f,70f),CornerRadius(16f))
+        drawRoundRect(bar,Offset(20f,120f),Size(260f,70f),CornerRadius(16f))
         val i = t.toInt()%bounce.size
         fun point(k:Int) = bounce[(k+bounce.size)%bounce.size]
         val f = t-t.toInt()
@@ -461,8 +484,9 @@ fun Themes(theme:Int, modifier:Modifier=Modifier) {
     val c = context()
     val light = dynamicLightColorScheme(c)
     val dark = dynamicDarkColorScheme(c)
+    val look = looks()
     Art(modifier) { _,_ ->
-        small(22f,theme!=2,light,false)
-        small(162f,theme!=1,dark,true)
+        small(22f,theme!=2,look,light,false)
+        small(162f,theme!=1,look,dark,true)
     }
 }

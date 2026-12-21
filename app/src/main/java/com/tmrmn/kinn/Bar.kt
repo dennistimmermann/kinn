@@ -229,9 +229,10 @@ fun Context.span() = prefs.getInt("brightnessMin",20)..prefs.getInt("brightnessM
 // Material roles (public theme attributes) a "Wallpaper colours" swatch takes its colours from. Material's dynamic colours
 // expose no fixed roles for a seed, so these are roles whose tones don't depend on the seed (tones in comments).
 private object Role {
-    val dark = M.attr.colorOnPrimary to android.R.attr.colorPrimary        // bar 20, buttons 80
+    val dark = M.attr.colorPrimaryContainer to M.attr.colorOnPrimaryContainer  // bar 30 (a content-based seed: its own tone), buttons 90
     val light = M.attr.colorPrimaryInverse to M.attr.colorOnSurface  // bar 80, buttons 10
-    val shown = listOf(android.R.attr.colorPrimary,M.attr.colorSecondary,M.attr.colorTertiary)  // the swatch's quadrants
+    // The swatch's lower right quadrant; the top half is the bar and the lower left the buttons, so it shows what Kinn gets.
+    val accent = M.attr.colorTertiaryContainer
     const val apart = 15f    // seeds closer in hue (degrees) are one swatch
 }
 
@@ -258,7 +259,7 @@ fun Context.swatches(dark:Boolean):List<Swatch> {
     return (listOf(null)+seeds).map { seed ->
         val c = DynamicColors.wrapContextIfAvailable(base,DynamicColorsOptions.Builder().apply { seed?.let { setContentBasedSource(it) } }.build())
         fun role(attr:Int) = MaterialColors.getColor(c,attr,0)
-        Swatch(role(bar) to role(buttons),Role.shown.map(::role))
+        Swatch(role(bar) to role(buttons),listOf(role(bar),role(buttons),role(Role.accent)))
     }.also { computed[dark] = key to it }
 }
 

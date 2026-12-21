@@ -233,4 +233,5 @@
   <item quantity="many">%1$s, %2$s i jeszcze %3$d</item>
   <item quantity="other">%1$s, %2$s i jeszcze %3$d</item>
  </plurals>
+ <string name="colours_note">Kolory tapety podążają za tapetą i zmieniają się razem z nią.</string>
 </resources>

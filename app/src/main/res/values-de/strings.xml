@@ -227,4 +227,5 @@
   <item quantity="one">%1$s, %2$s und %3$d weitere</item>
   <item quantity="other">%1$s, %2$s und %3$d weitere</item>
  </plurals>
+ <string name="colours_note">Hintergrundfarben folgen deinem Hintergrund und ändern sich mit ihm.</string>
 </resources>

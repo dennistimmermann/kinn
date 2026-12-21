@@ -230,4 +230,5 @@
   <item quantity="many">%1$s, %2$s y %3$d más</item>
   <item quantity="other">%1$s, %2$s y %3$d más</item>
  </plurals>
+ <string name="colours_note">Los colores del fondo de pantalla siguen tu fondo y se actualizan cuando cambia.</string>
 </resources>

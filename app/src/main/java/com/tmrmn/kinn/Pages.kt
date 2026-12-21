@@ -282,6 +282,7 @@ fun ColoursPage() {
             }
         }
         if(mode==1) item { Swatches(swatches.map { it.shown.map(::Color) },seed) { prefs.edit().putInt("seed",it).apply() } }
+        if(mode==1) item { Note(string(R.string.colours_note)) }
         if(mode==2) parts.forEachIndexed { i,(key,title) ->
             item { Picker(string(title),values[i]) { j,v -> prefs.edit().putInt(key+hsl[j],v).apply() } }
         }

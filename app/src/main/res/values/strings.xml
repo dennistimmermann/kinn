@@ -249,4 +249,5 @@
   <item quantity="one">%1$s, %2$s and %3$d more</item>
   <item quantity="other">%1$s, %2$s and %3$d more</item>
  </plurals>
+ <string name="colours_note">Wallpaper colours follow your wallpaper and update when it changes.</string>
 </resources>

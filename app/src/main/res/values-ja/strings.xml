@@ -224,4 +224,5 @@
  <plurals name="hide_more">
   <item quantity="other">%1$s、%2$s ほか %3$d 件</item>
  </plurals>
+ <string name="colours_note">壁紙の色は壁紙に合わせて変わり、壁紙を変えると更新されます。</string>
 </resources>

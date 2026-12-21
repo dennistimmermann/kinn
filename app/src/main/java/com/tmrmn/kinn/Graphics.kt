@@ -94,7 +94,9 @@ fun Graphic(modifier:Modifier=Modifier, hide:Boolean=false) {
     Art(modifier) { colors,dark ->
         small(22f,hide,look,colors,dark)
         small(162f,!hide,look,colors,dark)
-        if(hide) drawRoundRect(colors.primary,Offset(172f,220f),Size(96f,22f),CornerRadius(8f),style=Stroke(2f,pathEffect=PathEffect.dashPathEffect(floatArrayOf(5f,5f))))
+        // Where Kinn's bar was: square on top, the screen's bottom corners below (as small() draws them), inset by the stroke.
+        if(hide) drawPath(Path().apply { addRoundRect(RoundRect(Rect(170f,220f,270f,242f),CornerRadius.Zero,CornerRadius.Zero,CornerRadius(18f),CornerRadius(18f))) },
+            colors.primary,style=Stroke(2f,pathEffect=PathEffect.dashPathEffect(floatArrayOf(5f,5f))))
         drawCircle(colors.primary,14f,Offset(150f,150f))
         drawPath(Path().apply { moveTo(144f,150f); lineTo(156f,150f); moveTo(151.5f,145f); lineTo(156.5f,150f); lineTo(151.5f,155f) },colors.onPrimary,
             style=Stroke(2.2f,cap=StrokeCap.Round,join=StrokeJoin.Round))

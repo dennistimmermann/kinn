@@ -227,4 +227,5 @@
   <item quantity="one">%1$s, %2$s en nog %3$d</item>
   <item quantity="other">%1$s, %2$s en nog %3$d</item>
  </plurals>
+ <string name="colours_note">Achtergrondkleuren volgen je achtergrond en passen zich aan als die verandert.</string>
 </resources>

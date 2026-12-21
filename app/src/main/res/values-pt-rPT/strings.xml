@@ -230,4 +230,5 @@
   <item quantity="many">%1$s, %2$s e mais %3$d</item>
   <item quantity="other">%1$s, %2$s e mais %3$d</item>
  </plurals>
+ <string name="colours_note">As cores da imagem de fundo seguem a sua imagem de fundo e mudam com ela.</string>
 </resources>

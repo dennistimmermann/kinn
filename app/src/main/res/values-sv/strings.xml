@@ -88,7 +88,7 @@
  <string name="manage">Hantera behörighet</string>
  <string name="smooth_note">Android kallar den här behörigheten Visa ovanpå andra appar. Utan den kan %1$s ligga upp till 0,2 sekunder efter Androids navigeringsfält.</string>
  <string name="usage_text">Valfritt. Med Användningsåtkomst kan appfältet i %1$s visa de appar du använde senast, även direkt efter en omstart.</string>
- <string name="usage_read">Se när du senast öppnade varje app, för att visa dina senaste appar i appfältet, nyast först, bara på din telefon</string>
+ <string name="usage_read">Se när du senast öppnade varje app, för att visa dina senaste appar i appfältet, bara på din telefon</string>
  <string name="usage_inside">Se vad du gör i appar</string>
  <string name="usage_on">Appfältet i %1$s kan visa dina senaste appar</string>
  <string name="usage_off">Appfältet i %1$s kan inte visa dina senaste appar</string>
@@ -171,7 +171,7 @@
  <string name="up_to">Upp till %1$d</string>
  <string name="picked_apps">Appar du väljer</string>
  <string name="recent_apps">Senaste appar</string>
- <string name="recent_summary">Dina senaste appar, nyast först</string>
+ <string name="recent_summary">Dina senaste appar, nyast sist</string>
  <string name="usage_needs">Kräver Användningsåtkomst</string>
  <string name="usage_needs_text">Utan den kan %1$s inte veta vilka appar du använde senast.</string>
  <string name="position">Placering</string>

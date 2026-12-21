@@ -88,7 +88,7 @@
  <string name="manage">Gestionar permiso</string>
  <string name="smooth_note">Android llama a este permiso Mostrar sobre otras aplicaciones. Sin él, %1$s puede ir hasta 0,2 segundos por detrás de la barra de navegación de Android.</string>
  <string name="usage_text">Opcional. Con Acceso a datos de uso, la barra de aplicaciones de %1$s puede mostrar las últimas aplicaciones que has usado, también justo después de reiniciar.</string>
- <string name="usage_read">Ver cuándo abriste por última vez cada aplicación, para mostrar tus aplicaciones recientes en la barra de aplicaciones, la más reciente primero, solo en tu teléfono</string>
+ <string name="usage_read">Ver cuándo abriste por última vez cada aplicación, para mostrar tus aplicaciones recientes en la barra de aplicaciones, solo en tu teléfono</string>
  <string name="usage_inside">Ver lo que haces dentro de las aplicaciones</string>
  <string name="usage_on">La barra de aplicaciones de %1$s puede mostrar tus aplicaciones recientes</string>
  <string name="usage_off">La barra de aplicaciones de %1$s no puede mostrar tus aplicaciones recientes</string>
@@ -171,7 +171,7 @@
  <string name="up_to">Hasta %1$d</string>
  <string name="picked_apps">Aplicaciones que elijas</string>
  <string name="recent_apps">Aplicaciones recientes</string>
- <string name="recent_summary">Tus últimas aplicaciones, la más reciente primero</string>
+ <string name="recent_summary">Tus últimas aplicaciones, la más reciente al final</string>
  <string name="usage_needs">Requiere Acceso a datos de uso</string>
  <string name="usage_needs_text">Sin él, %1$s no puede saber qué aplicaciones usaste por última vez.</string>
  <string name="position">Posición</string>

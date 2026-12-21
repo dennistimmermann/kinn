@@ -62,7 +62,7 @@ under Android's navigation bar, so Android tells Kinn as soon as an app shows or
 Without it, Kinn can be up to 0.2 seconds behind.
 
 Optional: **Usage access** (*Recent apps* in Kinn). With it, the App bar can show the apps you used
-last, newest first, from Android's usage stats; Kinn reads them on the phone only and keeps nothing.
+last, in Recents' order, from Android's usage stats; Kinn reads them on the phone only and keeps nothing.
 
 ## Using it
 

@@ -109,7 +109,7 @@
  <string name="manage">Manage permission</string>
  <string name="smooth_note">Android calls this permission Display over other apps. Without it, %1$s can be up to 0.2 seconds behind Android’s navigation bar.</string>
  <string name="usage_text">Optional. With Usage access, %1$s’s App bar can show the apps you used last, also right after a restart.</string>
- <string name="usage_read">See when you last opened each app, to show your recent apps in the App bar, newest first, only on your phone</string>
+ <string name="usage_read">See when you last opened each app, to show your recent apps in the App bar, only on your phone</string>
  <string name="usage_inside">Sees what you do inside apps</string>
  <string name="usage_on">%1$s’s App bar can show your recent apps</string>
  <string name="usage_off">%1$s’s App bar can’t show your recent apps</string>
@@ -193,7 +193,7 @@
  <string name="up_to">Up to %1$d</string>
  <string name="picked_apps">Apps you pick</string>
  <string name="recent_apps">Recent apps</string>
- <string name="recent_summary">Your last apps, newest first</string>
+ <string name="recent_summary">Your last apps, newest last, as in Recents</string>
  <string name="usage_needs">Needs Usage access</string>
  <string name="usage_needs_text">Without it, %1$s can’t tell which apps you used last.</string>
  <string name="position">Position</string>

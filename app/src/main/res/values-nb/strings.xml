@@ -88,7 +88,7 @@
  <string name="manage">Administrer tillatelsen</string>
  <string name="smooth_note">Android kaller denne tillatelsen Vis over andre apper. Uten den kan %1$s ligge opptil 0,2 sekunder etter Androids navigasjonsrad.</string>
  <string name="usage_text">Valgfritt. Med Brukstilgang kan appraden i %1$s vise appene du brukte sist, også rett etter en omstart.</string>
- <string name="usage_read">Se når du sist åpnet hver app, for å vise de nylige appene dine i appraden, nyeste først, bare på telefonen din</string>
+ <string name="usage_read">Se når du sist åpnet hver app, for å vise de nylige appene dine i appraden, bare på telefonen din</string>
  <string name="usage_inside">Se hva du gjør i apper</string>
  <string name="usage_on">Appraden i %1$s kan vise de nylige appene dine</string>
  <string name="usage_off">Appraden i %1$s kan ikke vise de nylige appene dine</string>
@@ -171,7 +171,7 @@
  <string name="up_to">Opptil %1$d</string>
  <string name="picked_apps">Apper du velger</string>
  <string name="recent_apps">Nylige apper</string>
- <string name="recent_summary">De siste appene dine, nyeste først</string>
+ <string name="recent_summary">De siste appene dine, nyeste sist</string>
  <string name="usage_needs">Krever Brukstilgang</string>
  <string name="usage_needs_text">Uten den kan ikke %1$s vite hvilke apper du brukte sist.</string>
  <string name="position">Plassering</string>

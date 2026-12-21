@@ -88,7 +88,7 @@
  <string name="manage">Gestisci autorizzazione</string>
  <string name="smooth_note">In Android questa autorizzazione si chiama Mostra sopra altre app. Senza di essa, %1$s può avere fino a 0,2 secondi di ritardo rispetto alla barra di navigazione di Android.</string>
  <string name="usage_text">Facoltativo. Con Accesso dati di utilizzo, la barra delle app di %1$s può mostrare le ultime app che hai usato, anche subito dopo un riavvio.</string>
- <string name="usage_read">Vedere quando hai aperto ogni app l’ultima volta, per mostrare le tue app recenti nella barra delle app, la più recente per prima, solo sul tuo telefono</string>
+ <string name="usage_read">Vedere quando hai aperto ogni app l’ultima volta, per mostrare le tue app recenti nella barra delle app, solo sul tuo telefono</string>
  <string name="usage_inside">Vedere cosa fai nelle app</string>
  <string name="usage_on">La barra delle app di %1$s può mostrare le tue app recenti</string>
  <string name="usage_off">La barra delle app di %1$s non può mostrare le tue app recenti</string>
@@ -171,7 +171,7 @@
  <string name="up_to">Fino a %1$d</string>
  <string name="picked_apps">App che scegli</string>
  <string name="recent_apps">App recenti</string>
- <string name="recent_summary">Le tue ultime app, la più recente per prima</string>
+ <string name="recent_summary">Le tue ultime app, la più recente per ultima</string>
  <string name="usage_needs">Richiede Accesso dati di utilizzo</string>
  <string name="usage_needs_text">Senza di essa, %1$s non può sapere quali app hai usato per ultime.</string>
  <string name="position">Posizione</string>

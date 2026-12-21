@@ -88,7 +88,7 @@
  <string name="manage">Administrer tilladelse</string>
  <string name="smooth_note">Android kalder denne tilladelse Vis over andre apps. Uden den kan %1$s være op til 0,2 sekunder bagefter Androids navigationslinje.</string>
  <string name="usage_text">Valgfrit. Med Adgang til forbrugsdata kan appbjælken i %1$s vise de apps, du sidst har brugt, også lige efter en genstart.</string>
- <string name="usage_read">Se, hvornår du sidst åbnede hver app, for at vise dine seneste apps i appbjælken, nyeste først, kun på din telefon</string>
+ <string name="usage_read">Se, hvornår du sidst åbnede hver app, for at vise dine seneste apps i appbjælken, kun på din telefon</string>
  <string name="usage_inside">Se, hvad du gør i apps</string>
  <string name="usage_on">Appbjælken i %1$s kan vise dine seneste apps</string>
  <string name="usage_off">Appbjælken i %1$s kan ikke vise dine seneste apps</string>
@@ -171,7 +171,7 @@
  <string name="up_to">Op til %1$d</string>
  <string name="picked_apps">Apps, du vælger</string>
  <string name="recent_apps">Seneste apps</string>
- <string name="recent_summary">Dine seneste apps, nyeste først</string>
+ <string name="recent_summary">Dine seneste apps, nyeste sidst</string>
  <string name="usage_needs">Kræver Adgang til forbrugsdata</string>
  <string name="usage_needs_text">Uden den kan %1$s ikke se, hvilke apps du sidst har brugt.</string>
  <string name="position">Placering</string>

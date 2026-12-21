@@ -88,7 +88,7 @@
  <string name="manage">Berechtigung verwalten</string>
  <string name="smooth_note">Android nennt diese Berechtigung „Über anderen Apps einblenden“. Ohne diese Berechtigung kann %1$s auf Änderungen der Navigationsleiste von Android bis zu 0,2 Sekunden verzögert reagieren.</string>
  <string name="usage_text">Optional. Mit „Zugriff auf Nutzungsdaten“ kann die App-Leiste von %1$s deine zuletzt genutzten Apps zeigen, auch direkt nach einem Neustart.</string>
- <string name="usage_read">Sehen, wann du welche App zuletzt geöffnet hast, um deine letzten Apps in der App-Leiste zu zeigen, die neueste zuerst, nur auf deinem Smartphone</string>
+ <string name="usage_read">Sehen, wann du welche App zuletzt geöffnet hast, um deine letzten Apps in der App-Leiste zu zeigen, nur auf deinem Smartphone</string>
  <string name="usage_inside">Sehen, was du in Apps tust</string>
  <string name="usage_on">Die App-Leiste von %1$s kann deine letzten Apps zeigen</string>
  <string name="usage_off">Die App-Leiste von %1$s kann deine letzten Apps nicht zeigen</string>
@@ -171,7 +171,7 @@
  <string name="up_to">Bis zu %1$d</string>
  <string name="picked_apps">Apps, die du auswählst</string>
  <string name="recent_apps">Letzte Apps</string>
- <string name="recent_summary">Deine zuletzt genutzten Apps, die neueste zuerst</string>
+ <string name="recent_summary">Deine zuletzt genutzten Apps, die neueste zuletzt, wie unter „Zuletzt verwendet“</string>
  <string name="usage_needs">Erfordert „Zugriff auf Nutzungsdaten“</string>
  <string name="usage_needs_text">Ohne diese Berechtigung kann %1$s nicht erkennen, welche Apps du zuletzt genutzt hast.</string>
  <string name="position">Position</string>

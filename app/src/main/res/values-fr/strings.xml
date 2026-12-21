@@ -88,7 +88,7 @@
  <string name="manage">Gérer l’autorisation</string>
  <string name="smooth_note">Android appelle cette autorisation Superposition sur d’autres applis. Sans elle, %1$s peut avoir jusqu’à 0,2 seconde de retard sur la barre de navigation d’Android.</string>
  <string name="usage_text">Facultatif. Avec Accès aux données d’utilisation, la barre d’applis de %1$s peut afficher les dernières applis utilisées, même juste après un redémarrage.</string>
- <string name="usage_read">Voir quand vous avez ouvert chaque appli pour la dernière fois, pour afficher vos applis récentes dans la barre d’applis, la plus récente en premier, uniquement sur votre téléphone</string>
+ <string name="usage_read">Voir quand vous avez ouvert chaque appli pour la dernière fois, pour afficher vos applis récentes dans la barre d’applis, uniquement sur votre téléphone</string>
  <string name="usage_inside">Voir ce que vous faites dans les applis</string>
  <string name="usage_on">La barre d’applis de %1$s peut afficher vos applis récentes</string>
  <string name="usage_off">La barre d’applis de %1$s ne peut pas afficher vos applis récentes</string>
@@ -171,7 +171,7 @@
  <string name="up_to">Jusqu’à %1$d</string>
  <string name="picked_apps">Applis de votre choix</string>
  <string name="recent_apps">Applis récentes</string>
- <string name="recent_summary">Vos dernières applis, la plus récente en premier</string>
+ <string name="recent_summary">Vos dernières applis, la plus récente en dernier</string>
  <string name="usage_needs">Nécessite Accès aux données d’utilisation</string>
  <string name="usage_needs_text">Sans elle, %1$s ne peut pas savoir quelles applis vous avez utilisées en dernier.</string>
  <string name="position">Position</string>

@@ -88,7 +88,7 @@
  <string name="manage">権限を管理</string>
  <string name="smooth_note">Android ではこの権限を [他のアプリの上に重ねて表示] と呼びます。許可しない場合、%1$s が Android のナビゲーション バーより最大 0.2 秒遅れることがあります。</string>
  <string name="usage_text">省略可。[使用状況へのアクセス] を許可すると、%1$s のアプリバーに最近使ったアプリを表示できます。再起動の直後でも表示されます。</string>
- <string name="usage_read">各アプリを最後に開いた時刻を確認し、最近使ったアプリを新しい順にアプリバーに表示する（スマートフォン上でのみ）</string>
+ <string name="usage_read">各アプリを最後に開いた時刻を確認し、最近使ったアプリをアプリバーに表示する（スマートフォン上でのみ）</string>
  <string name="usage_inside">アプリ内での操作を確認する</string>
  <string name="usage_on">%1$s のアプリバーに最近使ったアプリを表示できます</string>
  <string name="usage_off">%1$s のアプリバーに最近使ったアプリを表示できません</string>
@@ -171,7 +171,7 @@
  <string name="up_to">最大 %1$d 個</string>
  <string name="picked_apps">選択したアプリ</string>
  <string name="recent_apps">最近使ったアプリ</string>
- <string name="recent_summary">最近使ったアプリを新しい順に表示</string>
+ <string name="recent_summary">最近使ったアプリを古い順に表示</string>
  <string name="usage_needs">[使用状況へのアクセス] が必要です</string>
  <string name="usage_needs_text">許可しない場合、%1$s は最近使ったアプリを判別できません。</string>
  <string name="position">位置</string>

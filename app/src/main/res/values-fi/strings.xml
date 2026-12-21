@@ -88,7 +88,7 @@
  <string name="manage">Hallinnoi lupaa</string>
  <string name="smooth_note">Android kutsuu tätä lupaa nimellä Näkyminen muiden päällä. Ilman sitä %1$s voi olla jopa 0,2 sekuntia Androidin navigointipalkkia jäljessä.</string>
  <string name="usage_text">Valinnainen. Kun käyttötietojen käyttöoikeus on sallittu, sovelluksen %1$s sovelluspalkki voi näyttää viimeksi käyttämäsi sovellukset, myös heti uudelleenkäynnistyksen jälkeen.</string>
- <string name="usage_read">Nähdä, milloin avasit kunkin sovelluksen viimeksi, jotta viimeisimmät sovellukset näkyvät sovelluspalkissa uusin ensin, vain puhelimessasi</string>
+ <string name="usage_read">Nähdä, milloin avasit kunkin sovelluksen viimeksi, jotta viimeisimmät sovellukset näkyvät sovelluspalkissa, vain puhelimessasi</string>
  <string name="usage_inside">Nähdä, mitä teet sovellusten sisällä</string>
  <string name="usage_on">Sovelluksen %1$s sovelluspalkki voi näyttää viimeisimmät sovelluksesi</string>
  <string name="usage_off">Sovelluksen %1$s sovelluspalkki ei voi näyttää viimeisimpiä sovelluksiasi</string>
@@ -171,7 +171,7 @@
  <string name="up_to">Enintään %1$d</string>
  <string name="picked_apps">Valitsemasi sovellukset</string>
  <string name="recent_apps">Viimeisimmät sovellukset</string>
- <string name="recent_summary">Viimeksi käyttämäsi sovellukset, uusin ensin</string>
+ <string name="recent_summary">Viimeksi käyttämäsi sovellukset, uusin viimeisenä</string>
  <string name="usage_needs">Vaatii käyttötietojen käyttöoikeuden</string>
  <string name="usage_needs_text">Ilman sitä %1$s ei tiedä, mitä sovelluksia käytit viimeksi.</string>
  <string name="position">Sijainti</string>

@@ -88,7 +88,7 @@
  <string name="manage">Recht beheren</string>
  <string name="smooth_note">Android noemt dit recht Weergeven vóór andere apps. Zonder dit recht kan %1$s tot 0,2 seconden achterlopen op de navigatiebalk van Android.</string>
  <string name="usage_text">Optioneel. Met Gebruikstoegang kan de app-balk van %1$s de apps tonen die je het laatst hebt gebruikt, ook direct na een herstart.</string>
- <string name="usage_read">Zien wanneer je elke app het laatst hebt geopend, om je recente apps in de app-balk te tonen, nieuwste eerst, alleen op je telefoon</string>
+ <string name="usage_read">Zien wanneer je elke app het laatst hebt geopend, om je recente apps in de app-balk te tonen, alleen op je telefoon</string>
  <string name="usage_inside">Zien wat je in apps doet</string>
  <string name="usage_on">De app-balk van %1$s kan je recente apps tonen</string>
  <string name="usage_off">De app-balk van %1$s kan je recente apps niet tonen</string>
@@ -171,7 +171,7 @@
  <string name="up_to">Maximaal %1$d</string>
  <string name="picked_apps">Apps die je kiest</string>
  <string name="recent_apps">Recente apps</string>
- <string name="recent_summary">Je laatste apps, nieuwste eerst</string>
+ <string name="recent_summary">Je laatste apps, nieuwste als laatste</string>
  <string name="usage_needs">Vereist Gebruikstoegang</string>
  <string name="usage_needs_text">Zonder dit recht weet %1$s niet welke apps je het laatst hebt gebruikt.</string>
  <string name="position">Positie</string>

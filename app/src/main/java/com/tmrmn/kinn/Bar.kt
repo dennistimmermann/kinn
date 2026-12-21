@@ -278,7 +278,8 @@ fun Context.dockIcon() = min(dp(Dock.icon),resources.displayMetrics.widthPixels.
 // The picked apps in order: package names joined by commas (pref "appBarApps").
 fun Context.dockApps() = prefs.getString("appBarApps","")!!.split(',').filter { it.isNotEmpty() }
 // Apps by when they last came to the front, newest first, from Android's usage stats (empty without Usage access): up to
-// Dock.recent launcher apps, those in skip and those closed in Recents since (dismissed()) left out.
+// Dock.recent launcher apps, newest last (on the right, next to the app in front, as in Pixel's Recents), those in skip and
+// those closed in Recents since (dismissed()) left out.
 fun Context.recentApps(skip:Set<String?>):List<String> {
     val now=System.currentTimeMillis()
     val events=getSystemService(UsageStatsManager::class.java).queryEvents(now-Dock.days*86_400_000L,now)
@@ -286,7 +287,7 @@ fun Context.recentApps(skip:Set<String?>):List<String> {
     val e=UsageEvents.Event()
     while(events.getNextEvent(e)) if(e.eventType==UsageEvents.Event.ACTIVITY_RESUMED) last[e.packageName]=e.timeStamp
     val closed=dismissed()
-    return last.entries.filter { it.value>maxOf(closed[it.key] ?: 0,closed["*"] ?: 0) }.sortedByDescending { it.value }.asSequence().map { it.key }.filter { it !in skip && entry(it)!=null }.take(Dock.recent).toList()
+    return last.entries.filter { it.value>maxOf(closed[it.key] ?: 0,closed["*"] ?: 0) }.sortedByDescending { it.value }.asSequence().map { it.key }.filter { it !in skip && entry(it)!=null }.take(Dock.recent).toList().asReversed()
 }
 // Apps closed in Recents (BarService.closed), "*" for all (Clear all), by when: pref "dismissed", package=time joined by commas.
 fun Context.dismissed() = prefs.getString("dismissed","")!!.split(',').mapNotNull { p ->

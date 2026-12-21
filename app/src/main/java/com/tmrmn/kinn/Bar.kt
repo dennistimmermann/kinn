@@ -47,6 +47,7 @@ object Timing {
     const val watch=1000L    // per-frame checks after a touch
     const val echo=100L      // an ACTION_OUTSIDE this soon after a touch on Kinn is Android's echo of it
     const val throttle=50L   // content-change checks, button and Recents re-reads
+    const val retry=250L     // an unsettled reading of Android's buttons is tried again this soon
     const val debounce=80L   // redraw after preference and configuration changes
     // A rotation rebuilds once Android reports its bar on the new edge; this fallback covers turns whose insets never show one
     // (180°, or no bar to read), long enough that a slow report still wins.
@@ -135,7 +136,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var navBounds:Rect?=null
     // Opening the keyboard sends a burst of changes from Android's bar, and each read takes several calls to Android
     // (up to 30 ms), which stalled Kinn's animations; the buttons are read once the burst is over.
-    private val reread=Runnable { navBar(getWindows())?.let { read(it) } }
+    private val reread=Runnable { navBar(getWindows())?.let { unsettled=!read(it) } }
+    // The last reading of Android's buttons was unsettled (read()): it is tried again after Timing.retry and with every window
+    // change until one settles; after a change of display size the first reading came mid-relayout and the old layout stayed.
+    private var unsettled=false
     // Reads the window list, and Android's buttons from its bar.
     private fun report() {
         val list=getWindows()
@@ -152,7 +156,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         navWindow=bar!=null
         // Buttons are re-read when Android's bar window appears or moves; changes inside it arrive as content changes.
         val bounds=bar?.let { Rect().also { r -> it.getBoundsInScreen(r) } }
-        if(bar==null) staleUntil=0L else if(bar.id!=navId || bounds!=navBounds) read(bar)
+        if(bar==null) staleUntil=0L else if(bar.id!=navId || bounds!=navBounds || unsettled) {
+            unsettled=!read(bar)
+            if(unsettled) { handler.removeCallbacks(reread); handler.postDelayed(reread,Timing.retry) }
+        }
         navId=bar?.id ?: -1
         navBounds=bounds
         drawBar()
@@ -495,8 +502,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(live!==this || (off && out)) { clear(); return }
         val locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
         // Windows stay for lock and screen-off too: re-adding them on unlock waited for the whole unlock transition.
-        // While the keyboard is open only "Hide while the keyboard is open" counts: it brings Kinn back even on the Home screen, in a hidden app,
-        // in landscape or in the theme it hides in.
+        // While the keyboard is open only "Hide while the keyboard is open" counts (with 3 buttons): it brings Kinn back even on the Home
+        // screen, in a hidden app, in landscape or in the theme it hides in.
         // The keyboard counts from its insets (they report it first when it opens). Its window outlives them by 100-250 ms
         // when it closes, but during a drag that closes it (pulling the app drawer down) the insets drop while it is still
         // on screen: if they drop right after a touch in an app, the window keeps it counted until it goes, however long the
@@ -507,7 +514,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(!keyboard) dragged=false
         val typing=ime || keyboard && dragged
         val dark=resources.configuration.isNightModeActive
-        val away=if(typing) prefs.getBoolean("keyboard",false)
+        // In gesture navigation Kinn always hides then, so Android's hide-keyboard and switcher buttons show whole (Dennis, 2026-12-22).
+        val away=if(typing) ins.gestures() || prefs.getBoolean("keyboard",false)
             else (atHome && prefs.getBoolean("home",true)) || app in prefs.getStringSet("hiddenApps",emptySet())!! ||
                 prefs.getInt("theme",0).let { (it==1 && dark) || (it==2 && !dark) } ||
                 prefs.getBoolean("landscape",false) && metrics.bounds.let { it.width()>it.height() }
@@ -650,7 +658,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // Window changes and app switches re-read the window list, which decides the foreground app.
         if(e?.eventType==AccessibilityEvent.TYPE_WINDOWS_CHANGED || e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return report()
         // Changes inside Android's bar: its keyboard switcher, accessibility or rotate button coming and going.
-        if(e?.eventType==AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && e.windowId==navId) { handler.removeCallbacks(reread); handler.postDelayed(reread,Timing.throttle); return }
+        if(e?.eventType==AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && e.windowId==navId && drawn?.gestures!=true) { handler.removeCallbacks(reread); handler.postDelayed(reread,Timing.throttle); return }
         if(!checking) { checking=true; handler.postDelayed(check,Timing.throttle) }
     }
     // Android's own event throttle keeps only the last event of each type, which can drop an app switch, so content

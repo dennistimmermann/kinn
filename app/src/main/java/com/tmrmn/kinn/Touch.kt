@@ -8,8 +8,9 @@ import android.widget.LinearLayout
 import kotlin.math.abs
 import kotlin.math.max
 
-// A swipe that runs an action (not the Dock's, which follows the finger) runs on release once it went this far (dp) or this
-// fast (dp/s) its way: past the touch slop alone a tap or a long press drifting a little would trigger it.
+// A swipe that runs an action (not the Dock's, which follows the finger) takes the touch from the key once it went this far
+// (dp) or this fast (dp/s) its way, and runs on release if it still is: past the touch slop alone a tap or a long press
+// drifting a little would trigger it, or end as nothing.
 object Flick {
     const val reach=24
     const val speed=1000
@@ -21,8 +22,8 @@ fun axes(side:Int,x:Float,y:Float) = when(side) { Gravity.RIGHT -> -x to -y; Gra
 
 // A swipe on the bar, from the system's touch slop on, the dominant axis deciding (axes()). The Dock (Host) follows the
 // finger when it shows, or opens with swipe up, and on release snaps the way it was flung, else to the nearer end; while it
-// shows only up and down count. Any other action (flick) runs on release (Flick), and only from a swipe starting before a long
-// press would.
+// shows only up and down count. Any other action (flick) runs on release (Flick), and only from a swipe taking the touch before
+// a long press would; until it takes it the key keeps it, so a tap drifting sideways stays a tap.
 class Swipe(private val c:Context, private val host:Host) {
     interface Host {
         // The bar's edge while swipes are read, else null.
@@ -40,9 +41,11 @@ class Swipe(private val c:Context, private val host:Host) {
 
     // Dragging the Dock.
     var dragging=false
+    // The flick's direction once past the touch slop, and whether it took the touch (went Flick.reach or Flick.speed its way).
     private var flick:Gesture?=null
+    private var flung=false
     // Taken by a drag or a flick.
-    val busy get()=dragging || flick!=null
+    val busy get()=dragging || flung
     private var mark=0f to 0f
     private var base=0f
     private val tracker=VelocityTracker.obtain()
@@ -50,7 +53,7 @@ class Swipe(private val c:Context, private val host:Host) {
 
     // A touch on the bar; true while the swipe takes it.
     fun track(e:MotionEvent):Boolean {
-        if(e.actionMasked==MotionEvent.ACTION_DOWN) { dragging=false; flick=null }
+        if(e.actionMasked==MotionEvent.ACTION_DOWN) { dragging=false; flick=null; flung=false }
         val side=host.side() ?: return false
 
         val (across,along)=axes(side,e.rawX,e.rawY)
@@ -58,30 +61,41 @@ class Swipe(private val c:Context, private val host:Host) {
         tracker.addMovement(e)
         val d=across-mark.first
         val a=along-mark.second
+        val early=e.eventTime-e.downTime<ViewConfiguration.getLongPressTimeout()
+        fun far(g:Gesture):Boolean {
+            tracker.computeCurrentVelocity(1000)
+            val (vAcross,vAlong)=axes(side,tracker.xVelocity,tracker.yVelocity)
+            val (gone,speed)=when(g) { Gesture.Up -> d to vAcross; Gesture.Right -> a to vAlong; else -> -a to -vAlong }
+            return gone>=c.dp(Flick.reach) || speed>=c.dp(Flick.speed)
+        }
         when(e.actionMasked) {
-            MotionEvent.ACTION_MOVE -> if(dragging) host.drag(base+d) else if(flick==null && max(abs(d),abs(a))>config.scaledTouchSlop) {
-                val up=abs(d)>=abs(a)
-                if(up && host.drags(d>0)) {
-                    dragging=true
-                    mark=across to along
-                    base=host.grab()
-                } else {
-                    val g=if(up) Gesture.Up.takeIf { d>0 } else if(a>0) Gesture.Right else Gesture.Left
-                    if(g!=null && host.flicks(g) && e.eventTime-e.downTime<ViewConfiguration.getLongPressTimeout()) flick=g
+            MotionEvent.ACTION_MOVE -> {
+                if(dragging) host.drag(base+d) else if(flick==null && max(abs(d),abs(a))>config.scaledTouchSlop) {
+                    val up=abs(d)>=abs(a)
+                    if(up && host.drags(d>0)) {
+                        dragging=true
+                        mark=across to along
+                        base=host.grab()
+                    } else {
+                        val g=if(up) Gesture.Up.takeIf { d>0 } else if(a>0) Gesture.Right else Gesture.Left
+                        if(g!=null && host.flicks(g) && early) flick=g
+                    }
                 }
+                flick?.let { if(!flung && early) flung=far(it) }
             }
             MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> {
                 tracker.computeCurrentVelocity(1000)
-                val (vAcross,vAlong)=axes(side,tracker.xVelocity,tracker.yVelocity)
+                val vAcross=axes(side,tracker.xVelocity,tracker.yVelocity).first
                 if(dragging) {
                     dragging=false
                     host.drop(if(abs(vAcross)>=config.scaledMinimumFlingVelocity) vAcross>0 else null)
                 }
                 val g=flick ?: return false
                 flick=null
-                val (gone,speed)=when(g) { Gesture.Up -> d to vAcross; Gesture.Right -> a to vAlong; else -> -a to -vAlong }
-                if(e.actionMasked==MotionEvent.ACTION_UP && (gone>=c.dp(Flick.reach) || speed>=c.dp(Flick.speed))) host.flick(g)
-                return true
+                // Taken now if not before, so the key gets a cancel; short of it the key's tap goes ahead.
+                val run=e.actionMasked==MotionEvent.ACTION_UP && (flung || early) && far(g)
+                if(run) host.flick(g)
+                return (flung || run).also { flung=false }
             }
         }
         return busy

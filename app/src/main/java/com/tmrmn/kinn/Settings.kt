@@ -61,7 +61,7 @@ fun Settings() {
             }
             item {
                 Section(string(R.string.extras),
-                    { Link(it,R.drawable.ic_dock_to_bottom,string(R.string.dock),if(!c.dockOn()) onOff(false) else if(!c.dockUsed()) string(R.string.not_used) else if(c.recentDock()) string(R.string.recent_apps) else c.dockApps().size.let { pluralStringResource(R.plurals.apps,it,it) },Page.Dock) },
+                    { Link(it,R.drawable.ic_dock_to_bottom,string(R.string.dock),if(!c.dockOn()) onOff(false) else if(byAndroid) string(R.string.needs_kinn) else if(!c.dockUsed()) string(R.string.not_used) else if(c.recentDock()) string(R.string.recent_apps) else c.dockApps().size.let { pluralStringResource(R.plurals.apps,it,it) },Page.Dock) },
                 )
             }
         }
@@ -79,17 +79,17 @@ fun Settings() {
     }
 }
 
-// Long press and Swipe: Off, the kind's default ("System actions", "Dock") while every gesture is at its default, else one or
-// two gestures that do something by name ("Back: Screenshot", "Up: Dock, Left: Previous app"), or how many.
+// Long press and Swipe: Off, Needs taps handled by Kinn while Android's bar takes them, the kind's default ("System actions",
+// "Dock") while every gesture is at its default, else one or two gestures that do something by name ("Back: Screenshot",
+// "Up: Dock, Left: Previous app"), or how many; a gesture set to the Dock while it is off does nothing, so it isn't named.
 @Composable
 private fun summary(kind:Kind):String {
     val c = context()
     if(!c.prefs.getBoolean(kind.pref,false)) return onOff(false)
-    val picked = kind.rows.map { it to c.picked(it.gesture) }
-    val dock = c.dockOn()
+    if(c.byAndroid()) return string(R.string.needs_kinn)
     // Swipe's default is the Dock, which says so while it is off.
-    if(picked.all { (h,a) -> a==h.gesture.default }) return string(if(kind.standard==R.string.dock) kind.label(Action.Dock,dock) else kind.standard)
-    val parts = picked.filter { it.second!=Action.System }.map { (h,a) -> stringResource(R.string.gesture_pair,string(h.name),string(kind.label(a,dock))) }
+    if(kind.rows.all { c.picked(it.gesture)==it.gesture.default }) return string(if(kind.standard==R.string.dock) kind.label(Action.Dock,c.dockOn()) else kind.standard)
+    val parts = kind.rows.map { it to c.action(it.gesture) }.filter { it.second!=Action.System }.map { (h,a) -> stringResource(R.string.gesture_pair,string(h.name),string(kind.label(a))) }
     return when(parts.size) {
         0 -> string(R.string.none)
         1 -> parts[0]
@@ -107,7 +107,8 @@ private fun hiding():String {
     val apps = prefs.getStringSet("hiddenApps",emptySet())!!.size
     val parts = listOf(
         prefs.getBoolean("home",true) to string(R.string.short_home),
-        prefs.getBoolean("keyboard",false) to string(R.string.short_keyboard),
+        // In gesture navigation Kinn always hides while the keyboard is open, so the switch is left out.
+        (!c.gestures() && prefs.getBoolean("keyboard",false)) to string(R.string.short_keyboard),
         prefs.getBoolean("landscape",false) to string(R.string.short_landscape),
         (apps>0) to pluralStringResource(R.plurals.apps,apps,apps),
         (prefs.getInt("theme",0)!=0) to string(R.string.short_theme),

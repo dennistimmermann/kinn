@@ -20,6 +20,7 @@ import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.MaterialColors
 import kotlin.math.hypot
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 // The Dock: a row of pinned apps below Kinn's buttons, which rise with it, or above them (pref "dockAbove"), opened by
 // the gestures set to it (with taps handled by Kinn only); sizes in dp.
@@ -33,6 +34,8 @@ object Dock {
     const val recent=5   // recent apps shown, the one in front aside
     const val days=7     // how far back recent apps are looked for
     const val lift=1.1f  // a held app's scale
+    // A legacy (non-adaptive) icon's size in its white circle: Launcher3's for a full square (LEGACY_ICON_SCALE .7 × √(375/576)).
+    const val legacy=.565f
 }
 // Like Pixel's dock: Dock.icon, but no wider than a slot leaves room for on a narrow screen.
 fun Context.dockIcon() = min(dp(Dock.icon),resources.displayMetrics.widthPixels.coerceAtMost(resources.displayMetrics.heightPixels)/Dock.most-dp(12))
@@ -45,11 +48,18 @@ fun Context.recentDock() = prefs.getInt("dockSource",0)==1
 fun Context.saveDock(list:List<String>) = prefs.edit().putString("dockApps",list.joinToString(",")).apply()
 // An app's launcher entry, or null once it has none (uninstalled, disabled).
 fun Context.entry(pkg:String) = packageManager.getLaunchIntentForPackage(pkg)?.let { packageManager.resolveActivity(it,0)?.activityInfo }
-// An app's launcher icon in a circle, size px across. An adaptive icon's layers reach a quarter past its bounds, so they fill it.
+// An app's launcher icon in a circle, size px across. An adaptive icon's layers reach a quarter past its bounds, so they fill it;
+// a legacy one sits scaled down on a white circle, as on Pixel's launcher.
+// shortcut: no IconNormalizer, so a legacy icon with its own transparent margin draws smaller than there; measure its opaque bounds if that shows.
 fun Context.roundIcon(info:ActivityInfo,size:Int):Bitmap = Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888).also { b ->
     val icon=info.loadIcon(packageManager).apply { setBounds(0,0,size,size) }
     val canvas=Canvas(b)
-    if(icon !is AdaptiveIconDrawable) return@also icon.draw(canvas)
+    if(icon !is AdaptiveIconDrawable) {
+        canvas.drawCircle(size/2f,size/2f,size/2f,Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.WHITE })
+        val inset=(size*(1-Dock.legacy)/2).roundToInt()
+        icon.setBounds(inset,inset,size-inset,size-inset)
+        return@also icon.draw(canvas)
+    }
     canvas.clipPath(Path().apply { addCircle(size/2f,size/2f,size/2f,Path.Direction.CW) })
     icon.background?.draw(canvas)
     icon.foreground?.draw(canvas)
@@ -114,6 +124,12 @@ class DockRow(c:Context, private val side:Int, apps:List<String>, private val re
             // Started by the app's own long press, so a long press never ends as a tap.
             override fun isLongPressDragEnabled()=false
             override fun onSwiped(h:RecyclerView.ViewHolder,direction:Int) {}
+            // The slot nearest the dragged app, once nearer than its own. ItemTouchHelper's default waits for the app's far edge to
+            // pass the target's, which an app dropped on the last slot never does, so it ended one short.
+            override fun chooseDropTarget(selected:RecyclerView.ViewHolder,targets:MutableList<RecyclerView.ViewHolder>,x:Int,y:Int):RecyclerView.ViewHolder? {
+                fun away(h:RecyclerView.ViewHolder)=hypot((h.itemView.left-x).toFloat(),(h.itemView.top-y).toFloat())
+                return targets.minByOrNull(::away)?.takeIf { away(it)<away(selected) }
+            }
             override fun onMove(rv:RecyclerView,from:RecyclerView.ViewHolder,to:RecyclerView.ViewHolder):Boolean {
                 val a=from.bindingAdapterPosition; val b=to.bindingAdapterPosition
                 items.add(b,items.removeAt(a))

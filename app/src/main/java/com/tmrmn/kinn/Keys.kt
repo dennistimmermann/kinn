@@ -1,5 +1,6 @@
 package com.tmrmn.kinn
 
+import android.accessibilityservice.AccessibilityService
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
@@ -33,34 +34,37 @@ fun Context.save(side:Int,list:List<Button>) =
     local.edit().putString("buttons$side",list.joinToString("\n") { listOf(it.id,it.name,it.start,it.end).joinToString("\t") }).apply()
 
 // Android's navigation bar: the system window overlapping the bar's strip and no larger than it (the status bar and
-// shade are system windows too).
+// shade are system windows too). In gesture navigation its window is twice as thick as its inset (Pixel: 48 dp over 24 dp,
+// each rounded to px), the rest taking the gestures above the handle; held to the strip, it went unseen, so Kinn left a
+// transient gesture bar early.
 fun Context.navBar(list:List<AccessibilityWindowInfo>):AccessibilityWindowInfo? {
     val m=getSystemService(WindowManager::class.java).currentWindowMetrics
     val ins=m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
     val b=m.bounds
     val strip=when { ins.right>0 -> Rect(b.right-ins.right,b.top,b.right,b.bottom); ins.left>0 -> Rect(b.left,b.top,b.left+ins.left,b.bottom)
         else -> Rect(b.left,b.bottom-ins.bottom,b.right,b.bottom) }
+    val thick=if(m.windowInsets.gestures()) strip.height()*2+1 else strip.height()
     val r=Rect()
     return list.firstOrNull { w -> w.type==AccessibilityWindowInfo.TYPE_SYSTEM &&
-        w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } }
+        w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=thick } }
 }
 fun AccessibilityNodeInfo.children()=(0 until childCount).mapNotNull { getChild(it) }
 // Android's buttons: the clickable nodes in its bar, at any depth (One UI groups them in layouts accessibility reports).
 fun AccessibilityNodeInfo.buttons():List<AccessibilityNodeInfo> = children().flatMap { if(it.isClickable) listOf(it) else it.buttons() }
 
 // Android's buttons: its bar's clickable children, saved per edge when they change (which redraws Kinn). Mid-transition
-// (rotation) they can be listed outside the bar or laid out for the other edge; only settled layouts count: every button
-// inside the bar, none overlapping.
-fun Context.read(bar:AccessibilityWindowInfo) {
+// (rotation, a new display size) they can be listed outside the bar or laid out for the other edge; only settled layouts
+// count: every button inside the bar, none overlapping. False for an unsettled one, whose nodes leave the cache: the bar
+// relays them out after its window changed without an event, so a cached reading stayed unsettled and the old layout stuck.
+fun AccessibilityService.read(bar:AccessibilityWindowInfo):Boolean {
     // Gesture navigation's bar has at most the keyboard's buttons, which would replace the 3-button layout.
-    if(gestures()) return
-    val root=bar.root ?: return
+    if(gestures()) return true
+    val root=bar.root ?: return false
     val r=Rect().also { bar.getBoundsInScreen(it) }
     val vertical=r.height()>r.width()
     val length=(if(vertical) r.height() else r.width()).toFloat()
     navPackage=root.packageName?.toString()
     val nodes=root.buttons()
-    if(nodes.isEmpty() || nodes.any { !r.contains(Rect().also { b -> it.getBoundsInScreen(b) }) }) return
     val list=nodes.map { n ->
         val b=Rect().also { n.getBoundsInScreen(it) }
         val (s,e)=if(vertical) (b.top-r.top) to (b.bottom-r.top) else (b.left-r.left) to (b.right-r.left)
@@ -68,9 +72,13 @@ fun Context.read(bar:AccessibilityWindowInfo) {
     // A button Kinn has no icon for (One UI's voice input, from the keyboard app) stays a key without an icon, so its touch area
     // forwards to it instead of a neighbour's covering it.
     }.sortedBy { it.start }
-    if(list.isEmpty() || list.zipWithNext().any { (a,b) -> a.end>b.start }) return
+    if(nodes.isEmpty() || nodes.any { !r.contains(Rect().also { b -> it.getBoundsInScreen(b) }) } || list.zipWithNext().any { (a,b) -> a.end>b.start }) {
+        clearCachedSubtree(root)
+        return false
+    }
     val side=if(!vertical) Gravity.BOTTOM else if(r.left>0) Gravity.RIGHT else Gravity.LEFT
     if(list!=buttons(side)) save(side,list)
+    return true
 }
 
 // Each button's icon is Android's own, from the package that draws the bar (the launcher on Pixels, SystemUI on One UI;

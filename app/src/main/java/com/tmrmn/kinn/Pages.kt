@@ -534,18 +534,21 @@ fun DockPage() {
 // "Hide Kinn": when Kinn slides away; the switches, then the pages for apps and theme.
 @Composable
 fun HidePage() {
-    val prefs = context().prefs
+    val c = context()
+    val prefs = c.prefs
+    // In gesture navigation Kinn always hides while the keyboard is open: no switch, no note.
+    val gestures = c.gestures()
     val apps = prefs.getStringSet("hiddenApps",emptySet())!!.size
     val theme = prefs.getInt("theme",0)
 
     Screen(string(R.string.hide_kinn)) {
         item { Graphic(centred,hide=true) }
         item {
-            Section(null,
+            Section(null,*listOfNotNull<@Composable (ListItemShapes)->Unit>(
                 { PrefSwitch(it,R.drawable.ic_home,string(R.string.hide_home),"home",string(R.string.hide_home_summary),initial=true) },
-                { PrefSwitch(it,R.drawable.ic_keyboard,string(R.string.hide_keyboard),"keyboard") },
+                if(gestures) null else { { PrefSwitch(it,R.drawable.ic_keyboard,string(R.string.hide_keyboard),"keyboard") } },
                 { PrefSwitch(it,R.drawable.ic_landscape,string(R.string.hide_landscape),"landscape") },
-            )
+            ).toTypedArray())
         }
         item {
             Section(null,
@@ -553,7 +556,7 @@ fun HidePage() {
                 { Link(it,R.drawable.ic_contrast,string(R.string.theme_hide),string(themes[theme]),Page.Theme) },
             )
         }
-        item { Note(string(R.string.hide_note)) }
+        if(!gestures) item { Note(string(R.string.hide_note)) }
     }
 }
 

@@ -103,7 +103,7 @@
  <string name="usage_on">Das Dock von %1$s kann deine letzten Apps zeigen</string>
  <string name="usage_off">Das Dock von %1$s kann deine letzten Apps nicht zeigen</string>
  <string name="usage_note">Android nennt diese Berechtigung „Zugriff auf Nutzungsdaten“. Ohne sie kann das Dock deine letzten Apps nicht zeigen.</string>
- <string name="taps_note">„Von Android verarbeitet“ behält die Schaltflächen und die Drück-Animation von Android, verzichtet aber auf erweiterte Funktionen. Ein Tippen kann das falsche Ziel treffen, wenn die Navigationsleiste von Android vor %1$s verschwindet.</string>
+ <string name="taps_note">„Von Android verarbeitet“ schickt dein Tippen direkt an die Schaltflächen von Android, verzichtet aber auf erweiterte Funktionen. Ein Tippen kann das falsche Ziel treffen, wenn die Navigationsleiste von Android vor %1$s verschwindet.</string>
  <string name="handled_kinn">Von %1$s verarbeitet</string>
  <string name="handled_kinn_summary">Langes Drücken, Wischen und das Dock funktionieren</string>
  <string name="handled_android">Von Android verarbeitet</string>

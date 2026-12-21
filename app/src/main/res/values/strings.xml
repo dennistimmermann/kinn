@@ -124,7 +124,7 @@
  <string name="usage_on">%1$s’s Dock can show your recent apps</string>
  <string name="usage_off">%1$s’s Dock can’t show your recent apps</string>
  <string name="usage_note">Android calls this permission Usage access. Without it, the Dock can’t show your recent apps.</string>
- <string name="taps_note">“Handled by Android” keeps Android’s own buttons and press animation, but drops extended functionality. A tap may hit the wrong target when Android’s navigation bar hides before %1$s does.</string>
+ <string name="taps_note">“Handled by Android” sends taps straight to Android’s own buttons, but drops extended functionality. A tap may hit the wrong target when Android’s navigation bar hides before %1$s does.</string>
  <string name="handled_kinn">Handled by %1$s</string>
  <string name="handled_kinn_summary">Long press, swipes and the Dock work</string>
  <string name="handled_android">Handled by Android</string>

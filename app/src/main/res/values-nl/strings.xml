@@ -103,7 +103,7 @@
  <string name="usage_on">Het Dock van %1$s kan je recente apps tonen</string>
  <string name="usage_off">Het Dock van %1$s kan je recente apps niet tonen</string>
  <string name="usage_note">Android noemt dit recht Gebruikstoegang. Zonder dit recht kan het Dock je recente apps niet tonen.</string>
- <string name="taps_note">‘Verwerkt door Android’ behoudt de knoppen en drukanimatie van Android, maar zonder uitgebreide functies. Een tik kan het verkeerde doel raken als de navigatiebalk van Android eerder verdwijnt dan %1$s.</string>
+ <string name="taps_note">‘Verwerkt door Android’ stuurt tikken direct naar de knoppen van Android, maar zonder uitgebreide functies. Een tik kan het verkeerde doel raken als de navigatiebalk van Android eerder verdwijnt dan %1$s.</string>
  <string name="handled_kinn">Verwerkt door %1$s</string>
  <string name="handled_kinn_summary">Lang indrukken, vegen en het Dock werken</string>
  <string name="handled_android">Verwerkt door Android</string>

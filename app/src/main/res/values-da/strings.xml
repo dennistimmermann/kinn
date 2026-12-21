@@ -103,7 +103,7 @@
  <string name="usage_on">Dock i %1$s kan vise dine seneste apps</string>
  <string name="usage_off">Dock i %1$s kan ikke vise dine seneste apps</string>
  <string name="usage_note">Android kalder denne tilladelse Adgang til forbrugsdata. Uden den kan Dock ikke vise dine seneste apps.</string>
- <string name="taps_note">„Håndteres af Android“ bevarer Androids egne knapper og trykanimation, men undværer udvidede funktioner. Et tryk kan ramme det forkerte mål, når Androids navigationslinje forsvinder før %1$s.</string>
+ <string name="taps_note">„Håndteres af Android“ sender tryk direkte til Androids egne knapper, men undværer udvidede funktioner. Et tryk kan ramme det forkerte mål, når Androids navigationslinje forsvinder før %1$s.</string>
  <string name="handled_kinn">Håndteres af %1$s</string>
  <string name="handled_kinn_summary">Langt tryk, stryg og Dock virker</string>
  <string name="handled_android">Håndteres af Android</string>

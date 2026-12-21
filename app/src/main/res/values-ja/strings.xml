@@ -103,7 +103,7 @@
  <string name="usage_on">%1$s の Dock に最近使ったアプリを表示できます</string>
  <string name="usage_off">%1$s の Dock に最近使ったアプリを表示できません</string>
  <string name="usage_note">Android ではこの権限を [使用状況へのアクセス] と呼びます。許可しない場合、Dock に最近使ったアプリを表示できません。</string>
- <string name="taps_note">「Android で処理」では Android 本来のボタンと押下アニメーションを保ちますが、拡張機能は使えません。Android のナビゲーション バーが %1$s より先に隠れると、タップが別の場所に届くことがあります。</string>
+ <string name="taps_note">「Android で処理」ではタップが Android 本来のボタンに直接届きますが、拡張機能は使えません。Android のナビゲーション バーが %1$s より先に隠れると、タップが別の場所に届くことがあります。</string>
  <string name="handled_kinn">%1$s で処理</string>
  <string name="handled_kinn_summary">長押し、スワイプ、Dock が使えます</string>
  <string name="handled_android">Android で処理</string>

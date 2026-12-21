@@ -103,7 +103,7 @@
  <string name="usage_on">Sovelluksen %1$s Dock voi näyttää viimeisimmät sovelluksesi</string>
  <string name="usage_off">Sovelluksen %1$s Dock ei voi näyttää viimeisimpiä sovelluksiasi</string>
  <string name="usage_note">Android kutsuu tätä lupaa nimellä Käyttötietojen käyttöoikeus. Ilman sitä Dock ei voi näyttää viimeisimpiä sovelluksiasi.</string>
- <string name="taps_note">”Android käsittelee” säilyttää Androidin omat painikkeet ja painalluksen animaation, mutta laajennetut toiminnot jäävät pois. Napautus voi osua väärään kohteeseen, kun Androidin navigointipalkki katoaa ennen %1$siä.</string>
+ <string name="taps_note">”Android käsittelee” lähettää napautukset suoraan Androidin omille painikkeille, mutta laajennetut toiminnot jäävät pois. Napautus voi osua väärään kohteeseen, kun Androidin navigointipalkki katoaa ennen sovellusta %1$s.</string>
  <string name="handled_kinn">%1$s käsittelee</string>
  <string name="handled_kinn_summary">Pitkä painallus, pyyhkäisyt ja Dock toimivat</string>
  <string name="handled_android">Android käsittelee</string>

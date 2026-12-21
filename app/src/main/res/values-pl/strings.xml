@@ -103,7 +103,7 @@
  <string name="usage_on">Dock %1$s może pokazywać ostatnie aplikacje</string>
  <string name="usage_off">Dock %1$s nie może pokazywać ostatnich aplikacji</string>
  <string name="usage_note">Android nazywa to uprawnienie Dostęp do danych o użyciu. Bez niego Dock nie może pokazywać ostatnich aplikacji.</string>
- <string name="taps_note">„Obsługiwane przez Androida” zachowuje przyciski i animację naciśnięcia Androida, ale bez rozszerzonych funkcji. Dotknięcie może trafić w niewłaściwe miejsce, gdy pasek nawigacji Androida zniknie przed %1$s.</string>
+ <string name="taps_note">„Obsługiwane przez Androida” wysyła dotknięcia prosto do przycisków Androida, ale bez rozszerzonych funkcji. Dotknięcie może trafić w niewłaściwe miejsce, gdy pasek nawigacji Androida zniknie przed aplikacją %1$s.</string>
  <string name="handled_kinn">Obsługiwane przez %1$s</string>
  <string name="handled_kinn_summary">Długie naciśnięcie, przesunięcia i Dock działają</string>
  <string name="handled_android">Obsługiwane przez Androida</string>

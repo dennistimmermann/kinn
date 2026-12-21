@@ -103,7 +103,7 @@
  <string name="usage_on">Dock i %1$s kan vise de nylige appene dine</string>
  <string name="usage_off">Dock i %1$s kan ikke vise de nylige appene dine</string>
  <string name="usage_note">Android kaller denne tillatelsen Brukstilgang. Uten den kan ikke Dock vise de nylige appene dine.</string>
- <string name="taps_note">«Håndteres av Android» beholder Androids egne knapper og trykkanimasjon, men dropper utvidede funksjoner. Et trykk kan treffe feil mål når Androids navigasjonsrad forsvinner før %1$s.</string>
+ <string name="taps_note">«Håndteres av Android» sender trykk rett til Androids egne knapper, men dropper utvidede funksjoner. Et trykk kan treffe feil mål når Androids navigasjonsrad forsvinner før %1$s.</string>
  <string name="handled_kinn">Håndteres av %1$s</string>
  <string name="handled_kinn_summary">Langt trykk, sveip og Dock fungerer</string>
  <string name="handled_android">Håndteres av Android</string>

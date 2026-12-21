@@ -103,7 +103,7 @@
  <string name="usage_on">Le Dock de %1$s peut afficher vos applis récentes</string>
  <string name="usage_off">Le Dock de %1$s ne peut pas afficher vos applis récentes</string>
  <string name="usage_note">Android appelle cette autorisation Accès aux données d’utilisation. Sans elle, le Dock ne peut pas afficher vos applis récentes.</string>
- <string name="taps_note">« Gérés par Android » conserve les boutons et l’animation d’appui d’Android, mais renonce aux fonctions étendues. Un appui peut toucher la mauvaise cible quand la barre de navigation d’Android disparaît avant %1$s.</string>
+ <string name="taps_note">« Gérés par Android » envoie les appuis directement aux boutons d’Android, mais renonce aux fonctions étendues. Un appui peut toucher la mauvaise cible quand la barre de navigation d’Android disparaît avant %1$s.</string>
  <string name="handled_kinn">Gérés par %1$s</string>
  <string name="handled_kinn_summary">Appui prolongé, balayages et le Dock fonctionnent</string>
  <string name="handled_android">Gérés par Android</string>

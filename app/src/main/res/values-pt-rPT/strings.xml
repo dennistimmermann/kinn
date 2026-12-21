@@ -103,7 +103,7 @@
  <string name="usage_on">O Dock da app %1$s pode mostrar as suas apps recentes</string>
  <string name="usage_off">O Dock da app %1$s não pode mostrar as suas apps recentes</string>
  <string name="usage_note">O Android chama a esta autorização Acesso de utilização. Sem ela, o Dock não pode mostrar as suas apps recentes.</string>
- <string name="taps_note">«Processados pelo Android» mantém os botões e a animação de toque do Android, mas abdica das funções alargadas. Um toque pode atingir o alvo errado quando a barra de navegação do Android desaparece antes do %1$s.</string>
+ <string name="taps_note">«Processados pelo Android» envia os toques diretamente para os botões do Android, mas abdica das funções alargadas. Um toque pode atingir o alvo errado quando a barra de navegação do Android desaparece antes da app %1$s.</string>
  <string name="handled_kinn">Processados pela app %1$s</string>
  <string name="handled_kinn_summary">O toque longo, os deslizes e o Dock funcionam</string>
  <string name="handled_android">Processados pelo Android</string>

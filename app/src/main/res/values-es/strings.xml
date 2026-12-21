@@ -103,7 +103,7 @@
  <string name="usage_on">El Dock de %1$s puede mostrar tus aplicaciones recientes</string>
  <string name="usage_off">El Dock de %1$s no puede mostrar tus aplicaciones recientes</string>
  <string name="usage_note">Android llama a este permiso Acceso a datos de uso. Sin él, el Dock no puede mostrar tus aplicaciones recientes.</string>
- <string name="taps_note">«Gestionados por Android» conserva los botones y la animación de pulsación de Android, pero renuncia a las funciones ampliadas. Un toque puede dar en el objetivo equivocado cuando la barra de navegación de Android se oculta antes que %1$s.</string>
+ <string name="taps_note">«Gestionados por Android» envía los toques directamente a los botones de Android, pero renuncia a las funciones ampliadas. Un toque puede dar en el objetivo equivocado cuando la barra de navegación de Android se oculta antes que %1$s.</string>
  <string name="handled_kinn">Gestionados por %1$s</string>
  <string name="handled_kinn_summary">Funcionan mantener pulsado, deslizar y el Dock</string>
  <string name="handled_android">Gestionados por Android</string>

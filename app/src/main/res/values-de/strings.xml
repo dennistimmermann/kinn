@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
- <string name="gestures_title">Bedienung über Gesten ist aktiv</string>
- <string name="gestures_text">%1$s ersetzt die Schaltflächen „Zurück“, „Startseite“ und „Zuletzt verwendet“ und braucht deshalb die Bedienung über 3 Buttons.</string>
- <string name="open_navigation">Navigationseinstellungen öffnen</string>
  <string name="off_title">%1$s ist aus</string>
  <string name="off_text">Der Bedienungshilfen-Dienst von %1$s ist aus. Android schaltet ihn auch aus, wenn du das Beenden erzwingst. Deine Einstellungen bleiben erhalten.</string>
  <string name="turn_on">Aktivieren</string>
@@ -50,15 +47,14 @@
  <string name="agree_open">Zustimmen und Einstellungen öffnen</string>
  <string name="skip">Überspringen</string>
  <string name="not_now">Nicht jetzt</string>
- <string name="nav_title">Zur Bedienung über 3 Buttons wechseln</string>
- <string name="nav_text">%1$s ersetzt die Android-Schaltflächen „Zurück“, „Startseite“ und „Zuletzt verwendet“, deshalb müssen sie auf dem Bildschirm zu sehen sein.</string>
- <string name="nav_gestures">Gerade ist die Bedienung über Gesten aktiv.</string>
+ <string name="navigation">Navigation</string>
+ <string name="nav_text">%1$s funktioniert mit der Bedienung über 3 Buttons und über Gesten. Es legt sein Kinn hinter die Schaltflächen von Android oder die Gestenleiste.</string>
+ <string name="change_navigation">Navigationsmodus ändern</string>
+ <string name="extras_buttons_only">Zusätzliche Funktionen wie langes Drücken und das Dock gibt es nur bei der Bedienung über 3 Buttons.</string>
+ <string name="extras_buttons_on">Bei der Bedienung über 3 Buttons gibt es zusätzliche Funktionen wie langes Drücken und das Dock.</string>
  <string name="gesture_navigation">Bedienung über Gesten</string>
  <string name="on_now">Jetzt aktiv</string>
  <string name="button_navigation">Bedienung über 3 Buttons</string>
- <string name="needed">Erforderlich</string>
- <string name="nav_hint">Wähle auf dem nächsten Bildschirm „Bedienung über 3 Buttons“. %1$s erkennt die Änderung, wenn du zurückkommst.</string>
- <string name="nav_on">Bedienung über 3 Buttons ist aktiv</string>
  <string name="next">Weiter</string>
  <string name="bar_title">%1$s aktivieren</string>
  <string name="bar_text">%1$s nutzt die Bedienungshilfen von Android, die einzige Möglichkeit für eine App, über der Navigationsleiste zu zeichnen.</string>

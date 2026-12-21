@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
- <string name="gestures_title">Eleillä navigointi on käytössä</string>
- <string name="gestures_text">%1$s korvaa Takaisin-, Etusivu- ja Viimeaikaiset-painikkeet, joten se tarvitsee kolmen painikkeen navigoinnin.</string>
- <string name="open_navigation">Avaa navigointiasetukset</string>
  <string name="off_title">%1$s ei ole käytössä</string>
  <string name="off_text">Sovelluksen %1$s saavutettavuuspalvelu ei ole käytössä. Android poistaa sen käytöstä myös, jos sovellus pakotetaan lopettamaan. Asetuksesi säilyvät.</string>
  <string name="turn_on">Ota käyttöön</string>
@@ -50,15 +47,14 @@
  <string name="agree_open">Hyväksy ja avaa asetukset</string>
  <string name="skip">Ohita</string>
  <string name="not_now">Ei nyt</string>
- <string name="nav_title">Vaihda kolmen painikkeen navigointiin</string>
- <string name="nav_text">%1$s korvaa Androidin Takaisin-, Etusivu- ja Viimeaikaiset-painikkeet, joten niiden on oltava näytöllä.</string>
- <string name="nav_gestures">Eleillä navigointi on nyt käytössä.</string>
+ <string name="navigation">Navigointi</string>
+ <string name="nav_text">%1$s toimii kolmen painikkeen navigoinnin ja eleillä navigoinnin kanssa. Se piirtää leukansa Androidin painikkeiden tai elepalkin taakse.</string>
+ <string name="change_navigation">Vaihda navigointitilaa</string>
+ <string name="extras_buttons_only">Lisäominaisuudet, kuten pitkä painallus ja Dock, ovat käytettävissä vain kolmen painikkeen navigoinnissa.</string>
+ <string name="extras_buttons_on">Kolmen painikkeen navigoinnissa käytettävissä on lisäominaisuuksia, kuten pitkä painallus ja Dock.</string>
  <string name="gesture_navigation">Eleillä navigointi</string>
  <string name="on_now">Nyt käytössä</string>
  <string name="button_navigation">Kolmen painikkeen navigointi</string>
- <string name="needed">Pakollinen</string>
- <string name="nav_hint">Valitse seuraavassa näkymässä Kolmen painikkeen navigointi. %1$s huomaa muutoksen, kun palaat.</string>
- <string name="nav_on">Kolmen painikkeen navigointi on käytössä</string>
  <string name="next">Seuraava</string>
  <string name="bar_title">Ota %1$s käyttöön</string>
  <string name="bar_text">%1$s käyttää Androidin saavutettavuuspalvelua, joka on ainoa tapa, jolla sovellus voi piirtää navigointipalkin päälle.</string>

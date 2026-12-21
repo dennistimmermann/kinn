@@ -9,32 +9,28 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 // The main screen (design A7): sections Appearance, Behaviour, Gestures, Extras, Permissions and About, under a notice
-// while Kinn can't work (A15/A16).
+// while Kinn's service is off. In gesture navigation (C1) Tap handling, Gestures, Extras and Recent apps, which need
+// Android's buttons, give way to one card about 3-button navigation.
 @Composable
 fun Settings() {
     val c = context()
     val nav = LocalNav.current
     val prefs = c.prefs
     val colors = MaterialTheme.colorScheme
-    val gestures = !Setup.done(c,Step.Navigation)
+    val gestures = c.gestures()
     val service = c.granted(Step.Bar)
     val on = prefs.getBoolean("on",true)
-    val byAndroid = prefs.getBoolean("byAndroid",false)
+    val byAndroid = c.byAndroid()
     val radius = prefs.getInt("radius",-2)
     val colouring = prefs.getInt("colours",0)
 
     Screen(string(R.string.app_name),lockup=true) {
-        // One problem at a time: navigation first, as Kinn can't work under gestures even with its service on.
-        if(gestures) item {
-            Notice(string(R.string.gestures_title),string(R.string.gestures_text),
-                colors.secondaryContainer,colors.onSecondaryContainer,string(R.string.open_navigation)) { Setup.open(c,Step.Navigation) }
-        }
-        else if(!service) item {
+        if(!service) item {
             Notice(string(R.string.off_title),string(R.string.off_text),
                 colors.errorContainer,colors.onErrorContainer,string(R.string.turn_on)) { turnOn(c,nav,Step.Bar) }
         }
-        // The switch only means something while Kinn can run; the notices above say how to fix that first.
-        if(!gestures && service) item { MainSwitch(string(R.string.use),on) { c.turn(it) } }
+        // The switch only means something while Kinn can run; the notice above says how to fix that first.
+        if(service) item { MainSwitch(string(R.string.use),on) { c.turn(it) } }
         item {
             Section(string(R.string.appearance),
                 { Link(it,R.drawable.ic_rounded_corner,string(R.string.radius),when(radius) { -1 -> string(R.string.radius_matches); -2 -> string(R.string.radius_half); 0 -> string(R.string.square); else -> stringResource(R.string.dp,radius) },Page.Radius) },
@@ -44,26 +40,33 @@ fun Settings() {
         }
         item {
             // When Kinn shows (hidden or switched off) first, then how it handles touches.
-            Section(string(R.string.behaviour),
+            Section(string(R.string.behaviour),*listOfNotNull<@Composable (ListItemShapes)->Unit>(
                 { Link(it,R.drawable.ic_visibility_off,string(R.string.hide_kinn),hiding(),Page.Hide) },
                 { PrefSwitch(it,R.drawable.ic_battery_saver,string(R.string.saver_off),"saver") },
-                { Link(it,R.drawable.ic_alt_route,string(R.string.taps),string(handlers[if(byAndroid) 1 else 0].first),Page.Taps) },
+                if(gestures) null else { { Link(it,R.drawable.ic_alt_route,string(R.string.taps),string(handlers[if(byAndroid) 1 else 0].first),Page.Taps) } },
                 { Link(it,R.drawable.ic_animation,string(R.string.shift),if(!c.shifting()) onOff(false) else stringResource(R.string.percent,c.range()),Page.Shift) },
-            )
+            ).toTypedArray())
+        }
+        if(gestures) item {
+            Info(R.drawable.ic_swipe,string(R.string.extras_buttons_only),colors.secondaryContainer,colors.onSecondaryContainer,string(R.string.change)) {
+                Setup.open(c,Step.Navigation)
+            }
+        }
+        else {
+            item {
+                Section(string(R.string.gestures),
+                    { Link(it,R.drawable.ic_touch_long,string(R.string.long_press),summary(Kind.LongPress),Page.LongPress) },
+                    { Link(it,R.drawable.ic_swipe,string(R.string.swipe),summary(Kind.Swipe),Page.Swipe) },
+                )
+            }
+            item {
+                Section(string(R.string.extras),
+                    { Link(it,R.drawable.ic_dock_to_bottom,string(R.string.dock),if(!c.dockOn()) onOff(false) else if(!c.dockUsed()) string(R.string.not_used) else if(c.recentDock()) string(R.string.recent_apps) else c.dockApps().size.let { pluralStringResource(R.plurals.apps,it,it) },Page.Dock) },
+                )
+            }
         }
         item {
-            Section(string(R.string.gestures),
-                { Link(it,R.drawable.ic_touch_long,string(R.string.long_press),summary(Kind.LongPress),Page.LongPress) },
-                { Link(it,R.drawable.ic_swipe,string(R.string.swipe),summary(Kind.Swipe),Page.Swipe) },
-            )
-        }
-        item {
-            Section(string(R.string.extras),
-                { Link(it,R.drawable.ic_dock_to_bottom,string(R.string.dock),if(!c.dockOn()) onOff(false) else if(!c.dockUsed()) string(R.string.not_used) else if(c.recentDock()) string(R.string.recent_apps) else c.dockApps().size.let { pluralStringResource(R.plurals.apps,it,it) },Page.Dock) },
-            )
-        }
-        item {
-            Section(string(R.string.permissions),*permissions.map { (step,p) ->
+            Section(string(R.string.permissions),*permissions.filterKeys { it in Setup.steps(c) }.map { (step,p) ->
                 @Composable { s:ListItemShapes -> Link(s,p.icon,string(p.title),onOff(c.granted(step)),Page.entries.first { it.step==step }) }
             }.toTypedArray())
         }

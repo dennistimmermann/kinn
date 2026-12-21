@@ -34,6 +34,9 @@ private fun android.graphics.Insets.side() = maxOf(left,right,bottom)
 // Gesture navigation still reports a navigation inset (the handle) but nothing tappable in it.
 fun WindowInsets.gestures() = getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).side()>0 &&
     getInsetsIgnoringVisibility(WindowInsets.Type.tappableElement()).side()==0
+fun Context.gestures() = getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets.gestures()
+// Tap handling: Handled by Android (default) or by Kinn.
+fun Context.byAndroid() = prefs.getBoolean("byAndroid",true)
 fun Context.dp(n:Int) = (resources.displayMetrics.density*n).roundToInt()
 
 // BarService's timings in ms, in one place; slides follow Android's animator scale.
@@ -204,9 +207,10 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             appWm.addView(sensor,LP(1,1,LP.TYPE_APPLICATION_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {alpha=0f})
     }
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
-    // dock: the Dock's apps, null while it is off or no gesture that is on opens it, and with taps handled by Android.
+    // dock: the Dock's apps, null while it is off or no gesture that is on opens it, with taps handled by Android and in
+    // gesture navigation. gestures: gesture navigation, where the bar shows Kinn's handle and never takes touches.
     private data class Layout(val side:Int, val inset:Int, val radius:Int, val byAndroid:Boolean, val buttons:List<Button>, val look:Pair<Int,Int>,
-        val dock:List<String>?, val recent:Boolean, val above:Boolean)
+        val dock:List<String>?, val recent:Boolean, val above:Boolean, val gestures:Boolean)
     private var drawn:Layout?=null
     // Kinn's keys, and its Back, which turns while the keyboard is open.
     private var keys=listOf<Key>()
@@ -229,21 +233,24 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         showing=false
     }
     // Only the bar takes touches: while Kinn is shown (on) or reaches Android's bar while hidden, never with taps handled by Android.
+    // In gesture navigation the window takes no touches at all, so Android's gestures pass.
     private fun touchable(on:Boolean) {
-        val (side,inset)=drawn ?: return
+        val layout=drawn ?: return
+        val (side,inset)=layout
         // Not attached yet: drawBar tries again once it is.
         val control=root.rootSurfaceControl ?: run { root.post(refresh); return }
         reached=reach
         val b=wm.currentWindowMetrics.bounds; val w=b.width(); val h=b.height()
         // An open Dock takes the whole screen, so a touch outside it only closes it (the shield in drawBar).
-        control.setTouchableRegion(if(!(on || reach) || prefs.getBoolean("byAndroid",false)) Region() else Region(when {
+        control.setTouchableRegion(if(!(on || reach) || byAndroid() || layout.gestures) Region() else Region(when {
             opened -> Rect(0,0,w,h)
             side==Gravity.RIGHT -> Rect(w-inset,0,w,h)
             side==Gravity.LEFT -> Rect(0,0,inset,h)
             else -> Rect(0,h-inset,w,h)
         }))
         val p=root.layoutParams as LP
-        if(p.flags and LP.FLAG_NOT_TOUCHABLE!=0) wm.updateViewLayout(root,p.apply { flags=flags and LP.FLAG_NOT_TOUCHABLE.inv() })
+        val flags=if(layout.gestures) p.flags or LP.FLAG_NOT_TOUCHABLE else p.flags and LP.FLAG_NOT_TOUCHABLE.inv()
+        if(flags!=p.flags) wm.updateViewLayout(root,p.apply { this.flags=flags })
     }
     // The Dock: its row (null while off), how far it is open in px (0 to room), and whether it is open or snapping open.
     // While it shows, Kinn shows too, also where it would hide.
@@ -457,6 +464,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     // How far the panel moves to hide: the bar plus the corners' height.
     private fun travel()=(drawn?.inset ?: 0)+max(radius(),screenRadius())
+    // Gesture navigation's handle, centred along the bar.
+    private fun handle(side:Int):Button {
+        val b=wm.currentWindowMetrics.bounds
+        val half=dp(Handle.length)/2f/(if(side==Gravity.BOTTOM) b.width() else b.height())
+        return Button(Handle.id,"",.5f-half,.5f+half)
+    }
     private var corners:Corners?=null
     // When an app hides Android's bar, its window stays in the window list for ~200 ms more, which would keep Kinn up
     // for that long. Bounded, so a transient bar that replaces it at once still shows Kinn.
@@ -506,14 +519,15 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         }
         // Mid-rotation (unlocking into a landscape game) Android briefly reports no bar. Removing the windows then made
         // Kinn late once the bar was back, so they stay in the last layout and only hide.
-        val usable=fresh.second>0 && !ins.gestures()
+        val usable=fresh.second>0
+        val gestures=ins.gestures()
         val (side,inset)=drawn?.takeIf { !usable }?.let { it.side to it.inset } ?: fresh
         val ready=!off && usable && !held && !locked && power.isInteractive
         val want=ready && (shown || (navWindow && now>=staleUntil) || now<hintUntil) && (!away || docked)
         // Kinn leaving takes the Dock with it.
         if(!want) snap(false)
-        val byAndroid=prefs.getBoolean("byAndroid",false)
-        reach=ready && shown && !byAndroid
+        val byAndroid=byAndroid()
+        reach=ready && shown && !byAndroid && !gestures
         // Only a hide because Android's bar went waits out the grace time; hiding on the Home screen, in a hidden app or
         // when switched off starts at once.
         val linger=!want && showing && !away && !held && !off && (hideAt==0L || now<hideAt)
@@ -524,8 +538,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
             // The Dock's own prefs are read only while it is there.
-            val apps=if(dockUsed() && !byAndroid) (if(recentDock()) listOf() else dockApps(false)) else null
-            val layout=Layout(side,inset,r,byAndroid,buttons(side),colours(),apps,apps!=null && recentDock(),apps!=null && prefs.getBoolean("dockAbove",false))
+            val apps=if(!gestures && !byAndroid && dockUsed()) (if(recentDock()) listOf() else dockApps(false)) else null
+            val layout=Layout(side,inset,r,byAndroid,if(gestures) listOf(handle(side)) else buttons(side),colours(),apps,apps!=null && recentDock(),
+                apps!=null && prefs.getBoolean("dockAbove",false),gestures)
             // The turn ends with a fresh layout at the first redraw that finds Android's bar on a new edge, or after the fallback;
             // until then nothing rebuilds, so a rotation rebuilds once (again only when Android's real button layout for a new edge arrives).
             // shortcut: a turn keeping the bar's edge (180°) waits for the fallback, its insets look the same; compare displayCutout if that matters.
@@ -566,15 +581,22 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                     // Last, so a dragged app passes over the rest.
                     addView(sheet,edge(side,inset+room))
                 }
-                val pills=mutableListOf<View>()
-                val ghost=row(side,layout.buttons) { View(this).apply { background=pill(Ghost.peak).also { it.color=Ghost.colour } }.also(pills::add) }
                 touch?.let(root::removeView)
-                touch=FrameLayout(this).apply {
-                    addView(ghost,-1,-1)
-                    // A tap also closes the Dock.
-                    addView(zones(side,keys,pills,{ showing },{ snap(false); press(it) }) { b,v -> onLongPress(b,v) },-1,-1)
-                }.also { root.addView(it,edge(side,inset)) }
+                touch=null
+                // In gesture navigation nothing takes touches: no touch areas, pills or long presses.
+                if(!layout.gestures) {
+                    val pills=mutableListOf<View>()
+                    val ghost=row(side,layout.buttons) { View(this).apply { background=pill(Ghost.peak).also { it.color=Ghost.colour } }.also(pills::add) }
+                    touch=FrameLayout(this).apply {
+                        addView(ghost,-1,-1)
+                        // A tap also closes the Dock.
+                        addView(zones(side,keys,pills,{ showing },{ snap(false); press(it) }) { b,v -> onLongPress(b,v) },-1,-1)
+                    }.also { root.addView(it,edge(side,inset)) }
+                }
+                // A switch of navigation mode changes whether the window takes touches at once, not only at the slide's end.
+                val switched=drawn!=null && drawn?.gestures!=layout.gestures
                 drawn=layout
+                if(switched) touchable(false)
                 overview=if(layout.recent) overview ?: Recents(this,handler) else null
                 rest()
                 // A new layout (a rotation) starts hidden, so Kinn slides in along the new edge instead of moving with the rotation.

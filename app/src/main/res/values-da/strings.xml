@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
- <string name="gestures_title">Navigering med bevægelser er aktiveret</string>
- <string name="gestures_text">%1$s erstatter knapperne Tilbage, Hjem og Seneste og kræver derfor navigation med tre knapper.</string>
- <string name="open_navigation">Åbn indstillinger for navigation</string>
  <string name="off_title">%1$s er slået fra</string>
  <string name="off_text">Hjælpefunktionstjenesten for %1$s er slået fra. Android slår den også fra, hvis appen tvinges til at standse. Dine indstillinger bevares.</string>
  <string name="turn_on">Aktivér</string>
@@ -50,15 +47,14 @@
  <string name="agree_open">Acceptér og åbn indstillinger</string>
  <string name="skip">Spring over</string>
  <string name="not_now">Ikke nu</string>
- <string name="nav_title">Skift til navigation med tre knapper</string>
- <string name="nav_text">%1$s erstatter Androids knapper Tilbage, Hjem og Seneste, så de skal være på skærmen.</string>
- <string name="nav_gestures">Navigering med bevægelser er aktiveret lige nu.</string>
+ <string name="navigation">Navigation</string>
+ <string name="nav_text">%1$s fungerer med navigation med tre knapper og navigering med bevægelser. Den tegner sin hage bag Androids knapper eller håndtaget til bevægelser.</string>
+ <string name="change_navigation">Skift navigationstilstand</string>
+ <string name="extras_buttons_only">Ekstra funktioner som langt tryk og Dock er kun tilgængelige med navigation med tre knapper.</string>
+ <string name="extras_buttons_on">Med navigation med tre knapper er ekstra funktioner som langt tryk og Dock tilgængelige.</string>
  <string name="gesture_navigation">Navigering med bevægelser</string>
  <string name="on_now">Aktiveret nu</string>
  <string name="button_navigation">Navigation med tre knapper</string>
- <string name="needed">Påkrævet</string>
- <string name="nav_hint">Vælg Navigation med tre knapper på næste skærm. %1$s registrerer ændringen, når du kommer tilbage.</string>
- <string name="nav_on">Navigation med tre knapper er slået til</string>
  <string name="next">Næste</string>
  <string name="bar_title">Aktivér %1$s</string>
  <string name="bar_text">%1$s bruger Androids hjælpefunktionstjeneste, den eneste måde en app kan tegne over navigationslinjen på.</string>

@@ -21,9 +21,6 @@
  <string name="notice_unbounded" translatable="false">Unbounded</string>
  <string name="notice_unbounded_text" translatable="false">Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)\n\n%1$s’s wordmark is set in Unbounded Bold, unchanged.</string>
  <string name="ofl" translatable="false">SIL Open Font License 1.1</string>
- <string name="gestures_title">Gesture navigation is on</string>
- <string name="gestures_text">%1$s replaces the Back, Home and Recents buttons, so it needs 3‑button navigation.</string>
- <string name="open_navigation">Open navigation settings</string>
  <string name="off_title">%1$s is off</string>
  <string name="off_text">%1$s’s accessibility service is off. Android also turns it off after a force stop. Your settings are kept.</string>
  <string name="turn_on">Turn on</string>
@@ -71,15 +68,14 @@
  <string name="agree_open">Agree and open settings</string>
  <string name="skip">Skip</string>
  <string name="not_now">Not now</string>
- <string name="nav_title">Switch to 3‑button navigation</string>
- <string name="nav_text">%1$s replaces Android’s Back, Home and Recents buttons, so they need to be on screen.</string>
- <string name="nav_gestures">Gesture navigation is on right now.</string>
+ <string name="navigation">Navigation</string>
+ <string name="nav_text">%1$s works with 3‑button and gesture navigation. It draws its chin behind Android’s buttons or its gesture handle.</string>
+ <string name="change_navigation">Change navigation mode</string>
+ <string name="extras_buttons_only">Additional features like long press and Dock are only available with 3‑button navigation.</string>
+ <string name="extras_buttons_on">With 3‑button navigation, additional features like long press and Dock are available.</string>
  <string name="gesture_navigation">Gesture navigation</string>
  <string name="on_now">On now</string>
  <string name="button_navigation">3‑button navigation</string>
- <string name="needed">Needed</string>
- <string name="nav_hint">In the next screen, choose 3‑button navigation. %1$s notices the change when you come back.</string>
- <string name="nav_on">3‑button navigation is on</string>
  <string name="next">Next</string>
  <string name="bar_title">Turn on %1$s</string>
  <string name="bar_text">%1$s uses Android’s accessibility service, the only way an app can draw over the navigation bar.</string>

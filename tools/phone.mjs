@@ -44,7 +44,7 @@ const toggle = (x,cy,on,cls) => '<g class="'+cls+'"><rect class="'+(on?'':'track
 // The main screen at its defaults (Settings.kt).
 const sections = [
   [t('appearance'),[['rounded_corner',t('radius'),t('radius_half')],['palette',t('colours'),t('standard')],['brightness',t('icon_brightness'),'80%']]],
-  [t('behaviour'),[['visibility_off',t('hide_kinn'),t('short_home')],['battery_saver',t('saver_off'),null,false],['alt_route',t('taps'),t('handled_kinn')],['animation',t('shift'),t('off')]]],
+  [t('behaviour'),[['visibility_off',t('hide_kinn'),t('short_home')],['battery_saver',t('saver_off'),null,false],['alt_route',t('taps'),t('handled_android')],['animation',t('shift'),t('off')]]],
   [t('gestures'),[['touch_long',t('long_press'),t('off')],['swipe',t('swipe'),t('off')]]],
   [t('extras'),[['dock_to_bottom',t('dock'),t('off')]]],
   [t('permissions'),[['shield',t('accessibility'),t('on')],['bolt',t('smooth'),t('on')],['dock_to_bottom',t('recent_apps'),t('on')]]],

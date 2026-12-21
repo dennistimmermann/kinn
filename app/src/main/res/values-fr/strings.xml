@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
- <string name="gestures_title">La navigation par gestes est activée</string>
- <string name="gestures_text">%1$s remplace les boutons Retour, Accueil et Récents, et a donc besoin de la navigation à trois boutons.</string>
- <string name="open_navigation">Ouvrir les paramètres de navigation</string>
  <string name="off_title">%1$s est désactivé</string>
  <string name="off_text">Le service d’accessibilité de %1$s est désactivé. Android le désactive aussi après un arrêt forcé. Vos paramètres sont conservés.</string>
  <string name="turn_on">Activer</string>
@@ -50,15 +47,14 @@
  <string name="agree_open">Accepter et ouvrir les paramètres</string>
  <string name="skip">Ignorer</string>
  <string name="not_now">Pas maintenant</string>
- <string name="nav_title">Passer à la navigation à trois boutons</string>
- <string name="nav_text">%1$s remplace les boutons Retour, Accueil et Récents d’Android, qui doivent donc être à l’écran.</string>
- <string name="nav_gestures">La navigation par gestes est activée pour le moment.</string>
+ <string name="navigation">Navigation</string>
+ <string name="nav_text">%1$s fonctionne avec la navigation à trois boutons et la navigation par gestes. Il dessine son menton derrière les boutons d’Android ou sa barre de gestes.</string>
+ <string name="change_navigation">Modifier le mode de navigation</string>
+ <string name="extras_buttons_only">Les fonctionnalités supplémentaires comme l’appui prolongé et le Dock ne sont disponibles qu’avec la navigation à trois boutons.</string>
+ <string name="extras_buttons_on">Avec la navigation à trois boutons, vous disposez de fonctionnalités supplémentaires comme l’appui prolongé et le Dock.</string>
  <string name="gesture_navigation">Navigation par gestes</string>
  <string name="on_now">Activée</string>
  <string name="button_navigation">Navigation à trois boutons</string>
- <string name="needed">Requise</string>
- <string name="nav_hint">Sur l’écran suivant, choisissez Navigation à trois boutons. %1$s détectera le changement à votre retour.</string>
- <string name="nav_on">La navigation à trois boutons est activée</string>
  <string name="next">Suivant</string>
  <string name="bar_title">Activer %1$s</string>
  <string name="bar_text">%1$s utilise le service d’accessibilité d’Android, le seul moyen pour une appli de s’afficher par-dessus la barre de navigation.</string>

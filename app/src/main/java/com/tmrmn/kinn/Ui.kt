@@ -49,7 +49,7 @@ val tick = mutableIntStateOf(0)
 @Composable
 fun context():Context {
     tick.intValue
-    // The navigation mode can change while Kinn is open (Setup reads it from the window metrics): tappable insets
+    // The navigation mode can change while Kinn is open (gestures() reads it from the window metrics): tappable insets
     // appear or vanish with 3-button navigation, and reading them recomposes on that change.
     WindowInsets.tappableElement.let { val d=LocalDensity.current; it.getBottom(d)+it.getLeft(d,LayoutDirection.Ltr)+it.getRight(d,LayoutDirection.Ltr) }
     return LocalContext.current
@@ -266,6 +266,19 @@ fun Notice(title:String, text:String, container:Color, content:Color, action:Str
             Text(title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
             Text(text,style=MaterialTheme.typography.bodyMedium)
             if(action!=null) Button(onAction,Modifier.padding(top=4.dp),colors=ButtonDefaults.buttonColors(content,container)) { Text(action) }
+        }
+    }
+
+// A line of information with its icon, and an optional button.
+@Composable
+fun Info(icon:Int, text:String, container:Color, content:Color, action:String?=null, onAction:()->Unit={}) =
+    Surface(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp),color=container,contentColor=content) {
+        Column(Modifier.padding(20.dp,16.dp),Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                Icon(painterResource(icon),null,Modifier.size(22.dp))
+                Text(text,style=MaterialTheme.typography.bodyMedium)
+            }
+            if(action!=null) Button(onAction,colors=ButtonDefaults.buttonColors(content,container)) { Text(action) }
         }
     }
 

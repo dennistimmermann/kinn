@@ -9,28 +9,30 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Process
 import android.provider.Settings
-import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
 
 // What Kinn needs and what the user agreed to, without any UI.
-// Required steps come first; optional ones are offered once and stay reachable from settings.
-enum class Step(val required:Boolean) { Navigation(true), Bar(true), Smooth(false), Usage(false) }
+// Navigation only explains the two modes and needs nothing; optional steps are offered once and stay reachable from settings.
+enum class Step(val required:Boolean) { Navigation(false), Bar(true), Smooth(false), Usage(false) }
 
 object Setup {
     // Bump when a disclosure text changes materially, so users are asked again (Play wants consent to the current text).
     const val disclosure = 8
 
     fun done(c:Context,s:Step):Boolean = when(s) {
-        Step.Navigation -> !c.getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets.gestures()
+        Step.Navigation -> true
         Step.Bar -> consented(c,s) && enabled(c)
         Step.Smooth -> Settings.canDrawOverlays(c)
         Step.Usage -> c.getSystemService(AppOpsManager::class.java)
             .unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,Process.myUid(),c.packageName)==AppOpsManager.MODE_ALLOWED
     }
 
+    // Onboarding's steps: Usage access only feeds the Dock, which gesture navigation doesn't have.
+    fun steps(c:Context) = Step.entries.filter { it!=Step.Usage || !c.gestures() }
+
     // First required step not done, then optional steps not yet offered.
-    fun next(c:Context):Step? = Step.entries.firstOrNull { it.required && !done(c,it) }
-        ?: Step.entries.firstOrNull { !it.required && !done(c,it) && !c.local.getBoolean("offered_${it.name}",false) }
+    fun next(c:Context):Step? = steps(c).firstOrNull { it.required && !done(c,it) }
+        ?: steps(c).firstOrNull { !it.required && !done(c,it) && !c.local.getBoolean("offered_${it.name}",false) }
 
     // Permission already on but no consent to the current text (e.g. enabled over adb, or the text changed):
     // onboarding and the permission page ask for consent only ("Agree and continue"), without a trip to Settings.

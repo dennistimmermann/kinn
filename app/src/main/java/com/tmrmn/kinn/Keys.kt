@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.content.res.Resources
 import android.graphics.*
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.provider.Settings
 import android.view.*
 import android.view.accessibility.AccessibilityNodeInfo
@@ -51,6 +52,8 @@ fun AccessibilityNodeInfo.buttons():List<AccessibilityNodeInfo> = children().fla
 // (rotation) they can be listed outside the bar or laid out for the other edge; only settled layouts count: every button
 // inside the bar, none overlapping.
 fun Context.read(bar:AccessibilityWindowInfo) {
+    // Gesture navigation's bar has at most the keyboard's buttons, which would replace the 3-button layout.
+    if(gestures()) return
     val root=bar.root ?: return
     val r=Rect().also { bar.getBoundsInScreen(it) }
     val vertical=r.height()>r.width()
@@ -101,8 +104,17 @@ fun Context.navIcon(id:String):Drawable? {
 // The default launcher's package.
 fun Context.launcher() = packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
 
+// Kinn's handle in gesture navigation, in dp: Pixel's (SystemUI's navigation_home_handle_width and twice navigation_handle_radius),
+// centred on the bar, which matched Android's on a Pixel 11 Pro to the pixel.
+object Handle {
+    const val id="handle"
+    const val length=108
+    const val thick=4
+}
+
 class Key(c:Context,val button:Button): View(c) {
-    private val icon = c.navIcon(button.id)?.mutate()
+    private val handle = button.id==Handle.id
+    private val icon = if(handle) GradientDrawable().apply { setColor(Color.WHITE); cornerRadius=c.dp(Handle.thick)/2f } else c.navIcon(button.id)?.mutate()
     // While the keyboard is open Android turns Back into "hide keyboard": a quarter turn counter-clockwise (clockwise
     // right-to-left), so it points down, with an animator's defaults both ways: 300 ms, accelerate-decelerate (Launcher3's
     // RotateDrawable, -90°, in NavbarButtonsViewController); Android's animator scale applies.
@@ -126,7 +138,9 @@ class Key(c:Context,val button:Button): View(c) {
     }
     init {
         contentDescription = button.name
-        isFocusable = true
+        isFocusable = !handle
+        // Like Android's, the handle is no control.
+        if(handle) importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         // Pressed by the touch areas above it.
         background = c.pill()
     }
@@ -136,8 +150,11 @@ class Key(c:Context,val button:Button): View(c) {
         icon.setTint(tint)
         // Read at each draw: a brightness change only redraws the keys (BarService), it doesn't rebuild them.
         icon.alpha=255*context.brightness()/100
-        val l=(width-icon.intrinsicWidth)/2; val t=(height-icon.intrinsicHeight)/2
-        icon.setBounds(l,t,l+icon.intrinsicWidth,t+icon.intrinsicHeight)
+        // The handle fills its key along the bar.
+        val thick=context.dp(Handle.thick)
+        val (w,h)=when { !handle -> icon.intrinsicWidth to icon.intrinsicHeight; width>=height -> width to thick; else -> thick to height }
+        val l=(width-w)/2; val t=(height-h)/2
+        icon.setBounds(l,t,l+w,t+h)
         // Only the icon moves; the touch zones and the press pill stay.
         val (along,across)=context.shift()
         if((parent as? LinearLayout)?.orientation==LinearLayout.VERTICAL) canvas.translate(across,along) else canvas.translate(along,across)

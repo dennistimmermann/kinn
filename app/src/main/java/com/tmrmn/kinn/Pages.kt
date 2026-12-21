@@ -128,7 +128,7 @@ val colourings = listOf(R.string.standard,R.string.wallpaper_colours,R.string.cu
 // The answers to the swatches' mode, in the order shown, as pref "swatchMode" values (see swatchDark()).
 val swatchModes = listOf(R.string.light to 1,R.string.dark to 2,R.string.system to 0)
 
-// The two answers to "Tap handling" (pref "byAndroid", false = the first), each with its explanation.
+// The two answers to "Tap handling" (pref "byAndroid", false = the first; the second is the default), each with its explanation.
 val handlers = listOf(R.string.handled_kinn to R.string.handled_kinn_summary,R.string.handled_android to R.string.handled_android_summary)
 
 // A page's card for sliders and swatches.
@@ -367,8 +367,9 @@ fun ShiftPage() {
 
 @Composable
 fun TapsPage() {
-    val prefs = context().prefs
-    val byAndroid = prefs.getBoolean("byAndroid",false)
+    val c = context()
+    val prefs = c.prefs
+    val byAndroid = c.byAndroid()
 
     Screen(string(R.string.taps)) {
         item { Taps(byAndroid,centred) }
@@ -418,7 +419,7 @@ private fun Kind.Art(row:Int?) = if(this==Kind.LongPress) LongPresses(row,centre
 @Composable
 fun KindPage(kind:Kind) {
     val c = context()
-    val byAndroid = c.prefs.getBoolean("byAndroid",false)
+    val byAndroid = c.byAndroid()
     val on = c.prefs.getBoolean(kind.pref,false)
     // Read here, not inside the items (see BrightnessPage).
     val picked = kind.rows.map { c.picked(it.gesture) }
@@ -465,7 +466,7 @@ fun DockPage() {
     val c = context()
     val nav = LocalNav.current
     val prefs = c.prefs
-    val byAndroid = prefs.getBoolean("byAndroid",false)
+    val byAndroid = c.byAndroid()
     val on = c.dockOn()
     val fade = if(on) 1f else .38f
     val above = prefs.getBoolean("dockAbove",false)

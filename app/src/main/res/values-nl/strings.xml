@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
- <string name="gestures_title">Navigatie met gebaren staat aan</string>
- <string name="gestures_text">%1$s vervangt de knoppen Terug, Home en Recent en heeft daarom navigatie met 3 knoppen nodig.</string>
- <string name="open_navigation">Navigatie-instellingen openen</string>
  <string name="off_title">%1$s staat uit</string>
  <string name="off_text">De toegankelijkheidsservice van %1$s staat uit. Android zet deze ook uit na geforceerd stoppen. Je instellingen blijven bewaard.</string>
  <string name="turn_on">Aanzetten</string>
@@ -50,15 +47,14 @@
  <string name="agree_open">Akkoord en instellingen openen</string>
  <string name="skip">Overslaan</string>
  <string name="not_now">Niet nu</string>
- <string name="nav_title">Overschakelen naar navigatie met 3 knoppen</string>
- <string name="nav_text">%1$s vervangt de Android-knoppen Terug, Home en Recent, dus die moeten op het scherm staan.</string>
- <string name="nav_gestures">Op dit moment staat navigatie met gebaren aan.</string>
+ <string name="navigation">Navigatie</string>
+ <string name="nav_text">%1$s werkt met navigatie met 3 knoppen en navigatie met gebaren. Het tekent zijn kin achter de knoppen van Android of de gebarenbalk.</string>
+ <string name="change_navigation">Navigatiemodus wijzigen</string>
+ <string name="extras_buttons_only">Extra functies zoals lang indrukken en het Dock zijn alleen beschikbaar met navigatie met 3 knoppen.</string>
+ <string name="extras_buttons_on">Met navigatie met 3 knoppen zijn extra functies zoals lang indrukken en het Dock beschikbaar.</string>
  <string name="gesture_navigation">Navigatie met gebaren</string>
  <string name="on_now">Nu aan</string>
  <string name="button_navigation">Navigatie met 3 knoppen</string>
- <string name="needed">Nodig</string>
- <string name="nav_hint">Kies in het volgende scherm Navigatie met 3 knoppen. %1$s ziet de wijziging als je terugkomt.</string>
- <string name="nav_on">Navigatie met 3 knoppen staat aan</string>
  <string name="next">Volgende</string>
  <string name="bar_title">%1$s aanzetten</string>
  <string name="bar_text">%1$s gebruikt de toegankelijkheidsservice van Android, de enige manier waarop een app over de navigatiebalk kan tekenen.</string>

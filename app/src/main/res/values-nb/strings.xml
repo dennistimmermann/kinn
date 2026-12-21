@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
- <string name="gestures_title">Navigasjon med bevegelser er på</string>
- <string name="gestures_text">%1$s erstatter knappene Tilbake, Startside og Nylige og trenger derfor navigasjon med tre knapper.</string>
- <string name="open_navigation">Åpne navigasjonsinnstillingene</string>
  <string name="off_title">%1$s er av</string>
  <string name="off_text">Tilgjengelighetstjenesten for %1$s er av. Android slår den også av hvis appen tvinges til å avslutte. Innstillingene dine beholdes.</string>
  <string name="turn_on">Slå på</string>
@@ -50,15 +47,14 @@
  <string name="agree_open">Godta og åpne innstillingene</string>
  <string name="skip">Hopp over</string>
  <string name="not_now">Ikke nå</string>
- <string name="nav_title">Bytt til navigasjon med tre knapper</string>
- <string name="nav_text">%1$s erstatter Androids knapper Tilbake, Startside og Nylige, så de må være på skjermen.</string>
- <string name="nav_gestures">Navigasjon med bevegelser er på nå.</string>
+ <string name="navigation">Navigasjon</string>
+ <string name="nav_text">%1$s fungerer med navigasjon med tre knapper og navigasjon med bevegelser. Den tegner haken sin bak Androids knapper eller bevegelseshåndtaket.</string>
+ <string name="change_navigation">Endre navigasjonsmodus</string>
+ <string name="extras_buttons_only">Ekstra funksjoner som langt trykk og Dock er bare tilgjengelige med navigasjon med tre knapper.</string>
+ <string name="extras_buttons_on">Med navigasjon med tre knapper er ekstra funksjoner som langt trykk og Dock tilgjengelige.</string>
  <string name="gesture_navigation">Navigasjon med bevegelser</string>
  <string name="on_now">På nå</string>
  <string name="button_navigation">Navigasjon med tre knapper</string>
- <string name="needed">Kreves</string>
- <string name="nav_hint">Velg Navigasjon med tre knapper på neste skjerm. %1$s merker endringen når du kommer tilbake.</string>
- <string name="nav_on">Navigasjon med tre knapper er på</string>
  <string name="next">Neste</string>
  <string name="bar_title">Slå på %1$s</string>
  <string name="bar_text">%1$s bruker Androids tilgjengelighetstjeneste, den eneste måten en app kan tegne over navigasjonsraden på.</string>

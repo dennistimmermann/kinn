@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
- <string name="gestures_title">Navigering med rörelser är på</string>
- <string name="gestures_text">%1$s ersätter knapparna Tillbaka, Hem och Senaste och behöver därför navigering med tre knappar.</string>
- <string name="open_navigation">Öppna navigeringsinställningar</string>
  <string name="off_title">%1$s är av</string>
  <string name="off_text">Tillgänglighetstjänsten för %1$s är av. Android stänger också av den om appen tvångsstoppas. Dina inställningar sparas.</string>
  <string name="turn_on">Aktivera</string>
@@ -50,15 +47,14 @@
  <string name="agree_open">Godkänn och öppna inställningarna</string>
  <string name="skip">Hoppa över</string>
  <string name="not_now">Inte nu</string>
- <string name="nav_title">Byt till navigering med tre knappar</string>
- <string name="nav_text">%1$s ersätter Androids knappar Tillbaka, Hem och Senaste, så de måste visas på skärmen.</string>
- <string name="nav_gestures">Just nu är navigering med rörelser på.</string>
+ <string name="navigation">Navigering</string>
+ <string name="nav_text">%1$s fungerar med navigering med tre knappar och navigering med rörelser. Den ritar sin haka bakom Androids knappar eller rörelsehandtaget.</string>
+ <string name="change_navigation">Ändra navigeringsläge</string>
+ <string name="extras_buttons_only">Extrafunktioner som långt tryck och Dock är bara tillgängliga med navigering med tre knappar.</string>
+ <string name="extras_buttons_on">Med navigering med tre knappar är extrafunktioner som långt tryck och Dock tillgängliga.</string>
  <string name="gesture_navigation">Navigering med rörelser</string>
  <string name="on_now">På nu</string>
  <string name="button_navigation">Navigering med tre knappar</string>
- <string name="needed">Krävs</string>
- <string name="nav_hint">Välj Navigering med tre knappar på nästa skärm. %1$s märker ändringen när du kommer tillbaka.</string>
- <string name="nav_on">Navigering med tre knappar är på</string>
  <string name="next">Nästa</string>
  <string name="bar_title">Aktivera %1$s</string>
  <string name="bar_text">%1$s använder Androids tillgänglighetstjänst, det enda sättet för en app att rita över navigeringsfältet.</string>

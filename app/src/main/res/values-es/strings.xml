@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
- <string name="gestures_title">La navegación por gestos está activada</string>
- <string name="gestures_text">%1$s sustituye a los botones Atrás, Inicio y Recientes, así que necesita la navegación con 3 botones.</string>
- <string name="open_navigation">Abrir ajustes de navegación</string>
  <string name="off_title">%1$s está desactivado</string>
  <string name="off_text">El servicio de accesibilidad de %1$s está desactivado. Android también lo desactiva al forzar la detención. Tus ajustes se conservan.</string>
  <string name="turn_on">Activar</string>
@@ -50,15 +47,14 @@
  <string name="agree_open">Aceptar y abrir ajustes</string>
  <string name="skip">Saltar</string>
  <string name="not_now">Ahora no</string>
- <string name="nav_title">Cambia a la navegación con 3 botones</string>
- <string name="nav_text">%1$s sustituye a los botones Atrás, Inicio y Recientes de Android, así que deben estar en pantalla.</string>
- <string name="nav_gestures">Ahora mismo está activada la navegación por gestos.</string>
+ <string name="navigation">Navegación</string>
+ <string name="nav_text">%1$s funciona con la navegación con 3 botones y con la navegación por gestos. Dibuja su barbilla detrás de los botones de Android o de su barra de gestos.</string>
+ <string name="change_navigation">Cambiar modo de navegación</string>
+ <string name="extras_buttons_only">Las funciones adicionales, como mantener pulsado y el Dock, solo están disponibles con la navegación con 3 botones.</string>
+ <string name="extras_buttons_on">Con la navegación con 3 botones, tienes funciones adicionales como mantener pulsado y el Dock.</string>
  <string name="gesture_navigation">Navegación por gestos</string>
  <string name="on_now">Activada ahora</string>
  <string name="button_navigation">Navegación con 3 botones</string>
- <string name="needed">Necesaria</string>
- <string name="nav_hint">En la siguiente pantalla, elige Navegación con 3 botones. %1$s detectará el cambio cuando vuelvas.</string>
- <string name="nav_on">La navegación con 3 botones está activada</string>
  <string name="next">Siguiente</string>
  <string name="bar_title">Activa %1$s</string>
  <string name="bar_text">%1$s usa el servicio de accesibilidad de Android, la única forma en que una aplicación puede dibujar sobre la barra de navegación.</string>

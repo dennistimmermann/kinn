@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
- <string name="gestures_title">ジェスチャー ナビゲーションがオンになっています</string>
- <string name="gestures_text">%1$s は「戻る」「ホーム」「最近」ボタンの代わりになるため、3 ボタン ナビゲーションが必要です。</string>
- <string name="open_navigation">ナビゲーションの設定を開く</string>
  <string name="off_title">%1$s はオフです</string>
  <string name="off_text">%1$s のユーザー補助サービスがオフです。強制停止した場合も Android によってオフになります。設定はそのまま残ります。</string>
  <string name="turn_on">ON にする</string>
@@ -50,15 +47,14 @@
  <string name="agree_open">同意して設定を開く</string>
  <string name="skip">スキップ</string>
  <string name="not_now">後で</string>
- <string name="nav_title">3 ボタン ナビゲーションに切り替える</string>
- <string name="nav_text">%1$s は Android の「戻る」「ホーム」「最近」ボタンの代わりになるため、これらのボタンが画面に表示されている必要があります。</string>
- <string name="nav_gestures">現在はジェスチャー ナビゲーションがオンになっています。</string>
+ <string name="navigation">ナビゲーション</string>
+ <string name="nav_text">%1$s は 3 ボタン ナビゲーションとジェスチャー ナビゲーションの両方で使えます。Android のボタンやジェスチャー ハンドルの背後に「あご」を表示します。</string>
+ <string name="change_navigation">ナビゲーション モードを変更</string>
+ <string name="extras_buttons_only">長押しや Dock などの追加機能は、3 ボタン ナビゲーションでのみ使用できます。</string>
+ <string name="extras_buttons_on">3 ボタン ナビゲーションでは、長押しや Dock などの追加機能を使用できます。</string>
  <string name="gesture_navigation">ジェスチャー ナビゲーション</string>
  <string name="on_now">現在オン</string>
  <string name="button_navigation">3 ボタン ナビゲーション</string>
- <string name="needed">必要</string>
- <string name="nav_hint">次の画面で [3 ボタン ナビゲーション] を選択してください。戻ると %1$s が変更を認識します。</string>
- <string name="nav_on">3 ボタン ナビゲーションがオンになっています</string>
  <string name="next">次へ</string>
  <string name="bar_title">%1$s を ON にする</string>
  <string name="bar_text">%1$s は Android のユーザー補助サービスを使用します。アプリがナビゲーション バーの上に描画できる唯一の方法です。</string>

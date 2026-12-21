@@ -40,10 +40,11 @@ fun Onboarding() {
     // although nothing is left to do; go to Settings once that shows.
     val nav = LocalNav.current
     if(at<0 && Setup.next(c)==null) LaunchedEffect(Unit) { nav.reset(Page.Settings) }
-    val step = Step.entries.getOrNull(at)
+    val steps = Setup.steps(c)
+    val step = steps.getOrNull(at)
     when {
-        at<0 -> Welcome { at=0 }
-        step!=null -> StepPage(step,listOf(true)+Step.entries.map { it.ordinal<=at }) { at++ }
+        at<0 -> Welcome(steps.size) { at=0 }
+        step!=null -> StepPage(step,listOf(true)+steps.indices.map { it<=at }) { at++ }
         else -> Ready()
     }
 }
@@ -67,29 +68,31 @@ fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
     }
     val laterLabel = string(if(progress!=null && !step.required) R.string.skip else R.string.not_now)
     if(progress==null) LaunchedEffect(done) { if(done) nav.back() }
-    if(progress!=null && done) {
-        val title = string(if(step==Step.Navigation) R.string.button_navigation else permissions.getValue(step).title)
-        val on = string(if(step==Step.Navigation) R.string.nav_on else statuses.getValue(step).on)
-        return Flow(progress,string(R.string.next),{ if(!step.required) Setup.offered(c,step); next() },art={ Header(icons.getValue(step),title,string(texts.getValue(step))) }) {
-            OnNotice(on)
-            if(step!=Step.Navigation) Uses(step)
+    // Navigation needs nothing, so it is never "done": it always shows both modes.
+    if(progress!=null && done && step!=Step.Navigation) {
+        return Flow(progress,string(R.string.next),{ if(!step.required) Setup.offered(c,step); next() },
+            art={ Header(icons.getValue(step),string(permissions.getValue(step).title),string(texts.getValue(step))) }) {
+            OnNotice(string(statuses.getValue(step).on))
+            Uses(step)
         }
     }
 
     when(step) {
-        Step.Navigation -> Flow(progress,string(R.string.open_navigation),open,laterLabel,later,
-            { Header(icons.getValue(step),string(R.string.nav_title),string(R.string.nav_text)+" "+string(R.string.nav_gestures)) }) {
-            Row(Modifier.padding(top=8.dp),Arrangement.spacedBy(12.dp)) {
-                Mode(Modifier.weight(1f),string(R.string.gesture_navigation),string(R.string.on_now),false) {
-                    Box(Modifier.height(20.dp),Alignment.Center) { Box(Modifier.size(44.dp,4.dp).background(MaterialTheme.colorScheme.onSurface,CircleShape)) }
-                }
-                Mode(Modifier.weight(1f),string(R.string.button_navigation),string(R.string.needed),true) {
-                    Row(Modifier.fillMaxWidth().height(22.dp).background(Color.Black),Arrangement.SpaceEvenly,Alignment.CenterVertically) {
+        Step.Navigation -> {
+            val gestures = c.gestures()
+            Flow(progress,string(R.string.next),next,string(R.string.change_navigation),open,
+                { Header(icons.getValue(step),string(R.string.navigation),string(texts.getValue(step))) }) {
+                Row(Modifier.padding(top=8.dp),Arrangement.spacedBy(12.dp)) {
+                    Mode(Modifier.weight(1f),string(R.string.button_navigation),!gestures) {
                         listOf(R.drawable.nav_back,R.drawable.nav_home,R.drawable.nav_recent).forEach { Icon(painterResource(it),null,Modifier.size(10.dp),Color.White) }
                     }
+                    Mode(Modifier.weight(1f),string(R.string.gesture_navigation),gestures) {
+                        Box(Modifier.size(40.dp,3.dp).background(Color.White,CircleShape))
+                    }
                 }
+                Info(R.drawable.ic_info,string(if(gestures) R.string.extras_buttons_only else R.string.extras_buttons_on),
+                    MaterialTheme.colorScheme.surfaceBright,MaterialTheme.colorScheme.onSurface)
             }
-            Note(string(R.string.nav_hint),8.dp)
         }
         Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later,{ Header(icons.getValue(step),string(R.string.bar_title),string(texts.getValue(step))) }) {
             if(only) Renewal(step,8.dp)
@@ -108,7 +111,7 @@ private val icons = mapOf(Step.Navigation to R.drawable.ic_touch_app,Step.Bar to
 private val texts = mapOf(Step.Navigation to R.string.nav_text,Step.Bar to R.string.bar_text,Step.Smooth to R.string.smooth_text,Step.Usage to R.string.usage_text)
 
 @Composable
-private fun Welcome(start:()->Unit) = Flow(listOf(true)+Step.entries.map { false },string(R.string.get_started),start,art={
+private fun Welcome(steps:Int, start:()->Unit) = Flow(listOf(true)+List(steps) { false },string(R.string.get_started),start,art={
     Lockup(44.dp,32.sp,Modifier.align(Alignment.CenterHorizontally).padding(top=28.dp))
     Graphic(Modifier.align(Alignment.CenterHorizontally).padding(top=8.dp,bottom=4.dp))
 }) {
@@ -128,11 +131,12 @@ private fun Ready() {
         Preview(Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
     }) {
         Header(null,string(R.string.ready),null)
-        Section(string(R.string.good_to_know),
-            { Item(it,R.drawable.ic_touch_app,string(R.string.tap_hint)) },
+        // There are no buttons to tap in gesture navigation.
+        Section(string(R.string.good_to_know),*listOfNotNull<@Composable (ListItemShapes)->Unit>(
+            if(c.gestures()) null else { { Item(it,R.drawable.ic_touch_app,string(R.string.tap_hint)) } },
             { Item(it,R.drawable.tile,string(R.string.tile_add),string(R.string.tile_summary),tile) },
-        )
-        Section(string(R.string.permissions),*permissions.map { (step,p) ->
+        ).toTypedArray())
+        Section(string(R.string.permissions),*permissions.filterKeys { it in Setup.steps(c) }.map { (step,p) ->
             @Composable { s:ListItemShapes -> Item(s,p.icon,string(p.title),onOff(c.granted(step))) }
         }.toTypedArray())
     }
@@ -187,16 +191,19 @@ private fun Header(icon:Int?, title:String, text:String?) = Column(Modifier.padd
     if(text!=null) Text(text,color=colors.onSurfaceVariant,style=MaterialTheme.typography.bodyLarge)
 }
 
-// A navigation mode as a picture only: Android's settings make the choice, so nothing here looks tappable.
+// A navigation mode as a picture only, Kinn's chin with its buttons or handle (bar); Android's settings make the choice, so
+// nothing here looks tappable. The mode that is on now is highlighted.
 @Composable
-private fun Mode(modifier:Modifier, title:String, badge:String, needed:Boolean, bar:@Composable ()->Unit) {
+private fun Mode(modifier:Modifier, title:String, current:Boolean, bar:@Composable RowScope.()->Unit) {
     val colors = MaterialTheme.colorScheme
-    Column(modifier.background(if(needed) colors.primaryContainer else colors.surfaceContainerHigh,RoundedCornerShape(24.dp)).padding(10.dp,14.dp),
+    Column(modifier.background(if(current) colors.primaryContainer else colors.surfaceContainerHigh,RoundedCornerShape(24.dp)).padding(10.dp,14.dp),
         Arrangement.spacedBy(10.dp),Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(14.dp))
-            .background(Brush.linearGradient(listOf(colors.primaryContainer,colors.tertiaryContainer))),Alignment.BottomCenter) { bar() }
-        Text(title,color=if(needed) colors.onPrimaryContainer else colors.onSurface,fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.bodyLarge)
-        Text(badge,Modifier.background(colors.surfaceBright,CircleShape).padding(10.dp,3.dp),if(needed) colors.primary else colors.onSurfaceVariant,
-            fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.labelMedium)
+            .background(Brush.linearGradient(listOf(colors.primaryContainer,colors.tertiaryContainer))),Alignment.BottomCenter) {
+            Row(Modifier.fillMaxWidth().height(22.dp).background(Color.Black),Arrangement.SpaceEvenly,Alignment.CenterVertically,bar)
+        }
+        Text(title,color=if(current) colors.onPrimaryContainer else colors.onSurface,fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.bodyLarge)
+        Text(string(if(current) R.string.on_now else R.string.off),Modifier.background(if(current) colors.surfaceBright else Color.Transparent,CircleShape).padding(10.dp,3.dp),
+            if(current) colors.primary else colors.onSurfaceVariant,fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.labelMedium)
     }
 }

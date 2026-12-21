@@ -44,8 +44,9 @@ Android hides its bar, Kinn hides too.
 Download the APK from the [latest release](https://github.com/dennistimmermann/kinn/releases/latest)
 and open it on your phone. Android asks you to allow installs from your browser or Files app first.
 
-Kinn needs **Android 14 or later** and **3-button navigation**. With gesture navigation there are no
-buttons to replace, and Kinn shows you where to switch. It is made on a Pixel 11 Pro with Android 17,
+Kinn needs **Android 14 or later** and works with **3-button** and **gesture navigation**. With gesture
+navigation it draws its chin with its own handle and Android's gestures work as usual; Tap handling, Long press, Swipe
+and the Dock need 3-button navigation. It is made on a Pixel 11 Pro with Android 17,
 and was checked on a Samsung Galaxy S26, a Galaxy A16 and a Nothing Phone (4a) in Firebase Test Lab.
 
 Kinn asks to turn on its **accessibility service**. That is the only way an app can draw over the
@@ -69,8 +70,8 @@ last, newest last as in Recents, from Android's usage stats; Kinn reads them on 
 
 ## Using it
 
-Open Kinn and it walks you through 3-button navigation, its accessibility service and the optional
-*Smoother transitions* and *Recent apps*. Tap *Done*, and Kinn slides in. After that, opening Kinn shows its settings.
+Open Kinn and it walks you through the two navigation modes, its accessibility service and the optional
+*Smoother transitions* and *Recent apps* (only with 3-button navigation). Tap *Done*, and Kinn slides in. After that, opening Kinn shows its settings.
 
 | Setting | What it does |
 |---|---|
@@ -80,7 +81,7 @@ Open Kinn and it walks you through 3-button navigation, its accessibility servic
 | **Appearance › Icon brightness** | **Follow screen brightness** within a range you set (20 to 80 % by default), or **Fixed** (80 % by default). |
 | **Behaviour › Hide Kinn** | **Hide on the Home screen** (on by default, includes recent apps), **Hide while the keyboard is open**, **Hide in landscape**, **Hide in selected apps** and **Hide by theme** (never, in dark theme or in light theme). While the keyboard is open only its own option counts, so Kinn shows above the keyboard even where it would hide otherwise. |
 | **Behaviour › Turn off while Battery Saver is on** | Kinn steps aside while Battery Saver is on and comes back when it ends. |
-| **Behaviour › Tap handling** | **Handled by Kinn** (default): Kinn shows the press and passes it to Android's own button, so long presses work as usual, and Long press, Swipe and the Dock work. **Handled by Android**: taps go straight to Android's own buttons, without those extras; a tap may hit the wrong target when Android's bar hides before Kinn does. |
+| **Behaviour › Tap handling** | 3-button navigation only. **Handled by Android** (default): taps go straight to Android's own buttons; a tap may hit the wrong target when Android's bar hides before Kinn does. **Handled by Kinn**: Kinn shows the press and passes it to Android's own button, so long presses work as usual, and Long press, Swipe and the Dock work. |
 | **Behaviour › Burn-in protection** | Moves Kinn's buttons by a few pixels each time the screen turns off, by an offset you set, up to Samsung's own. On by default on Samsung phones, off on others. |
 | **Gestures › Long press** | Off by default. Pick an action for a long press on Back, Home and Recents: Android's own (System action), Lock screen, Screenshot, Notifications, Quick Settings, Power menu, Split screen, Play / pause, Assistant, Previous app or Dock. |
 | **Gestures › Swipe** | Off by default. The same actions for a swipe up, left or right on Kinn's bar (Nothing by default; up is set to Dock, which does nothing until the Dock is on). |

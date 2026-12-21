@@ -297,9 +297,9 @@ fun Context.dismiss(pkg:String) {
     val keep=dismissed().filterValues { now-it<Dock.days*86_400_000L }+(pkg to now)
     prefs.edit().putString("dismissed",keep.entries.joinToString(",") { "${it.key}=${it.value}" }).apply()
 }
-// The launcher app with this name, or null when none or several have it.
-fun Context.labelled(name:String) = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)
-    .filter { it.loadLabel(packageManager).toString()==name }.map { it.activityInfo.packageName }.distinct().singleOrNull()
+// Launcher apps by name; a name two apps share is left out.
+fun Context.labels():Map<String,String> = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)
+    .groupBy({ it.loadLabel(packageManager).toString() },{ it.activityInfo.packageName }).mapNotNull { (k,v) -> v.distinct().singleOrNull()?.let { k to it } }.toMap()
 // The App bar shows the recent apps (pref "appBarSource" 1) instead of the picked ones (0).
 fun Context.recentDock() = prefs.getInt("appBarSource",0)==1
 fun Context.saveDock(list:List<String>) = prefs.edit().putString("appBarApps",list.joinToString(",")).apply()
@@ -443,7 +443,6 @@ private object Timing {
     const val poppers=3000L
     const val quick=200L     // Previous app (experimental): Recents again this soon is Pixel's quick switch
     const val snap=250L      // the App bar snapping open or closed
-    const val scroll=250L    // a card gone from Recents this soon after a scroll may only have left the screen
 }
 
 class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceChangeListener {
@@ -1205,8 +1204,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Apps relayout, and report it, whenever the nav bar or the keyboard shows or hides.
     override fun onAccessibilityEvent(e:AccessibilityEvent?) {
         if(e!=null && (overview || e.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)) closed(e)
-        // Scrolls and clicks only matter in Recents.
-        if(e?.eventType==AccessibilityEvent.TYPE_VIEW_SCROLLED || e?.eventType==AccessibilityEvent.TYPE_VIEW_CLICKED) return
+        // Clicks only matter in Recents.
+        if(e?.eventType==AccessibilityEvent.TYPE_VIEW_CLICKED) return
         // Window changes and app switches re-read the window list, which decides the foreground app.
         if(e?.eventType==AccessibilityEvent.TYPE_WINDOWS_CHANGED || e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return report()
         // Changes inside Android's bar: its keyboard switcher, accessibility or rotate button coming and going.
@@ -1222,25 +1221,26 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     // Apps closed in Recents, while the App bar shows recent apps: usage stats can't tell closing an app there from switching
     // away, so Kinn reads the launcher's cards. Pixel's launcher (Launcher3) names its state in a window state change ("Recent
-    // apps") and each card's snapshot after its app; only cards on screen are listed. A read that finds exactly one card gone
-    // and no scroll just before is a swipe (dismiss()); more at once is Recents closing. Clear all dismisses every app; any
-    // other click (a card, Android's buttons) leaves Recents.
+    // apps"); every card (task_view) is listed, scrolled off or not, but only cards near the screen carry their app's name on
+    // their snapshot. Scrolling keeps the number of cards; one card fewer is a swipe (dismiss()), its app the one name gone.
+    // Clear all dismisses every app; any other click (a card, Android's buttons) leaves Recents.
     private var overview=false
     private var cardsWindow=-1
     private var seen=setOf<String>()
-    private var readAt=0L
-    private var scrolledAt=0L
+    private var count=0
     private var reading=false
+    // Launcher apps by name, read when Recents opens (reading every label takes a while). Cards also hold frames named for
+    // other things ("Selectable image"), which only this tells apart from apps.
+    private var names:Map<String,String>?=null
     private fun closed(e:AccessibilityEvent) {
         if(drawn?.dock==null || drawn?.recent!=true) { overview=false; return }
         when(e.eventType) {
             // Only Recents' own window ends it (on Pixels the launcher draws Android's bar too).
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> if(e.packageName?.toString()==launcher() && (!overview || e.windowId==cardsWindow)) {
                 val shown=e.text.joinToString()==launcherText("accessibility_recent_apps")
-                if(shown && !overview) { cardsWindow=e.windowId; seen=setOf(); read() }
+                if(shown && !overview) { cardsWindow=e.windowId; seen=setOf(); count=0; names=null; thread { labels().let { handler.post { names=it } } }; read() }
                 overview=shown
             }
-            AccessibilityEvent.TYPE_VIEW_SCROLLED -> scrolledAt=SystemClock.uptimeMillis()
             AccessibilityEvent.TYPE_VIEW_CLICKED -> {
                 if(e.windowId==cardsWindow && e.text.joinToString()==launcherText("recents_clear_all")) dismiss("*")
                 overview=false
@@ -1253,21 +1253,19 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         reading=false
         val root=getWindows().firstOrNull { it.id==cardsWindow }?.root
         if(!overview || root==null) return@Runnable
-        val now=root.cards().toSet()
-        val t=SystemClock.uptimeMillis()
+        val apps=names ?: return@Runnable read()
+        val tasks=root.tasks()
+        val now=tasks.flatMap { it.names() }.mapNotNull(apps::get).toSet()
         val gone=seen-now
-        // Matching a name to its app reads every app's label, which takes a while.
-        if(gone.size==1 && scrolledAt<min(readAt,t-Timing.scroll)) thread { labelled(gone.first())?.let { handler.post { dismiss(it) } } }
+        if(tasks.size==count-1 && gone.size==1) dismiss(gone.first())
         seen=now
-        readAt=t
+        count=tasks.size
     }
-    // The app names on Recents' cards: each snapshot's (Pixel), else any frame inside a task_view (a split pair's second app,
-    // other Launcher3 builds).
-    private fun AccessibilityNodeInfo.cards():List<String> = children().flatMap { c ->
-        val card=c.viewIdResourceName?.endsWith(":id/snapshot")==true ||
-            (viewIdResourceName?.contains(":id/task_view")==true && c.className?.toString()==FrameLayout::class.java.name)
-        if(card) listOfNotNull(c.contentDescription?.toString()) else c.cards()
-    }
+    // Recents' cards (task_view_single, task_view_grouped for a split pair), and the app names on their snapshots.
+    private fun AccessibilityNodeInfo.tasks():List<AccessibilityNodeInfo> =
+        children().flatMap { c -> if(c.viewIdResourceName?.contains(":id/task_view")==true) listOf(c) else c.tasks() }
+    private fun AccessibilityNodeInfo.names():List<String> =
+        children().flatMap { c -> if(c.viewIdResourceName?.endsWith(":id/snapshot")==true) listOfNotNull(c.contentDescription?.toString()) else c.names() }
     private fun changed()=wm.currentWindowMetrics.windowInsets.let { it.isVisible(WindowInsets.Type.navigationBars())!=shown || it.isVisible(WindowInsets.Type.ime())!=ime }
     override fun onInterrupt() {}
     private fun stop() {

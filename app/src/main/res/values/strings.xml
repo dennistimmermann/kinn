@@ -29,15 +29,15 @@
  <string name="turn_on">Turn on</string>
  <string name="use">Use %1$s</string>
  <string name="hide_kinn">Hide %1$s</string>
- <string name="hide_note">While the keyboard is open, only Hide while typing counts: %1$s shows above the keyboard even where it would hide otherwise.</string>
+ <string name="hide_note">While the keyboard is open, only Hide while the keyboard is open counts: %1$s shows above the keyboard even where it would hide otherwise.</string>
  <string name="short_home">Home screen</string>
- <string name="short_typing">typing</string>
+ <string name="short_typing">keyboard</string>
  <string name="short_landscape">landscape</string>
  <string name="short_theme">theme</string>
  <string name="hide_two">%1$s and %2$s</string>
  <string name="hide_home">Hide on the Home screen</string>
  <string name="hide_home_summary">Includes recent apps</string>
- <string name="hide_typing">Hide while typing</string>
+ <string name="hide_typing">Hide while the keyboard is open</string>
  <string name="hide_landscape">Hide in landscape</string>
  <string name="saver_off">Turn off in battery saver</string>
  <string name="hide_apps">Hide in selected apps</string>
@@ -250,4 +250,5 @@
   <item quantity="other">%1$s, %2$s and %3$d more</item>
  </plurals>
  <string name="colours_note">Wallpaper colours follow your wallpaper and update when it changes.</string>
+ <string name="fixed">Fixed</string>
 </resources>

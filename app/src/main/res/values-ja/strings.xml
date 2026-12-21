@@ -8,15 +8,15 @@
  <string name="turn_on">ON にする</string>
  <string name="use">%1$s を使用</string>
  <string name="hide_kinn">%1$s を非表示にする</string>
- <string name="hide_note">キーボードが開いているときは「入力中は非表示にする」だけが適用されます。ほかの設定で非表示になる場面でも、%1$s はキーボードの上に表示されます。</string>
+ <string name="hide_note">キーボードが開いているときは「キーボード表示中は非表示」だけが適用されます。ほかの設定で非表示になる場面でも、%1$s はキーボードの上に表示されます。</string>
  <string name="short_home">ホーム画面</string>
- <string name="short_typing">入力中</string>
+ <string name="short_typing">キーボード</string>
  <string name="short_landscape">横向き</string>
  <string name="short_theme">テーマ</string>
  <string name="hide_two">%1$s、%2$s</string>
  <string name="hide_home">ホーム画面で非表示にする</string>
  <string name="hide_home_summary">最近使ったアプリを含む</string>
- <string name="hide_typing">入力中は非表示にする</string>
+ <string name="hide_typing">キーボード表示中は非表示</string>
  <string name="hide_landscape">横向きで非表示にする</string>
  <string name="saver_off">バッテリー セーバー中はオフにする</string>
  <string name="hide_apps">選択したアプリで非表示にする</string>
@@ -225,4 +225,5 @@
   <item quantity="other">%1$s、%2$s ほか %3$d 件</item>
  </plurals>
  <string name="colours_note">壁紙の色は壁紙に合わせて変わり、壁紙を変えると更新されます。</string>
+ <string name="fixed">固定</string>
 </resources>

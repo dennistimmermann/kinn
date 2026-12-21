@@ -8,15 +8,15 @@
  <string name="turn_on">Ota käyttöön</string>
  <string name="use">Käytä sovellusta %1$s</string>
  <string name="hide_kinn">Piilota %1$s</string>
- <string name="hide_note">Kun näppäimistö on auki, vain ”Piilota kirjoittaessa” vaikuttaa: %1$s näkyy näppäimistön yläpuolella silloinkin, kun se muuten olisi piilossa.</string>
+ <string name="hide_note">Kun näppäimistö on auki, vain ”Piilota, kun näppäimistö on auki” vaikuttaa: %1$s näkyy näppäimistön yläpuolella silloinkin, kun se muuten olisi piilossa.</string>
  <string name="short_home">aloitusnäyttö</string>
- <string name="short_typing">kirjoittaminen</string>
+ <string name="short_typing">näppäimistö</string>
  <string name="short_landscape">vaakasuunta</string>
  <string name="short_theme">teema</string>
  <string name="hide_two">%1$s ja %2$s</string>
  <string name="hide_home">Piilota aloitusnäytöllä</string>
  <string name="hide_home_summary">Koskee myös viimeaikaisia sovelluksia</string>
- <string name="hide_typing">Piilota kirjoittaessa</string>
+ <string name="hide_typing">Piilota, kun näppäimistö on auki</string>
  <string name="hide_landscape">Piilota vaakasuunnassa</string>
  <string name="saver_off">Poista käytöstä virransäästössä</string>
  <string name="hide_apps">Piilota valituissa sovelluksissa</string>
@@ -228,4 +228,5 @@
   <item quantity="other">%1$s, %2$s ja %3$d muuta</item>
  </plurals>
  <string name="colours_note">Taustakuvan värit seuraavat taustakuvaasi ja päivittyvät, kun se vaihtuu.</string>
+ <string name="fixed">Kiinteä</string>
 </resources>

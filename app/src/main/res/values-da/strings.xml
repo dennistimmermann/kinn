@@ -8,15 +8,15 @@
  <string name="turn_on">Aktivér</string>
  <string name="use">Brug %1$s</string>
  <string name="hide_kinn">Skjul %1$s</string>
- <string name="hide_note">Når tastaturet er åbent, tæller kun »Skjul under indtastning«: %1$s vises over tastaturet, også hvor den ellers ville være skjult.</string>
+ <string name="hide_note">Når tastaturet er åbent, tæller kun »Skjul, mens tastaturet er åbent«: %1$s vises over tastaturet, også hvor den ellers ville være skjult.</string>
  <string name="short_home">startskærmen</string>
- <string name="short_typing">indtastning</string>
+ <string name="short_typing">tastatur</string>
  <string name="short_landscape">liggende format</string>
  <string name="short_theme">tema</string>
  <string name="hide_two">%1$s og %2$s</string>
  <string name="hide_home">Skjul på startskærmen</string>
  <string name="hide_home_summary">Gælder også seneste apps</string>
- <string name="hide_typing">Skjul under indtastning</string>
+ <string name="hide_typing">Skjul, mens tastaturet er åbent</string>
  <string name="hide_landscape">Skjul i liggende format</string>
  <string name="saver_off">Slå fra i batterisparetilstand</string>
  <string name="hide_apps">Skjul i valgte apps</string>
@@ -228,4 +228,5 @@
   <item quantity="other">%1$s, %2$s og %3$d mere</item>
  </plurals>
  <string name="colours_note">Baggrundsfarver følger din baggrund og opdateres, når den ændres.</string>
+ <string name="fixed">Fast</string>
 </resources>

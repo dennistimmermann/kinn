@@ -8,15 +8,15 @@
  <string name="turn_on">Aanzetten</string>
  <string name="use">%1$s gebruiken</string>
  <string name="hide_kinn">%1$s verbergen</string>
- <string name="hide_note">Als het toetsenbord open is, telt alleen ‘Verbergen tijdens typen’: %1$s staat dan boven het toetsenbord, ook waar het anders verborgen zou zijn.</string>
+ <string name="hide_note">Als het toetsenbord open is, telt alleen ‘Verbergen als het toetsenbord open is’: %1$s staat dan boven het toetsenbord, ook waar het anders verborgen zou zijn.</string>
  <string name="short_home">startscherm</string>
- <string name="short_typing">typen</string>
+ <string name="short_typing">toetsenbord</string>
  <string name="short_landscape">liggende stand</string>
  <string name="short_theme">thema</string>
  <string name="hide_two">%1$s en %2$s</string>
  <string name="hide_home">Verbergen op startscherm</string>
  <string name="hide_home_summary">Inclusief recente apps</string>
- <string name="hide_typing">Verbergen tijdens typen</string>
+ <string name="hide_typing">Verbergen als het toetsenbord open is</string>
  <string name="hide_landscape">Verbergen in liggende stand</string>
  <string name="saver_off">Uitzetten bij batterijbesparing</string>
  <string name="hide_apps">Verbergen in geselecteerde apps</string>
@@ -228,4 +228,5 @@
   <item quantity="other">%1$s, %2$s en nog %3$d</item>
  </plurals>
  <string name="colours_note">Achtergrondkleuren volgen je achtergrond en passen zich aan als die verandert.</string>
+ <string name="fixed">Vast</string>
 </resources>

@@ -232,7 +232,7 @@ fun BrightnessPage() {
     Screen(string(R.string.icon_brightness)) {
         item { Preview(centred,end) }
         item {
-            Choices(listOf(R.string.brightness_follow to 0,R.string.custom to 0),if(follow) 0 else 1) {
+            Choices(listOf(R.string.brightness_follow to 0,R.string.fixed to 0),if(follow) 0 else 1) {
                 // Custom comes back with its last value; kept apart, since "brightness" is -1 while following.
                 if((it==0)==follow) return@Choices
                 if(it==0) prefs.edit().putInt("brightnessCustom",level).putInt("brightness",-1).apply()

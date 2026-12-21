@@ -8,15 +8,15 @@
  <string name="turn_on">Aktivera</string>
  <string name="use">Använd %1$s</string>
  <string name="hide_kinn">Dölj %1$s</string>
- <string name="hide_note">När tangentbordet är öppet gäller bara ”Dölj vid skrivning”: %1$s visas ovanför tangentbordet även där den annars skulle döljas.</string>
+ <string name="hide_note">När tangentbordet är öppet gäller bara ”Dölj när tangentbordet är öppet”: %1$s visas ovanför tangentbordet även där den annars skulle döljas.</string>
  <string name="short_home">startskärmen</string>
- <string name="short_typing">skrivning</string>
+ <string name="short_typing">tangentbord</string>
  <string name="short_landscape">liggande läge</string>
  <string name="short_theme">tema</string>
  <string name="hide_two">%1$s och %2$s</string>
  <string name="hide_home">Dölj på startskärmen</string>
  <string name="hide_home_summary">Gäller även senaste appar</string>
- <string name="hide_typing">Dölj vid skrivning</string>
+ <string name="hide_typing">Dölj när tangentbordet är öppet</string>
  <string name="hide_landscape">Dölj i liggande läge</string>
  <string name="saver_off">Stäng av i batterisparläge</string>
  <string name="hide_apps">Dölj i valda appar</string>
@@ -228,4 +228,5 @@
   <item quantity="other">%1$s, %2$s och %3$d till</item>
  </plurals>
  <string name="colours_note">Bakgrundsfärger följer din bakgrund och uppdateras när den ändras.</string>
+ <string name="fixed">Fast</string>
 </resources>

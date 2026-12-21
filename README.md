@@ -30,7 +30,7 @@ Android hides its bar, Kinn hides too.
 
 - **Exactly over Android's bar** — same size, with Android's own buttons and icons where Android has them, the keyboard switcher included
 - **Moves with Android's bar** — slides in and out with it, in portrait and landscape, and Back turns down while you type, like Android's
-- **Hide it when you like** — on the Home screen, while typing, in apps you pick, or in dark or light theme
+- **Hide it when you like** — on the Home screen, while the keyboard is open, in apps you pick, or in dark or light theme
 - **Corners to match** — your screen's own radius, half of it, your own, or square
 - **Icon brightness** — your own, or following the screen brightness
 - **Taps work like Android's** — handled by Kinn and passed to Android's own buttons, so holding Home still starts Circle to Search; or handled by Android directly
@@ -73,7 +73,7 @@ Open Kinn and it walks you through 3-button navigation, its accessibility servic
 |---|---|
 | **Use Kinn** | Turns Kinn on and off, like the Quick Settings tile. Off, Kinn slides away and Android's bar is back as it was. |
 | **Hide on the Home screen** | Hides Kinn on the Home screen and in recent apps. On by default. |
-| **Hide while typing** | Hides Kinn while the keyboard is open. Off by default: while you type, Kinn shows even where it would otherwise hide. |
+| **Hide while the keyboard is open** | Hides Kinn while the keyboard is open. Off by default: with the keyboard open, Kinn shows even where it would otherwise hide. |
 | **Hide in selected apps** | Hides Kinn while one of the apps you pick is in front. |
 | **Hide by theme** | Never, in dark theme, or in light theme. |
 | **Tap handling** | **Handled by Kinn** (default): Kinn shows the press and passes it to Android's own button, so long presses work as usual, and Long press, Swipe and the App bar work. **Handled by Android**: taps go straight to Android's buttons and Kinn is only a visual; in the brief moments Kinn shows before Android's bar, a tap then reaches the app underneath. |

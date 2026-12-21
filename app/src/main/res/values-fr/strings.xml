@@ -8,15 +8,15 @@
  <string name="turn_on">Activer</string>
  <string name="use">Utiliser %1$s</string>
  <string name="hide_kinn">Masquer %1$s</string>
- <string name="hide_note">Quand le clavier est ouvert, seul « Masquer pendant la saisie » compte : %1$s s’affiche au-dessus du clavier même là où il serait masqué sinon.</string>
+ <string name="hide_note">Quand le clavier est ouvert, seul « Masquer quand le clavier est ouvert » compte : %1$s s’affiche au-dessus du clavier même là où il serait masqué sinon.</string>
  <string name="short_home">écran d’accueil</string>
- <string name="short_typing">saisie</string>
+ <string name="short_typing">clavier</string>
  <string name="short_landscape">mode paysage</string>
  <string name="short_theme">thème</string>
  <string name="hide_two">%1$s et %2$s</string>
  <string name="hide_home">Masquer sur l’écran d’accueil</string>
  <string name="hide_home_summary">Y compris les applis récentes</string>
- <string name="hide_typing">Masquer pendant la saisie</string>
+ <string name="hide_typing">Masquer quand le clavier est ouvert</string>
  <string name="hide_landscape">Masquer en mode paysage</string>
  <string name="saver_off">Désactiver en économiseur de batterie</string>
  <string name="hide_apps">Masquer dans certaines applis</string>
@@ -231,4 +231,5 @@
   <item quantity="other">%1$s, %2$s et %3$d autres</item>
  </plurals>
  <string name="colours_note">Les couleurs du fond d’écran suivent votre fond d’écran et changent avec lui.</string>
+ <string name="fixed">Fixe</string>
 </resources>

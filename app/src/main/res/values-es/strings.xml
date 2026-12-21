@@ -8,15 +8,15 @@
  <string name="turn_on">Activar</string>
  <string name="use">Usar %1$s</string>
  <string name="hide_kinn">Ocultar %1$s</string>
- <string name="hide_note">Con el teclado abierto solo cuenta «Ocultar al escribir»: %1$s aparece sobre el teclado incluso donde, si no, se ocultaría.</string>
+ <string name="hide_note">Con el teclado abierto solo cuenta «Ocultar con el teclado abierto»: %1$s aparece sobre el teclado incluso donde, si no, se ocultaría.</string>
  <string name="short_home">pantalla de inicio</string>
- <string name="short_typing">escritura</string>
+ <string name="short_typing">teclado</string>
  <string name="short_landscape">horizontal</string>
  <string name="short_theme">tema</string>
  <string name="hide_two">%1$s y %2$s</string>
  <string name="hide_home">Ocultar en la pantalla de inicio</string>
  <string name="hide_home_summary">Incluidas las aplicaciones recientes</string>
- <string name="hide_typing">Ocultar al escribir</string>
+ <string name="hide_typing">Ocultar con el teclado abierto</string>
  <string name="hide_landscape">Ocultar en horizontal</string>
  <string name="saver_off">Desactivar con ahorro de batería</string>
  <string name="hide_apps">Ocultar en aplicaciones seleccionadas</string>
@@ -231,4 +231,5 @@
   <item quantity="other">%1$s, %2$s y %3$d más</item>
  </plurals>
  <string name="colours_note">Los colores del fondo de pantalla siguen tu fondo y se actualizan cuando cambia.</string>
+ <string name="fixed">Fijo</string>
 </resources>

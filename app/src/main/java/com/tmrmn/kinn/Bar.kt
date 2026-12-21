@@ -196,8 +196,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // visibility the moment it changes. Without it, touches and accessibility events trigger the checks.
     private val appWm by lazy { applicationContext.getSystemService(WindowManager::class.java) }
     private val sensor by lazy { View(this).apply { setOnApplyWindowInsetsListener { _,i -> drawBar(); i } } }
+    private var wasOff=false
+    // removeView, not Immediate: this can run from the sensor's own insets callback.
+    private fun detachSensor() { if(sensor.parent!=null) appWm.removeView(sensor) }
     fun attachSensor() {
-        if(sensor.parent==null && Settings.canDrawOverlays(this))
+        if(!wasOff && sensor.parent==null && Settings.canDrawOverlays(this))
             appWm.addView(sensor,LP(1,1,LP.TYPE_APPLICATION_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply {alpha=0f})
     }
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
@@ -473,6 +476,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         // once it is out of view. The saver leaves the "on" pref alone, so Kinn comes back when it ends.
         val power=getSystemService(PowerManager::class.java)
         val off=!prefs.getBoolean("on",true) || prefs.getBoolean("saver",false) && power.isPowerSaveMode
+        // Switched off (or in battery saver) the sensor goes too: nothing needs Android's bar then, and Android would keep
+        // showing "Kinn is displaying over other apps". Only on a change, as attaching asks Android for the permission.
+        if(off!=wasOff) { wasOff=off; if(off) detachSensor() else attachSensor() }
         if(live!==this || (off && out)) { clear(); return }
         val locked=getSystemService(KeyguardManager::class.java).isKeyguardLocked
         // Windows stay for lock and screen-off too: re-adding them on unlock waited for the whole unlock transition.

@@ -249,11 +249,12 @@ enum class Hold(val title:Int, val global:Int=0) {
 val holdPrefs = mapOf("back" to "holdBack","home" to "holdHome","recent_apps" to "holdRecents")
 fun Context.hold(id:String) = holdPrefs[id]?.let { Hold.entries.getOrNull(prefs.getInt(it,0)) } ?: Hold.System
 
-// The App bar: a row of apps you pick below Kinn's buttons, which rise with it, opened by swiping up on its bar (with Forward
-// only); sizes in dp.
+// The App bar: a row of apps you pick below Kinn's buttons, which rise with it, or above them (pref "appBarAbove"), opened by
+// swiping up on its bar (with Forward only); sizes in dp.
 object Dock {
     const val most=6     // apps it holds
-    const val size=76    // the row's thickness
+    const val size=76    // the row's thickness around its icons
+    const val pad=8      // and more on its edge side: between the icons and the screen's edge (below) or the bar (above)
     const val icon=48
     const val slot=64    // an app's width, its label's too
     const val gap=8      // between the bar and Remove, shown while an app is dragged
@@ -561,7 +562,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
     // dock: the App bar's apps, null while it is off.
     private data class Layout(val side:Int, val inset:Int, val radius:Int, val direct:Boolean, val buttons:List<Button>, val brightness:Int, val look:Pair<Int,Int>,
-        val dock:List<String>?, val labels:Boolean)
+        val dock:List<String>?, val labels:Boolean, val above:Boolean)
     private var drawn:Layout?=null
     // Kinn's keys, and its Back, which turns while the keyboard is open.
     private var keys=listOf<Key>()
@@ -573,6 +574,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         sheet=null
         drawn=null
         keys=listOf()
+        strip=null
         corners=null
         touch=null
         dock=null
@@ -631,15 +633,18 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var snap:ValueAnimator?=null
     // Remove, the drop target above Kinn's bar while an app is dragged (null while the App bar is off).
     private var remove:MaterialButton?=null
-    private val room get()=if(dock==null) 0 else dp(Dock.size)
+    private val room get()=if(dock==null) 0 else dp(Dock.size+Dock.pad)
     private val docked get()=swiping || opened || lift>0
     // Kinn's background (sheet) rises, the keys, their touch areas and the corners with it; the row below the keys, beyond
-    // the screen's edge while closed, slides in with it, its apps fading in. At 0 the keys are back over Android's buttons (pin()).
+    // the screen's edge while closed, slides in with it, its apps fading in. Above, the keys and their touch areas stay and the
+    // row comes out from behind them. At 0 the keys are back over Android's buttons (pin()).
     private fun raise(to:Float) {
         lift=to
-        val side=drawn?.side ?: return
+        val layout=drawn ?: return
+        val side=layout.side; val above=layout.above
         offset(side,room-to).let { (x,y) -> sheet?.run { translationX=x; translationY=y } }
-        offset(side,-to).let { (x,y) -> listOfNotNull(touch,corners).forEach { it.translationX=x; it.translationY=y } }
+        offset(side,if(above) to-room else 0f).let { (x,y) -> strip?.run { translationX=x; translationY=y } }
+        offset(side,-to).let { (x,y) -> listOfNotNull(touch.takeUnless { above },corners).forEach { it.translationX=x; it.translationY=y } }
         dock?.alpha=to/room
     }
     // Opening ticks. The touchable region follows at the end, as after a slide; once closed, Kinn may hide again.
@@ -725,6 +730,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private fun dockRow(side:Int,apps:List<String>,labels:Boolean,ink:Int) = FrameLayout(this).apply {
         // A dragged app may leave the row.
         clipChildren=false
+        clipToPadding=false
+        val p=dp(Dock.pad)
+        when(side) { Gravity.RIGHT -> setPadding(0,0,p,0); Gravity.LEFT -> setPadding(p,0,0,0); else -> setPadding(0,0,0,p) }
         val vertical=side!=Gravity.BOTTOM
         val shown=apps.mapNotNull { pkg -> entry(pkg)?.let { pkg to it } }.toMutableList()
         val list=object:RecyclerView(context) {
@@ -787,6 +795,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             override fun onSelectedChanged(h:RecyclerView.ViewHolder?,state:Int) {
                 super.onSelectedChanged(h,state)
                 h?.itemView?.animate()?.scaleX(Dock.lift)?.scaleY(Dock.lift)
+                // A dragged app passes over the bar too.
+                if(h!=null) this@apply.translationZ=1f
             }
             override fun onChildDraw(c:Canvas,rv:RecyclerView,h:RecyclerView.ViewHolder,dx:Float,dy:Float,state:Int,active:Boolean) {
                 super.onChildDraw(c,rv,h,dx,dy,state,active)
@@ -798,9 +808,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                     hover(target,false)
                     target.visibility=View.VISIBLE
                 }
-                // Over Remove once the app's centre is past Remove's near edge, above the bar, towards the screen's middle.
+                // Over Remove once the app's centre is past Remove's near edge, above the open App bar, towards the screen's middle.
                 val toward=when(side) { Gravity.RIGHT -> -dx; Gravity.LEFT -> dx; else -> -dy }
-                val now=toward>room/2f+(drawn?.inset ?: 0)+dp(Dock.gap)
+                val now=toward>dp(Dock.size)/2f+dp(Dock.gap)+(drawn?.takeUnless { it.above }?.inset ?: 0)
                 if(now==over) return
                 over=now
                 hover(target,over)
@@ -811,6 +821,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             override fun clearView(rv:RecyclerView,h:RecyclerView.ViewHolder) {
                 super.clearView(rv,h)
                 h.itemView.animate().scaleX(1f).scaleY(1f)
+                this@apply.translationZ=0f
                 remove?.visibility=View.INVISIBLE
                 if(over) { h.itemView.alpha=0f; drop(h.bindingAdapterPosition) } else save()
                 over=false
@@ -909,6 +920,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var panel:FrameLayout?=null
     // Kinn's background: one rectangle, the bar and beyond the screen's edge the App bar's row, which it rises to show (raise()).
     private var sheet:FrameLayout?=null
+    // The keys' row in it.
+    private var strip:View?=null
     private fun panel() = panel ?: FrameLayout(this).also {
         // Starts untouchable: the touchable region only applies once the window is attached (see touchable()).
         if(root.parent==null) wm.addView(root,LP(-1,-1,LP.TYPE_ACCESSIBILITY_OVERLAY,LP.FLAG_NOT_FOCUSABLE or LP.FLAG_LAYOUT_IN_SCREEN or
@@ -1049,7 +1062,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
             val layout=Layout(side,inset,r,direct,buttons(side),brightness(),colours(),
-                dockApps().takeIf { prefs.getBoolean("appBar",false) && !direct },prefs.getBoolean("appBarLabels",false))
+                dockApps().takeIf { prefs.getBoolean("appBar",false) && !direct },prefs.getBoolean("appBarLabels",false),prefs.getBoolean("appBarAbove",false))
             val rebuilt=layout!=drawn
             if(rebuilt) {
                 // Only the look changed on the same edge (a settings slider, the keyboard switcher going as Kinn slides out):
@@ -1065,9 +1078,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                     setBackgroundColor(layout.look.first)
                     // A dragged app may leave it (see panel()).
                     clipChildren=false
-                    addView(bar,edge(side,inset).from(side,room))
-                    dock?.let { addView(it,edge(side,room)) }
+                    dock?.let { addView(it,edge(side,room).from(side,if(layout.above) inset else 0)) }
+                    // Last and filled, so above it covers the row coming out from behind it.
+                    addView(bar.apply { setBackgroundColor(layout.look.first) },edge(side,inset).from(side,if(layout.above) 0 else room))
                 }
+                strip=bar
                 corners=Corners(this,side,layout.look.first)
                 // The panel is tall enough for the corners at the screen's radius too, which they start from while sliding (see pin());
                 // with the App bar it is full-screen, so a dragged app is never cut off.

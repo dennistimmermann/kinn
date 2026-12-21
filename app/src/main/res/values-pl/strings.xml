@@ -164,6 +164,9 @@
  <string name="add_app">Dodaj aplikację</string>
  <string name="up_to">Maksymalnie %1$d</string>
  <string name="show_labels">Pokazuj nazwy</string>
+ <string name="position">Położenie</string>
+ <string name="below_buttons">Pod przyciskami</string>
+ <string name="above_buttons">Nad przyciskami</string>
  <string name="choose_apps">Wybierz aplikacje</string>
  <string name="pick_note">Pasek aplikacji mieści maksymalnie %2$d aplikacji. Ich kolejność zmienisz na stronie Pasek aplikacji.</string>
  <string name="app_bar_needs">Przy opcji Przepuszczaj dotknięcia Twoje dotknięcia trafiają do paska nawigacji Androida, więc aplikacja %1$s nie rozpozna przesunięcia.</string>

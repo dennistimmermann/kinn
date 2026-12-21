@@ -118,10 +118,10 @@ private fun AppList(title:String, note:String, on:(String)->Boolean, full:(Strin
 
 private val centred = Modifier.fillMaxWidth().wrapContentWidth()
 
-// Radio rows with a summary (A9).
+// Radio rows with a summary (A9), under an optional title.
 @Composable
-private fun Choices(options:List<Pair<Int,Int>>, selected:Int, pick:(Int)->Unit) =
-    Section(null,*options.mapIndexed { i,(title,summary) -> @Composable { s:ListItemShapes ->
+private fun Choices(options:List<Pair<Int,Int>>, selected:Int, title:String?=null, pick:(Int)->Unit) =
+    Section(title,*options.mapIndexed { i,(title,summary) -> @Composable { s:ListItemShapes ->
         SegmentedListItem(selected=i==selected,onClick={ pick(i) },shapes=s,modifier=radio,leadingContent={ RadioButton(i==selected,null,mute) },
             supportingContent=if(summary==0) null else { { Text(string(summary)) } },colors=rowColors()) { Text(string(title)) }
     } }.toTypedArray(),modifier=Modifier.selectableGroup())
@@ -446,7 +446,8 @@ fun HoldPage(held:Held) {
 }
 
 // "App bar": on or off (pref "appBar"), its apps in order with drag handles to reorder and buttons to remove, Add app (the
-// picker) and labels (pref "appBarLabels"); NeedsForward as on the Long press page.
+// picker), its position below or above the buttons (pref "appBarAbove") and labels (pref "appBarLabels"); NeedsForward as on
+// the Long press page.
 @Composable
 fun AppBarPage() {
     val c = context()
@@ -454,6 +455,7 @@ fun AppBarPage() {
     val prefs = c.prefs
     val direct = prefs.getBoolean("direct",false)
     val on = prefs.getBoolean("appBar",false)
+    val above = prefs.getBoolean("appBarAbove",false)
     val picked = c.dockApps()
     // Loaded again only when the set of apps changes, so a new order shows at once.
     val loaded by produceState(mapOf<String,App>(),picked.toSet()) { value = withContext(Dispatchers.IO) { picked.mapNotNull { c.entry(it)?.let(c::app) }.associateBy { it.pkg } } }
@@ -469,7 +471,7 @@ fun AppBarPage() {
     val up = stringResource(R.string.move_up); val down = stringResource(R.string.move_down)
 
     Screen(string(R.string.app_bar)) {
-        item { Raised(centred) }
+        item { Raised(above,centred) }
         if(direct) item { NeedsForward(R.string.app_bar_needs) }
         item { MainSwitch(string(R.string.use_app_bar),on) { prefs.edit().putBoolean("appBar",it).apply() } }
         item {
@@ -504,6 +506,7 @@ fun AppBarPage() {
                     { nav.open(Page.Pick) },enabled=picked.size<Dock.most)
             }
         }
+        item { Choices(listOf(R.string.below_buttons to 0,R.string.above_buttons to 0),if(above) 1 else 0,string(R.string.position)) { prefs.edit().putBoolean("appBarAbove",it==1).apply() } }
         item { Section(string(R.string.options),{ PrefSwitch(it,R.drawable.ic_label,string(R.string.show_labels),"appBarLabels") }) }
         if(!direct) item { Note(string(R.string.app_bar_note)) }
     }

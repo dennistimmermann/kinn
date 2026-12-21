@@ -164,6 +164,9 @@
  <string name="add_app">Aggiungi app</string>
  <string name="up_to">Fino a %1$d</string>
  <string name="show_labels">Mostra nomi</string>
+ <string name="position">Posizione</string>
+ <string name="below_buttons">Sotto i pulsanti</string>
+ <string name="above_buttons">Sopra i pulsanti</string>
  <string name="choose_apps">Scegli app</string>
  <string name="pick_note">La barra delle app contiene fino a %2$d app. Puoi cambiarne l’ordine nella pagina Barra delle app.</string>
  <string name="app_bar_needs">Con Lascia passare i tocchi, i tuoi tocchi arrivano alla barra di navigazione di Android, quindi %1$s non può riconoscere uno scorrimento.</string>

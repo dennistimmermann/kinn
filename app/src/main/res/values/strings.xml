@@ -186,6 +186,9 @@
  <string name="add_app">Add app</string>
  <string name="up_to">Up to %1$d</string>
  <string name="show_labels">Show labels</string>
+ <string name="position">Position</string>
+ <string name="below_buttons">Below the buttons</string>
+ <string name="above_buttons">Above the buttons</string>
  <string name="choose_apps">Choose apps</string>
  <string name="pick_note">The App bar holds up to %2$d apps. Change their order on the App bar page.</string>
  <string name="app_bar_needs">With Pass through taps, Android’s navigation bar gets your touches, so %1$s can’t tell a swipe.</string>

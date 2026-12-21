@@ -164,6 +164,9 @@
  <string name="add_app">Lisää sovellus</string>
  <string name="up_to">Enintään %1$d</string>
  <string name="show_labels">Näytä nimet</string>
+ <string name="position">Sijainti</string>
+ <string name="below_buttons">Painikkeiden alla</string>
+ <string name="above_buttons">Painikkeiden yllä</string>
  <string name="choose_apps">Valitse sovellukset</string>
  <string name="pick_note">Sovelluspalkkiin mahtuu enintään %2$d sovellusta. Voit muuttaa niiden järjestystä Sovelluspalkki-sivulla.</string>
  <string name="app_bar_needs">Kun Päästä napautukset läpi on valittu, kosketuksesi menevät Androidin navigointipalkille, joten %1$s ei tunnista pyyhkäisyä.</string>

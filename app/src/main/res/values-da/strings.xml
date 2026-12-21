@@ -164,6 +164,9 @@
  <string name="add_app">Tilføj app</string>
  <string name="up_to">Op til %1$d</string>
  <string name="show_labels">Vis navne</string>
+ <string name="position">Placering</string>
+ <string name="below_buttons">Under knapperne</string>
+ <string name="above_buttons">Over knapperne</string>
  <string name="choose_apps">Vælg apps</string>
  <string name="pick_note">Appbjælken kan rumme op til %2$d apps. Du ændrer deres rækkefølge på siden Appbjælke.</string>
  <string name="app_bar_needs">Med Send tryk igennem får Androids navigationslinje dine tryk, så %1$s kan ikke registrere et stryg.</string>

@@ -164,6 +164,9 @@
  <string name="add_app">Lägg till app</string>
  <string name="up_to">Upp till %1$d</string>
  <string name="show_labels">Visa namn</string>
+ <string name="position">Placering</string>
+ <string name="below_buttons">Under knapparna</string>
+ <string name="above_buttons">Ovanför knapparna</string>
  <string name="choose_apps">Välj appar</string>
  <string name="pick_note">Appfältet rymmer upp till %2$d appar. Du ändrar ordningen på sidan Appfält.</string>
  <string name="app_bar_needs">Med Släpp igenom tryck får Androids navigeringsfält dina tryck, så %1$s kan inte känna av en svepning.</string>

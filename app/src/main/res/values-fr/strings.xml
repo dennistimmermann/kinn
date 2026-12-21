@@ -164,6 +164,9 @@
  <string name="add_app">Ajouter une appli</string>
  <string name="up_to">Jusqu’à %1$d</string>
  <string name="show_labels">Afficher les noms</string>
+ <string name="position">Position</string>
+ <string name="below_buttons">Sous les boutons</string>
+ <string name="above_buttons">Au-dessus des boutons</string>
  <string name="choose_apps">Choisir des applis</string>
  <string name="pick_note">La barre d’applis contient jusqu’à %2$d applis. Modifiez leur ordre sur la page Barre d’applis.</string>
  <string name="app_bar_needs">Avec Laisser passer les appuis, la barre de navigation d’Android reçoit vos appuis, donc %1$s ne peut pas détecter un balayage.</string>

@@ -164,6 +164,9 @@
  <string name="add_app">Legg til app</string>
  <string name="up_to">Opptil %1$d</string>
  <string name="show_labels">Vis navn</string>
+ <string name="position">Plassering</string>
+ <string name="below_buttons">Under knappene</string>
+ <string name="above_buttons">Over knappene</string>
  <string name="choose_apps">Velg apper</string>
  <string name="pick_note">Appraden har plass til opptil %2$d apper. Du endrer rekkefølgen på siden Apprad.</string>
  <string name="app_bar_needs">Med Slipp gjennom trykk får Androids navigasjonsrad trykkene dine, så %1$s kan ikke oppdage en sveip.</string>

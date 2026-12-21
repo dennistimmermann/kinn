@@ -164,6 +164,9 @@
  <string name="add_app">Añadir aplicación</string>
  <string name="up_to">Hasta %1$d</string>
  <string name="show_labels">Mostrar nombres</string>
+ <string name="position">Posición</string>
+ <string name="below_buttons">Debajo de los botones</string>
+ <string name="above_buttons">Encima de los botones</string>
  <string name="choose_apps">Elegir aplicaciones</string>
  <string name="pick_note">La barra de aplicaciones admite hasta %2$d aplicaciones. Cambia su orden en la página Barra de aplicaciones.</string>
  <string name="app_bar_needs">Con Dejar pasar los toques, la barra de navegación de Android recibe tus toques, así que %1$s no puede detectar cuándo deslizas.</string>

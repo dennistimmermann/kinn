@@ -164,6 +164,9 @@
  <string name="add_app">アプリを追加</string>
  <string name="up_to">最大 %1$d 個</string>
  <string name="show_labels">名前を表示</string>
+ <string name="position">位置</string>
+ <string name="below_buttons">ボタンの下</string>
+ <string name="above_buttons">ボタンの上</string>
  <string name="choose_apps">アプリを選択</string>
  <string name="pick_note">アプリバーには最大 %2$d 個のアプリを追加できます。順序はアプリバーのページで変更できます。</string>
  <string name="app_bar_needs">[タップを通過させる] では Android のナビゲーション バーがタップを受け取るため、%1$s はスワイプを検出できません。</string>

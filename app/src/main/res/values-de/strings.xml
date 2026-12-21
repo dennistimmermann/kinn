@@ -164,6 +164,9 @@
  <string name="add_app">App hinzufügen</string>
  <string name="up_to">Bis zu %1$d</string>
  <string name="show_labels">Namen anzeigen</string>
+ <string name="position">Position</string>
+ <string name="below_buttons">Unter den Schaltflächen</string>
+ <string name="above_buttons">Über den Schaltflächen</string>
  <string name="choose_apps">Apps auswählen</string>
  <string name="pick_note">Die App-Leiste fasst bis zu %2$d Apps. Ihre Reihenfolge änderst du auf der Seite App-Leiste.</string>
  <string name="app_bar_needs">Mit „Tippen durchlassen“ gehen deine Berührungen an die Navigationsleiste von Android, daher kann %1$s kein Wischen erkennen.</string>

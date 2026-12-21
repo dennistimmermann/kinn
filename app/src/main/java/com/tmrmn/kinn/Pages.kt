@@ -142,6 +142,8 @@ fun BrightnessPage() {
     val c = context()
     val prefs = c.prefs
     val follow = prefs.getInt("brightness",100)<0
+    // Read here, not inside the item: an item whose captures haven't changed isn't recomposed on a preference change.
+    val level = c.brightness()
 
     Screen(string(R.string.icon_brightness)) {
         item { Preview(centred) }
@@ -151,7 +153,7 @@ fun BrightnessPage() {
                 prefs.edit().putInt("brightness",if(it==0) -1 else c.brightness()).apply()
             }
         }
-        if(!follow) item { Adjust(string(R.string.brightness),c.brightness(),20..100,R.string.percent,{ prefs.edit().putInt("brightness",it).apply() }) }
+        if(!follow) item { Adjust(string(R.string.brightness),level,20..100,R.string.percent,{ prefs.edit().putInt("brightness",it).apply() }) }
     }
 }
 
@@ -160,11 +162,12 @@ fun BrightnessPage() {
 fun ShiftPage() {
     val c = context()
     val on = c.shifting()
+    val range = c.range()
 
     Screen(string(R.string.shift)) {
         item { Shift(on,centred) }
         item { Choices(listOf(R.string.off to 0,R.string.on to 0),if(on) 1 else 0) { c.prefs.edit().putBoolean("shiftOn",it==1).apply() } }
-        if(on) item { Adjust(string(R.string.shift_range),c.range(),10..100,R.string.percent,{ c.prefs.edit().putInt("shift",it).apply() },8) }
+        if(on) item { Adjust(string(R.string.shift_range),range,10..100,R.string.percent,{ c.prefs.edit().putInt("shift",it).apply() },8) }
         item { Note(string(R.string.shift_note)) }
     }
 }

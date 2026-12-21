@@ -65,8 +65,8 @@ const images = [
   ['icon-512', 512, 512, 'rgba', html('<svg viewBox="18 18 72 72" width="512" height="512" style="display:block;background:#000">' +
     readFileSync(join(root, 'docs/favicon.svg'), 'utf8').replace(/^<svg[^>]*>/, '').replace(/<rect[^>]*\/>/, '') )],
   ['feature-graphic', 1024, 500, 'rgb24', html('<div style="width:1024px;height:500px;position:relative;overflow:hidden">' +
-    '<div style="position:absolute;left:80px;top:150px">' + lockup + '<p class="cap" style="font-size:54px;margin-top:36px;max-width:7em">Gives your phone a chin</p></div>' +
-    '<div style="position:absolute;left:480px;top:70px;width:470px">' + phone() + '</div></div>')],
+    '<div style="position:absolute;left:80px;top:205px">' + lockup + '</div>' +
+    '<div style="position:absolute;left:480px;top:115px;width:470px">' + phone() + '</div></div>')],
   ['screenshot', 2160, 1920, 'rgb24', pano(['Makes the navigation bar blend into the bezel', 'Useful customisation options and defaults'])],
   ['screenshot-3', 1080, 1920, 'rgb24', corners],
   ['screenshot-4', 1080, 1920, 'rgb24', poster],

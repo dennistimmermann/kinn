@@ -103,7 +103,7 @@
  <string name="usage_on">De app-balk van %1$s kan je recente apps tonen</string>
  <string name="usage_off">De app-balk van %1$s kan je recente apps niet tonen</string>
  <string name="usage_note">Android noemt dit recht Gebruikstoegang. Zonder dit recht kan de app-balk je recente apps niet tonen.</string>
- <string name="press_note">‘Verwerkt door Android’ laat de knoppen en drukanimatie van Android ongemoeid, maar zonder lang indrukken, vegen en de app-balk.</string>
+ <string name="press_note">‘Verwerkt door Android’ behoudt de knoppen en drukanimatie van Android, maar zonder uitgebreide functies. Een tik kan het verkeerde doel raken als de navigatiebalk van Android eerder verdwijnt dan Kinn.</string>
  <string name="forward">Verwerkt door %1$s</string>
  <string name="forward_summary">Lang indrukken, vegen en de app-balk werken</string>
  <string name="through">Verwerkt door Android</string>

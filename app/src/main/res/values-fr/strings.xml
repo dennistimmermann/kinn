@@ -103,7 +103,7 @@
  <string name="usage_on">La barre d’applis de %1$s peut afficher vos applis récentes</string>
  <string name="usage_off">La barre d’applis de %1$s ne peut pas afficher vos applis récentes</string>
  <string name="usage_note">Android appelle cette autorisation Accès aux données d’utilisation. Sans elle, la barre d’applis ne peut pas afficher vos applis récentes.</string>
- <string name="press_note">« Gérés par Android » conserve les boutons et l’animation d’appui d’Android tels quels, mais sans appui prolongé, balayages ni barre d’applis.</string>
+ <string name="press_note">« Gérés par Android » conserve les boutons et l’animation d’appui d’Android, mais renonce aux fonctions étendues. Un appui peut toucher la mauvaise cible quand la barre de navigation d’Android disparaît avant Kinn.</string>
  <string name="forward">Gérés par %1$s</string>
  <string name="forward_summary">Appui prolongé, balayages et barre d’applis fonctionnent</string>
  <string name="through">Gérés par Android</string>

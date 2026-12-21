@@ -103,7 +103,7 @@
  <string name="usage_on">%1$s のアプリバーに最近使ったアプリを表示できます</string>
  <string name="usage_off">%1$s のアプリバーに最近使ったアプリを表示できません</string>
  <string name="usage_note">Android ではこの権限を [使用状況へのアクセス] と呼びます。許可しない場合、アプリバーに最近使ったアプリを表示できません。</string>
- <string name="press_note">「Android で処理」では Android 本来のボタンと押下アニメーションがそのまま使えますが、長押し、スワイプ、アプリバーは使えません。</string>
+ <string name="press_note">「Android で処理」では Android 本来のボタンと押下アニメーションを保ちますが、拡張機能は使えません。Android のナビゲーション バーが Kinn より先に隠れると、タップが別の場所に届くことがあります。</string>
  <string name="forward">%1$s で処理</string>
  <string name="forward_summary">長押し、スワイプ、アプリバーが使えます</string>
  <string name="through">Android で処理</string>

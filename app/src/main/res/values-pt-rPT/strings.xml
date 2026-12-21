@@ -103,7 +103,7 @@
  <string name="usage_on">A barra de apps da app %1$s pode mostrar as suas apps recentes</string>
  <string name="usage_off">A barra de apps da app %1$s não pode mostrar as suas apps recentes</string>
  <string name="usage_note">O Android chama a esta autorização Acesso de utilização. Sem ela, a barra de apps não pode mostrar as suas apps recentes.</string>
- <string name="press_note">«Processados pelo Android» mantém os botões e a animação de toque do Android inalterados, mas sem toque longo, deslizar e barra de apps.</string>
+ <string name="press_note">«Processados pelo Android» mantém os botões e a animação de toque do Android, mas abdica das funções alargadas. Um toque pode atingir o alvo errado quando a barra de navegação do Android desaparece antes do Kinn.</string>
  <string name="forward">Processados pela app %1$s</string>
  <string name="forward_summary">O toque longo, os deslizes e a barra de apps funcionam</string>
  <string name="through">Processados pelo Android</string>

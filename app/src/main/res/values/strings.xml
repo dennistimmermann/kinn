@@ -124,7 +124,7 @@
  <string name="usage_on">%1$s’s App bar can show your recent apps</string>
  <string name="usage_off">%1$s’s App bar can’t show your recent apps</string>
  <string name="usage_note">Android calls this permission Usage access. Without it, the App bar can’t show your recent apps.</string>
- <string name="press_note">“Handled by Android” keeps Android’s own buttons and press animation untouched, but without long press, swipes and the App bar.</string>
+ <string name="press_note">“Handled by Android” keeps Android’s own buttons and press animation, but drops extended functionality. A tap may hit the wrong target when Android’s navigation bar hides before Kinn does.</string>
  <string name="forward">Handled by %1$s</string>
  <string name="forward_summary">Long press, swipes and the App bar work</string>
  <string name="through">Handled by Android</string>

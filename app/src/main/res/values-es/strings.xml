@@ -103,7 +103,7 @@
  <string name="usage_on">La barra de aplicaciones de %1$s puede mostrar tus aplicaciones recientes</string>
  <string name="usage_off">La barra de aplicaciones de %1$s no puede mostrar tus aplicaciones recientes</string>
  <string name="usage_note">Android llama a este permiso Acceso a datos de uso. Sin él, la barra de aplicaciones no puede mostrar tus aplicaciones recientes.</string>
- <string name="press_note">«Gestionados por Android» mantiene intactos los botones y la animación de pulsación de Android, pero sin mantener pulsado, deslizar ni la barra de aplicaciones.</string>
+ <string name="press_note">«Gestionados por Android» conserva los botones y la animación de pulsación de Android, pero renuncia a las funciones ampliadas. Un toque puede dar en el objetivo equivocado cuando la barra de navegación de Android se oculta antes que Kinn.</string>
  <string name="forward">Gestionados por %1$s</string>
  <string name="forward_summary">Funcionan mantener pulsado, deslizar y la barra de aplicaciones</string>
  <string name="through">Gestionados por Android</string>

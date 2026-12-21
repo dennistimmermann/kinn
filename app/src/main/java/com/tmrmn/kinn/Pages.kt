@@ -6,6 +6,9 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -211,8 +214,41 @@ fun ColourPage(part:Part) {
                 e.apply()
             }
         }
-        if(mode==2) listOf(R.string.hue to 0..360,R.string.saturation to 0..100,R.string.lightness to 0..100).forEachIndexed { i,(title,range) ->
-            item { Adjust(string(title),values[i],range,if(i==0) R.string.degrees else R.string.percent,{ prefs.edit().putInt(key+hsl[i],it).apply() }) }
+        if(mode==2) item { Picker(values) { i,v -> prefs.edit().putInt(key+hsl[i],v).apply() } }
+    }
+}
+
+// Custom colour: hue, saturation and lightness in one card. Each track shows where its slider leads (a rainbow, grey to the
+// colour, black through the colour to white), so the ends need no labels.
+@Composable
+private fun Picker(values:List<Int>, change:(Int,Int)->Unit) {
+    val (h,s,l) = values.map { it.toFloat() }
+    fun hsl(h:Float,s:Float,l:Float) = Color.hsl(h.coerceIn(0f,360f),s/100,l/100)
+    val tracks = listOf(
+        (0..12).map { hsl(it*30f,100f,50f) },
+        listOf(hsl(h,0f,l),hsl(h,100f,l)),
+        listOf(hsl(h,s,0f),hsl(h,s,50f),hsl(h,s,100f)))
+    val titles = listOf(R.string.hue,R.string.saturation,R.string.lightness)
+    Surface(shape=RoundedCornerShape(28.dp),color=MaterialTheme.colorScheme.surfaceBright) {
+        Column(Modifier.padding(18.dp),Arrangement.spacedBy(4.dp)) {
+            values.forEachIndexed { i,value ->
+                val title = string(titles[i])
+                val shown = stringResource(if(i==0) R.string.degrees else R.string.percent,value)
+                Row {
+                    Text(title,Modifier.weight(1f),style=MaterialTheme.typography.bodyMedium)
+                    Text(shown,color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodyMedium)
+                }
+                // Follows the finger itself, as in Adjust.
+                var drag by remember { mutableStateOf<Float?>(null) }
+                // The gradient is drawn behind a slider whose own track is clear.
+                Box(contentAlignment=Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp)).background(Brush.horizontalGradient(tracks[i])))
+                    Slider(drag ?: value.toFloat(),{ drag=it; it.roundToInt().let { v -> if(v!=value) change(i,v) } },
+                        Modifier.semantics { contentDescription=title; stateDescription=shown },
+                        valueRange=0f..if(i==0) 360f else 100f,onValueChangeFinished={ drag=null },
+                        colors=SliderDefaults.colors(activeTrackColor=Color.Transparent,inactiveTrackColor=Color.Transparent))
+                }
+            }
         }
     }
 }

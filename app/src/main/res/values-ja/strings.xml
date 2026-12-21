@@ -7,7 +7,6 @@
  <string name="off_text">%1$s のユーザー補助サービスがオフです。強制停止した場合も Android によってオフになります。設定はそのまま残ります。</string>
  <string name="turn_on">ON にする</string>
  <string name="use">%1$s を使用</string>
- <string name="visibility">表示</string>
  <string name="hide_kinn">%1$s を非表示にする</string>
  <string name="hide_note">キーボードが開いているときは「入力中は非表示にする」だけが適用されます。ほかの設定で非表示になる場面でも、%1$s はキーボードの上に表示されます。</string>
  <string name="short_home">ホーム画面</string>

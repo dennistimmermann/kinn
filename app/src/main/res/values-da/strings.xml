@@ -7,7 +7,6 @@
  <string name="off_text">Hjælpefunktionstjenesten for %1$s er slået fra. Android slår den også fra, hvis appen tvinges til at standse. Dine indstillinger bevares.</string>
  <string name="turn_on">Aktivér</string>
  <string name="use">Brug %1$s</string>
- <string name="visibility">Synlighed</string>
  <string name="hide_kinn">Skjul %1$s</string>
  <string name="hide_note">Når tastaturet er åbent, tæller kun »Skjul under indtastning«: %1$s vises over tastaturet, også hvor den ellers ville være skjult.</string>
  <string name="short_home">startskærmen</string>

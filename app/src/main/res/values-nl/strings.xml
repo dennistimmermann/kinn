@@ -7,7 +7,6 @@
  <string name="off_text">De toegankelijkheidsservice van %1$s staat uit. Android zet deze ook uit na geforceerd stoppen. Je instellingen blijven bewaard.</string>
  <string name="turn_on">Aanzetten</string>
  <string name="use">%1$s gebruiken</string>
- <string name="visibility">Zichtbaarheid</string>
  <string name="hide_kinn">%1$s verbergen</string>
  <string name="hide_note">Als het toetsenbord open is, telt alleen ‘Verbergen tijdens typen’: %1$s staat dan boven het toetsenbord, ook waar het anders verborgen zou zijn.</string>
  <string name="short_home">startscherm</string>

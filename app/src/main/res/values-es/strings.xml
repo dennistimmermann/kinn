@@ -7,7 +7,6 @@
  <string name="off_text">El servicio de accesibilidad de %1$s está desactivado. Android también lo desactiva al forzar la detención. Tus ajustes se conservan.</string>
  <string name="turn_on">Activar</string>
  <string name="use">Usar %1$s</string>
- <string name="visibility">Visibilidad</string>
  <string name="hide_kinn">Ocultar %1$s</string>
  <string name="hide_note">Con el teclado abierto solo cuenta «Ocultar al escribir»: %1$s aparece sobre el teclado incluso donde, si no, se ocultaría.</string>
  <string name="short_home">pantalla de inicio</string>

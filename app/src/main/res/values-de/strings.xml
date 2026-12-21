@@ -7,7 +7,6 @@
  <string name="off_text">Der Bedienungshilfen-Dienst von %1$s ist aus. Android schaltet ihn auch aus, wenn du das Beenden erzwingst. Deine Einstellungen bleiben erhalten.</string>
  <string name="turn_on">Aktivieren</string>
  <string name="use">%1$s verwenden</string>
- <string name="visibility">Sichtbarkeit</string>
  <string name="hide_kinn">%1$s ausblenden</string>
  <string name="hide_note">Bei geöffneter Tastatur zählt nur „Beim Tippen ausblenden“: %1$s erscheint über der Tastatur, auch wo es sonst ausgeblendet wäre.</string>
  <string name="short_home">Startbildschirm</string>

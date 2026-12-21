@@ -35,11 +35,6 @@ fun Settings() {
         // The switch only means something while Kinn can run; the notices above say how to fix that first.
         if(!gestures && service) item { MainSwitch(string(R.string.use),on) { c.turn(it) } }
         item {
-            Section(string(R.string.visibility),
-                { Link(it,R.drawable.ic_visibility_off,string(R.string.hide_kinn),hiding(),Page.Hide) },
-            )
-        }
-        item {
             Section(string(R.string.appearance),
                 { Link(it,R.drawable.ic_rounded_corner,string(R.string.radius),when(radius) { -1 -> string(R.string.radius_matches); -2 -> string(R.string.radius_half); 0 -> string(R.string.square); else -> stringResource(R.string.dp,radius) },Page.Radius) },
                 { Link(it,R.drawable.ic_palette,string(R.string.colours),string(colourings.getOrElse(colouring) { colourings[0] }),Page.Colours) },
@@ -47,9 +42,11 @@ fun Settings() {
             )
         }
         item {
+            // When Kinn shows (hidden or switched off) first, then how it handles touches.
             Section(string(R.string.behaviour),
-                { Link(it,R.drawable.ic_alt_route,string(R.string.taps),string(presses[if(direct) 1 else 0].first),Page.Press) },
+                { Link(it,R.drawable.ic_visibility_off,string(R.string.hide_kinn),hiding(),Page.Hide) },
                 { PrefSwitch(it,R.drawable.ic_battery_saver,string(R.string.saver_off),"saver") },
+                { Link(it,R.drawable.ic_alt_route,string(R.string.taps),string(presses[if(direct) 1 else 0].first),Page.Press) },
                 { Link(it,R.drawable.ic_animation,string(R.string.shift),if(!c.shifting()) onOff(false) else stringResource(R.string.percent,c.range()),Page.Shift) },
             )
         }

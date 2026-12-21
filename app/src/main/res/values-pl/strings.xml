@@ -7,7 +7,6 @@
  <string name="off_text">Usługa ułatwień dostępu aplikacji %1$s jest wyłączona. Android wyłącza ją też po wymuszeniu zatrzymania aplikacji. Twoje ustawienia zostaną zachowane.</string>
  <string name="turn_on">Włącz</string>
  <string name="use">Używaj aplikacji %1$s</string>
- <string name="visibility">Widoczność</string>
  <string name="hide_kinn">Ukryj aplikację %1$s</string>
  <string name="hide_note">Gdy klawiatura jest otwarta, liczy się tylko „Ukryj podczas pisania”: aplikacja %1$s wyświetla się nad klawiaturą, nawet tam, gdzie w innym razie byłaby ukryta.</string>
  <string name="short_home">ekran główny</string>

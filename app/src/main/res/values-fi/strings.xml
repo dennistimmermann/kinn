@@ -7,7 +7,6 @@
  <string name="off_text">Sovelluksen %1$s saavutettavuuspalvelu ei ole käytössä. Android poistaa sen käytöstä myös, jos sovellus pakotetaan lopettamaan. Asetuksesi säilyvät.</string>
  <string name="turn_on">Ota käyttöön</string>
  <string name="use">Käytä sovellusta %1$s</string>
- <string name="visibility">Näkyvyys</string>
  <string name="hide_kinn">Piilota %1$s</string>
  <string name="hide_note">Kun näppäimistö on auki, vain ”Piilota kirjoittaessa” vaikuttaa: %1$s näkyy näppäimistön yläpuolella silloinkin, kun se muuten olisi piilossa.</string>
  <string name="short_home">aloitusnäyttö</string>

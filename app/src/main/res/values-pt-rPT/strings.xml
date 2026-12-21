@@ -7,7 +7,6 @@
  <string name="off_text">O serviço de acessibilidade da app %1$s está desativado. O Android também o desativa após forçar a paragem da app. As suas definições são mantidas.</string>
  <string name="turn_on">Ativar</string>
  <string name="use">Utilizar a app %1$s</string>
- <string name="visibility">Visibilidade</string>
  <string name="hide_kinn">Ocultar %1$s</string>
  <string name="hide_note">Com o teclado aberto, só conta «Ocultar ao escrever»: a app %1$s aparece acima do teclado mesmo onde, de outro modo, ficaria oculta.</string>
  <string name="short_home">ecrã principal</string>

@@ -7,7 +7,6 @@
  <string name="off_text">Tillgänglighetstjänsten för %1$s är av. Android stänger också av den om appen tvångsstoppas. Dina inställningar sparas.</string>
  <string name="turn_on">Aktivera</string>
  <string name="use">Använd %1$s</string>
- <string name="visibility">Synlighet</string>
  <string name="hide_kinn">Dölj %1$s</string>
  <string name="hide_note">När tangentbordet är öppet gäller bara ”Dölj vid skrivning”: %1$s visas ovanför tangentbordet även där den annars skulle döljas.</string>
  <string name="short_home">startskärmen</string>

@@ -7,7 +7,6 @@
  <string name="off_text">Tilgjengelighetstjenesten for %1$s er av. Android slår den også av hvis appen tvinges til å avslutte. Innstillingene dine beholdes.</string>
  <string name="turn_on">Slå på</string>
  <string name="use">Bruk %1$s</string>
- <string name="visibility">Synlighet</string>
  <string name="hide_kinn">Skjul %1$s</string>
  <string name="hide_note">Når tastaturet er åpent, gjelder bare «Skjul ved skriving»: %1$s vises over tastaturet, også der den ellers ville vært skjult.</string>
  <string name="short_home">startskjermen</string>

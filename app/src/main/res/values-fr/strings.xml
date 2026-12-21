@@ -7,7 +7,6 @@
  <string name="off_text">Le service d’accessibilité de %1$s est désactivé. Android le désactive aussi après un arrêt forcé. Vos paramètres sont conservés.</string>
  <string name="turn_on">Activer</string>
  <string name="use">Utiliser %1$s</string>
- <string name="visibility">Visibilité</string>
  <string name="hide_kinn">Masquer %1$s</string>
  <string name="hide_note">Quand le clavier est ouvert, seul « Masquer pendant la saisie » compte : %1$s s’affiche au-dessus du clavier même là où il serait masqué sinon.</string>
  <string name="short_home">écran d’accueil</string>

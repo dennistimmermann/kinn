@@ -3,4 +3,4 @@
  android:canRetrieveWindowContent="true" android:canPerformGestures="false"
  android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged"
  android:accessibilityFlags="flagRetrieveInteractiveWindows|flagReportViewIds" android:notificationTimeout="0"
- android:settingsActivity="studio.facta.chin.Main"/>
+ android:settingsActivity="com.tmrmn.kinn.Main"/>

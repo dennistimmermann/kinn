@@ -4,10 +4,10 @@ plugins {
 }
 
 android {
-    namespace = "studio.facta.chin"
+    namespace = "com.tmrmn.kinn"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
-        applicationId = "studio.facta.chin"
+        applicationId = "com.tmrmn.kinn"
         minSdk = 34
         targetSdk = 36
         versionCode = 2

@@ -66,4 +66,4 @@ Debug builds are signed with `~/.android/debug.keystore` (persistent on this Mac
 
 ## Probe
 
-`probe/` is a test app that shows and logs (`adb logcat -s ChinProbe`) the insets it receives and draws a red border at its bounds. `adb shell am start -n studio.facta.chin.probe/.Probe --ez immersive true --ez edge true --es cutout shortEdges`.
+`probe/` is a test app that shows and logs (`adb logcat -s ChinProbe`) the insets it receives and draws a red border at its bounds. `adb shell am start -n com.tmrmn.kinn.probe/.Probe --ez immersive true --ez edge true --es cutout shortEdges`.

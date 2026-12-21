@@ -1,4 +1,4 @@
-package studio.facta.chin
+package com.tmrmn.kinn
 
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService

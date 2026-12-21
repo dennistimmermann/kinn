@@ -1,4 +1,4 @@
-package studio.facta.chin
+package com.tmrmn.kinn
 
 import android.app.Activity
 import android.os.Bundle

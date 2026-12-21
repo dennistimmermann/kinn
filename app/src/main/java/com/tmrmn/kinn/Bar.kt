@@ -1,4 +1,4 @@
-package studio.facta.chin
+package com.tmrmn.kinn
 
 import android.accessibilityservice.AccessibilityService
 import android.animation.*

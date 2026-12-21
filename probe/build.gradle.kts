@@ -3,10 +3,10 @@ plugins {
 }
 
 android {
-    namespace = "studio.facta.chin.probe"
+    namespace = "com.tmrmn.kinn.probe"
     compileSdk = 36
     defaultConfig {
-        applicationId = "studio.facta.chin.probe"
+        applicationId = "com.tmrmn.kinn.probe"
         minSdk = 31
         targetSdk = 36
         versionCode = 1

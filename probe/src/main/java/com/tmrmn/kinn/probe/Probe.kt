@@ -1,4 +1,4 @@
-package studio.facta.chin.probe
+package com.tmrmn.kinn.probe
 
 import android.app.Activity
 import android.graphics.*

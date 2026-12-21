@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package studio.facta.chin
+package com.tmrmn.kinn
 
 import android.content.Intent
 import android.net.Uri

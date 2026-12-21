@@ -27,6 +27,7 @@ class Main:ComponentActivity() {
         // No scrim behind Android's buttons: while Kinn slides, Android's bar shows over the page's own background.
         window.isNavigationBarContrastEnforced = false
         prefs.registerOnSharedPreferenceChangeListener(changed)
+        settle(this)
         getSystemService(AccessibilityManager::class.java).addAccessibilityServicesStateChangeListener(mainExecutor,services)
         val start = if(Setup.next(this)!=null) Page.Welcome else Page.Settings
         setContent { ChinTheme { App(start) } }

@@ -10,9 +10,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import com.android.billingclient.api.*
 import com.android.billingclient.api.BillingClient.BillingResponseCode.OK
 import com.android.billingclient.api.BillingClient.BillingResponseCode.USER_CANCELED
@@ -26,14 +24,19 @@ import com.android.billingclient.api.BillingClient.ProductType.INAPP
 fun Support(shapes:ListItemShapes) {
     val c = context()
     val activity = LocalActivity.current
-    val tip = remember { Tip(c.applicationContext) }
-    DisposableEffect(tip) { tip.start(); onDispose { tip.end() } }
+    val tip = tip(c)
 
     if(tip.given.value) return Item(shapes,R.drawable.ic_coffee,string(R.string.tip_thanks),string(R.string.tip_given),null)
     val price = tip.product.value?.oneTimePurchaseOfferDetails?.formattedPrice
     Item(shapes,R.drawable.ic_coffee,string(R.string.tip),string(R.string.tip_summary),
         if(price==null || activity==null) null else {{ tip.buy(activity) }},price?.let { {Text(it)} })
 }
+
+// One client for the app's life, started by Main: a tip still pending when Kinn closed must be acknowledged within three
+// days, also when Settings is never scrolled down to this row.
+private var shared:Tip?=null
+fun settle(c:Context) { tip(c) }
+private fun tip(c:Context) = shared ?: Tip(c.applicationContext).also { shared=it; it.start() }
 
 // shortcut: no server-side verification, since a tip unlocks nothing; add it if a tip ever grants something.
 private class Tip(private val context:Context):PurchasesUpdatedListener,BillingClientStateListener {
@@ -43,8 +46,6 @@ private class Tip(private val context:Context):PurchasesUpdatedListener,BillingC
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()).build()
 
     fun start() = client.startConnection(this)
-
-    fun end() = client.endConnection()
 
     fun buy(activity:Activity) {
         val details = product.value ?: return

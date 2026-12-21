@@ -507,7 +507,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             // A tap on Kinn's Back is followed ~15 ms later by an ACTION_OUTSIDE of its own (no finger in an app): not a drag.
             val now=SystemClock.uptimeMillis()
             if(e.actionMasked==MotionEvent.ACTION_OUTSIDE && now-touchedAt>Timing.echo) outsideUntil=watchUntil
-            if(e.actionMasked!=MotionEvent.ACTION_OUTSIDE) touchedAt=now
+            // A touch on Kinn also ends one in an app (typing, then Kinn's Back): only a drag keeps the keyboard counted.
+            if(e.actionMasked!=MotionEvent.ACTION_OUTSIDE) { touchedAt=now; outsideUntil=0L }
             return e.actionMasked!=MotionEvent.ACTION_OUTSIDE && super.dispatchTouchEvent(e)
         }
     } }
@@ -571,7 +572,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             v.animate().cancel()
             v.translationX=x; v.translationY=y
             v.animate().setDuration(Timing.arrival).setInterpolator(PathInterpolator(.2f,0f,0f,1f)).translationX(0f).translationY(0f)
-                .setUpdateListener(if(i==0) { _ -> pin() } else null).withEndAction { if(i==0) root.addView(Poppers(this,side,inset),-1,-1) }
+                .setUpdateListener(if(i==0) { _ -> pin() } else null).withEndAction { if(i==0) { if(showing) touchable(true); root.addView(Poppers(this,side,inset),-1,-1) } }
         }
         pin()
     }
@@ -616,7 +617,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         ime=ins.isVisible(WindowInsets.Type.ime())
         if(open && !ime) dragged=now<outsideUntil
         if(!keyboard) dragged=false
-        typing=ime || keyboard && dragged
+        val typing=ime || keyboard && dragged
         val dark=resources.configuration.isNightModeActive
         val away=if(typing) prefs.getBoolean("typing",false)
             else (atHome && prefs.getBoolean("home",true)) || app in prefs.getStringSet("except",emptySet())!! ||
@@ -643,8 +644,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             val r=radius()
             val layout=Layout(side,inset,r,prefs.getBoolean("direct",false),buttons(side),brightness())
             if(layout!=drawn) {
-                // Only the look changed on the same edge (a settings slider): stay in place instead of sliding in again.
-                val keep=showing && drawn?.side==side && drawn?.inset==inset
+                // Only the look changed on the same edge (a settings slider, the keyboard switcher going as Kinn slides out):
+                // stay in place instead of sliding in again, and let a slide under way carry on.
+                val keep=(showing || !out) && drawn?.side==side && drawn?.inset==inset
                 val bar=row(side,back)
                 keys=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>()
                 var n=0
@@ -690,7 +692,6 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // See foreground().
     private var app:String?=null
     private var atHome=false
-    private var typing=false
     private var ime=false
     private var dragged=false
     private var keyboard=false

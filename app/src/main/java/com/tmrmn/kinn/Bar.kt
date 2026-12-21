@@ -81,7 +81,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var shown = true
     // The screen's brightness, for icons that follow it.
     private val light = object: ContentObserver(handler) {
-        override fun onChange(self:Boolean) { if(prefs.getInt("brightness",80)<0) drawBar() }
+        override fun onChange(self:Boolean) { if(prefs.getInt("brightness",80)<0) keys.forEach { it.invalidate() } }
     }
     // A new wallpaper recolours the "Wallpaper colours" swatches.
     private val wallpaper = WallpaperManager.OnColorsChangedListener { _,_ -> schedule() }
@@ -173,7 +173,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     // Layout of the current windows: redrawing an unchanged bar (e.g. unlock fires several triggers) would blank it for a frame.
     // dock: the App bar's apps, null while no gesture that is on opens it, and with Pass through taps.
-    private data class Layout(val side:Int, val inset:Int, val radius:Int, val direct:Boolean, val buttons:List<Button>, val brightness:Int, val look:Pair<Int,Int>,
+    private data class Layout(val side:Int, val inset:Int, val radius:Int, val direct:Boolean, val buttons:List<Button>, val look:Pair<Int,Int>,
         val dock:List<String>?, val recent:Boolean, val above:Boolean)
     private var drawn:Layout?=null
     // Kinn's keys, and its Back, which turns while the keyboard is open.
@@ -289,7 +289,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val shown=opened || lift>0
         snap(false)
         if(action==Action.AppBar && shown) return true
-        if(action!=Action.System) return act(action,v,HapticFeedbackConstants.LONG_PRESS)
+        // Consumed even if it fails (no assistant), so it never ends as a tap.
+        if(action!=Action.System) { act(action,v,HapticFeedbackConstants.LONG_PRESS); return true }
         if(forward(b,true)) return true
         if(b.id!="home") return false
         v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
@@ -297,14 +298,13 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     // Kinn's own Action (not System, perform()) with the given buzz, or the App bar snapping open (with its tick), Kinn sliding
     // in if hidden.
-    private fun act(action:Action,v:View,haptic:Int):Boolean {
+    private fun act(action:Action,v:View,haptic:Int) {
         if(action!=Action.AppBar) return perform(action,v,haptic,handler)
-        if(dock==null) return false
+        if(dock==null) return
 
         recents()
         snap(true)
         drawBar()
-        return true
     }
     // One full-screen, untouchable window holds Kinn's panel and touch areas. It never moves: a bar-sized window had to move to
     // the new edge on rotation, and Android animated that move across the screen.
@@ -477,8 +477,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         try {
             if(!usable && drawn==null) { clear(); return }
             val r=radius()
-            val layout=Layout(side,inset,r,direct,buttons(side),brightness(),colours(),
-                (if(recentDock()) listOf() else dockApps()).takeIf { dockUsed() && !direct },
+            val layout=Layout(side,inset,r,direct,buttons(side),colours(),
+                (if(recentDock()) listOf() else dockApps(false)).takeIf { dockUsed() && !direct },
                 recentDock(),prefs.getBoolean("appBarAbove",false))
             val rebuilt=layout!=drawn
             if(rebuilt) {
@@ -486,7 +486,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 // stay in place instead of sliding in again, and let a slide under way carry on.
                 val keep=(showing || !out) && drawn?.side==side && drawn?.inset==inset
                 // Back is reused, so a rebuild (the keyboard switcher appearing) doesn't restart its turn.
-                val bar=row(side) { b -> (back?.takeIf { it.button==b }?.also { (it.parent as? ViewGroup)?.removeView(it) } ?: Key(this,b)).also { it.tint=layout.look.second } }
+                val bar=row(side,layout.buttons) { b -> (back?.takeIf { it.button==b }?.also { (it.parent as? ViewGroup)?.removeView(it) } ?: Key(this,b)).also { it.tint=layout.look.second } }
                 keys=(0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Key>()
                 // A new order is saved as drawn too, so the preference change doesn't rebuild (and close) the App bar.
                 dock=layout.dock?.let { DockRow(this,side,it,layout.recent,layout.look.second,if(layout.above) 0 else inset,{ snap(false) }) { apps ->
@@ -517,7 +517,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                     addView(sheet,edge(side,inset+room))
                 }
                 val pills=mutableListOf<View>()
-                val ghost=row(side) { View(this).apply { background=pill(Ghost.peak).also { it.color=Ghost.colour } }.also(pills::add) }
+                val ghost=row(side,layout.buttons) { View(this).apply { background=pill(Ghost.peak).also { it.color=Ghost.colour } }.also(pills::add) }
                 touch?.let(root::removeView)
                 touch=FrameLayout(this).apply {
                     addView(ghost,-1,-1)
@@ -547,8 +547,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     override fun onSharedPreferenceChanged(p:SharedPreferences?,key:String?) {
         // Slider drags write these on every step; redraw at once rather than after the debounce, or the bar lags in steps.
-        if(key in listOf("radius","colours","seed","swatchMode") || listOf("brightness","buttons","bar","key").any { key?.startsWith(it)==true }) { handler.removeCallbacks(refresh); drawBar(); return }
-        if(key?.startsWith("shift")==true) { keys.forEach { it.invalidate() }; return }
+        if(key in listOf("radius","colours","seed","swatchMode") || listOf("buttons","bar","key").any { key?.startsWith(it)==true }) { handler.removeCallbacks(refresh); drawBar(); return }
+        // Only the keys draw these (Key.onDraw), so a slider step doesn't rebuild the bar and close the App bar.
+        if(listOf("shift","brightness").any { key?.startsWith(it)==true }) { keys.forEach { it.invalidate() }; return }
         schedule()
     }
     private fun schedule() {
@@ -568,7 +569,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var keyboard=false
     // Apps relayout, and report it, whenever the nav bar or the keyboard shows or hides.
     override fun onAccessibilityEvent(e:AccessibilityEvent?) {
-        if(e!=null && (overview.open || e.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)) overview.event(e,drawn?.dock!=null && drawn?.recent==true)
+        if(e!=null && (overview.open || e.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)) overview.event(e,drawn?.dock!=null && drawn?.recent==true && Setup.consented(this,Step.Bar))
         // Clicks only matter in Recents.
         if(e?.eventType==AccessibilityEvent.TYPE_VIEW_CLICKED) return
         // Window changes and app switches re-read the window list, which decides the foreground app.

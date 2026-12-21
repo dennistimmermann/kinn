@@ -26,7 +26,8 @@
      from other servers. The app has no internet permission, so it can’t send anything
      anywhere. It reads the names, IDs and positions of Android’s navigation buttons and
      the package name of the app in front, and keeps its settings on your phone. With optional
-     Usage access it also reads when you last opened each app, for its App bar. The rest
+     Usage access it also reads when you last opened each app, and which ones you close in
+     Android’s Recents screen, for its App bar. The rest
      of this page is the detail the GDPR requires.</p>
 
   <h2>Controller</h2>
@@ -73,18 +74,23 @@
      windows: their positions and types, and the names, view IDs and positions of the
      buttons in Android’s navigation bar, so it can draw them in the same place and press
      them for you. It also reads the package name of the app in front, for Hide in selected
-     apps. It doesn’t read your messages, what you type or anything else on screen, and it
-     takes no screenshots.</p>
+     apps. While the App bar shows your recent apps, it also reads the app names on the cards
+     in Android’s Recents screen, to notice which apps you close there. It doesn’t read your
+     messages, what you type or anything else on screen. If you pick Screenshot for a long
+     press or a swipe, Kinn asks Android to take one; Android saves it as usual, and Kinn
+     never sees it.</p>
   <p><b>Optional permissions.</b> If you allow Display over other apps, Kinn adds an
      invisible window one pixel in size under Android’s navigation bar. Android tells that
      window when the bar shows or hides. It shows nothing and reads nothing else.</p>
   <p>If you allow Usage access and let the App bar show your recent apps, Kinn asks
      Android which apps came to the front in the past week, and when, each time you open
-     the App bar, so it can show the last ones. It reads only app names and
-     times, never what you do inside apps, keeps none of it and sends it nowhere.</p>
+     the App bar, so it can show the last ones, leaving out those you closed in Recents. It
+     reads only app names and times, never what you do inside apps, keeps none of it and
+     sends it nowhere.</p>
   <p><b>What it stores.</b> Your settings, the apps you ticked, the layout of Android’s
      buttons for each screen edge and which version of the accessibility disclosure you
-     agreed to. All of it stays on your phone and is left out of Android’s backups.
+     agreed to. While the App bar shows recent apps, also the package names of the apps you
+     closed in Recents and when, each dropped after 7 days. All of it stays on your phone and is left out of Android’s backups.
      Uninstalling Kinn removes it.</p>
   <p><b>Installing.</b> Kinn is installed from Google Play or as an APK downloaded from
      GitHub. Installs and updates through Google Play are handled by Google, under

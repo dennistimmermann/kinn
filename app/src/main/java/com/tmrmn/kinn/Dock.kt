@@ -10,7 +10,6 @@ import android.graphics.drawable.RippleDrawable
 import android.view.*
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -29,7 +28,7 @@ object Dock {
     const val size=76    // the row's thickness around its icons
     const val pad=8      // and more on its edge side: between the icons and the screen's edge (below) or the bar (above)
     const val icon=52    // the visible circle: Pixel's dock icon (57 dp box, its art ~92 % of it), the same at every density
-    const val slot=64    // an app's width, its label's too
+    const val slot=64    // an app's extent along the row
     const val gap=8      // between the bar and Remove, shown while an app is dragged
     const val recent=5   // recent apps shown, the one in front aside
     const val days=7     // how far back recent apps are looked for
@@ -37,8 +36,10 @@ object Dock {
 }
 // Like Pixel's dock: Dock.icon, but no wider than a slot leaves room for on a narrow screen.
 fun Context.dockIcon() = min(dp(Dock.icon),resources.displayMetrics.widthPixels.coerceAtMost(resources.displayMetrics.heightPixels)/Dock.most-dp(12))
-// The picked apps in order: package names joined by commas (pref "appBarApps").
-fun Context.dockApps() = prefs.getString("appBarApps","")!!.split(',').filter { it.isNotEmpty() }
+// The picked apps in order: package names joined by commas (pref "appBarApps"). Ones uninstalled since (no launcher entry)
+// are left out, so they don't hold a slot, and the next save drops them; installed=false skips that check for Kinn's bar,
+// which reads this on every touch and leaves them out of its row anyway (DockRow).
+fun Context.dockApps(installed:Boolean=true) = prefs.getString("appBarApps","")!!.split(',').filter { it.isNotEmpty() && (!installed || entry(it)!=null) }
 // The App bar shows the recent apps (pref "appBarSource" 1) instead of the picked ones (0).
 fun Context.recentDock() = prefs.getInt("appBarSource",0)==1
 fun Context.saveDock(list:List<String>) = prefs.edit().putString("appBarApps",list.joinToString(",")).apply()
@@ -158,21 +159,20 @@ class DockRow(c:Context, private val side:Int, apps:List<String>, private val re
         })
         list.adapter=object:RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             override fun getItemCount()=items.size
-            override fun onCreateViewHolder(parent:ViewGroup,type:Int) = object:RecyclerView.ViewHolder(LinearLayout(context).apply {
-                orientation=LinearLayout.VERTICAL
-                gravity=Gravity.CENTER_HORIZONTAL
-                layoutParams=RecyclerView.LayoutParams(context.dp(Dock.slot),-2)
+            override fun onCreateViewHolder(parent:ViewGroup,type:Int) = object:RecyclerView.ViewHolder(ImageView(context).apply {
+                scaleType=ImageView.ScaleType.CENTER
+                // One slot along the row, as the gaps between the apps assume.
+                layoutParams=RecyclerView.LayoutParams(context.dp(Dock.slot),if(vertical) context.dp(Dock.slot) else -2)
                 // Unbounded, so it draws on Kinn's background; one slot wide, it stays inside the row and on the screen.
                 background=RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(ink,0x33)),null,null).apply { radius=context.dp(Dock.slot)/2 }
-                addView(ImageView(context))
             }) {}
             // Moves and removals don't rebind, so each view keeps its app.
             override fun onBindViewHolder(h:RecyclerView.ViewHolder,i:Int) {
                 val (pkg,info)=items[i]
                 val name=info.loadLabel(context.packageManager)
-                (h.itemView as ViewGroup).run {
+                (h.itemView as ImageView).run {
                     contentDescription=name
-                    (getChildAt(0) as ImageView).setImageBitmap(context.roundIcon(info,context.dockIcon()))
+                    setImageBitmap(context.roundIcon(info,context.dockIcon()))
                     setOnClickListener { launch(pkg) }
                     // Lifted for dragging while the finger stays down (not TalkBack's long press), with Android's long-press haptic.
                     if(!recent) setOnLongClickListener { if(isPressed) drag.startDrag(h); isPressed }

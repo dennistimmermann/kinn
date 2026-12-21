@@ -62,8 +62,9 @@ fun Context.read(bar:AccessibilityWindowInfo) {
         val b=Rect().also { n.getBoundsInScreen(it) }
         val (s,e)=if(vertical) (b.top-r.top) to (b.bottom-r.top) else (b.left-r.left) to (b.right-r.left)
         Button(n.viewIdResourceName?.substringAfter(":id/") ?: "",n.contentDescription?.toString() ?: "",s/length,e/length)
-    // A button Kinn has no icon for (One UI's voice input, from the keyboard app) is left out: black, not an invisible key.
-    }.filter { navIcon(it.id)!=null }.sortedBy { it.start }
+    // A button Kinn has no icon for (One UI's voice input, from the keyboard app) stays a key without an icon, so its touch area
+    // forwards to it instead of a neighbour's covering it.
+    }.sortedBy { it.start }
     if(list.isEmpty() || list.zipWithNext().any { (a,b) -> a.end>b.start }) return
     val side=if(!vertical) Gravity.BOTTOM else if(r.left>0) Gravity.RIGHT else Gravity.LEFT
     if(list!=buttons(side)) save(side,list)
@@ -71,7 +72,7 @@ fun Context.read(bar:AccessibilityWindowInfo) {
 
 // Each button's icon is Android's own, from the package that draws the bar (the launcher on Pixels, SystemUI on One UI;
 // Android itself for the keyboard switcher), so it follows system updates; else, for Back, Home and Recents, copies
-// bundled from a Pixel. Buttons without an icon are left out (see read()).
+// bundled from a Pixel. Buttons without one draw none (see read()).
 // One UI keeps its own icons under ic_samsung_sysbar_*; its ic_sysbar_* take their colour from a SystemUI theme Kinn can't load.
 private val icons=mapOf("back" to listOf("ic_samsung_sysbar_back","ic_sysbar_back"),"home" to listOf("ic_samsung_sysbar_home","ic_sysbar_home"),
     "recent_apps" to listOf("ic_samsung_sysbar_recent","ic_sysbar_recent"),"accessibility_button" to listOf("ic_sysbar_accessibility_button"),
@@ -133,7 +134,7 @@ class Key(c:Context,val button:Button): View(c) {
         (background as Pill).color=tint
         val icon=icon ?: return
         icon.setTint(tint)
-        // Read at each draw: Back outlives rebuilds (for its turn), so a brightness change must reach it too.
+        // Read at each draw: a brightness change only redraws the keys (BarService), it doesn't rebuild them.
         icon.alpha=255*context.brightness()/100
         val l=(width-icon.intrinsicWidth)/2; val t=(height-icon.intrinsicHeight)/2
         icon.setBounds(l,t,l+icon.intrinsicWidth,t+icon.intrinsicHeight)
@@ -206,7 +207,7 @@ object Ghost {
 
 // A view (key) for each of Android's buttons where Android has it: Kinn's keys, or the pills for presses while it is hidden.
 // zones() lays the touch areas over it.
-fun Context.row(side:Int,key:(Button)->View) = LinearLayout(this).apply {
+fun Context.row(side:Int,buttons:List<Button>,key:(Button)->View) = LinearLayout(this).apply {
     // Android's press pill can be wider than its button; the row's own bounds still clip it, and the keys a slide uncovers (pin()).
     clipChildren=false
     outlineProvider=ViewOutlineProvider.BOUNDS
@@ -214,7 +215,7 @@ fun Context.row(side:Int,key:(Button)->View) = LinearLayout(this).apply {
     if(side!=Gravity.BOTTOM) orientation = LinearLayout.VERTICAL
     fun weight(w:Float) = if(side==Gravity.BOTTOM) LinearLayout.LayoutParams(0,-1,w) else LinearLayout.LayoutParams(-1,0,w)
     var at=0f
-    for(b in buttons(side)) {
+    for(b in buttons) {
         addView(Space(context),weight(b.start-at))
         addView(key(b),weight(b.end-b.start))
         at=b.end

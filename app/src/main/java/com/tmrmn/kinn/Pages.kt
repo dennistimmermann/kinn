@@ -478,29 +478,32 @@ fun AppBarPage() {
         if(!recent) item {
             Column(verticalArrangement=Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                 list.forEachIndexed { i,a ->
-                    val dragged = a.pkg==held
-                    val actions = listOfNotNull(
-                        CustomAccessibilityAction(up) { c.saveDock(move(i,i-1).map { it.pkg }); true }.takeIf { i>0 },
-                        CustomAccessibilityAction(down) { c.saveDock(move(i,i+1).map { it.pkg }); true }.takeIf { i<list.lastIndex })
-                    SegmentedListItem(segment(i,list.size+1),modifier=Modifier.onSizeChanged { pitch=it.height+gap }.zIndex(if(dragged) 1f else 0f)
-                            .graphicsLayer { translationY=if(dragged) shift else 0f }.semantics { customActions=actions },
-                        leadingContent={ Row(verticalAlignment=Alignment.CenterVertically) {
-                            // Dragged past half a row, it swaps with its neighbour; saved when let go.
-                            Icon(painterResource(R.drawable.ic_drag_indicator),stringResource(R.string.reorder,a.name),Modifier.size(40.dp,48.dp)
-                                .pointerInput(a.pkg) { detectVerticalDragGestures(
-                                    onDragStart={ order=current; held=a.pkg; shift=0f },
-                                    onDragEnd={ order?.let { o -> c.saveDock(o.map { it.pkg }) }; order=null; held=null },
-                                    onDragCancel={ order=null; held=null }) { change,d ->
-                                    change.consume()
-                                    shift+=d
-                                    val at = current.indexOfFirst { it.pkg==a.pkg }
-                                    if(shift>pitch/2 && at<current.lastIndex) { order=move(at,at+1); shift-=pitch }
-                                    if(shift<-pitch/2 && at>0) { order=move(at,at-1); shift+=pitch }
-                                } }.wrapContentSize())
-                            Image(a.icon,null,Modifier.padding(start=4.dp).size(40.dp))
-                        } },
-                        trailingContent={ IconButton({ c.saveDock(picked-a.pkg) }) { Icon(painterResource(R.drawable.ic_close),stringResource(R.string.remove,a.name)) } },
-                        colors=rowColors()) { Text(a.name,style=MaterialTheme.typography.titleMedium) }
+                    // Keyed by app, so a swap moves its row instead of handing its drag to the neighbour (which cancels it).
+                    key(a.pkg) {
+                        val dragged = a.pkg==held
+                        val actions = listOfNotNull(
+                            CustomAccessibilityAction(up) { c.saveDock(move(i,i-1).map { it.pkg }); true }.takeIf { i>0 },
+                            CustomAccessibilityAction(down) { c.saveDock(move(i,i+1).map { it.pkg }); true }.takeIf { i<list.lastIndex })
+                        SegmentedListItem(segment(i,list.size+1),modifier=Modifier.onSizeChanged { pitch=it.height+gap }.zIndex(if(dragged) 1f else 0f)
+                                .graphicsLayer { translationY=if(dragged) shift else 0f }.semantics { customActions=actions },
+                            leadingContent={ Row(verticalAlignment=Alignment.CenterVertically) {
+                                // Dragged past half a row, it swaps with its neighbour; saved when let go.
+                                Icon(painterResource(R.drawable.ic_drag_indicator),stringResource(R.string.reorder,a.name),Modifier.size(40.dp,48.dp)
+                                    .pointerInput(a.pkg) { detectVerticalDragGestures(
+                                        onDragStart={ order=current; held=a.pkg; shift=0f },
+                                        onDragEnd={ order?.let { o -> c.saveDock(o.map { it.pkg }) }; order=null; held=null },
+                                        onDragCancel={ order=null; held=null }) { change,d ->
+                                        change.consume()
+                                        shift+=d
+                                        val at = current.indexOfFirst { it.pkg==a.pkg }
+                                        if(shift>pitch/2 && at<current.lastIndex) { order=move(at,at+1); shift-=pitch }
+                                        if(shift<-pitch/2 && at>0) { order=move(at,at-1); shift+=pitch }
+                                    } }.wrapContentSize())
+                                Image(a.icon,null,Modifier.padding(start=4.dp).size(40.dp))
+                            } },
+                            trailingContent={ IconButton({ c.saveDock(picked-a.pkg) }) { Icon(painterResource(R.drawable.ic_close),stringResource(R.string.remove,a.name)) } },
+                            colors=rowColors()) { Text(a.name,style=MaterialTheme.typography.titleMedium) }
+                    }
                 }
                 Item(segment(list.size,list.size+1),R.drawable.ic_add,string(R.string.add_app),stringResource(R.string.up_to,Dock.most),
                     { nav.open(Page.Pick) },enabled=picked.size<Dock.most)

@@ -38,15 +38,13 @@ fun Context.hold(id:String) = holds[id]?.let(::action) ?: Action.System
 // The App bar is there while a gesture that is on opens it.
 fun Context.dockUsed() = Gesture.entries.any { action(it)==Action.AppBar }
 
-// Kinn's own Action, apart from the App bar (BarService.act()), with the given buzz. A failed action does nothing; false when
-// the assistant didn't start, so a hold ends as a tap.
-fun AccessibilityService.perform(action:Action,v:View,haptic:Int,handler:Handler):Boolean {
+// Kinn's own Action, apart from the App bar (BarService.act()), with the given buzz. A failed action does nothing.
+fun AccessibilityService.perform(action:Action,v:View,haptic:Int,handler:Handler) {
     v.performHapticFeedback(haptic,HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
-    if(action==Action.Assistant) return assist()
+    if(action==Action.Assistant) { assist(); return }
 
     performGlobalAction(action.global)
     // Experimental: Recents again while the first is still opening switches to the previous app on Pixels (quick switch).
     if(action==Action.Previous) handler.postDelayed({ performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS) },Timing.quick)
-    return true
 }
 fun Context.assist() = runCatching { startActivity(Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess

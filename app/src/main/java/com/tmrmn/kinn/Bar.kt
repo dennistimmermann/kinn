@@ -58,8 +58,10 @@ fun Context.radius():Int {
 }
 
 // Drawn for a bottom bar; side bars rotate the canvas so the bar edge stays at the bottom.
-// radius: the corners' radius in px, drawn against the bar edge.
+// radius: the corners' radius in px, drawn against the bar edge. The view reaches Corners.overlap px into the bar and fills it:
+// at a fractional offset (the App bar mid-drag) both soft edges would otherwise leave a faint line between them.
 class Corners(c:Context,val side:Int,color:Int): View(c) {
+    companion object { const val overlap=1 }
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).also { it.color=color }
     var radius = 0f
         set(v) { if(field!=v) { field=v; invalidate() } }
@@ -72,7 +74,8 @@ class Corners(c:Context,val side:Int,color:Int): View(c) {
         val length = (if(vertical) height else width).toFloat()
         val thickness = if(vertical) width.toFloat() else height.toFloat()
         val r = min(radius, length/2)
-        canvas.translate(0f,thickness-r)
+        canvas.translate(0f,thickness-overlap-r)
+        canvas.drawRect(0f,r,length,r+overlap,paint)
         val path = Path().apply {
             moveTo(0f,0f)
             arcTo(0f,-r,2*r,r,180f,-90f,false)
@@ -1098,7 +1101,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 panel().run {
                     removeAllViews()
                     layoutParams=edge(side,if(dock==null) tall+inset else -1)
-                    addView(corners,edge(side,tall).from(side,inset))
+                    addView(corners,edge(side,tall+Corners.overlap).from(side,inset-Corners.overlap))
                     remove?.let { addView(it,FrameLayout.LayoutParams(-2,-2,side or if(side==Gravity.BOTTOM) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL).from(side,inset+room+dp(Dock.gap))) }
                     // While the App bar is open the whole screen takes touches (touchable()): one beyond Kinn only closes it, like
                     // Android's menus, and never turns into a swipe.

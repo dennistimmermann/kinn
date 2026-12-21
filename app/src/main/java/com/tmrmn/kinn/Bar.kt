@@ -636,10 +636,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private fun raise(to:Float) {
         lift=to
         val side=drawn?.side ?: return
-        val (x,y)=offset(side,-to)
+        // Whole pixels: at fractional offsets the bar's and the row's edges are each antialiased, and a seam shows between them.
+        val px=to.roundToInt().toFloat()
+        val (x,y)=offset(side,-px)
         listOfNotNull((windows.getOrNull(0) as? ViewGroup)?.getChildAt(0),touch,corners).forEach { it.translationX=x; it.translationY=y }
         val d=dock ?: return
-        offset(side,room-to).let { (x,y) -> d.translationX=x; d.translationY=y }
+        offset(side,room-px).let { (x,y) -> d.translationX=x; d.translationY=y }
         d.getChildAt(0).alpha=to/room
     }
     // Opening ticks. The touchable region follows at the end, as after a slide; once closed, Kinn may hide again.

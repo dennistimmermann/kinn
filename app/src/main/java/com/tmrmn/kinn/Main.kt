@@ -29,7 +29,9 @@ class Main:ComponentActivity() {
         prefs.registerOnSharedPreferenceChangeListener(changed)
         settle(this)
         getSystemService(AccessibilityManager::class.java).addAccessibilityServicesStateChangeListener(mainExecutor,services)
-        val start = if(Setup.next(this)!=null) Page.Welcome else Page.Settings
+        // From a free spot of the App bar: its picker, adding there.
+        insert = intent.getIntExtra("at",-1)
+        val start = if(Setup.next(this)!=null) listOf(Page.Welcome) else if(insert>=0) listOf(Page.Settings,Page.AppBar,Page.Pick) else listOf(Page.Settings)
         setContent { ChinTheme { App(start) } }
     }
 
@@ -48,8 +50,8 @@ class Main:ComponentActivity() {
 }
 
 @Composable
-private fun App(start:Page) {
-    val stack = rememberSaveable { mutableStateOf(listOf(start)) }
+private fun App(start:List<Page>) {
+    val stack = rememberSaveable { mutableStateOf(start) }
     val nav = remember { Nav(stack) }
     // Keeps each page's scroll position while it is covered by another page.
     val saved = rememberSaveableStateHolder()
@@ -68,6 +70,8 @@ private fun App(start:Page) {
                 Page.Press -> PressPage()
                 Page.Holds -> HoldsPage()
                 Page.HoldBack,Page.HoldHome,Page.HoldRecents -> HoldPage(helds.first { it.page==page })
+                Page.AppBar -> AppBarPage()
+                Page.Pick -> PickPage()
                 Page.Radius -> RadiusPage()
                 Page.Theme -> ThemePage()
                 Page.Brightness -> BrightnessPage()

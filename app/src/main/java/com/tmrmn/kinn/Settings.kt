@@ -2,15 +2,10 @@
 
 package com.tmrmn.kinn
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 // Design A7, with A15/A16 replacing the hero while Kinn can't work.
@@ -28,6 +23,7 @@ fun Settings() {
     val radius = prefs.getInt("radius",-2)
     val theme = prefs.getInt("theme",0)
     val colouring = prefs.getInt("colours",0)
+    val docked = c.dockApps().size
     val holds = helds.mapNotNull { h -> c.hold(h.id).takeIf { it!=Hold.System }?.let { h to it } }
 
     Screen(string(R.string.app_name),lockup=true) {
@@ -41,14 +37,7 @@ fun Settings() {
                 colors.errorContainer,colors.onErrorContainer,string(R.string.turn_on)) { turnOn(c,nav,Step.Bar) }
         }
         // The switch only means something while Kinn can run; the notices above say how to fix that first.
-        if(!gestures && service) item {
-            Surface(checked=on,onCheckedChange={ prefs.edit().putBoolean("on",it).apply() },modifier=switch,shape=RoundedCornerShape(28.dp),color=colors.primaryContainer) {
-                Row(Modifier.heightIn(min=80.dp).padding(20.dp,16.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Text(string(R.string.use),Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
-                    Switched(on)
-                }
-            }
-        }
+        if(!gestures && service) item { MainSwitch(string(R.string.use),on) { prefs.edit().putBoolean("on",it).apply() } }
         item {
             Section(string(R.string.visibility),
                 { PrefSwitch(it,R.drawable.ic_home,string(R.string.hide_home),"home",string(R.string.hide_home_summary),initial=true) },
@@ -61,6 +50,7 @@ fun Settings() {
             Section(string(R.string.behaviour),
                 { Link(it,R.drawable.ic_alt_route,string(R.string.taps),string(presses[if(direct) 1 else 0].first),Page.Press) },
                 { Link(it,R.drawable.ic_touch_long,string(R.string.hold),holdSummary(holds),Page.Holds) },
+                { Link(it,R.drawable.ic_dock_to_bottom,string(R.string.app_bar),if(prefs.getBoolean("appBar",false)) pluralStringResource(R.plurals.apps,docked,docked) else onOff(false),Page.AppBar) },
                 { Link(it,R.drawable.ic_animation,string(R.string.shift),if(!c.shifting()) onOff(false) else stringResource(R.string.percent,c.range()),Page.Shift) },
             )
         }

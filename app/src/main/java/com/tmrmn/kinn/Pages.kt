@@ -4,6 +4,15 @@ package com.tmrmn.kinn
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.selection.selectable
@@ -36,37 +45,56 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
-import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 // Sub-pages opened from Settings: A8 Apps, A9 Radius, Brightness, Colours, Shift, one page per permission Step, Press, Long press
-// (Holds and one Hold page per button), Theme and About.
+// (Holds and one Hold page per button), App bar (and its picker), Theme and About.
 
 private class App(val name:String, val pkg:String, val icon:ImageBitmap)
 
-private fun Context.launcherApps():List<App> {
-    val size = dp(40)
-    return packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)
+private fun Context.app(info:ActivityInfo) = App(info.loadLabel(packageManager).toString(),info.packageName,roundIcon(info,dp(40)).asImageBitmap())
+
+private fun Context.launcherApps():List<App> =
+    packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)
         .map { it.activityInfo }.filter { it.packageName!=packageName }.distinctBy { it.packageName }
-        .map { App(it.loadLabel(packageManager).toString(),it.packageName,it.loadIcon(packageManager).toBitmap(size,size).asImageBitmap()) }
-        .sortedBy { it.name.lowercase() }
-}
+        .map(::app).sortedBy { it.name.lowercase() }
 
 @Composable
 fun AppsPage() {
-    val c = context()
-    val prefs = c.prefs
+    val prefs = context().prefs
     val except = prefs.getStringSet("except",emptySet())!!
+    // getStringSet's set must not be modified, so each change writes a copy.
+    AppList(string(R.string.hide_apps),string(R.string.apps_note),{ it in except }) { pkg,on ->
+        prefs.edit().putStringSet("except",except.toMutableSet().apply { if(on) add(pkg) else remove(pkg) }).apply()
+    }
+}
+
+// Where the App bar's picker adds apps, from a tap on a free spot of the App bar (Main); -1 adds at the end.
+var insert = -1
+
+// The App bar's picker: up to Dock.most apps, added where the App bar was tapped or at the end.
+@Composable
+fun PickPage() {
+    val c = context()
+    val picked = c.dockApps()
+    DisposableEffect(Unit) { onDispose { insert = -1 } }
+    AppList(string(R.string.choose_apps),string(R.string.pick_note,Dock.most),{ it in picked },{ it !in picked && picked.size>=Dock.most }) { pkg,on ->
+        c.saveDock(if(!on) picked-pkg else picked.toMutableList().apply { if(insert in 0..size) add(insert++,pkg) else add(pkg) })
+    }
+}
+
+// Every launcher app with a switch, searchable; full: rows that can't be switched on now.
+@Composable
+private fun AppList(title:String, note:String, on:(String)->Boolean, full:(String)->Boolean={ false }, set:(String,Boolean)->Unit) {
+    val c = context()
     val apps by produceState<List<App>?>(null) { value = withContext(Dispatchers.IO) { c.launcherApps() } }
     var query by rememberSaveable { mutableStateOf("") }
-    // getStringSet's set must not be modified, so each change writes a copy.
-    fun hide(pkg:String,on:Boolean) = prefs.edit().putStringSet("except",except.toMutableSet().apply { if(on) add(pkg) else remove(pkg) }).apply()
 
     // Rows sit SegmentedGap apart like a Section; the items above them add their own space.
-    Screen(string(R.string.hide_apps),ListItemDefaults.SegmentedGap) {
-        item { Note(string(R.string.apps_note)) }
+    Screen(title,ListItemDefaults.SegmentedGap) {
+        item { Note(note) }
         item {
             TextField(query,{ query=it },Modifier.fillMaxWidth().padding(vertical=12.dp),placeholder={ Text(string(R.string.search_apps)) },singleLine=true,
                 leadingIcon={ Icon(painterResource(R.drawable.ic_search),null) },
@@ -80,9 +108,9 @@ fun AppsPage() {
             shown.isEmpty() -> item { Note(string(R.string.no_apps)) }
             else -> items(shown.size,{ shown[it].pkg }) { i ->
                 val a = shown[i]
-                val on = a.pkg in except
-                SegmentedListItem(checked=on,onCheckedChange={ v:Boolean -> hide(a.pkg,v) },shapes=segment(i,shown.size),modifier=switch,
-                    leadingContent={ Image(a.icon,null,Modifier.size(40.dp)) },trailingContent={ Switched(on) },colors=rowColors()) { Text(a.name) }
+                val checked = on(a.pkg)
+                SegmentedListItem(checked=checked,onCheckedChange={ v:Boolean -> set(a.pkg,v) },shapes=segment(i,shown.size),modifier=switch,enabled=!full(a.pkg),
+                    leadingContent={ Image(a.icon,null,Modifier.size(40.dp)) },trailingContent={ Switched(checked) },colors=rowColors()) { Text(a.name) }
             }
         }
     }
@@ -411,6 +439,75 @@ fun HoldPage(held:Held) {
                 c.prefs.edit().putInt(holdPrefs.getValue(held.id),it).apply()
             }
         }
+    }
+}
+
+// "App bar": on or off (pref "appBar"), its apps in order with drag handles to reorder and buttons to remove, Add app (the
+// picker) and labels (pref "appBarLabels"). Only Forward sees a swipe, so with taps passing through a notice leads to Tap
+// handling, as on the Long press page.
+@Composable
+fun AppBarPage() {
+    val c = context()
+    val nav = LocalNav.current
+    val colors = MaterialTheme.colorScheme
+    val prefs = c.prefs
+    val direct = prefs.getBoolean("direct",false)
+    val on = prefs.getBoolean("appBar",false)
+    val picked = c.dockApps()
+    // Loaded again only when the set of apps changes, so a new order shows at once.
+    val loaded by produceState(mapOf<String,App>(),picked.toSet()) { value = withContext(Dispatchers.IO) { picked.mapNotNull { c.entry(it)?.let(c::app) }.associateBy { it.pkg } } }
+    // The order while a handle is dragged, the dragged app, how far it is from its slot, and a row's pitch.
+    var order by remember { mutableStateOf<List<App>?>(null) }
+    var held by remember { mutableStateOf<String?>(null) }
+    var shift by remember { mutableFloatStateOf(0f) }
+    var pitch by remember { mutableFloatStateOf(1f) }
+    val list = order ?: picked.mapNotNull(loaded::get)
+    val current by rememberUpdatedState(list)
+    val gap = with(LocalDensity.current) { ListItemDefaults.SegmentedGap.toPx() }
+    fun move(from:Int, to:Int) = current.toMutableList().apply { add(to,removeAt(from)) }
+    val up = stringResource(R.string.move_up); val down = stringResource(R.string.move_down)
+
+    Screen(string(R.string.app_bar)) {
+        item { Raised(centred) }
+        if(direct) item {
+            Notice(string(R.string.hold_needs),string(R.string.app_bar_needs),colors.secondaryContainer,colors.onSecondaryContainer,
+                string(R.string.change)) { nav.open(Page.Press) }
+        }
+        item { MainSwitch(string(R.string.use_app_bar),on) { prefs.edit().putBoolean("appBar",it).apply() } }
+        item {
+            Column(verticalArrangement=Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                Heading(string(R.string.app_list))
+                list.forEachIndexed { i,a ->
+                    val dragged = a.pkg==held
+                    val actions = listOfNotNull(
+                        CustomAccessibilityAction(up) { c.saveDock(move(i,i-1).map { it.pkg }); true }.takeIf { i>0 },
+                        CustomAccessibilityAction(down) { c.saveDock(move(i,i+1).map { it.pkg }); true }.takeIf { i<list.lastIndex })
+                    SegmentedListItem(segment(i,list.size+1),modifier=Modifier.onSizeChanged { pitch=it.height+gap }.zIndex(if(dragged) 1f else 0f)
+                            .graphicsLayer { translationY=if(dragged) shift else 0f }.semantics { customActions=actions },
+                        leadingContent={ Row(verticalAlignment=Alignment.CenterVertically) {
+                            // Dragged past half a row, it swaps with its neighbour; saved when let go.
+                            Icon(painterResource(R.drawable.ic_drag_indicator),stringResource(R.string.reorder,a.name),Modifier.size(40.dp,48.dp)
+                                .pointerInput(a.pkg) { detectVerticalDragGestures(
+                                    onDragStart={ order=current; held=a.pkg; shift=0f },
+                                    onDragEnd={ order?.let { o -> c.saveDock(o.map { it.pkg }) }; order=null; held=null },
+                                    onDragCancel={ order=null; held=null }) { change,d ->
+                                    change.consume()
+                                    shift+=d
+                                    val at = current.indexOfFirst { it.pkg==a.pkg }
+                                    if(shift>pitch/2 && at<current.lastIndex) { order=move(at,at+1); shift-=pitch }
+                                    if(shift<-pitch/2 && at>0) { order=move(at,at-1); shift+=pitch }
+                                } }.wrapContentSize())
+                            Image(a.icon,null,Modifier.padding(start=4.dp).size(40.dp))
+                        } },
+                        trailingContent={ IconButton({ c.saveDock(picked-a.pkg) }) { Icon(painterResource(R.drawable.ic_close),stringResource(R.string.remove,a.name)) } },
+                        colors=rowColors()) { Text(a.name,style=MaterialTheme.typography.titleMedium) }
+                }
+                Item(segment(list.size,list.size+1),R.drawable.ic_add,string(R.string.add_app),stringResource(R.string.up_to,Dock.most),
+                    { nav.open(Page.Pick) },enabled=picked.size<Dock.most)
+            }
+        }
+        item { Section(string(R.string.options),{ PrefSwitch(it,R.drawable.ic_label,string(R.string.show_labels),"appBarLabels") }) }
+        if(!direct) item { Note(string(R.string.app_bar_note)) }
     }
 }
 

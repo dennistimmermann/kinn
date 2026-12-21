@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -359,10 +360,11 @@ private fun foot(left:Float, right:Float, bottom:Float, r:Float) = Path().apply 
 // the colour of the screen below the content; keys: colour and alpha of Back, Home, Recents.
 private fun DrawScope.phone(left:Float, width:Float, screen:Float, corner:Float, outer:Float, bar:Color, keys:Color, alpha:Float, colors:ColorScheme, dark:Boolean) {
     val k = width/116
-    val body = foot(left,left+width,250f,26*k)
+    val inner = width-12*k
+    // The body's corners are concentric with the screen's, whatever the screen's radius.
+    val body = foot(left,left+width,250f,outer*inner+6*k)
     drawPath(body,Color.Black)
     if(dark) drawPath(body,colors.outline,style=Stroke(1.5f))
-    val inner = width-12*k
     drawPath(foot(left+6*k,left+width-6*k,250f-6*k,outer*inner),bar)
     drawPath(foot(left+6*k,left+width-6*k,screen,corner*inner),colors.primaryContainer)
 
@@ -371,11 +373,13 @@ private fun DrawScope.phone(left:Float, width:Float, screen:Float, corner:Float,
 
     val x = left+width/2
     val y = 231f
+    // Dimmed by mixing with the bar, not by alpha: Back's fill and rounding stroke overlap, and twice the alpha outlined it.
+    val key = lerp(bar,keys,alpha)
     val back = Path().apply { moveTo(x-32.5f*k,y); lineTo(x-24.4f*k,y-4.68f*k); lineTo(x-24.4f*k,y+4.68f*k); close() }
-    drawPath(back,keys,alpha)
-    drawPath(back,keys,alpha,Stroke(1.44f*k,join=StrokeJoin.Round))
-    drawCircle(keys,4.95f*k,Offset(x,y),alpha)
-    drawRoundRect(keys,Offset(x+23.5f*k,y-4.5f*k),Size(9*k,9*k),CornerRadius(1.62f*k),alpha=alpha)
+    drawPath(back,key)
+    drawPath(back,key,style=Stroke(1.44f*k,join=StrokeJoin.Round))
+    drawCircle(key,4.95f*k,Offset(x,y))
+    drawRoundRect(key,Offset(x+23.5f*k,y-4.5f*k),Size(9*k,9*k),CornerRadius(1.62f*k))
 }
 
 // A small phone of graphic A, with Kinn's bar (look: its colours, see looks()) or only Android's.

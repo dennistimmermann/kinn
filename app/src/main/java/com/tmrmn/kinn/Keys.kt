@@ -34,7 +34,8 @@ fun Context.save(side:Int,list:List<Button>) =
     local.edit().putString("buttons$side",list.joinToString("\n") { listOf(it.id,it.name,it.start,it.end).joinToString("\t") }).apply()
 
 // Android's navigation bar: the system window overlapping the bar's strip and no larger than it (the status bar and
-// shade are system windows too).
+// shade are system windows too), give or take a px: window and inset are rounded apart (at 1080 × 2410 on a 1280 px
+// screen, 123 px over 122), and a window held to the strip went unseen, so the buttons were never read again.
 fun Context.navBar(list:List<AccessibilityWindowInfo>):AccessibilityWindowInfo? {
     val m=getSystemService(WindowManager::class.java).currentWindowMetrics
     val ins=m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
@@ -43,7 +44,7 @@ fun Context.navBar(list:List<AccessibilityWindowInfo>):AccessibilityWindowInfo? 
         else -> Rect(b.left,b.bottom-ins.bottom,b.right,b.bottom) }
     val r=Rect()
     return list.firstOrNull { w -> w.type==AccessibilityWindowInfo.TYPE_SYSTEM &&
-        w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width() && r.height()<=strip.height() } }
+        w.getBoundsInScreen(r).let { Rect.intersects(r,strip) && r.width()<=strip.width()+1 && r.height()<=strip.height()+1 } }
 }
 fun AccessibilityNodeInfo.children()=(0 until childCount).mapNotNull { getChild(it) }
 // Android's buttons: the clickable nodes in its bar, at any depth (One UI groups them in layouts accessibility reports).

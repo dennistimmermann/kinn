@@ -55,7 +55,7 @@ and to read the list of windows on screen: where Android's bar and its buttons a
 the app in front, for *Hide in selected apps*. It never reads what apps show or what you type.
 
 That is a property of the code, not something Android enforces: the permission would allow more, and
-nothing holds Kinn to it. Read [`Bar.kt`](app/src/main/java/com/tmrmn/kinn/Bar.kt), or don't grant it.
+nothing holds Kinn to it. Read [the code](app/src/main/java/com/tmrmn/kinn/), or don't grant it.
 
 Optional: **Display over other apps** (*Smoother transitions* in Kinn). It places an invisible window
 under Android's navigation bar, so Android tells Kinn as soon as an app shows or hides the bar.

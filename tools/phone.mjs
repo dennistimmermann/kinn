@@ -112,7 +112,7 @@ const seams = (a,b,d) => 'M'+(a+R+d)+' 0v'+T+'M'+(b-R-d)+' 0v'+T;
 const pill = (cx,w,h) => '<rect x="'+(cx-w/2)+'" y="'+(T/2-h/2)+'" width="'+w+'" height="'+h+'" rx="'+h/2+'"/>';
 
 const BIG = 2.5;   // the streamers, larger than the app's so they read at page size
-// The app's two party poppers (Poppers in Bar.kt): the same 40 streamers from Kotlin's Random(7), in the phone's pixels.
+// The app's two party poppers (Poppers.kt): the same 40 streamers from Kotlin's Random(7), in the phone's pixels.
 // They fly upright in the page, like a real popper held over the phone lying flat: up is up, and inward is along the
 // bar's edge. style.css moves them from --burst (0 to 1) with the app's curve.
 function kotlinRandom(seed) {   // Kotlin's XorWowRandom, so the streamers are the app's own

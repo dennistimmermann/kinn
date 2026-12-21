@@ -187,8 +187,8 @@ class DeviceProbe {
         return BarService::class.java.declaredFields.filter { f -> f.type.isPrimitive || f.type==String::class.java || f.name=="drawn" }
             .joinToString(" ") { f -> f.isAccessible=true; "${f.name}=${f.get(s)}" } + " windows=" + windows().joinToString { "${it.translationX},${it.translationY}" }
     }
-    @Suppress("UNCHECKED_CAST")
-    private fun windows() = BarService.live?.let { s -> BarService::class.java.getDeclaredField("windows").apply { isAccessible=true }.get(s) as List<View> }.orEmpty().toList()
+    // Kinn's sliding panel (one since the bar and App bar became one rectangle), as a list for the dumps below.
+    private fun windows() = BarService.live?.let { s -> BarService::class.java.getDeclaredField("panel").apply { isAccessible=true }.get(s) as View? }.let(::listOfNotNull)
     // Kinn's slide, frame by frame: the bar panel's offset on each frame while block runs, written to frames-<name>.txt.
     private fun frames(name:String, block:()->Unit) {
         val rows = ConcurrentLinkedQueue<String>()

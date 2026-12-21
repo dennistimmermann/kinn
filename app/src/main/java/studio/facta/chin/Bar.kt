@@ -563,7 +563,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             v.animate().cancel()
             v.translationX=x; v.translationY=y
             v.animate().setDuration(Timing.arrival).setInterpolator(PathInterpolator(.2f,0f,0f,1f)).translationX(0f).translationY(0f)
-                .setUpdateListener(if(i==0) { _ -> pin() } else null).withEndAction { if(i==0 && side==Gravity.BOTTOM) root.addView(Poppers(this,inset),-1,-1) }
+                .setUpdateListener(if(i==0) { _ -> pin() } else null).withEndAction { if(i==0) root.addView(Poppers(this,side,inset),-1,-1) }
         }
         pin()
     }
@@ -718,9 +718,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     override fun onDestroy() {stop(); super.onDestroy()}
 }
 
-// Two small party poppers firing from the bottom bar's corners: rounded streamers arc up and inward, then drift down and
-// fade, and the view removes itself.
-class Poppers(c:Context,inset:Int): View(c) {
+// Two small party poppers firing from the bar's two ends: rounded streamers arc away from the bar and inward, then drift
+// down the screen and fade, and the view removes itself.
+class Poppers(c:Context,private val side:Int,inset:Int): View(c) {
     private class Bit(val left:Boolean,val x:Float,val y:Float,val spin:Float,val w:Float,val h:Float,val color:Int)
     private val colors=listOf(0xFFF5532E,0xFF415F91,0xFFE8B400,0xFF8E4A63,0xFFFFFFFF).map { it.toInt() }
     private val bits=Random(7).let { r -> List(40) { i ->
@@ -746,8 +746,12 @@ class Poppers(c:Context,inset:Int): View(c) {
         val fall=((t-.3f)/.7f).coerceIn(0f,1f)
         for(b in bits) {
             val wobble=flutter*sin(fall*12f+b.spin)*fall
-            val x=(if(b.left) edge+b.x*rise*.8f+b.x*.2f*fall else width-edge-b.x*rise*.8f-b.x*.2f*fall)+wobble
-            val y=height-bottom-b.y*rise+drop*fall*fall
+            // Along the bar (a) and away from it (d), then turned to the bar's edge; the drop is always down the screen.
+            val long=if(side==Gravity.BOTTOM) width else height
+            val a=(if(b.left) edge+b.x*rise*.8f+b.x*.2f*fall else long-edge-b.x*rise*.8f-b.x*.2f*fall)+wobble
+            val d=bottom+b.y*rise
+            val (x,y0)=when(side) { Gravity.RIGHT -> width-d to height-a; Gravity.LEFT -> d to a; else -> a to height-d }
+            val y=y0+drop*fall*fall
             paint.color=b.color; paint.alpha=(255*(1-fall*fall*fall)).toInt()
             canvas.save(); canvas.rotate(b.spin*t,x,y)
             canvas.drawRoundRect(x-b.w/2,y-b.h/2,x+b.w/2,y+b.h/2,b.w/2,b.w/2,paint)

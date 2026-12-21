@@ -170,7 +170,6 @@
  <string name="app_bar_note">Avaa sovelluspalkki pyyhkäisemällä ylös sovelluksen %1$s palkissa, ja lisää sovellus napauttamalla vapaata kohtaa siinä. Toimii kaikkialla, missä Androidin navigointipalkki näkyy, myös kun %1$s on piilotettu.</string>
  <string name="reorder">Siirrä: %1$s</string>
  <string name="remove">Poista: %1$s</string>
- <string name="app_info">Sovelluksen tiedot</string>
  <string name="remove_item">Poista</string>
  <string name="move_up">Siirrä ylös</string>
  <string name="move_down">Siirrä alas</string>

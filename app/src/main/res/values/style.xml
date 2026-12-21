@@ -3,8 +3,4 @@
  <item name="android:windowActionBar">false</item>
  <item name="android:windowNoTitle">true</item>
 </style>
-<!-- The App bar's menu and Remove (Bar.kt material()): Material 3 with a round menu like Pixel's launcher. -->
-<style name="Dock" parent="Theme.Material3.DayNight">
- <item name="popupMenuBackground">@drawable/menu</item>
-</style>
 </resources>

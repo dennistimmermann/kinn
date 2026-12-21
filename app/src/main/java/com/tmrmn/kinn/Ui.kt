@@ -369,8 +369,9 @@ private fun foot(left:Float, right:Float, bottom:Float, r:Float) = Path().apply 
 
 // One phone of graphic A, cut off at the top: its body ends at 250, sizes scale with its width (116 in K10).
 // corner and outer: the radius of the content's and the screen's own bottom corners as a share of the screen's width; bar:
-// the colour of the screen below the content; keys: colour and alpha of Back, Home, Recents. Returns the keys' centres.
-private fun DrawScope.phone(left:Float, width:Float, screen:Float, corner:Float, outer:Float, bar:Color, keys:Color, alpha:Float, colors:ColorScheme, dark:Boolean):List<Offset> {
+// the colour of the screen below the content; keys: colour and alpha of Back, Home, Recents, drawn at height y. Returns the
+// keys' centres.
+private fun DrawScope.phone(left:Float, width:Float, screen:Float, corner:Float, outer:Float, bar:Color, keys:Color, alpha:Float, colors:ColorScheme, dark:Boolean, y:Float=231f):List<Offset> {
     val k = width/116
     val inner = width-12*k
     // The body's corners are concentric with the screen's, whatever the screen's radius.
@@ -384,7 +385,6 @@ private fun DrawScope.phone(left:Float, width:Float, screen:Float, corner:Float,
     listOf(56f to 46f,110f to 30f,148f to 30f).forEach { (y,h) -> drawRoundRect(card,Offset(left+10*k,y),Size(width-20*k,h),CornerRadius(10f)) }
 
     val x = left+width/2
-    val y = 231f
     // Dimmed by mixing with the bar, not by alpha: Back's fill and rounding stroke overlap, and twice the alpha outlined it.
     val key = lerp(bar,keys,alpha)
     val back = Path().apply { moveTo(x-32.5f*k,y); lineTo(x-24.4f*k,y-4.68f*k); lineTo(x-24.4f*k,y+4.68f*k); close() }
@@ -414,7 +414,7 @@ fun Graphic(modifier:Modifier=Modifier) {
 }
 
 // One phone with Kinn's bar at the current corner radius (scaled from the real screen), colours and icon brightness (S3);
-// raised, with the App bar open above it. over draws on top, given the keys' centres, the phone's unit and the button colour.
+// raised, with the App bar open: the keys lifted, its apps below them. over draws on top, given the keys' centres, the phone's unit and the button colour.
 @Composable
 fun Preview(modifier:Modifier=Modifier, level:Int?=null, raised:Boolean=false, over:DrawScope.(List<Offset>,Float,Color)->Unit={ _,_,_ -> }) {
     val c = context()
@@ -423,14 +423,14 @@ fun Preview(modifier:Modifier=Modifier, level:Int?=null, raised:Boolean=false, o
     val outer = c.screenRadius().toFloat()/screen
     val alpha = (level ?: c.brightness())/100f
     val (bar,keys) = looks()
-    Art(modifier) { colors,dark -> over(phone(70f,160f,if(raised) 188f else 218f,corner,outer,bar,keys,alpha,colors,dark),160f/116,keys) }
+    Art(modifier) { colors,dark -> over(phone(70f,160f,if(raised) 188f else 218f,corner,outer,bar,keys,alpha,colors,dark,if(raised) 201f else 231f),160f/116,keys) }
 }
 
 // "App bar": the phone of Preview with the App bar open, five apps as coloured circles.
 private val dummies = listOf(0xFFD3E3FD,0xFFC4EED0,0xFFFFE08A,0xFFFFD8E4,0xFFE9DDFF).map { Color(it) }
 @Composable
 fun Raised(modifier:Modifier=Modifier) = Preview(modifier,raised=true) { _,k,_ ->
-    dummies.forEachIndexed { i,colour -> drawCircle(colour,6.5f*k,Offset(70f+160f*(i+1)/6,203f)) }
+    dummies.forEachIndexed { i,colour -> drawCircle(colour,6.5f*k,Offset(70f+160f*(i+1)/6,228f)) }
 }
 
 // "Long press": the phone of Preview with a held button, its press pill and a ring growing as the hold goes on; button is

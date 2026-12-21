@@ -192,7 +192,6 @@
  <string name="app_bar_note">Swipe up on %1$s’s bar to open the App bar, and tap a free spot in it to add an app there. Works wherever Android’s navigation bar shows, even while %1$s is hidden.</string>
  <string name="reorder">Reorder %1$s</string>
  <string name="remove">Remove %1$s</string>
- <string name="app_info">App info</string>
  <string name="remove_item">Remove</string>
  <string name="move_up">Move up</string>
  <string name="move_down">Move down</string>

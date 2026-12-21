@@ -170,7 +170,6 @@
  <string name="app_bar_note">Balayez vers le haut sur la barre de %1$s pour ouvrir la barre d’applis, et appuyez sur un emplacement libre pour y ajouter une appli. Fonctionne partout où la barre de navigation d’Android s’affiche, même quand %1$s est masqué.</string>
  <string name="reorder">Déplacer %1$s</string>
  <string name="remove">Retirer %1$s</string>
- <string name="app_info">Infos sur l’appli</string>
  <string name="remove_item">Supprimer</string>
  <string name="move_up">Monter</string>
  <string name="move_down">Descendre</string>

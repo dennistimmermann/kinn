@@ -170,7 +170,6 @@
  <string name="app_bar_note">Veeg omhoog over de balk van %1$s om de app-balk te openen, en tik op een vrije plek erin om daar een app toe te voegen. Werkt overal waar de navigatiebalk van Android wordt getoond, ook als %1$s verborgen is.</string>
  <string name="reorder">%1$s verplaatsen</string>
  <string name="remove">%1$s verwijderen</string>
- <string name="app_info">App-info</string>
  <string name="remove_item">Verwijderen</string>
  <string name="move_up">Omhoog</string>
  <string name="move_down">Omlaag</string>

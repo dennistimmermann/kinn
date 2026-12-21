@@ -170,7 +170,6 @@
  <string name="app_bar_note">Stryg opad på bjælken fra %1$s for at åbne appbjælken, og tryk på en tom plads i den for at tilføje en app dér. Virker overalt, hvor Androids navigationslinje vises, også når %1$s er skjult.</string>
  <string name="reorder">Flyt %1$s</string>
  <string name="remove">Fjern %1$s</string>
- <string name="app_info">Appinfo</string>
  <string name="remove_item">Fjern</string>
  <string name="move_up">Flyt op</string>
  <string name="move_down">Flyt ned</string>

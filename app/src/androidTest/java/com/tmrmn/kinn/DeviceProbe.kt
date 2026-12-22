@@ -167,11 +167,11 @@ class DeviceProbe {
         check("Previous app (moveTaskToFront)") {
             val tasks = main { field<Collection<Int>>("tasks")?.toList() }
             main { kinn().previous() }
-            // Past Timing.missed, so Kinn's own check (the app left still in front: fallback) has run.
+            // Past Timing.missed, so Kinn's own check (the target not in front: fallback) has run.
             val seen = watch(Timing.missed+1000)
             shot("previous")
             val ms = seen.firstOrNull { it.second==tests }?.first ?: -1L
-            // Over Timing.missed means moveTaskToFront left the app in front and the fallback ran.
+            // Over Timing.missed means the target didn't come to the front and the fallback ran.
             (ms in 0 until Timing.missed && seen.last().second==tests) to "Kinn's tasks $tasks, target ${main { field<Int>("target") }}; in front: ${seen.joinToString { "${it.first} ms ${it.second}" }} (expected $tests)"
         }
         check("Recents twice (quick switch fallback)") {

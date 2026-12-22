@@ -39,7 +39,7 @@ and when an app goes fullscreen and Android hides its bar, Kinn hides too.
 - **Moves with Android's bar**: slides in and out with it, in portrait and landscape, and Back turns down while the keyboard is open, like Android's
 - **Taps work like Android's**: handled by Kinn and passed to Android's own buttons, so holding Home still starts Circle to Search; or handled by Android directly
 - **Burn-in protection**: moves the buttons by a few pixels each time the screen turns off, as Samsung does for its own
-- **Quick Settings tile, app shortcuts and automation**: turn Kinn on and off without opening it
+- **Quick Settings tile and automation**: turn Kinn on and off without opening it
 - **No internet permission**: Kinn can't send anything anywhere; your settings stay on your phone and in Android's own backup
 
 ## Install
@@ -105,10 +105,7 @@ Tap the version in *About Kinn* five times to see the welcome animation again.
 
 ### Automation
 
-Kinn can be switched on and off from automation apps, the same way as *Use Kinn* and the Quick Settings tile:
-
-- **App shortcuts**: hold Kinn's icon for *Turn on* and *Turn off*; launchers and assistants that open app shortcuts can use them too.
-- **Broadcasts**: actions `com.tmrmn.kinn.action.ON`, `com.tmrmn.kinn.action.OFF` and `com.tmrmn.kinn.action.TOGGLE`, sent to package `com.tmrmn.kinn` (Android delivers them to apps only with the package set). In Tasker: *System › Send Intent*, Action `com.tmrmn.kinn.action.TOGGLE`, Package `com.tmrmn.kinn`, Target *Broadcast Receiver*. From a computer: `adb shell am broadcast -a com.tmrmn.kinn.action.TOGGLE -p com.tmrmn.kinn`.
+Kinn can be switched on and off from automation apps, the same way as *Use Kinn* and the Quick Settings tile, with broadcasts: actions `com.tmrmn.kinn.action.ON`, `com.tmrmn.kinn.action.OFF` and `com.tmrmn.kinn.action.TOGGLE`, sent to package `com.tmrmn.kinn` (Android delivers them to apps only with the package set). In Tasker: *System › Send Intent*, Action `com.tmrmn.kinn.action.TOGGLE`, Package `com.tmrmn.kinn`, Target *Broadcast Receiver*. From a computer: `adb shell am broadcast -a com.tmrmn.kinn.action.TOGGLE -p com.tmrmn.kinn`.
 
 ## Building
 

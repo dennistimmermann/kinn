@@ -36,7 +36,7 @@
  <string name="tip">Daj napiwek</string>
  <string name="tip_summary">Aplikacja %1$s jest bezpłatna. Napiwek przez Google Play pomaga.</string>
  <string name="tip_thanks">Dziękuję za napiwek!</string>
- <string name="tip_given">Dziękujemy za wsparcie aplikacji %1$s.</string>
+ <string name="tip_given">🎉 Dziękujemy za wsparcie aplikacji %1$s.</string>
  <string name="tip_pending">Twój napiwek oczekuje. Google Play sfinalizuje go po zrealizowaniu płatności.</string>
  <string name="tip_failed">Google Play nie mógł sfinalizować napiwku. Spróbuj ponownie później.</string>
  <string name="about_app">Informacje o aplikacji %1$s</string>
@@ -48,7 +48,7 @@
  <string name="skip">Pomiń</string>
  <string name="not_now">Nie teraz</string>
  <string name="navigation">Nawigacja</string>
- <string name="nav_text">%1$s działa z nawigacją przy użyciu 3 przycisków i przy użyciu gestów. Rysuje swój podbródek za przyciskami Androida lub uchwytem gestów.</string>
+ <string name="nav_text">%1$s działa z nawigacją przy użyciu 3 przycisków i przy użyciu gestów. Rysuje swój podbródek w miejscu przycisków Androida lub uchwytu gestów.</string>
  <string name="change_navigation">Zmień tryb nawigacji</string>
  <string name="navigation_mode">Tryb nawigacji</string>
  <string name="extras_buttons_only">Dodatkowe funkcje, takie jak długie naciśnięcie i Dock, są dostępne tylko w nawigacji przy użyciu 3 przycisków.</string>
@@ -64,7 +64,8 @@
  <string name="smooth_text">Opcjonalnie. Dzięki uprawnieniu Wyświetlanie nad innymi Android od razu informuje aplikację %1$s, gdy jakaś aplikacja pokazuje lub ukrywa pasek nawigacji Androida.</string>
  <string name="smooth_hint">Bez niego aplikacja %1$s może reagować na pasek nawigacji Androida z opóźnieniem do 0,2 sekundy.</string>
  <string name="get_started">Zaczynamy</string>
- <string name="welcome_title">Daj swojemu Pixelowi podbródek</string>
+ <string name="welcome_title">Daj swojemu telefonowi podbródek</string>
+ <string name="welcome_title_pixel">Daj swojemu Pixelowi podbródek</string>
  <string name="welcome_text">%1$s sprawia, że pasek nawigacji Androida zlewa się z ramką ekranu i wygląda jak część telefonu.</string>
  <string name="done">Gotowe</string>
  <string name="ready">Aplikacja %1$s jest gotowa</string>
@@ -221,8 +222,6 @@
   <item quantity="many">%d działań</item>
   <item quantity="other">%d działania</item>
  </plurals>
- <string name="shortcut_on">Włącz</string>
- <string name="shortcut_off">Wyłącz</string>
  <plurals name="hide_more">
   <item quantity="one">%1$s, %2$s i jeszcze %3$d</item>
   <item quantity="few">%1$s, %2$s i jeszcze %3$d</item>

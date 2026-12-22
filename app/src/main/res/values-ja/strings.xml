@@ -36,7 +36,7 @@
  <string name="tip">チップを贈る</string>
  <string name="tip_summary">%1$s は無料です。Google Play でのチップが開発の支えになります。</string>
  <string name="tip_thanks">チップをありがとうございます！</string>
- <string name="tip_given">%1$s を応援していただきありがとうございます。</string>
+ <string name="tip_given">🎉 %1$s を応援していただきありがとうございます。</string>
  <string name="tip_pending">チップは保留中です。お支払いが完了すると Google Play で処理されます。</string>
  <string name="tip_failed">Google Play でチップを完了できませんでした。しばらくしてからもう一度お試しください。</string>
  <string name="about_app">%1$s について</string>
@@ -48,7 +48,7 @@
  <string name="skip">スキップ</string>
  <string name="not_now">後で</string>
  <string name="navigation">ナビゲーション</string>
- <string name="nav_text">%1$s は 3 ボタン ナビゲーションとジェスチャー ナビゲーションの両方で使えます。Android のボタンやジェスチャー ハンドルの背後に「あご」を表示します。</string>
+ <string name="nav_text">%1$s は 3 ボタン ナビゲーションとジェスチャー ナビゲーションの両方で使えます。Android のボタンやジェスチャー ハンドルの代わりに「あご」を表示します。</string>
  <string name="change_navigation">ナビゲーション モードを変更</string>
  <string name="navigation_mode">ナビゲーション モード</string>
  <string name="extras_buttons_only">長押しや Dock などの追加機能は、3 ボタン ナビゲーションでのみ使用できます。</string>
@@ -64,7 +64,8 @@
  <string name="smooth_text">省略可。[他のアプリの上に重ねて表示] を許可すると、アプリが Android のナビゲーション バーを表示または非表示にしたときに、すぐに %1$s に通知されます。</string>
  <string name="smooth_hint">許可しない場合、%1$s が Android のナビゲーション バーより最大 0.2 秒遅れることがあります。</string>
  <string name="get_started">開始</string>
- <string name="welcome_title">Pixel に「あご」を付けよう</string>
+ <string name="welcome_title">スマートフォンに「あご」を付けよう</string>
+ <string name="welcome_title_pixel">Pixel に「あご」を付けよう</string>
  <string name="welcome_text">%1$s は Android のナビゲーション バーを画面の縁になじませ、スマートフォンの一部のように見せます。</string>
  <string name="done">完了</string>
  <string name="ready">%1$s の準備ができました</string>
@@ -215,8 +216,6 @@
  <plurals name="action_count">
   <item quantity="other">%d 件の操作</item>
  </plurals>
- <string name="shortcut_on">オンにする</string>
- <string name="shortcut_off">オフにする</string>
  <plurals name="hide_more">
   <item quantity="other">%1$s、%2$s ほか %3$d 件</item>
  </plurals>

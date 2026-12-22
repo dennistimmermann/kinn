@@ -1,10 +1,8 @@
 package com.tmrmn.kinn
 
-import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Bundle
 
 // Sets "Use Kinn", as its switch and the Quick Settings tile do; null flips it.
 fun Context.turn(on:Boolean?) = prefs.edit().putBoolean("on",on ?: !prefs.getBoolean("on",true)).apply()
@@ -21,13 +19,4 @@ private fun Context.run(action:String?) = when(action) {
 // returns nothing and can only switch Kinn on or off, as anyone can with the Quick Settings tile.
 class Automation:BroadcastReceiver() {
     override fun onReceive(context:Context, intent:Intent) = context.run(intent.action)
-}
-
-// Launcher shortcuts (res/xml/shortcuts.xml): no UI, applies and finishes.
-class Shortcut:Activity() {
-    override fun onCreate(state:Bundle?) {
-        super.onCreate(state)
-        run(intent.action)
-        finish()
-    }
 }

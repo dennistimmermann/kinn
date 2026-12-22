@@ -36,7 +36,7 @@
  <string name="tip">Ge dricks</string>
  <string name="tip_summary">%1$s är gratis. Dricks via Google Play hjälper.</string>
  <string name="tip_thanks">Tack för dricksen!</string>
- <string name="tip_given">Tack för att du stöder %1$s.</string>
+ <string name="tip_given">🎉 Tack för att du stöder %1$s.</string>
  <string name="tip_pending">Din dricks väntar. Google Play slutför den när betalningen har gått igenom.</string>
  <string name="tip_failed">Google Play kunde inte slutföra dricksen. Försök igen senare.</string>
  <string name="about_app">Om %1$s</string>
@@ -48,7 +48,7 @@
  <string name="skip">Hoppa över</string>
  <string name="not_now">Inte nu</string>
  <string name="navigation">Navigering</string>
- <string name="nav_text">%1$s fungerar med navigering med tre knappar och navigering med rörelser. Den ritar sin haka bakom Androids knappar eller rörelsehandtaget.</string>
+ <string name="nav_text">%1$s fungerar med navigering med tre knappar och navigering med rörelser. Den ritar sin haka i stället för Androids knappar eller rörelsehandtaget.</string>
  <string name="change_navigation">Ändra navigeringsläge</string>
  <string name="navigation_mode">Navigeringsläge</string>
  <string name="extras_buttons_only">Extrafunktioner som långt tryck och Dock är bara tillgängliga med navigering med tre knappar.</string>
@@ -64,7 +64,8 @@
  <string name="smooth_text">Valfritt. Med Visa ovanpå andra appar meddelar Android %1$s direkt när en app visar eller döljer Androids navigeringsfält.</string>
  <string name="smooth_hint">Utan den kan %1$s ligga upp till 0,2 sekunder efter Androids navigeringsfält.</string>
  <string name="get_started">Kom igång</string>
- <string name="welcome_title">Ge din Pixel en haka</string>
+ <string name="welcome_title">Ge din telefon en haka</string>
+ <string name="welcome_title_pixel">Ge din Pixel en haka</string>
  <string name="welcome_text">%1$s får Androids navigeringsfält att smälta in i ramen, så att det ser ut som en del av telefonen.</string>
  <string name="done">Klar</string>
  <string name="ready">%1$s är redo</string>
@@ -217,8 +218,6 @@
   <item quantity="one">%d åtgärd</item>
   <item quantity="other">%d åtgärder</item>
  </plurals>
- <string name="shortcut_on">Slå på</string>
- <string name="shortcut_off">Stäng av</string>
  <plurals name="hide_more">
   <item quantity="one">%1$s, %2$s och %3$d till</item>
   <item quantity="other">%1$s, %2$s och %3$d till</item>

@@ -36,7 +36,7 @@
  <string name="tip">Anna juomarahaa</string>
  <string name="tip_summary">%1$s on ilmainen. Juomaraha Google Playn kautta auttaa.</string>
  <string name="tip_thanks">Kiitos juomarahasta!</string>
- <string name="tip_given">Kiitos, että tuet sovellusta %1$s.</string>
+ <string name="tip_given">🎉 Kiitos, että tuet sovellusta %1$s.</string>
  <string name="tip_pending">Juomarahasi odottaa käsittelyä. Google Play viimeistelee sen, kun maksu on mennyt läpi.</string>
  <string name="tip_failed">Google Play ei voinut viimeistellä juomarahaa. Yritä myöhemmin uudelleen.</string>
  <string name="about_app">Tietoja sovelluksesta %1$s</string>
@@ -48,7 +48,7 @@
  <string name="skip">Ohita</string>
  <string name="not_now">Ei nyt</string>
  <string name="navigation">Navigointi</string>
- <string name="nav_text">%1$s toimii kolmen painikkeen navigoinnin ja eleillä navigoinnin kanssa. Se piirtää leukansa Androidin painikkeiden tai elepalkin taakse.</string>
+ <string name="nav_text">%1$s toimii kolmen painikkeen navigoinnin ja eleillä navigoinnin kanssa. Se piirtää leukansa Androidin painikkeiden tai elepalkin tilalle.</string>
  <string name="change_navigation">Vaihda navigointitilaa</string>
  <string name="navigation_mode">Navigointitila</string>
  <string name="extras_buttons_only">Lisäominaisuudet, kuten pitkä painallus ja Dock, ovat käytettävissä vain kolmen painikkeen navigoinnissa.</string>
@@ -64,7 +64,8 @@
  <string name="smooth_text">Valinnainen. Kun Näkyminen muiden päällä on sallittu, Android kertoo sovellukselle %1$s heti, kun jokin sovellus näyttää tai piilottaa Androidin navigointipalkin.</string>
  <string name="smooth_hint">Ilman sitä %1$s voi olla jopa 0,2 sekuntia Androidin navigointipalkkia jäljessä.</string>
  <string name="get_started">Aloita</string>
- <string name="welcome_title">Anna Pixelillesi leuka</string>
+ <string name="welcome_title">Anna puhelimellesi leuka</string>
+ <string name="welcome_title_pixel">Anna Pixelillesi leuka</string>
  <string name="welcome_text">%1$s sulauttaa Androidin navigointipalkin näytön reunukseen, joten se näyttää osalta puhelinta.</string>
  <string name="done">Valmis</string>
  <string name="ready">%1$s on valmis</string>
@@ -217,8 +218,6 @@
   <item quantity="one">%d toiminto</item>
   <item quantity="other">%d toimintoa</item>
  </plurals>
- <string name="shortcut_on">Ota käyttöön</string>
- <string name="shortcut_off">Poista käytöstä</string>
  <plurals name="hide_more">
   <item quantity="one">%1$s, %2$s ja %3$d muu</item>
   <item quantity="other">%1$s, %2$s ja %3$d muuta</item>

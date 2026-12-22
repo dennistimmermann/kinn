@@ -108,7 +108,7 @@ private val typography = Typography().run { Typography(
 
 // A switch with Android's ✓ and ✕ in its knob, as in Settings.
 @Composable
-fun Switched(on:Boolean) = Switch(on,null,mute,thumbContent={
+fun Switched(on:Boolean, enabled:Boolean=true) = Switch(on,null,mute,enabled=enabled,thumbContent={
     Icon(painterResource(if(on) R.drawable.ic_check else R.drawable.ic_close),null,Modifier.size(SwitchDefaults.IconSize))
 })
 
@@ -228,13 +228,13 @@ fun Link(shapes:ListItemShapes, icon:Int, title:String, summary:String?, page:Pa
     Item(shapes,icon,title,summary,{ nav.open(page) },enabled=enabled)
 }
 
-// A page's main switch: a large tonal card (Kinn's own on Settings).
+// A page's main switch: a large tonal card (Kinn's own on Settings); disabled, its title fades like a disabled row's.
 @Composable
-fun MainSwitch(title:String, on:Boolean, set:(Boolean)->Unit) =
-    Surface(checked=on,onCheckedChange=set,modifier=switch,shape=RoundedCornerShape(28.dp),color=MaterialTheme.colorScheme.primaryContainer) {
+fun MainSwitch(title:String, on:Boolean, enabled:Boolean=true, set:(Boolean)->Unit) =
+    Surface(checked=on,onCheckedChange=set,modifier=switch,enabled=enabled,shape=RoundedCornerShape(28.dp),color=MaterialTheme.colorScheme.primaryContainer) {
         Row(Modifier.heightIn(min=80.dp).padding(20.dp,16.dp),verticalAlignment=Alignment.CenterVertically) {
-            Text(title,Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
-            Switched(on)
+            Text(title,Modifier.weight(1f).alpha(if(enabled) 1f else .38f),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
+            Switched(on,enabled)
         }
     }
 

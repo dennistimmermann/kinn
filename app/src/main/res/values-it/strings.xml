@@ -36,7 +36,7 @@
  <string name="tip">Lascia una mancia</string>
  <string name="tip_summary">%1$s è gratuito. Una mancia tramite Google Play aiuta.</string>
  <string name="tip_thanks">Grazie per la mancia!</string>
- <string name="tip_given">Grazie per aver sostenuto %1$s.</string>
+ <string name="tip_given">🎉 Grazie per aver sostenuto %1$s.</string>
  <string name="tip_pending">La tua mancia è in attesa. Google Play la completa quando il pagamento va a buon fine.</string>
  <string name="tip_failed">Google Play non è riuscito a completare la mancia. Riprova più tardi.</string>
  <string name="about_app">Informazioni su %1$s</string>
@@ -48,7 +48,7 @@
  <string name="skip">Salta</string>
  <string name="not_now">Non ora</string>
  <string name="navigation">Navigazione</string>
- <string name="nav_text">%1$s funziona con la navigazione con tre pulsanti e con la navigazione tramite gesti. Disegna il suo mento dietro i pulsanti di Android o la barra dei gesti.</string>
+ <string name="nav_text">%1$s funziona con la navigazione con tre pulsanti e con la navigazione tramite gesti. Disegna il suo mento al posto dei pulsanti di Android o della barra dei gesti.</string>
  <string name="change_navigation">Cambia modalità di navigazione</string>
  <string name="navigation_mode">Modalità di navigazione</string>
  <string name="extras_buttons_only">Le funzionalità aggiuntive come la pressione prolungata e il Dock sono disponibili solo con la navigazione con tre pulsanti.</string>
@@ -64,7 +64,8 @@
  <string name="smooth_text">Facoltativo. Con Mostra sopra altre app, Android avvisa %1$s non appena un’app mostra o nasconde la barra di navigazione di Android.</string>
  <string name="smooth_hint">Senza questa autorizzazione, %1$s può avere fino a 0,2 secondi di ritardo rispetto alla barra di navigazione di Android.</string>
  <string name="get_started">Inizia</string>
- <string name="welcome_title">Dai un mento al tuo Pixel</string>
+ <string name="welcome_title">Dai un mento al tuo telefono</string>
+ <string name="welcome_title_pixel">Dai un mento al tuo Pixel</string>
  <string name="welcome_text">%1$s fa fondere la barra di navigazione di Android con la cornice dello schermo, come se fosse parte del telefono.</string>
  <string name="done">Fine</string>
  <string name="ready">%1$s è pronto</string>
@@ -219,8 +220,6 @@
   <item quantity="many">%d azioni</item>
   <item quantity="other">%d azioni</item>
  </plurals>
- <string name="shortcut_on">Attiva</string>
- <string name="shortcut_off">Disattiva</string>
  <plurals name="hide_more">
   <item quantity="one">%1$s, %2$s e %3$d altra</item>
   <item quantity="many">%1$s, %2$s e altre %3$d</item>

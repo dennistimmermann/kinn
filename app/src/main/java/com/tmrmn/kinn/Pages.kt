@@ -414,13 +414,13 @@ private fun NeedsKinn(text:Int) = Needs(R.string.needs_kinn,text,R.string.change
 @Composable
 private fun Kind.Art(row:Int?) = if(this==Kind.LongPress) LongPresses(row,centred) else Swipes(row,centred)
 
-// "Long press" and "Swipe": the switch, then what each gesture does; with the switch off or taps handled by Android the rows are
-// disabled, the latter under NeedsKinn.
+// "Long press" and "Swipe": the switch, then what each gesture does; with the switch off the rows are disabled; with taps handled
+// by Android the switch too, shown off under NeedsKinn (its pref kept for Kinn's taps).
 @Composable
 fun KindPage(kind:Kind) {
     val c = context()
     val byAndroid = c.byAndroid()
-    val on = c.prefs.getBoolean(kind.pref,false)
+    val on = !byAndroid && c.prefs.getBoolean(kind.pref,false)
     // Read here, not inside the items (see BrightnessPage).
     val picked = kind.rows.map { c.picked(it.gesture) }
     val dock = c.dockOn()
@@ -428,10 +428,10 @@ fun KindPage(kind:Kind) {
     Screen(string(kind.title)) {
         item { kind.Art(null) }
         if(byAndroid) item { NeedsKinn(kind.needs) }
-        item { MainSwitch(string(kind.use),on) { c.prefs.edit().putBoolean(kind.pref,it).apply() } }
+        item { MainSwitch(string(kind.use),on,!byAndroid) { c.prefs.edit().putBoolean(kind.pref,it).apply() } }
         item {
             Section(null,*kind.rows.mapIndexed { i,h -> @Composable { s:ListItemShapes ->
-                Link(s,h.icon,string(h.name),string(kind.label(picked[i],dock)),h.page,enabled=on && !byAndroid)
+                Link(s,h.icon,string(h.name),string(kind.label(picked[i],dock)),h.page,enabled=on)
             } }.toTypedArray())
         }
         if(!byAndroid) item { Note(string(kind.note)) }
@@ -459,7 +459,7 @@ fun GesturePage(kind:Kind, row:GestureRow) {
 
 // "Dock": its apps (pref "dockSource"): the recent ones, or the pinned ones in order with drag
 // handles to reorder, buttons to remove and Add app (the picker); its position above or below the buttons (pref "dockAbove");
-// NeedsKinn as on the Long press page; its switch (pref "dock"), the rest disabled while off; while on, a notice while no gesture
+// NeedsKinn as on the Long press page, with everything disabled as there; its switch (pref "dock"), the rest disabled while off; while on, a notice while no gesture
 // opens it, and for the recent apps a notice while Usage access is off.
 @Composable
 fun DockPage() {
@@ -467,7 +467,7 @@ fun DockPage() {
     val nav = LocalNav.current
     val prefs = c.prefs
     val byAndroid = c.byAndroid()
-    val on = c.dockOn()
+    val on = !byAndroid && c.dockOn()
     val fade = if(on) 1f else .38f
     val above = prefs.getBoolean("dockAbove",false)
     val recent = c.recentDock()
@@ -488,8 +488,8 @@ fun DockPage() {
     Screen(string(R.string.dock)) {
         item { Raised(above,centred) }
         if(byAndroid) item { NeedsKinn(R.string.swipe_needs) }
-        item { MainSwitch(string(R.string.use_dock),on) { prefs.edit().putBoolean("dock",it).apply() } }
-        if(on && !byAndroid && !c.dockUsed()) item { Needs(R.string.unused,R.string.unused_text,R.string.set_up,Page.Swipe) }
+        item { MainSwitch(string(R.string.use_dock),on,!byAndroid) { prefs.edit().putBoolean("dock",it).apply() } }
+        if(on && !c.dockUsed()) item { Needs(R.string.unused,R.string.unused_text,R.string.set_up,Page.Swipe) }
         item { Choices(listOf(R.string.pinned_apps to 0,R.string.recent_apps to R.string.recent_summary),if(recent) 1 else 0,string(R.string.app_list),{ on }) { prefs.edit().putInt("dockSource",it).apply() } }
         if(on && recent && !Setup.done(c,Step.Usage)) item { Needs(R.string.usage_needs,R.string.usage_needs_text,R.string.turn_on,Page.Usage) }
         if(!recent) item {

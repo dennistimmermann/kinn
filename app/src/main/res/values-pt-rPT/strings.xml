@@ -36,7 +36,7 @@
  <string name="tip">Deixar uma gorjeta</string>
  <string name="tip_summary">A app %1$s é gratuita. Uma gorjeta através do Google Play ajuda.</string>
  <string name="tip_thanks">Obrigado pela gorjeta!</string>
- <string name="tip_given">Obrigado por apoiar a app %1$s.</string>
+ <string name="tip_given">🎉 Obrigado por apoiar a app %1$s.</string>
  <string name="tip_pending">A sua gorjeta está pendente. O Google Play conclui-a quando o pagamento for processado.</string>
  <string name="tip_failed">O Google Play não conseguiu concluir a gorjeta. Tente novamente mais tarde.</string>
  <string name="about_app">Acerca da app %1$s</string>
@@ -48,7 +48,7 @@
  <string name="skip">Ignorar</string>
  <string name="not_now">Agora não</string>
  <string name="navigation">Navegação</string>
- <string name="nav_text">A app %1$s funciona com a navegação com 3 botões e com a navegação por gestos. Desenha o seu queixo por trás dos botões do Android ou da barra de gestos.</string>
+ <string name="nav_text">A app %1$s funciona com a navegação com 3 botões e com a navegação por gestos. Desenha o seu queixo no lugar dos botões do Android ou da barra de gestos.</string>
  <string name="change_navigation">Alterar modo de navegação</string>
  <string name="navigation_mode">Modo de navegação</string>
  <string name="extras_buttons_only">As funcionalidades adicionais, como o toque longo e o Dock, só estão disponíveis com a navegação com 3 botões.</string>
@@ -64,7 +64,8 @@
  <string name="smooth_text">Opcional. Com Sobrepor a outras apps, o Android avisa a app %1$s assim que uma app mostra ou oculta a barra de navegação do Android.</string>
  <string name="smooth_hint">Sem esta autorização, a app %1$s pode reagir às alterações da barra de navegação do Android com um atraso de até 0,2 segundos.</string>
  <string name="get_started">Começar</string>
- <string name="welcome_title">Dê um queixo ao seu Pixel</string>
+ <string name="welcome_title">Dê um queixo ao seu telemóvel</string>
+ <string name="welcome_title_pixel">Dê um queixo ao seu Pixel</string>
  <string name="welcome_text">A app %1$s faz a barra de navegação do Android fundir-se com a moldura do ecrã, como se fizesse parte do telemóvel.</string>
  <string name="done">Concluído</string>
  <string name="ready">A app %1$s está pronta</string>
@@ -219,8 +220,6 @@
   <item quantity="many">%d ações</item>
   <item quantity="other">%d ações</item>
  </plurals>
- <string name="shortcut_on">Ativar</string>
- <string name="shortcut_off">Desativar</string>
  <plurals name="hide_more">
   <item quantity="one">%1$s, %2$s e mais %3$d</item>
   <item quantity="many">%1$s, %2$s e mais %3$d</item>

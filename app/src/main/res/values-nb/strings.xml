@@ -36,7 +36,7 @@
  <string name="tip">Gi tips</string>
  <string name="tip_summary">%1$s er gratis. Tips via Google Play hjelper.</string>
  <string name="tip_thanks">Takk for tipsen!</string>
- <string name="tip_given">Takk for at du støtter %1$s.</string>
+ <string name="tip_given">🎉 Takk for at du støtter %1$s.</string>
  <string name="tip_pending">Tipsen din venter på behandling. Google Play fullfører den når betalingen har gått gjennom.</string>
  <string name="tip_failed">Google Play kunne ikke fullføre tipsen. Prøv igjen senere.</string>
  <string name="about_app">Om %1$s</string>
@@ -48,7 +48,7 @@
  <string name="skip">Hopp over</string>
  <string name="not_now">Ikke nå</string>
  <string name="navigation">Navigasjon</string>
- <string name="nav_text">%1$s fungerer med navigasjon med tre knapper og navigasjon med bevegelser. Den tegner haken sin bak Androids knapper eller bevegelseshåndtaket.</string>
+ <string name="nav_text">%1$s fungerer med navigasjon med tre knapper og navigasjon med bevegelser. Den tegner haken sin i stedet for Androids knapper eller bevegelseshåndtaket.</string>
  <string name="change_navigation">Endre navigasjonsmodus</string>
  <string name="navigation_mode">Navigasjonsmodus</string>
  <string name="extras_buttons_only">Ekstra funksjoner som langt trykk og Dock er bare tilgjengelige med navigasjon med tre knapper.</string>
@@ -64,7 +64,8 @@
  <string name="smooth_text">Valgfritt. Med Vis over andre apper gir Android beskjed til %1$s med en gang en app viser eller skjuler Androids navigasjonsrad.</string>
  <string name="smooth_hint">Uten den kan %1$s ligge opptil 0,2 sekunder etter Androids navigasjonsrad.</string>
  <string name="get_started">Kom i gang</string>
- <string name="welcome_title">Gi Pixelen din en hake</string>
+ <string name="welcome_title">Gi telefonen din en hake</string>
+ <string name="welcome_title_pixel">Gi Pixelen din en hake</string>
  <string name="welcome_text">%1$s får Androids navigasjonsrad til å gli inn i rammen, så den ser ut som en del av telefonen.</string>
  <string name="done">Ferdig</string>
  <string name="ready">%1$s er klar</string>
@@ -217,8 +218,6 @@
   <item quantity="one">%d handling</item>
   <item quantity="other">%d handlinger</item>
  </plurals>
- <string name="shortcut_on">Slå på</string>
- <string name="shortcut_off">Slå av</string>
  <plurals name="hide_more">
   <item quantity="one">%1$s, %2$s og %3$d til</item>
   <item quantity="other">%1$s, %2$s og %3$d til</item>

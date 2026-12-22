@@ -42,6 +42,7 @@
  <string name="about_app">O %1$s</string>
  <string name="version">Wersja</string>
  <string name="version_summary">Wersja %1$s</string>
+ <string name="version_build">%1$s · kompilacja %2$d</string>
  <string name="agree_continue">Zaakceptuj i kontynuuj</string>
  <string name="whats_new">Nowości od twojej ostatniej zgody: %1$s może też wykonywać wybrane działania po przytrzymaniu i przesunięciu palcem, otwierać aplikacje z Docka i widzieć, które aplikacje zamykasz w widoku ostatnich aplikacji.</string>
  <string name="agree_open">Zaakceptuj i otwórz ustawienia</string>

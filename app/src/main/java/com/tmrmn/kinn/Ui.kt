@@ -76,6 +76,7 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("No Nav") }
 val LocalDeep = staticCompositionLocalOf { false }
 
 val Context.version get() = packageManager.getPackageInfo(packageName,0).versionName!!
+val Context.build get() = packageManager.getPackageInfo(packageName,0).longVersionCode
 @Composable
 fun onOff(on:Boolean) = string(if(on) R.string.on else R.string.off)
 

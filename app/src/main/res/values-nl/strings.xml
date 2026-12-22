@@ -42,6 +42,7 @@
  <string name="about_app">Over %1$s</string>
  <string name="version">Versie</string>
  <string name="version_summary">Versie %1$s</string>
+ <string name="version_build">%1$s · build %2$d</string>
  <string name="agree_continue">Akkoord en doorgaan</string>
  <string name="whats_new">Nieuw sinds je vorige toestemming: %1$s kan nu ook je gekozen acties uitvoeren bij lang indrukken en swipen, apps openen vanuit het Dock en zien welke apps je sluit in Overzicht.</string>
  <string name="agree_open">Akkoord en instellingen openen</string>

@@ -42,6 +42,7 @@
  <string name="about_app">Acerca do %1$s</string>
  <string name="version">Versão</string>
  <string name="version_summary">Versão %1$s</string>
+ <string name="version_build">%1$s · compilação %2$d</string>
  <string name="agree_continue">Aceitar e continuar</string>
  <string name="whats_new">Novidades desde a última vez que aceitou: o %1$s também pode executar as ações de toque longo e deslize que escolher, abrir apps a partir do Dock e ver que apps fecha em Recentes.</string>
  <string name="agree_open">Aceitar e abrir definições</string>

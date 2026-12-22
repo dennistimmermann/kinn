@@ -42,6 +42,7 @@
  <string name="about_app">À propos de %1$s</string>
  <string name="version">Version</string>
  <string name="version_summary">Version %1$s</string>
+ <string name="version_build">%1$s · build %2$d</string>
  <string name="agree_continue">Accepter et continuer</string>
  <string name="whats_new">Nouveautés depuis que vous avez accepté : %1$s peut aussi lancer les actions d’appui long et de balayage que vous choisissez, ouvrir des applis depuis son Dock et voir quelles applis vous fermez dans Récents.</string>
  <string name="agree_open">Accepter et ouvrir les paramètres</string>

@@ -598,7 +598,7 @@ fun AboutPage() {
         item {
             Section(null,
                 // Easter egg: five taps celebrate again.
-                { Item(it,R.drawable.ic_info,string(R.string.version),c.version,{ if(++taps%5==0) BarService.live?.celebrate() }) },
+                { Item(it,R.drawable.ic_info,string(R.string.version),stringResource(R.string.version_build,c.version,c.build),{ if(++taps%5==0) BarService.live?.celebrate() }) },
                 { Item(it,R.drawable.ic_person,string(R.string.made_by)) },
                 { Item(it,R.drawable.ic_license,licence,string(R.string.mit),{ open = licence to raw(R.raw.mit) }) },
             )

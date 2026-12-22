@@ -63,6 +63,7 @@
  <string name="about_app">About %1$s</string>
  <string name="version">Version</string>
  <string name="version_summary">Version %1$s</string>
+ <string name="version_build">%1$s · Build %2$d</string>
  <string name="agree_continue">Agree and continue</string>
  <string name="whats_new">New since you last agreed: %1$s can also run long press and swipe actions you pick, open apps from its Dock and see which apps you close in Recents.</string>
  <string name="agree_open">Agree and open settings</string>

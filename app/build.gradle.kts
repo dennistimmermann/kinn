@@ -1,3 +1,6 @@
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.util.Properties
 
 plugins {
@@ -12,8 +15,9 @@ android {
         applicationId = "com.tmrmn.kinn"
         minSdk = 34
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.1.0"
+        // Build number yyMMddHH (UTC) from the build time: always rising, nothing to bump by hand (Dennis, 2026-12-22).
+        versionCode = LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("yyMMddHH")).toInt()
+        versionName = "1.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }

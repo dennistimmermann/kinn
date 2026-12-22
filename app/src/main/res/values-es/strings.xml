@@ -42,6 +42,7 @@
  <string name="about_app">Información de %1$s</string>
  <string name="version">Versión</string>
  <string name="version_summary">Versión %1$s</string>
+ <string name="version_build">%1$s · compilación %2$d</string>
  <string name="agree_continue">Aceptar y continuar</string>
  <string name="whats_new">Novedades desde la última vez que aceptaste: %1$s ahora también puede ejecutar las acciones que elijas al mantener pulsado y al deslizar, abrir apps desde su Dock y ver qué apps cierras en Recientes.</string>
  <string name="agree_open">Aceptar y abrir ajustes</string>

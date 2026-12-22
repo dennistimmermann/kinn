@@ -8,11 +8,11 @@ import android.widget.LinearLayout
 import kotlin.math.abs
 import kotlin.math.max
 
-// A swipe that runs an action (not the Dock's, which follows the finger) takes the touch from the key once it went this far
-// (dp) or this fast (dp/s) its way, and runs on release if it still is: past the touch slop alone a tap or a long press
+// A swipe that runs an action (not the Dock's, which follows the finger) takes the touch from the key once it went this many
+// touch slops (Android's own, so it follows the device's configuration; 3 ≈ 24 dp on a Pixel) or this fast (dp/s) its way, and runs on release if it still is: past the touch slop alone a tap or a long press
 // drifting a little would trigger it, or end as nothing.
 object Flick {
-    const val reach=24
+    const val reach=3
     const val speed=1000
 }
 
@@ -66,7 +66,7 @@ class Swipe(private val c:Context, private val host:Host) {
             tracker.computeCurrentVelocity(1000)
             val (vAcross,vAlong)=axes(side,tracker.xVelocity,tracker.yVelocity)
             val (gone,speed)=when(g) { Gesture.Up -> d to vAcross; Gesture.Right -> a to vAlong; else -> -a to -vAlong }
-            return gone>=c.dp(Flick.reach) || speed>=c.dp(Flick.speed)
+            return gone>=Flick.reach*config.scaledTouchSlop || speed>=c.dp(Flick.speed)
         }
         when(e.actionMasked) {
             MotionEvent.ACTION_MOVE -> {

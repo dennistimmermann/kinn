@@ -85,8 +85,8 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
    (a clip path that moves with it). --shown runs 0 (out) to 1 (in) and drives it all, like pin() in Bar.kt: the corners
    blend from the screen's radius, out of view, to Kinn's (half of it) with shown², so they settle as the bar arrives. */
 @property --shown { syntax: "<number>"; inherits: true; initial-value: 1; }
-.phone:has(#off:checked) .iso { --shown: 0; }
-.phone:has(#off:checked) .on, .phone:not(:has(#off:checked)) .off { display: none; }
+.phone:has(#kinn:not(:checked)) .iso { --shown: 0; }
+.phone:has(#kinn:not(:checked)) .on, .phone:not(:has(#kinn:not(:checked))) .off { display: none; }
 .kinn, .sheet {
   --out: 259px;   /* the bar and the screen's corner radius, in the phone's pixels */
   --slide: calc((1 - var(--shown)) * var(--out) - var(--dock) * var(--shown) * var(--rise));
@@ -121,23 +121,29 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
     rotate(calc((var(--spin) * var(--burst) + 30 * var(--sway)) * 1deg));
   opacity: calc(min(var(--burst) * 1000, 1) * (1 - pow(clamp(0, (var(--burst) - .8) / .2, 1), 2)));
 }
-.phone:has(#off:checked) .pop { --burst: 0; visibility: hidden; }
+.phone:has(#kinn:not(:checked)) .pop { --burst: 0; visibility: hidden; }
 
-/* The switches sit under the phone, within the page's margins: navigation mode and the Dock on the left, Use Kinn on the
-   right. The Dock's button is a single pill, hidden where the app has no Dock (gesture navigation, Kinn off). */
+/* The switches sit under the phone, within the page's margins: Kinn on the left, navigation mode in the middle, the Dock
+   on the right; where they don't fit on one line, Kinn and the Dock share the first and navigation mode goes below.
+   Kinn and the Dock are single pills (checkboxes), the Dock's hidden where the app has no Dock (gesture navigation, Kinn off). */
 .controls {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 1.5rem;
-  margin-top: clamp(2rem, 4vw, 3rem);
+  display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: "use nav dock"; align-items: center; gap: 1rem;
+  margin-top: clamp(2rem, 4vw, 3rem); font-weight: 700;
 }
-.controls > div, .use { display: flex; justify-content: flex-end; align-items: center; gap: 1rem; font-weight: 700; }
-.use { margin-left: auto; }
+.use { grid-area: use; justify-self: start; }
+.nav { grid-area: nav; }
+.controls .dock { grid-area: dock; justify-self: end; }
+@container (max-width: 30rem) {
+  .controls { grid-template-columns: 1fr 1fr; grid-template-areas: "use dock" "nav nav"; }
+  .nav { justify-self: center; }
+}
 .pills { display: flex; gap: 2px; padding: 3px; border: 2px solid; border-radius: 2em; }
 .phone label { cursor: pointer; }
 .phone label span { display: block; padding: .28em .8em .32em; border-radius: 2em; white-space: nowrap; text-underline-offset: .18em; }
 .phone label:hover span { text-decoration: underline; }
 .phone input:checked + span { background: var(--black); color: var(--white); text-decoration: none; }
 .pills:has(:focus-visible) { outline: 3px solid var(--black); outline-offset: 3px; }
-.phone:has(:is(#gestures, #off):checked) .dock { visibility: hidden; }
+.phone:has(#gestures:checked, #kinn:not(:checked)) .dock { visibility: hidden; }
 
 /* The only motion is Kinn's, and it is the app's: the bar slides up into the screen when the page opens
    (1.8 s, as when you finish setting up the app), and in 450 ms when switched; the poppers fire once it is in. The Dock
@@ -146,7 +152,7 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
 @media (prefers-reduced-motion: no-preference) {
   .iso { transition: --shown .45s var(--ease), --dock .25s var(--ease); animation: arrive 1.8s .3s var(--ease) backwards; }
   .pop { transition: --burst 2.8s linear .45s; animation: burst 2.8s 2.1s linear backwards; }
-  .phone:has(#off:checked) .pop { transition: none; }
+  .phone:has(#kinn:not(:checked)) .pop { transition: none; }
 }
 @keyframes arrive { from { --shown: 0; } }
 @keyframes burst { from { --burst: 0; } }

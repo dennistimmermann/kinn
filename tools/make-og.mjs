@@ -54,7 +54,7 @@ const show = (ms, still) => page.evaluate(({ ms, still, ARRIVE }) => {
   const s = ms / 1000;
   document.getAnimations().forEach(a => still ? a.cancel() : a.currentTime = ms);
   if (still) document.querySelector('.iso').style.setProperty('--shown', still.shown);
-  document.getElementById(still || s >= ARRIVE[0] ? 'on' : 'off').checked = true;
+  document.getElementById('kinn').checked = !!still || s >= ARRIVE[0];
 }, { ms, still, ARRIVE });
 
 const frames = mkdtempSync(join(tmpdir(), 'kinn-og-'));

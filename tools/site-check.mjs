@@ -119,9 +119,9 @@ if (pages.includes('index.html')) {
   const expect = async (what, want) => { const got = await shown(); if (got !== want) fail('index.html', `${what}: Kinn shown ${got}, expected ${want}`); };
 
   await expect('on load', true);
-  await pick('off');
+  await pick('kinn');
   await expect('Kinn off', false);
-  await pick('on');
+  await pick('kinn');
   await expect('back on', true);
 
   // Navigation mode and the Dock: the Dock raises the 3-button bar by --rise; gesture navigation swaps the drawing and hides the Dock.
@@ -141,6 +141,18 @@ if (pages.includes('index.html')) {
   await want('back to 3-button', { gestures: false, dock: true, lift: true });
   await pick('dock');
   await want('Dock closed', { lift: false });
+
+  // The row: Kinn left, navigation mode centred, the Dock right; on a phone Kinn and the Dock above navigation mode.
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [kinn, nav, dock, row] = await page.evaluate(() => ['.use', '.nav', '.controls .dock', '.controls']
+      .map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
+    const mid = r => r.x + r.width / 2;
+    const ok = width > 400
+      ? kinn.right < nav.left && nav.right < dock.left && Math.abs(mid(nav) - mid(row)) < 2
+      : kinn.top === dock.top && nav.top >= kinn.bottom && kinn.left === row.left && dock.right === row.right;
+    if (!ok) fail('index.html', `switches out of place @${width}`);
+  }
   await page.close();
 }
 

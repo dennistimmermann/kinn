@@ -57,7 +57,9 @@ object Timing {
     const val calm=250L      // the other slides
     const val arrival=1250L  // celebration slide-in
     const val poppers=3000L
-    const val quick=200L     // Previous app (experimental): Recents again this soon is Pixel's quick switch
+    // Previous app (experimental): Recents again this soon is Pixel's quick switch. Pixel Launcher queues the second until
+    // Recents is open (~560 ms), so a shorter gap only helps with shortened animations; 50 leaves a margin over 0 (measured).
+    const val quick=50L
     const val snap=250L      // the Dock snapping open or closed
 }
 

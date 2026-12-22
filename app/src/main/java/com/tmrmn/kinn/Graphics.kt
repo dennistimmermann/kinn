@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
@@ -114,6 +115,17 @@ fun Preview(modifier:Modifier=Modifier, level:Int?=null, raised:Boolean=false, a
     val alpha = (level ?: c.brightness())/100f
     val (bar,keys) = looks()
     Art(modifier) { colors,dark -> over(phone(70f,160f,if(raised) 188f else 218f,corner,outer,bar,keys,alpha,colors,dark,if(raised && !above) 201f else 231f),160f/116,keys) }
+}
+
+// Onboarding's last page: the phone of Preview under the arrival's streamers (Poppers), held at their peak, about 60 % of
+// their size there and from beside the phone, so they fill the picture.
+@Composable
+fun Confetti(modifier:Modifier=Modifier) = Preview(modifier) { _,_,_ ->
+    streamers(.6f).forEach { s ->
+        val x = if(s.left) 15f+s.x*.8f else 285f-s.x*.8f
+        val y = 218f-s.y
+        rotate(s.spin*.3f,Offset(x,y)) { drawRoundRect(Color(s.color),Offset(x-s.w/2,y-s.h/2),Size(s.w,s.h),CornerRadius(s.w/2)) }
+    }
 }
 
 // "Dock": the phone of Preview with the Dock open, five apps as coloured circles below or above the keys.

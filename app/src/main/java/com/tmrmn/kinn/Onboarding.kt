@@ -129,7 +129,7 @@ private fun Ready() {
     }
 
     Flow(null,string(R.string.done),{ Setup.finish(c); nav.reset(Page.Settings); BarService.live?.celebrate() },art={
-        Preview(Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
+        Confetti(Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
     }) {
         // Kinn slides in with the button (celebrate()), so the text says where to look.
         Header(null,string(R.string.ready),string(R.string.ready_text))

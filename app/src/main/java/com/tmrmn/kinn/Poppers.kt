@@ -13,15 +13,18 @@ import java.util.Random
 import kotlin.math.min
 import kotlin.math.sin
 
+// The streamers, the same ones every time: how far each flies from its end of the bar (x along it, y away from it), its spin
+// in degrees, its size and colour; dp is the size of one dp. Confetti (Graphics.kt) draws them too.
+class Streamer(val left:Boolean,val x:Float,val y:Float,val spin:Float,val w:Float,val h:Float,val color:Int)
+private val colors=listOf(0xFFF5532E,0xFF415F91,0xFFE8B400,0xFF8E4A63,0xFFFFFFFF).map { it.toInt() }
+fun streamers(dp:Float) = Random(7).let { r -> List(40) { i ->
+    fun f(a:Float,b:Float)=(a+(b-a)*r.nextFloat())*dp
+    Streamer(i%2==0,f(30f,200f),f(120f,320f),f(180f,900f)/dp,f(6f,9f),f(12f,18f),colors[i%colors.size]) } }
+
 // Two small party poppers firing from the bar's two ends: rounded streamers arc away from the bar and inward, then drift
 // down the screen and fade, and the view removes itself.
 class Poppers(c:Context,private val side:Int,inset:Int): View(c) {
-    private class Bit(val left:Boolean,val x:Float,val y:Float,val spin:Float,val w:Float,val h:Float,val color:Int)
-    private val colors=listOf(0xFFF5532E,0xFF415F91,0xFFE8B400,0xFF8E4A63,0xFFFFFFFF).map { it.toInt() }
-    private val bits=Random(7).let { r -> List(40) { i ->
-        fun f(a:Float,b:Float)=a+(b-a)*r.nextFloat()
-        Bit(i%2==0,c.dp(30)+f(0f,1f)*c.dp(170),c.dp(120)+f(0f,1f)*c.dp(200),f(180f,900f),f(6f,9f)*c.resources.displayMetrics.density,
-            f(12f,18f)*c.resources.displayMetrics.density,colors[i%colors.size]) } }
+    private val bits=streamers(c.resources.displayMetrics.density)
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
     private val edge=c.dp(14).toFloat(); private val bottom=inset.toFloat(); private val drop=c.dp(160).toFloat(); private val flutter=c.dp(10).toFloat()
     private var t=0f

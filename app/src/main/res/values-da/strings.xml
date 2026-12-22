@@ -106,8 +106,13 @@
  <string name="handled_kinn_summary">Langt tryk, stryg og Dock virker</string>
  <string name="handled_android">Håndteres af Android</string>
  <string name="handled_android_summary">Tryk går direkte til Androids knapper</string>
- <string name="made_by">Lavet af Dennis Timmermann</string>
- <string name="licence">Licens</string>
+ <string name="made_by">Lavet af tmrmn</string>
+ <string name="mit_licensed">MIT-licens</string>
+ <string name="privacy">Privatlivspolitik</string>
+ <string name="feedback">Send feedback</string>
+ <string name="feedback_summary">Meld en fejl, eller kom med en idé</string>
+ <string name="rate">Bedøm %1$s</string>
+ <string name="rate_summary">På Google Play</string>
  <string name="acknowledgements">Tak til</string>
  <string name="close">Luk</string>
  <string name="on">Til</string>

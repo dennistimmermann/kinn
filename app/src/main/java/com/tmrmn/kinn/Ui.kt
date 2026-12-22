@@ -3,6 +3,8 @@
 package com.tmrmn.kinn
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -65,7 +67,10 @@ class Nav(private val stack:MutableState<List<Page>>) {
     val page get() = stack.value.last()
     val depth get() = stack.value.size
     val canBack get() = depth>1
-    fun open(p:Page) { stack.value += p }
+    // flash: the page highlights the entry it was opened for (TapsPage), as Android's Settings does for a deep link.
+    var flash = false
+        private set
+    fun open(p:Page, flash:Boolean=false) { this.flash=flash; stack.value += p }
     fun back() { stack.value = stack.value.dropLast(1) }
     // Ends onboarding: the given page becomes the only one.
     fun reset(p:Page) { stack.value = listOf(p) }
@@ -202,7 +207,7 @@ fun Glyph(icon:Int, modifier:Modifier=Modifier) = Box(modifier.size(40.dp).clip(
 
 // Pixel Settings look: bright rows on a tinted page; a checked or selected row keeps the plain colour.
 @Composable
-fun rowColors() = MaterialTheme.colorScheme.surfaceBright.let { ListItemDefaults.segmentedColors(containerColor=it,selectedContainerColor=it,disabledContainerColor=it) }
+fun rowColors(color:Color=MaterialTheme.colorScheme.surfaceBright) = ListItemDefaults.segmentedColors(containerColor=color,selectedContainerColor=color,disabledContainerColor=color)
 
 // A row's title in Settings' weight (Material's title medium, one step heavier than list items' default).
 @Composable
@@ -212,15 +217,18 @@ private fun Title(text:String) = Text(text,style=MaterialTheme.typography.titleM
 private fun Summary(text:String?):(@Composable ()->Unit)? = text?.let { { Text(it) } }
 
 @Composable
-fun Item(shapes:ListItemShapes, icon:Int, title:String, summary:String?=null, onClick:(()->Unit)?=null, trailing:(@Composable ()->Unit)?=null, enabled:Boolean=true) {
+fun Item(shapes:ListItemShapes, icon:Int?, title:String, summary:String?=null, onClick:(()->Unit)?=null, trailing:(@Composable ()->Unit)?=null, enabled:Boolean=true) {
     // Disabled, the glyph fades like the texts (Material's 38 %).
-    val leading:@Composable ()->Unit = { Glyph(icon,Modifier.alpha(if(enabled) 1f else .38f)) }
+    val leading:(@Composable ()->Unit)? = icon?.let { { Glyph(it,Modifier.alpha(if(enabled) 1f else .38f)) } }
     if(onClick==null) SegmentedListItem(shapes,leadingContent=leading,supportingContent=Summary(summary),trailingContent=trailing,colors=rowColors()) { Title(title) }
     else SegmentedListItem(onClick,shapes,enabled=enabled,leadingContent=leading,supportingContent=Summary(summary),trailingContent=trailing,colors=rowColors()) { Title(title) }
 }
 
 // Trailing mark of a row that leaves Kinn (Android's settings, a website), Material's open_in_new.
 val Out:@Composable ()->Unit = { Icon(painterResource(R.drawable.ic_open_in_new),null,Modifier.size(20.dp),MaterialTheme.colorScheme.onSurfaceVariant) }
+
+// Opens a web page (or a market: link) in the app that handles it.
+fun Context.browse(url:String) = startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)))
 
 // A row that opens another page.
 @Composable

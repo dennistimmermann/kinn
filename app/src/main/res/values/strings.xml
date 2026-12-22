@@ -4,7 +4,7 @@
   arguments, spells it out, so a rename is this and "explain" in every language. -->
  <string name="app_name" translatable="false">Kinn</string>
  <string name="dp" translatable="false">%1$d dp</string>
- <string name="mit" translatable="false">MIT</string>
+ <string name="github" translatable="false">GitHub</string>
  <string name="apache" translatable="false">Apache License 2.0</string>
  <string name="notice_icons" translatable="false">Android navigation icons</string>
  <string name="notice_icons_text" translatable="false">Copyright (C) 2018 The Android Open Source Project\n\n%1$s’s fallback Back, Home and Recents icons are SystemUI’s ic_sysbar_back, ic_sysbar_home and ic_sysbar_recent, filled plain white instead of SystemUI’s tone colour.</string>
@@ -127,8 +127,13 @@
  <string name="handled_kinn_summary">Long press, swipes and the Dock work</string>
  <string name="handled_android">Handled by Android</string>
  <string name="handled_android_summary">Taps go straight to Android’s buttons</string>
- <string name="made_by">Made by Dennis Timmermann</string>
- <string name="licence">Licence</string>
+ <string name="made_by">Made by tmrmn</string>
+ <string name="mit_licensed">MIT licensed</string>
+ <string name="privacy">Privacy policy</string>
+ <string name="feedback">Send feedback</string>
+ <string name="feedback_summary">Report a problem or suggest an idea</string>
+ <string name="rate">Rate %1$s</string>
+ <string name="rate_summary">On Google Play</string>
  <string name="acknowledgements">Acknowledgements</string>
  <string name="close">Close</string>
  <string name="on">On</string>

@@ -106,8 +106,13 @@
  <string name="handled_kinn_summary">Langt trykk, sveip og Dock fungerer</string>
  <string name="handled_android">Håndteres av Android</string>
  <string name="handled_android_summary">Trykk går rett til Androids knapper</string>
- <string name="made_by">Laget av Dennis Timmermann</string>
- <string name="licence">Lisens</string>
+ <string name="made_by">Laget av tmrmn</string>
+ <string name="mit_licensed">MIT-lisens</string>
+ <string name="privacy">Personvernerklæring</string>
+ <string name="feedback">Send tilbakemelding</string>
+ <string name="feedback_summary">Meld fra om en feil eller foreslå en idé</string>
+ <string name="rate">Vurder %1$s</string>
+ <string name="rate_summary">På Google Play</string>
  <string name="acknowledgements">Takk til</string>
  <string name="close">Lukk</string>
  <string name="on">På</string>

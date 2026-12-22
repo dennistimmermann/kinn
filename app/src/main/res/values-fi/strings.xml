@@ -106,8 +106,13 @@
  <string name="handled_kinn_summary">Pitkä painallus, pyyhkäisyt ja Dock toimivat</string>
  <string name="handled_android">Android käsittelee</string>
  <string name="handled_android_summary">Napautukset menevät suoraan Androidin painikkeille</string>
- <string name="made_by">Tekijä: Dennis Timmermann</string>
- <string name="licence">Lisenssi</string>
+ <string name="made_by">Tekijä: tmrmn</string>
+ <string name="mit_licensed">MIT-lisenssi</string>
+ <string name="privacy">Tietosuojakäytäntö</string>
+ <string name="feedback">Lähetä palautetta</string>
+ <string name="feedback_summary">Ilmoita ongelmasta tai ehdota ideaa</string>
+ <string name="rate">Arvioi %1$s</string>
+ <string name="rate_summary">Google Playssa</string>
  <string name="acknowledgements">Kiitokset</string>
  <string name="close">Sulje</string>
  <string name="on">Päällä</string>

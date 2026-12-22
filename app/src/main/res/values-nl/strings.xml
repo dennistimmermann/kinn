@@ -106,8 +106,13 @@
  <string name="handled_kinn_summary">Lang indrukken, swipen en het Dock werken</string>
  <string name="handled_android">Verwerkt door Android</string>
  <string name="handled_android_summary">Tikken gaan rechtstreeks naar de knoppen van Android</string>
- <string name="made_by">Gemaakt door Dennis Timmermann</string>
- <string name="licence">Licentie</string>
+ <string name="made_by">Gemaakt door tmrmn</string>
+ <string name="mit_licensed">MIT-licentie</string>
+ <string name="privacy">Privacybeleid</string>
+ <string name="feedback">Feedback sturen</string>
+ <string name="feedback_summary">Meld een probleem of stel een idee voor</string>
+ <string name="rate">%1$s beoordelen</string>
+ <string name="rate_summary">In Google Play</string>
  <string name="acknowledgements">Met dank aan</string>
  <string name="close">Sluiten</string>
  <string name="on">Aan</string>

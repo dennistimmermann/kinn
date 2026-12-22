@@ -106,8 +106,13 @@
  <string name="handled_kinn_summary">L’appui long, les balayages et le Dock fonctionnent</string>
  <string name="handled_android">Gérés par Android</string>
  <string name="handled_android_summary">Les appuis vont directement aux boutons d’Android</string>
- <string name="made_by">Créé par Dennis Timmermann</string>
- <string name="licence">Licence</string>
+ <string name="made_by">Créé par tmrmn</string>
+ <string name="mit_licensed">Licence MIT</string>
+ <string name="privacy">Règles de confidentialité</string>
+ <string name="feedback">Envoyer des commentaires</string>
+ <string name="feedback_summary">Signalez un problème ou proposez une idée</string>
+ <string name="rate">Noter %1$s</string>
+ <string name="rate_summary">Sur Google Play</string>
  <string name="acknowledgements">Remerciements</string>
  <string name="close">Fermer</string>
  <string name="on">Activé</string>

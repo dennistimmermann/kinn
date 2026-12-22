@@ -47,7 +47,11 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.lerp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
@@ -137,11 +141,12 @@ private fun Panel(content:@Composable ()->Unit) = Surface(shape=RoundedCornerSha
 
 // Radio rows with a summary (A9), under an optional title.
 @Composable
-// enabled: whether option i can be picked.
-private fun Choices(options:List<Pair<Int,Int>>, selected:Int, title:String?=null, enabled:(Int)->Boolean={ true }, pick:(Int)->Unit) =
+// enabled: whether option i can be picked; glow: how far option i is tinted for a highlight (0 to 1).
+private fun Choices(options:List<Pair<Int,Int>>, selected:Int, title:String?=null, enabled:(Int)->Boolean={ true }, glow:(Int)->Float={ 0f }, pick:(Int)->Unit) =
     Section(title,*options.mapIndexed { i,(title,summary) -> @Composable { s:ListItemShapes ->
         SegmentedListItem(selected=i==selected,onClick={ pick(i) },shapes=s,modifier=radio,enabled=enabled(i),leadingContent={ RadioButton(i==selected,null,mute,enabled=enabled(i)) },
-            supportingContent=if(summary==0) null else { { Text(string(summary)) } },colors=rowColors()) { Text(string(title)) }
+            supportingContent=if(summary==0) null else { { Text(string(summary)) } },
+            colors=rowColors(lerp(MaterialTheme.colorScheme.surfaceBright,MaterialTheme.colorScheme.secondaryContainer,glow(i)))) { Text(string(title)) }
     } }.toTypedArray(),modifier=Modifier.selectableGroup())
 
 // A titled slider card (A9, Brightness) for an integer setting; unit is a string resource that formats the value; steps as
@@ -370,10 +375,18 @@ fun TapsPage() {
     val c = context()
     val prefs = c.prefs
     val byAndroid = c.byAndroid()
+    val nav = LocalNav.current
+    // From a NeedsKinn notice, "Handled by Kinn" pulses twice once the page has slid in.
+    val pulse = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        if(!nav.flash) return@LaunchedEffect
+        delay(300)
+        repeat(2) { pulse.animateTo(1f,tween(250)); pulse.animateTo(0f,tween(250)) }
+    }
 
     Screen(string(R.string.taps)) {
         item { Taps(byAndroid,centred) }
-        item { Choices(handlers,if(byAndroid) 1 else 0) { prefs.edit().putBoolean("byAndroid",it==1).apply() } }
+        item { Choices(handlers,if(byAndroid) 1 else 0,glow={ if(it==0) pulse.value else 0f }) { prefs.edit().putBoolean("byAndroid",it==1).apply() } }
         item { Note(string(R.string.taps_note)) }
     }
 }
@@ -401,14 +414,14 @@ fun Kind.label(a:Action, dock:Boolean=true) = if(a==Action.System) first else if
 
 // What a feature still needs, with a button to the page that sets it up.
 @Composable
-private fun Needs(title:Int, text:Int, action:Int, page:Page) {
+private fun Needs(title:Int, text:Int, action:Int, page:Page, flash:Boolean=false) {
     val nav = LocalNav.current
     val colors = MaterialTheme.colorScheme
-    Notice(string(title),string(text),colors.secondaryContainer,colors.onSecondaryContainer,string(action)) { nav.open(page) }
+    Notice(string(title),string(text),colors.secondaryContainer,colors.onSecondaryContainer,string(action)) { nav.open(page,flash) }
 }
 // Only taps handled by Kinn see long presses and swipes: with taps handled by Android, this notice leads to Tap handling.
 @Composable
-private fun NeedsKinn(text:Int) = Needs(R.string.needs_kinn,text,R.string.change,Page.Taps)
+private fun NeedsKinn(text:Int) = Needs(R.string.needs_kinn,text,R.string.change,Page.Taps,true)
 
 // The header picture: a row's gesture (its index), or null for each in turn.
 @Composable
@@ -592,23 +605,25 @@ fun AboutPage() {
     var taps by remember { mutableIntStateOf(0) }
     // Joins hard-wrapped lines so the text reflows; blank lines stay.
     fun raw(id:Int) = c.resources.openRawResource(id).bufferedReader().use { it.readText() }.replace(Regex("(?<!\\n)\\n(?!\\n)[ \\t]*")," ")
-    val licence = string(R.string.licence)
 
     Screen(string(R.string.about)) {
         item {
-            Section(null,
+            Section(null,*listOfNotNull<@Composable (ListItemShapes)->Unit>(
                 // Easter egg: five taps celebrate again.
-                { Item(it,R.drawable.ic_info,string(R.string.version),stringResource(R.string.version_build,c.version,c.build),{ if(++taps%5==0) BarService.live?.celebrate() }) },
-                { Item(it,R.drawable.ic_person,string(R.string.made_by)) },
-                { Item(it,R.drawable.ic_license,licence,string(R.string.mit),{ open = licence to raw(R.raw.mit) }) },
-            )
+                { Item(it,null,string(R.string.version),stringResource(R.string.version_build,c.version,c.build),{ if(++taps%5==0) BarService.live?.celebrate() }) },
+                { Item(it,null,string(R.string.made_by),null,{ c.browse("https://github.com/dennistimmermann") },Out) },
+                { Item(it,null,string(R.string.github),string(R.string.mit_licensed),{ c.browse("https://github.com/dennistimmermann/kinn") },Out) },
+                { Item(it,null,string(R.string.privacy),null,{ c.browse("https://dennistimmermann.github.io/kinn/privacy.html") },Out) },
+                { Item(it,null,string(R.string.feedback),string(R.string.feedback_summary),{ c.browse("https://github.com/dennistimmermann/kinn/issues") },Out) },
+                Rate,
+            ).toTypedArray())
         }
         item {
             Section(string(R.string.acknowledgements),*notices.map { (title,notice,licence) -> @Composable { s:ListItemShapes ->
                 val name = string(title)
                 val text = string(notice)
                 val kind = string(licence.first)
-                Item(s,R.drawable.ic_license,name,kind,{ open = name to text+"\n\n"+kind+"\n"+raw(licence.second) })
+                Item(s,null,name,kind,{ open = name to text+"\n\n"+kind+"\n"+raw(licence.second) })
             } }.toTypedArray())
         }
     }

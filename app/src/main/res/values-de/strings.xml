@@ -106,8 +106,13 @@
  <string name="handled_kinn_summary">Langes Drücken, Wischen und das Dock funktionieren</string>
  <string name="handled_android">Durch Android</string>
  <string name="handled_android_summary">Taps gehen direkt an die Android-Schaltflächen</string>
- <string name="made_by">Von Dennis Timmermann</string>
- <string name="licence">Lizenz</string>
+ <string name="made_by">Von tmrmn</string>
+ <string name="mit_licensed">MIT-Lizenz</string>
+ <string name="privacy">Datenschutzerklärung</string>
+ <string name="feedback">Feedback senden</string>
+ <string name="feedback_summary">Melde einen Fehler oder schlag eine Idee vor</string>
+ <string name="rate">%1$s bewerten</string>
+ <string name="rate_summary">Bei Google Play</string>
  <string name="acknowledgements">Danksagungen</string>
  <string name="close">Schließen</string>
  <string name="on">An</string>

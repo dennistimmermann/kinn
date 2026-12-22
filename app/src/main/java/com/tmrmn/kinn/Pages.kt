@@ -616,13 +616,13 @@ fun AboutPage() {
             Section(null,*listOfNotNull<@Composable (ListItemShapes)->Unit>(
                 // Easter egg: five taps celebrate again.
                 { Item(it,null,string(R.string.version),stringResource(R.string.version_build,c.version,c.build),{ if(++taps%5==0) BarService.live?.celebrate() }) },
-                { Item(it,null,string(R.string.made_by),null,{ c.browse("https://github.com/dennistimmermann") },Out) },
                 { Item(it,null,string(R.string.github),string(R.string.mit_licensed),{ c.browse("https://github.com/dennistimmermann/kinn") },Out) },
                 { Item(it,null,string(R.string.privacy),null,{ c.browse("https://dennistimmermann.github.io/kinn/privacy.html") },Out) },
                 { Item(it,null,string(R.string.feedback),string(R.string.feedback_summary),{ c.browse("https://github.com/dennistimmermann/kinn/issues") },Out) },
                 Rate,
             ).toTypedArray())
         }
+        item { Section(null,{ Item(it,null,string(R.string.made_by),null,{ c.browse("https://github.com/dennistimmermann") },Out) }) }
         // Debug build only, so not translated: onboarding from the start. Android closes the app; an app can't revoke its own
         // special access (app ops), so that stays.
         if(c.packageName.endsWith(".debug")) item {

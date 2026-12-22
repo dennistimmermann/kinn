@@ -68,10 +68,9 @@
  <string name="welcome_title">Gi telefonen din en hake</string>
  <string name="welcome_title_pixel">Gi Pixelen din en hake</string>
  <string name="welcome_text">%1$s får Androids navigasjonsrad til å gå i ett med rammen, så den ser ut som en del av telefonen.</string>
- <string name="done">Ferdig</string>
- <string name="ready">%1$s er klar</string>
- <string name="good_to_know">Greit å vite</string>
- <string name="tap_hint">Trykk på trekanten, sirkelen og firkanten som vanlig</string>
+ <string name="done">Kom i gang!</string>
+ <string name="ready">Si hei til haken din!</string>
+ <string name="ready_text">Følg med nederst på skjermen.</string>
  <string name="tile_add">Legg til en brikke i hurtiginnstillingene</string>
  <string name="tile_summary">Slå %1$s på eller av fra hurtiginnstillingene</string>
  <string name="apps_note">%1$s glir bort når en av disse appene er i forgrunnen. Da vises Androids navigasjonsrad.</string>

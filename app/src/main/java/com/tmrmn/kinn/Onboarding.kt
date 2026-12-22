@@ -131,12 +131,9 @@ private fun Ready() {
     Flow(null,string(R.string.done),{ Setup.finish(c); nav.reset(Page.Settings); BarService.live?.celebrate() },art={
         Preview(Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
     }) {
-        Header(null,string(R.string.ready),null)
-        // There are no buttons to tap in gesture navigation.
-        Section(string(R.string.good_to_know),*listOfNotNull<@Composable (ListItemShapes)->Unit>(
-            if(c.gestures()) null else { { Item(it,R.drawable.ic_touch_app,string(R.string.tap_hint)) } },
-            { Item(it,R.drawable.tile,string(R.string.tile_add),string(R.string.tile_summary),tile) },
-        ).toTypedArray())
+        // Kinn slides in with the button (celebrate()), so the text says where to look.
+        Header(null,string(R.string.ready),string(R.string.ready_text))
+        Section(null,{ Item(it,R.drawable.tile,string(R.string.tile_add),string(R.string.tile_summary),tile) })
         Section(string(R.string.permissions),*permissions.filterKeys { it in Setup.steps }.map { (step,p) ->
             @Composable { s:ListItemShapes -> Item(s,p.icon,string(p.title),onOff(c.granted(step))) }
         }.toTypedArray())

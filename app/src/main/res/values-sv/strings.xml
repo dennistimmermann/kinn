@@ -68,10 +68,9 @@
  <string name="welcome_title">Ge din telefon en haka</string>
  <string name="welcome_title_pixel">Ge din Pixel en haka</string>
  <string name="welcome_text">%1$s får Androids navigeringsfält att smälta in i ramen, så att det ser ut som en del av telefonen.</string>
- <string name="done">Klar</string>
- <string name="ready">%1$s är redo</string>
- <string name="good_to_know">Bra att veta</string>
- <string name="tap_hint">Tryck på triangeln, cirkeln och fyrkanten som vanligt</string>
+ <string name="done">Nu kör vi!</string>
+ <string name="ready">Säg hej till din haka!</string>
+ <string name="ready_text">Håll ett öga på skärmens nederkant.</string>
  <string name="tile_add">Lägg till rutan i snabbinställningarna</string>
  <string name="tile_summary">Slå på eller av %1$s från snabbinställningarna</string>
  <string name="apps_note">När någon av de här apparna är i förgrunden glider %1$s undan och Androids navigeringsfält visas.</string>

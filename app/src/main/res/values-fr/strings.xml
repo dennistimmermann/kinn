@@ -68,10 +68,9 @@
  <string name="welcome_title">Un menton pour votre téléphone</string>
  <string name="welcome_title_pixel">Un menton pour votre Pixel</string>
  <string name="welcome_text">Avec %1$s, la barre de navigation d’Android se fond dans la bordure, comme si elle faisait partie du téléphone.</string>
- <string name="done">Terminé</string>
- <string name="ready">%1$s est prêt</string>
- <string name="good_to_know">Bon à savoir</string>
- <string name="tap_hint">Appuyez sur le triangle, le cercle et le carré comme d’habitude</string>
+ <string name="done">C’est parti !</string>
+ <string name="ready">Dites bonjour à votre menton !</string>
+ <string name="ready_text">Gardez un œil sur le bas de l’écran.</string>
  <string name="tile_add">Ajouter le bloc aux Réglages rapides</string>
  <string name="tile_summary">Activez ou désactivez %1$s depuis les Réglages rapides</string>
  <string name="apps_note">%1$s s’efface quand l’une de ces applis est au premier plan, et la barre de navigation d’Android s’affiche.</string>

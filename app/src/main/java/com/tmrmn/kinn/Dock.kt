@@ -77,7 +77,7 @@ class DockRow(c:Context, private val side:Int, apps:List<String>, private val re
     val remove = if(recent) null else MaterialButton(c.material()).apply {
         setText(R.string.remove_item); setIconResource(R.drawable.ic_close); isClickable=false; isFocusable=false; visibility=View.INVISIBLE }
     private val vertical=side!=Gravity.BOTTOM
-    // Instead of the recent apps while Usage access is off: opens Android's setting. A side bar has room for its icon only.
+    // Instead of the recent apps while Usage access is off: opens its permission page. A side bar has room for its icon only.
     private val ask = if(!recent) null else MaterialButton(c.material()).apply {
         val label=c.getString(R.string.usage_needs)
         if(vertical) { contentDescription=label; iconPadding=0 } else text=label
@@ -87,7 +87,7 @@ class DockRow(c:Context, private val side:Int, apps:List<String>, private val re
         // Centred: Material pins an icon to the start, with less padding there, for a label after it.
         if(vertical) { iconGravity=MaterialButton.ICON_GRAVITY_TEXT_START; setPaddingRelative(paddingEnd,paddingTop,paddingEnd,paddingBottom) }
         visibility=View.GONE
-        setOnClickListener { close(); c.startActivity(Setup.intent(c,Step.Usage).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        setOnClickListener { close(); c.startActivity(kinn().putExtra("usage",true)) }
     }
     // Its apps with their launcher entries.
     private var items=load(apps)
@@ -235,8 +235,11 @@ class DockRow(c:Context, private val side:Int, apps:List<String>, private val re
             (if(vertical) at[1]+v.height/2 else at[0]+v.width/2)<along
         }
         close()
-        context.startActivity(Intent(context,Main::class.java).putExtra("at",i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        context.startActivity(kinn().putExtra("at",i))
     }
+
+    // Kinn's app, started anew so it reads the extra (Main).
+    private fun kinn() = Intent(context,Main::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
 
     // Opens an app; the Dock closes.
     private fun launch(pkg:String) {

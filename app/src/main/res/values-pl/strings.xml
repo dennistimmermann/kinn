@@ -68,10 +68,9 @@
  <string name="welcome_title">Daj telefonowi podbródek</string>
  <string name="welcome_title_pixel">Daj Pixelowi podbródek</string>
  <string name="welcome_text">Dzięki %1$s pasek nawigacji Androida zlewa się z ramką ekranu i wygląda jak część telefonu.</string>
- <string name="done">Gotowe</string>
- <string name="ready">%1$s jest gotowy</string>
- <string name="good_to_know">Warto wiedzieć</string>
- <string name="tap_hint">Dotykaj trójkąta, kółka i kwadratu jak zwykle</string>
+ <string name="done">Zaczynamy!</string>
+ <string name="ready">Przywitaj się ze swoim podbródkiem!</string>
+ <string name="ready_text">Patrz na dół ekranu.</string>
  <string name="tile_add">Dodaj kafelek do Szybkich ustawień</string>
  <string name="tile_summary">Włączaj i wyłączaj %1$s w Szybkich ustawieniach</string>
  <string name="apps_note">Gdy któraś z tych aplikacji jest otwarta, %1$s się chowa i wraca pasek nawigacji Androida.</string>

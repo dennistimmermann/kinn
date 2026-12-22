@@ -68,10 +68,9 @@
  <string name="welcome_title">Anna puhelimellesi leuka</string>
  <string name="welcome_title_pixel">Anna Pixelillesi leuka</string>
  <string name="welcome_text">%1$s sulauttaa Androidin navigointipalkin puhelimen reunukseen, jolloin se näyttää osalta puhelinta.</string>
- <string name="done">Valmis</string>
- <string name="ready">%1$s on valmis</string>
- <string name="good_to_know">Hyvä tietää</string>
- <string name="tap_hint">Napauta kolmiota, ympyrää ja neliötä kuten ennenkin</string>
+ <string name="done">Aloitetaan!</string>
+ <string name="ready">Tervehdi uutta leukaasi!</string>
+ <string name="ready_text">Pidä silmällä näytön alareunaa.</string>
  <string name="tile_add">Lisää ruutu pika-asetuksiin</string>
  <string name="tile_summary">Ota %1$s käyttöön tai pois käytöstä pika-asetuksissa</string>
  <string name="apps_note">%1$s liukuu pois näkyvistä, kun jokin näistä sovelluksista on etualalla. Tilalle tulee Androidin navigointipalkki.</string>

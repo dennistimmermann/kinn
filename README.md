@@ -74,7 +74,7 @@ last, newest last as in Recents, from Android's usage stats; Kinn reads them on 
 ## Using it
 
 Open Kinn and it walks you through the two navigation modes, its accessibility service and the optional
-*Smoother transitions* and *Recent apps* (only with 3-button navigation). Tap *Done*, and Kinn slides in. After that, opening Kinn shows its settings.
+*Smoother transitions*. Tap *Let's go!*, and Kinn slides in. After that, opening Kinn shows its settings.
 
 | Setting | What it does |
 |---|---|

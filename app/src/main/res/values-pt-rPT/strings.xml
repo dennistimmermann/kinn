@@ -68,10 +68,9 @@
  <string name="welcome_title">Dê um queixo ao seu telemóvel</string>
  <string name="welcome_title_pixel">Dê um queixo ao seu Pixel</string>
  <string name="welcome_text">O %1$s funde a barra de navegação do Android com a moldura do ecrã, para parecer parte do telemóvel.</string>
- <string name="done">Concluído</string>
- <string name="ready">O %1$s está pronto</string>
- <string name="good_to_know">Convém saber</string>
- <string name="tap_hint">Toque no triângulo, no círculo e no quadrado como de costume</string>
+ <string name="done">Vamos a isso!</string>
+ <string name="ready">Diga olá ao seu queixo!</string>
+ <string name="ready_text">Esteja atento à parte inferior do ecrã.</string>
  <string name="tile_add">Adicionar mosaico às Definições rápidas</string>
  <string name="tile_summary">Ative ou desative o %1$s nas Definições rápidas</string>
  <string name="apps_note">O %1$s recolhe enquanto uma destas apps estiver em primeiro plano, e aparece a barra de navegação do Android.</string>

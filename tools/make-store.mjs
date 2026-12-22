@@ -31,6 +31,8 @@ html, body { margin: 0; padding: 0; overflow: hidden; }
 /* Cuts a flipped phone off along a straight line parallel to the bar, about 750 px (in the phone's pixels) above its screen's bottom edge. */
 .radius { mask-image: linear-gradient(30deg, #000 600px, transparent 600px); transform-origin: 0 0; transform: scale(var(--k, 1)); }
 .radius .corner { transform: translate(var(--at)) scale(var(--r)); }
+/* The Use Kinn card is coral like the page, so where the cut crosses it its rounded corner read as a bite out of the screen. */
+.radius :is(.card, .use-kinn, .on, .off) { display: none; }
 .big .lockup { gap: 34px; } .big svg { width: 130px; height: 130px; } .big .name { font-size: 96px; }
 `;
 const html = body => '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><link rel="stylesheet" href="/docs/assets/style.css"><style>' + css + '</style></head><body>' + body + '</body></html>';

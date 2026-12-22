@@ -69,7 +69,7 @@
  <string name="welcome_title_pixel">Pixel に「あご」を</string>
  <string name="welcome_text">%1$s を使うと、Android のナビゲーション バーがベゼルになじんで、スマホの一部のように見えます。</string>
  <string name="done">見てみる</string>
- <string name="ready">新しい「あご」の登場です！</string>
+ <string name="ready">%1$s の登場です！</string>
  <string name="ready_text">画面の下のほうに注目してください。</string>
  <string name="tile_add">クイック設定にタイルを追加</string>
  <string name="tile_summary">クイック設定から %1$s をオン・オフできます</string>

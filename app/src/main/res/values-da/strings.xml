@@ -69,7 +69,7 @@
  <string name="welcome_title_pixel">Giv din Pixel en hage</string>
  <string name="welcome_text">%1$s får Androids navigationslinje til at gå i ét med rammen, så den ligner en del af telefonen.</string>
  <string name="done">Kom i gang!</string>
- <string name="ready">Sig hej til din hage!</string>
+ <string name="ready">Sig hej til %1$s!</string>
  <string name="ready_text">Hold øje med bunden af skærmen.</string>
  <string name="tile_add">Tilføj feltet i kvikmenuen</string>
  <string name="tile_summary">Slå %1$s til eller fra i kvikmenuen</string>

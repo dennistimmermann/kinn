@@ -69,7 +69,7 @@
  <string name="welcome_title_pixel">Gib deinem Pixel ein Kinn</string>
  <string name="welcome_text">Mit %1$s verschmilzt die Android-Navigationsleiste mit dem Rahmen, sodass sie wie ein Teil deines Smartphones aussieht.</string>
  <string name="done">Los geht’s!</string>
- <string name="ready">Sag Hallo zu deinem Kinn!</string>
+ <string name="ready">Sag Hallo zu %1$s!</string>
  <string name="ready_text">Behalte den unteren Bildschirmrand im Auge.</string>
  <string name="tile_add">Kachel zu den Schnelleinstellungen hinzufügen</string>
  <string name="tile_summary">%1$s in den Schnelleinstellungen ein- oder ausschalten</string>

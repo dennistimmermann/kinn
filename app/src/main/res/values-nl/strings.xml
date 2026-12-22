@@ -69,7 +69,7 @@
  <string name="welcome_title_pixel">Geef je Pixel een kin</string>
  <string name="welcome_text">%1$s laat de navigatiebalk van Android opgaan in de schermrand, zodat het lijkt alsof hij gewoon bij je telefoon hoort.</string>
  <string name="done">Aan de slag!</string>
- <string name="ready">Zeg hallo tegen je kin!</string>
+ <string name="ready">Zeg hallo tegen %1$s!</string>
  <string name="ready_text">Houd de onderkant van je scherm in de gaten.</string>
  <string name="tile_add">Tegel toevoegen aan Snelle instellingen</string>
  <string name="tile_summary">Zet %1$s aan of uit via Snelle instellingen</string>

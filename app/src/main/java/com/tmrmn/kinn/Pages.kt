@@ -2,6 +2,7 @@
 
 package com.tmrmn.kinn
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -621,6 +622,14 @@ fun AboutPage() {
                 { Item(it,null,string(R.string.feedback),string(R.string.feedback_summary),{ c.browse("https://github.com/dennistimmermann/kinn/issues") },Out) },
                 Rate,
             ).toTypedArray())
+        }
+        // Debug build only, so not translated: onboarding from the start. Android closes the app; an app can't revoke its own
+        // special access (app ops), so that stays.
+        if(c.packageName.endsWith(".debug")) item {
+            Section(null,{ Item(it,null,"Reset","Deletes all settings and turns off Accessibility. Usage access and Display over other apps stay on; only Android's settings can turn them off.",{
+                BarService.live?.disableSelf()
+                c.getSystemService(ActivityManager::class.java).clearApplicationUserData()
+            }) })
         }
         item {
             Section(string(R.string.acknowledgements),*notices.map { (title,notice,licence) -> @Composable { s:ListItemShapes ->

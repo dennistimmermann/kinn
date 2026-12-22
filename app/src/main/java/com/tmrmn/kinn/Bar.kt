@@ -17,6 +17,7 @@ import android.view.*
 import android.view.WindowManager.LayoutParams as LP
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
+import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.*
@@ -40,7 +41,7 @@ fun Context.gestures() = getSystemService(WindowManager::class.java).currentWind
 fun Context.byAndroid() = prefs.getBoolean("byAndroid",true)
 fun Context.dp(n:Int) = (resources.displayMetrics.density*n).roundToInt()
 
-// BarService's timings in ms, in one place; slides follow Android's animator scale.
+// BarService's timings in ms, in one place; slides follow Android's animator scale, the arrival (Arrival.kt) doesn't.
 object Timing {
     const val grace=120L     // a hide waits this long for a transient bar replacing Android's
     const val hint=500L      // the Game Dashboard hint lapses without Android's bar
@@ -56,8 +57,12 @@ object Timing {
     const val catchup=80L    // slide-in racing Android's bar
     const val steady=250L    // Android's bar shown this long has nothing to race
     const val calm=250L      // the other slides
-    const val arrival=1250L  // celebration slide-in
+    const val pause=150L     // from "Let's go!" to the arrival
+    const val arrival=1600L  // Kinn's slide-in in the arrival, the build-up
+    const val drop=250L      // the silence between it and the reveal
+    const val reveal=arrival+drop
     const val poppers=3000L
+    const val stay=1000L     // onboarding's last page stays this long after the reveal
     // Previous app's fallback: Recents again this soon is Pixel's quick switch. Pixel Launcher queues the second until
     // Recents is open (~560 ms), so a shorter gap only helps with shortened animations; 50 leaves a margin over 0 (measured).
     const val quick=50L
@@ -70,7 +75,7 @@ object Timing {
 class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceChangeListener {
     companion object {
         var live:BarService?=null; private set
-        // Onboarding is open: Kinn stays out of view until "Done" reveals it (celebrate()).
+        // Onboarding is open: Kinn stays out of view until "Let's go!" reveals it (celebrate()).
         var held=false
             set(v) { field=v; live?.let { it.handler.post(it.refresh) } }
     }
@@ -455,6 +460,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(on==showing) return
         showing=on
         out=false
+        // Interrupted, the arrival ends without its reveal.
+        if(arriving) { arriving=false; handler.removeCallbacks(reveal); getSystemService(Vibrator::class.java).cancel() }
         val (x,y)=offset(side,(if(on) 0 else distance).toFloat())
         // Android's bar already showing for a while (leaving the Home screen or a hidden app, the keyboard closing):
         // nothing to catch up with, so Kinn slides in calmly from fully hidden (Material's standard curve).
@@ -469,20 +476,28 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             .withEndAction { grow=false; if(showing==on) touchable(on); if(!on && !showing) { out=true; handler.post(refresh) } }
         pin()
     }
-    // After onboarding: Kinn slides in slowly, then two small poppers fire from the bar's corners.
-    // Skipped while Kinn is hidden or Android's animations are off.
-    fun celebrate() {
+    // The arrival after onboarding (Arrival.kt): Kinn slides in, speeding up, and after Timing.drop two small poppers fire from
+    // the bar's corners. Returns the bar's edge, or null when skipped: while Kinn is hidden or Android's animations are off.
+    private var arriving=false
+    private val reveal=Runnable { arriving=false; drawn?.let { root.addView(Poppers(this,it.side,it.inset),-1,-1) } }
+    fun celebrate():Int? {
         held=false
         drawBar()
-        val (side,inset)=drawn ?: return
-        if(!showing || !ValueAnimator.areAnimatorsEnabled()) return
-        val (x,y)=offset(side,travel().toFloat())
-        val v=panel ?: return
+        val (side,inset)=drawn ?: return null
+        if(!showing || !ValueAnimator.areAnimatorsEnabled()) return null
+
+        // From right at the screen's edge, so black shows from the start.
+        val (x,y)=offset(side,inset.toFloat())
+        val v=panel ?: return null
         v.animate().cancel()
+        handler.removeCallbacks(reveal)
         v.translationX=x; v.translationY=y
-        v.animate().setDuration(Timing.arrival).setInterpolator(PathInterpolator(.2f,0f,0f,1f)).translationX(0f).translationY(0f)
-            .setUpdateListener { pin() }.withEndAction { if(showing) touchable(true); root.addView(Poppers(this,side,inset),-1,-1) }
+        v.animate().setDuration(unscaled(Timing.arrival)).setInterpolator(AccelerateInterpolator()).translationX(0f).translationY(0f)
+            .setUpdateListener { pin() }.withEndAction { if(showing) touchable(true); handler.postDelayed(reveal,Timing.drop) }
         pin()
+        arriving=true
+        Arrival.vibrate(this)
+        return side
     }
     // Only the black slides: Kinn's icons stay where Android's are, and the bar's moving edge (its clip) uncovers them. The
     // corners blend from the screen's radius, while Kinn is out of view, to the chosen one, once in place, so a smaller

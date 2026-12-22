@@ -30,7 +30,7 @@ class Poppers(c:Context,private val side:Int,inset:Int): View(c) {
     private var t=0f
     init {
         ValueAnimator.ofFloat(0f,1f).apply {
-            duration=Timing.poppers
+            duration=unscaled(Timing.poppers)
             addUpdateListener { t=it.animatedValue as Float; invalidate() }
             addListener(object:AnimatorListenerAdapter() {
                 override fun onAnimationEnd(a:Animator) { (parent as? ViewGroup)?.removeView(this@Poppers) }

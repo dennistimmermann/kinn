@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 
 // Onboarding (A1–A6), shown as Page.Welcome until it was finished once: Welcome, each of Setup.steps, then Ready. The current step is
 // re-read on every tick, so the flow moves on when the user comes back from Android's settings with the step done.
@@ -128,10 +129,20 @@ private fun Ready() {
             android.graphics.drawable.Icon.createWithResource(c,R.drawable.tile),c.mainExecutor) {}
     }
 
-    Flow(null,string(R.string.done),{ Setup.finish(c); nav.reset(Page.Settings); BarService.live?.celebrate() },art={
+    // "Let's go!": the page makes room while Kinn arrives, then Settings follows, at once when the arrival is skipped.
+    var arriving by remember { mutableStateOf(false) }
+    BackHandler(arriving) {}
+    if(arriving) LaunchedEffect(Unit) {
+        Setup.finish(c)
+        delay(Timing.pause)
+        Arrival.play()
+        nav.reset(Page.Settings)
+    }
+
+    Flow(null,string(R.string.done),{ arriving=true },enabled=!arriving,art={
         Confetti(Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
     }) {
-        // Kinn slides in with the button (celebrate()), so the text says where to look.
+        // Kinn arrives with the button, so the text says where to look.
         Header(null,string(R.string.ready),string(R.string.ready_text))
         Section(null,{ Item(it,R.drawable.tile,string(R.string.tile_add),string(R.string.tile_summary),tile) })
         Section(string(R.string.permissions),*permissions.filterKeys { it in Setup.steps }.map { (step,p) ->
@@ -144,17 +155,17 @@ private fun Ready() {
 // title) leads the content; in landscape it takes the left half and the content with the buttons the right.
 @Composable
 private fun Flow(progress:List<Boolean>?, primary:String, onPrimary:()->Unit, secondary:String?=null, onSecondary:()->Unit={},
-                 art:@Composable ColumnScope.()->Unit, content:@Composable ColumnScope.()->Unit) {
+                 art:@Composable ColumnScope.()->Unit, enabled:Boolean=true, content:@Composable ColumnScope.()->Unit) {
     val colors = MaterialTheme.colorScheme
     val buttons:@Composable ColumnScope.()->Unit = {
-        Button(onPrimary,Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(primary) }
+        Button(onPrimary,Modifier.fillMaxWidth().heightIn(min=56.dp),enabled) { Text(primary) }
         if(secondary!=null) TextButton(onSecondary,Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(secondary) }
     }
     // Side by side, as in Pixel's setup: the dismissive action left, the main one right.
     val row:@Composable ColumnScope.()->Unit = {
         Row(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
             if(secondary!=null) TextButton(onSecondary,Modifier.weight(1f).heightIn(min=56.dp)) { Text(secondary) } else Spacer(Modifier.weight(1f))
-            Button(onPrimary,Modifier.weight(1f).heightIn(min=56.dp)) { Text(primary) }
+            Button(onPrimary,Modifier.weight(1f).heightIn(min=56.dp),enabled) { Text(primary) }
         }
     }
     // A Surface, so texts without a colour of their own (the titles) get the theme's instead of black.

@@ -607,15 +607,16 @@ fun AboutPage() {
     val c = context()
     // Title and text of the licence dialog, when open.
     var open by remember { mutableStateOf<Pair<String,String>?>(null) }
+    // Easter egg: five taps on Version play the arrival again.
     var taps by remember { mutableIntStateOf(0) }
+    LaunchedEffect(taps/5) { if(taps>0) Arrival.play() }
     // Joins hard-wrapped lines so the text reflows; blank lines stay.
     fun raw(id:Int) = c.resources.openRawResource(id).bufferedReader().use { it.readText() }.replace(Regex("(?<!\\n)\\n(?!\\n)[ \\t]*")," ")
 
     Screen(string(R.string.about)) {
         item {
             Section(null,*listOfNotNull<@Composable (ListItemShapes)->Unit>(
-                // Easter egg: five taps celebrate again.
-                { Item(it,null,string(R.string.version),stringResource(R.string.version_build,c.version,c.build),{ if(++taps%5==0) BarService.live?.celebrate() }) },
+                { Item(it,null,string(R.string.version),stringResource(R.string.version_build,c.version,c.build),{ taps++ }) },
                 { Item(it,null,string(R.string.github),string(R.string.mit_licensed),{ c.browse("https://github.com/dennistimmermann/kinn") },Out) },
                 { Item(it,null,string(R.string.privacy),null,{ c.browse("https://dennistimmermann.github.io/kinn/privacy.html") },Out) },
                 { Item(it,null,string(R.string.feedback),string(R.string.feedback_summary),{ c.browse("https://github.com/dennistimmermann/kinn/issues") },Out) },

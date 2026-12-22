@@ -148,7 +148,7 @@
  <string name="told">Get told right away when Android’s navigation bar shows or hides</string>
  <string name="overlay">Shows anything over your apps or blocks your taps</string>
  <string name="attach_failed">%1$s could not start. Android navigation is still active.</string>
- <string name="explain">Kinn uses Android’s accessibility service, the only way an app can draw over the navigation bar. It presses Android’s buttons for you, runs the long press and swipe actions you pick and opens the apps you put in its Dock, even while Kinn is hidden. It checks where system windows are, so it can also cover Android’s navigation bar when it shows briefly, and which app is in front, so it can hide in apps you pick. It also sees which apps you close in Recents, so its Dock leaves them out. Apart from the app names in Recents, it never reads what apps show or what you type.</string>
+ <string name="explain">Kinn uses Android’s accessibility service, the only way an app can draw over the navigation bar. It presses Android’s buttons for you, runs the long press and swipe actions you pick and opens the apps you put in its Dock, even while Kinn is hidden. It checks where system windows are, so it can also cover Android’s navigation bar when it shows briefly, and which app is in front, so it can hide in apps you pick and switch back to the previous app. It also sees which apps you close in Recents, so its Dock leaves them out. Apart from the app names in Recents, it never reads what apps show or what you type.</string>
  <string name="theme_hide">Hide by theme</string>
  <string name="theme_never">Never</string>
  <string name="theme_hide_dark">In dark theme</string>

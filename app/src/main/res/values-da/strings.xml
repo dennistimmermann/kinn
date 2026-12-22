@@ -127,7 +127,7 @@
  <string name="told">Få besked med det samme, når Androids navigationslinje vises eller skjules</string>
  <string name="overlay">Vise noget over dine apps eller blokere dine tryk</string>
  <string name="attach_failed">%1$s kunne ikke starte. Androids navigation er stadig aktiv.</string>
- <string name="explain">Kinn bruger Androids hjælpefunktionstjeneste, den eneste måde en app kan tegne over navigationslinjen på. Den trykker på Androids knapper for dig, udfører de handlinger ved langt tryk og stryg, du vælger, og åbner de apps, du lægger i dens Dock, også når Kinn er skjult. Den tjekker, hvor systemvinduer er, så den også kan dække Androids navigationslinje, når den vises kortvarigt, og hvilken app der er i forgrunden, så den kan skjules i valgte apps. Den ser også, hvilke apps du lukker i Seneste, så Dock udelader dem. Ud over appnavnene i Seneste læser den aldrig, hvad apps viser, eller hvad du skriver.</string>
+ <string name="explain">Kinn bruger Androids hjælpefunktionstjeneste, den eneste måde en app kan tegne over navigationslinjen på. Den trykker på Androids knapper for dig, udfører de handlinger ved langt tryk og stryg, du vælger, og åbner de apps, du lægger i dens Dock, også når Kinn er skjult. Den tjekker, hvor systemvinduer er, så den også kan dække Androids navigationslinje, når den vises kortvarigt, og hvilken app der er i forgrunden, så den kan skjules i valgte apps og skifte tilbage til den forrige app. Den ser også, hvilke apps du lukker i Seneste, så Dock udelader dem. Ud over appnavnene i Seneste læser den aldrig, hvad apps viser, eller hvad du skriver.</string>
  <string name="theme_hide">Skjul efter tema</string>
  <string name="theme_never">Aldrig</string>
  <string name="theme_hide_dark">Med mørkt tema</string>

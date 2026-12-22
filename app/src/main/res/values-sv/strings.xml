@@ -127,7 +127,7 @@
  <string name="told">Få veta direkt när Androids navigeringsfält visas eller döljs</string>
  <string name="overlay">Visa något över dina appar eller blockera dina tryck</string>
  <string name="attach_failed">%1$s kunde inte starta. Androids navigering är fortfarande aktiv.</string>
- <string name="explain">Kinn använder Androids tillgänglighetstjänst, det enda sättet för en app att rita över navigeringsfältet. Den trycker på Androids knappar åt dig, kör de åtgärder för långt tryck och svep du väljer och öppnar apparna du lägger i Dock, även när Kinn är dold. Den kontrollerar var systemfönster finns, så att den även kan täcka Androids navigeringsfält när det visas kort, och vilken app som är i förgrunden, så att den kan döljas i valda appar. Den ser också vilka appar du stänger i Senaste, så att Dock utelämnar dem. Utöver appnamnen i Senaste läser den aldrig vad appar visar eller vad du skriver.</string>
+ <string name="explain">Kinn använder Androids tillgänglighetstjänst, det enda sättet för en app att rita över navigeringsfältet. Den trycker på Androids knappar åt dig, kör de åtgärder för långt tryck och svep du väljer och öppnar apparna du lägger i Dock, även när Kinn är dold. Den kontrollerar var systemfönster finns, så att den även kan täcka Androids navigeringsfält när det visas kort, och vilken app som är i förgrunden, så att den kan döljas i valda appar och växla tillbaka till föregående app. Den ser också vilka appar du stänger i Senaste, så att Dock utelämnar dem. Utöver appnamnen i Senaste läser den aldrig vad appar visar eller vad du skriver.</string>
  <string name="theme_hide">Dölj efter tema</string>
  <string name="theme_never">Aldrig</string>
  <string name="theme_hide_dark">Med mörkt tema</string>

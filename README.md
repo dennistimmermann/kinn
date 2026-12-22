@@ -54,7 +54,7 @@ navigation bar; Kinn uses the accessibility API for how the bar looks, not to he
 disabilities. Android then says Kinn can view and control the screen, as it does for every
 accessibility service. Kinn uses it to draw its bar, to go Back, Home or to recent apps when you tap, to run the long press
 and swipe actions you pick, to open the apps in its Dock, and to read the list of windows on screen:
-where Android's bar and its buttons are, and the name of the app in front, for *Hide in selected apps*.
+where Android's bar and its buttons are, and the name of the app in front, for *Hide in selected apps* and *Previous app*.
 While the Dock shows your recent apps, it also reads the app names on the cards in Android's Recents,
 to notice which apps you close there. Apart from those names, it never reads what apps show or what you type.
 

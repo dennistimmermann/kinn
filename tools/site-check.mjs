@@ -142,15 +142,34 @@ if (pages.includes('index.html')) {
   await pick('dock');
   await want('Dock closed', { lift: false });
 
-  // The row: Kinn left, navigation mode centred, the Dock right; on a phone Kinn and the Dock above navigation mode.
-  for (const width of [1440, 390]) {
+  // The pills read on or off, keep their width when they do, and are named Kinn and Dock for screen readers.
+  const pills = () => page.evaluate(() => ['.use', '.controls .dock'].map(s => {
+    const el = document.querySelector(s);
+    return { text: el.innerText.trim(), width: el.getBoundingClientRect().width };
+  }));
+  const before = await pills();
+  if (before.map(p => p.text).join() !== 'Kinn on,Dock off') fail('index.html', `pills read ${before.map(p => p.text)}`);
+  await pick('kinn');
+  await pick('kinn');
+  await pick('dock');
+  const after = await pills();
+  if (after.map(p => p.text).join() !== 'Kinn on,Dock on') fail('index.html', `pills read ${after.map(p => p.text)}`);
+  if (after.some((p, i) => p.width !== before[i].width)) fail('index.html', 'a pill changes width');
+  await pick('kinn');
+  if (await page.locator('.use').innerText() !== 'Kinn off') fail('index.html', 'Kinn pill does not read Kinn off');
+  await pick('kinn');
+  await pick('dock');
+  for (const name of ['Kinn', 'Dock']) if (await page.getByRole('switch', { name, exact: true }).count() !== 1) fail('index.html', `no switch named ${name}`);
+
+  // The row: navigation mode left, Kinn and the Dock right; on a phone navigation mode above them, both centred.
+  for (const width of [1440, 800, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const [kinn, nav, dock, row] = await page.evaluate(() => ['.use', '.nav', '.controls .dock', '.controls']
       .map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
     const mid = r => r.x + r.width / 2;
     const ok = width > 400
-      ? kinn.right < nav.left && nav.right < dock.left && Math.abs(mid(nav) - mid(row)) < 2
-      : kinn.top === dock.top && nav.top >= kinn.bottom && kinn.left === row.left && dock.right === row.right;
+      ? nav.left === row.left && nav.right < kinn.left && kinn.right < dock.left && dock.right === row.right && kinn.top === nav.top
+      : kinn.top === dock.top && kinn.top >= nav.bottom && Math.abs(mid(nav) - mid(row)) < 2 && Math.abs((kinn.left + dock.right) / 2 - mid(row)) < 2;
     if (!ok) fail('index.html', `switches out of place @${width}`);
   }
   await page.close();

@@ -233,7 +233,7 @@ console.log(
 '<svg class="iso" viewBox="'+box.join(' ')+'" style="--rise:'+LIFT+'px'+(dock ? ';--dock:1' : '')+'" aria-hidden="true">\n'+
 '  <defs>\n'+
 '    <clipPath id="screen"><rect width="'+SW+'" height="'+SL+'" rx="'+RS+'"/></clipPath>\n'+
-modes.map(g => '    <clipPath id="'+id(g)+'">'+kinn(g)+'</clipPath>\n').join('')+
+modes.map(g => '    <clipPath id="'+id(g)+'" clip-path="url(#screen)">'+kinn(g)+'</clipPath>\n').join('')+
 '    <clipPath id="glass">'+slab(RIM,'')+'</clipPath>\n'+
 '    <clipPath id="disc"><path d="'+disc+'"/></clipPath>\n'+
 '    '+nav('back')+nav('home')+nav('recents')+'\n'+

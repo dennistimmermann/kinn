@@ -16,5 +16,5 @@ fun settle(c:Context) {}
 @Composable
 fun Support(shapes:ListItemShapes) {
     val c = context()
-    Item(shapes,R.drawable.ic_coffee,string(R.string.coffee),string(R.string.coffee_summary),{ c.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://ko-fi.com/tmrmn"))) })
+    Item(shapes,R.drawable.ic_coffee,string(R.string.coffee),string(R.string.coffee_summary),{ c.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://ko-fi.com/tmrmn"))) },Out)
 }

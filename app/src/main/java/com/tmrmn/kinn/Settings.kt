@@ -45,7 +45,7 @@ fun Settings() {
                 { PrefSwitch(it,R.drawable.ic_battery_saver,string(R.string.saver_off),"saver") },
                 if(gestures) null else { { Link(it,R.drawable.ic_alt_route,string(R.string.taps),string(handlers[if(byAndroid) 1 else 0].first),Page.Taps) } },
                 { Link(it,R.drawable.ic_animation,string(R.string.shift),if(!c.shifting()) onOff(false) else stringResource(R.string.percent,c.range()),Page.Shift) },
-                { Item(it,R.drawable.ic_touch_app,string(R.string.navigation_mode),string(if(gestures) R.string.gesture_navigation else R.string.button_navigation),onClick={ Setup.open(c,Step.Navigation) }) },
+                { Item(it,R.drawable.ic_mobile,string(R.string.navigation_mode),string(if(gestures) R.string.gesture_navigation else R.string.button_navigation),{ Setup.open(c,Step.Navigation) },Out) },
             ).toTypedArray())
         }
         if(gestures) item {

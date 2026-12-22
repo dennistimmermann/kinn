@@ -218,6 +218,9 @@ fun Item(shapes:ListItemShapes, icon:Int, title:String, summary:String?=null, on
     else SegmentedListItem(onClick,shapes,enabled=enabled,leadingContent=leading,supportingContent=Summary(summary),trailingContent=trailing,colors=rowColors()) { Title(title) }
 }
 
+// Trailing mark of a row that leaves Kinn (Android's settings, a website), Material's open_in_new.
+val Out:@Composable ()->Unit = { Icon(painterResource(R.drawable.ic_open_in_new),null,Modifier.size(20.dp),MaterialTheme.colorScheme.onSurfaceVariant) }
+
 // A row that opens another page.
 @Composable
 fun Link(shapes:ListItemShapes, icon:Int, title:String, summary:String?, page:Page, enabled:Boolean=true) {

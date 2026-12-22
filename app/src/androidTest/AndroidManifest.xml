@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
  <application>
   <activity android:name="com.tmrmn.kinn.Typing" android:exported="true" android:windowSoftInputMode="stateAlwaysVisible"/>
+  <activity android:name="com.tmrmn.kinn.Plain" android:exported="true" android:taskAffinity="com.tmrmn.kinn.plain"/>
  </application>
 </manifest>

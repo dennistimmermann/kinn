@@ -77,7 +77,6 @@
  <string name="on_now">On now</string>
  <string name="button_navigation">3‑button navigation</string>
  <string name="next">Next</string>
- <string name="bar_title">Turn on %1$s</string>
  <string name="bar_text">%1$s uses Android’s accessibility service, the only way an app can draw over the navigation bar.</string>
  <string name="bar_hint">Android will say it can view and control the screen.</string>
  <string name="open_settings">Open settings</string>

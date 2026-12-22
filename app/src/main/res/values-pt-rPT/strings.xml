@@ -56,7 +56,6 @@
  <string name="on_now">Ativada agora</string>
  <string name="button_navigation">Navegação com 3 botões</string>
  <string name="next">Seguinte</string>
- <string name="bar_title">Ativar a app %1$s</string>
  <string name="bar_text">A app %1$s usa o serviço de acessibilidade do Android, a única forma de uma app desenhar sobre a barra de navegação.</string>
  <string name="bar_hint">O Android vai indicar que a app pode ver e controlar o ecrã.</string>
  <string name="open_settings">Abrir definições</string>

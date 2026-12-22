@@ -56,7 +56,6 @@
  <string name="on_now">Aktiveret nu</string>
  <string name="button_navigation">Navigation med tre knapper</string>
  <string name="next">Næste</string>
- <string name="bar_title">Aktivér %1$s</string>
  <string name="bar_text">%1$s bruger Androids hjælpefunktionstjeneste, den eneste måde en app kan tegne over navigationslinjen på.</string>
  <string name="bar_hint">Android vil sige, at appen kan se og styre skærmen.</string>
  <string name="open_settings">Åbn indstillinger</string>

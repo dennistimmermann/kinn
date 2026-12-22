@@ -56,7 +56,6 @@
  <string name="on_now">Activée</string>
  <string name="button_navigation">Navigation à trois boutons</string>
  <string name="next">Suivant</string>
- <string name="bar_title">Activer %1$s</string>
  <string name="bar_text">%1$s utilise le service d’accessibilité d’Android, le seul moyen pour une appli de s’afficher par-dessus la barre de navigation.</string>
  <string name="bar_hint">Android indiquera que l’appli peut voir et contrôler l’écran.</string>
  <string name="open_settings">Ouvrir les paramètres</string>

@@ -56,7 +56,6 @@
  <string name="on_now">Nyt käytössä</string>
  <string name="button_navigation">Kolmen painikkeen navigointi</string>
  <string name="next">Seuraava</string>
- <string name="bar_title">Ota %1$s käyttöön</string>
  <string name="bar_text">%1$s käyttää Androidin saavutettavuuspalvelua, joka on ainoa tapa, jolla sovellus voi piirtää navigointipalkin päälle.</string>
  <string name="bar_hint">Android kertoo, että sovellus voi nähdä ja hallita näyttöä.</string>
  <string name="open_settings">Avaa asetukset</string>

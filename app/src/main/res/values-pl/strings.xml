@@ -56,7 +56,6 @@
  <string name="on_now">Teraz włączona</string>
  <string name="button_navigation">Nawigacja przy użyciu 3 przycisków</string>
  <string name="next">Dalej</string>
- <string name="bar_title">Włącz aplikację %1$s</string>
  <string name="bar_text">%1$s korzysta z usługi ułatwień dostępu Androida – to jedyny sposób, by aplikacja mogła rysować nad paskiem nawigacji.</string>
  <string name="bar_hint">Android poinformuje, że aplikacja może wyświetlać i kontrolować ekran.</string>
  <string name="open_settings">Otwórz ustawienia</string>

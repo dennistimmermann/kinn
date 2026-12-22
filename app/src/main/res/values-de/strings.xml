@@ -56,7 +56,6 @@
  <string name="on_now">Jetzt aktiv</string>
  <string name="button_navigation">Bedienung über 3 Buttons</string>
  <string name="next">Weiter</string>
- <string name="bar_title">%1$s aktivieren</string>
  <string name="bar_text">%1$s nutzt die Bedienungshilfen von Android, die einzige Möglichkeit für eine App, über der Navigationsleiste zu zeichnen.</string>
  <string name="bar_hint">Android weist darauf hin, dass die App den Bildschirm sehen und steuern kann.</string>
  <string name="open_settings">Einstellungen öffnen</string>

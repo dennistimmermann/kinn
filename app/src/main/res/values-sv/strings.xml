@@ -56,7 +56,6 @@
  <string name="on_now">På nu</string>
  <string name="button_navigation">Navigering med tre knappar</string>
  <string name="next">Nästa</string>
- <string name="bar_title">Aktivera %1$s</string>
  <string name="bar_text">%1$s använder Androids tillgänglighetstjänst, det enda sättet för en app att rita över navigeringsfältet.</string>
  <string name="bar_hint">Android kommer att säga att appen kan se och styra skärmen.</string>
  <string name="open_settings">Öppna inställningarna</string>

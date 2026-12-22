@@ -94,7 +94,7 @@ fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
                     MaterialTheme.colorScheme.surfaceBright,MaterialTheme.colorScheme.onSurface)
             }
         }
-        Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later,{ Header(icons.getValue(step),string(R.string.bar_title),string(texts.getValue(step))) }) {
+        Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later,{ Header(icons.getValue(step),string(R.string.accessibility),string(texts.getValue(step))) }) {
             if(only) Renewal(step,8.dp)
             Uses(step)
             if(!only) Note(string(R.string.bar_hint),8.dp)

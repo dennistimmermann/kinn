@@ -56,7 +56,6 @@
  <string name="on_now">Nu aan</string>
  <string name="button_navigation">Navigatie met 3 knoppen</string>
  <string name="next">Volgende</string>
- <string name="bar_title">%1$s aanzetten</string>
  <string name="bar_text">%1$s gebruikt de toegankelijkheidsservice van Android, de enige manier waarop een app over de navigatiebalk kan tekenen.</string>
  <string name="bar_hint">Android meldt dat de app het scherm kan bekijken en bedienen.</string>
  <string name="open_settings">Instellingen openen</string>

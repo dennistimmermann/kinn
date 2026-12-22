@@ -56,7 +56,6 @@
  <string name="on_now">Attualmente attiva</string>
  <string name="button_navigation">Navigazione con tre pulsanti</string>
  <string name="next">Avanti</string>
- <string name="bar_title">Attiva %1$s</string>
  <string name="bar_text">%1$s usa il servizio di accessibilità di Android, l’unico modo in cui un’app può disegnare sopra la barra di navigazione.</string>
  <string name="bar_hint">Android indicherà che l’app può visualizzare e controllare lo schermo.</string>
  <string name="open_settings">Apri impostazioni</string>

@@ -69,7 +69,7 @@
  <string name="welcome_title_pixel">Un menton pour votre Pixel</string>
  <string name="welcome_text">Avec %1$s, la barre de navigation d’Android se fond dans la bordure, comme si elle faisait partie du téléphone.</string>
  <string name="done">C’est parti !</string>
- <string name="ready">Dites bonjour à %1$s !</string>
+ <string name="ready">Dites bonjour à votre %1$s !</string>
  <string name="ready_text">Gardez un œil sur le bas de l’écran.</string>
  <string name="tile_add">Ajouter le bloc aux Réglages rapides</string>
  <string name="tile_summary">Activez ou désactivez %1$s depuis les Réglages rapides</string>

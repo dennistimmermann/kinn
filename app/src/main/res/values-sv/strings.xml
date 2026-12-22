@@ -69,7 +69,7 @@
  <string name="welcome_title_pixel">Ge din Pixel en haka</string>
  <string name="welcome_text">%1$s får Androids navigeringsfält att smälta in i ramen, så att det ser ut som en del av telefonen.</string>
  <string name="done">Nu kör vi!</string>
- <string name="ready">Säg hej till %1$s!</string>
+ <string name="ready">Säg hej till din %1$s!</string>
  <string name="ready_text">Håll ett öga på skärmens nederkant.</string>
  <string name="tile_add">Lägg till rutan i snabbinställningarna</string>
  <string name="tile_summary">Slå på eller av %1$s från snabbinställningarna</string>

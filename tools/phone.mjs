@@ -25,7 +25,10 @@ const NAV = gesture ? 61 : BAR, HANDLE = [274,10];
 const LIFT = dock ? (76+8)*DP : 0;     // the open Dock's row (Dock.size + Dock.pad), which Kinn's bar rises by
 const KT = SL-NAV-LIFT;                // the top of Kinn's bar
 const STATUS = RS, TOP = STATUS+64*DP;    // status bar, its row centred on the corners' middle; the collapsed app bar below it
-const END = SL-NAV+26;                // the list is scrolled so the Long press row (gesture: Navigation mode, radius: Corner radius) ends just inside Android's bar
+const ROOM = 64*DP;
+// The list is scrolled so the Long press row ends just inside Android's bar; Navigation mode (gesture) and Corner radius
+// (radius) end ROOM above the bar, so the store's cut chins show them clear of it (Dennis, 2026-12-22).
+const END = gesture || radius ? SL-NAV-ROOM : SL-NAV+26;
 
 const E = BEZEL+RIM, uL = -E, uR = SW+E, vT = -E, B = SL+E, R = RS+E;
 // The outline as projected: flipped, the phone turns a quarter in its plane (rotate(90): u,v to -v,u), a real view from

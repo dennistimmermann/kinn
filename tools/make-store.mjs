@@ -60,17 +60,20 @@ const poster = html('<div class="pano one"><div class="big" style="left:100px;to
   '<div style="left:60px;top:580px;width:960px">' + phone() + '</div>' +
   '<p class="cap" style="left:100px;top:1320px;font-size:128px;max-width:7em">Gives your phone a chin</p></div>');
 
-// Screenshot 6: one flipped phone's chin in gesture navigation, cut off as on screenshot 3 but unscaled, centred below the caption.
+// Screenshot 6: one flipped phone's chin in gesture navigation, cut off as on screenshot 3, scaled by k to 100 px from the
+// sides and centred in the height below the caption.
 const gestures = html('<div class="pano one"><p class="cap" style="left:100px;top:120px">Works with gesture navigation too</p>' +
-  '<div class="radius" style="--r:.5;left:142px;top:426px;width:' + CORNERS.width + 'px">' + phone('', 'flip', 'gesture') + '</div></div>');
+  '<div class="radius" style="--r:.5;--k:1.11;left:99px;top:341px;width:' + CORNERS.width + 'px">' + phone('', 'flip', 'gesture') + '</div></div>');
 
 // Captions: see store/listing.md. A screenshot with two names is a panorama cut into those panels.
 const images = [
   ['icon-512', 512, 512, 'rgba', html('<svg viewBox="18 18 72 72" width="512" height="512" style="display:block;background:#000">' +
     readFileSync(join(root, 'docs/favicon.svg'), 'utf8').replace(/^<svg[^>]*>/, '').replace(/<rect[^>]*\/>/, '') )],
+  // The feature graphic: a close-up of the default view, the chin (its Home key) in the middle, the rest of the phone cropped
+  // by the frame; the logo bottom right (Dennis, 2026-12-22: zoom in on the chin, phone cut off at the top).
   ['feature-graphic', 1024, 500, 'rgb24', html('<div style="width:1024px;height:500px;position:relative;overflow:hidden">' +
-    '<div style="position:absolute;left:80px;top:205px">' + lockup + '</div>' +
-    '<div style="position:absolute;left:480px;top:115px;width:470px">' + phone() + '</div></div>')],
+    '<div style="position:absolute;left:-562px;top:-411px;width:1300px">' + phone() + '</div>' +
+    '<div style="position:absolute;right:64px;bottom:56px">' + lockup + '</div></div>')],
   [['screenshot-1', 'screenshot-2'], 2160, 1920, 'rgb24', pano(['Makes the navigation bar blend into the bezel', 'Useful customisation options and defaults'], .63, 'flip')],
   ['screenshot-3', 1080, 1920, 'rgb24', corners],
   [['screenshot-4', 'screenshot-5'], 2160, 1920, 'rgb24', pano(['Your apps, one swipe away', 'Shortcuts on every button'], '', 'flip', 'dock')],

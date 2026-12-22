@@ -51,7 +51,7 @@ h1 { font-size: 11cqw; text-wrap: balance; }
 h1 { margin-left: -.02em; font-weight: 700; line-height: .98; letter-spacing: -.028em; }
 
 /* Never narrower than --least, so its keys stay readable: on a narrow page its top end runs off the left edge. */
-.phone {
+.hero .iso {
   --least: 28rem; --w: max(75%, var(--least));
   width: var(--w); margin-left: min((100% - var(--w)) / 2, 100% - var(--w));
 }
@@ -87,12 +87,22 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
 @property --shown { syntax: "<number>"; inherits: true; initial-value: 1; }
 .phone:has(#off:checked) .iso { --shown: 0; }
 .phone:has(#off:checked) .on, .phone:not(:has(#off:checked)) .off { display: none; }
-.kinn {
+.kinn, .sheet {
   --out: 259px;   /* the bar and the screen's corner radius, in the phone's pixels */
-  --slide: calc((1 - var(--shown)) * var(--out));
-  transform: translateY(var(--slide));
+  --slide: calc((1 - var(--shown)) * var(--out) - var(--dock) * var(--shown) * var(--rise));
 }
+.kinn, .sheet { transform: translateY(var(--slide)); }
 .corner { transform: translate(var(--at)) translateY(var(--slide)) scale(calc(1 - .5 * var(--shown) * var(--shown))); }
+
+/* Gesture navigation (the drawing's .gestures parts instead of .buttons) and the Dock: --dock runs 0 (closed) to 1 (open)
+   and raises Kinn's sheet, the bar with its keys and the row of apps below them, by --rise (set by phone.mjs), the apps
+   fading in, as in the app. Kinn off or gesture navigation closes it. */
+@property --dock { syntax: "<number>"; inherits: true; initial-value: 0; }
+.iso .gestures, .phone:has(#gestures:checked) .iso .buttons { display: none; }
+.phone:has(#gestures:checked) .iso .gestures { display: inline; }
+.phone:has(#dock:checked) .iso { --dock: 1; }
+.phone:has(#gestures:checked) .iso { --dock: 0; }
+.apps { opacity: calc(var(--dock) * var(--shown)); }
 
 /* The app's poppers, lighter: --burst runs 0 to 1 in 2.8 s. Each streamer's height is one sine arc (up to its peak a
    little before half time, then down past where it started, with no kink between); it spreads inward, easing out, and
@@ -113,24 +123,28 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
 }
 .phone:has(#off:checked) .pop { --burst: 0; visibility: hidden; }
 
-/* The switch sits under the phone, at its right edge. */
-.use {
-  display: flex; justify-content: flex-end; align-items: center; gap: 1rem;
+/* The switches sit under the phone, within the page's margins: navigation mode and the Dock on the left, Use Kinn on the
+   right. The Dock's button is a single pill, hidden where the app has no Dock (gesture navigation, Kinn off). */
+.controls {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 1.5rem;
   margin-top: clamp(2rem, 4vw, 3rem);
-  font-weight: 700;
 }
-.use [role=radiogroup] { display: flex; gap: 2px; padding: 3px; border: 2px solid; border-radius: 2em; }
-.use label { cursor: pointer; }
-.use label span { display: block; padding: .28em .8em .32em; border-radius: 2em; text-underline-offset: .18em; }
-.use label:hover span { text-decoration: underline; }
-.use input:checked + span { background: var(--black); color: var(--white); text-decoration: none; }
-.use [role=radiogroup]:has(:focus-visible) { outline: 3px solid var(--black); outline-offset: 3px; }
+.controls > div, .use { display: flex; justify-content: flex-end; align-items: center; gap: 1rem; font-weight: 700; }
+.use { margin-left: auto; }
+.pills { display: flex; gap: 2px; padding: 3px; border: 2px solid; border-radius: 2em; }
+.phone label { cursor: pointer; }
+.phone label span { display: block; padding: .28em .8em .32em; border-radius: 2em; white-space: nowrap; text-underline-offset: .18em; }
+.phone label:hover span { text-decoration: underline; }
+.phone input:checked + span { background: var(--black); color: var(--white); text-decoration: none; }
+.pills:has(:focus-visible) { outline: 3px solid var(--black); outline-offset: 3px; }
+.phone:has(:is(#gestures, #off):checked) .dock { visibility: hidden; }
 
 /* The only motion is Kinn's, and it is the app's: the bar slides up into the screen when the page opens
-   (1.8 s, as when you finish setting up the app), and in 450 ms when switched; the poppers fire once it is in.
+   (1.8 s, as when you finish setting up the app), and in 450 ms when switched; the poppers fire once it is in. The Dock
+   snaps open or closed in 250 ms (Timing.snap).
    On load that is an animation; switched on, a transition of --burst from the 0 that Off snaps it to. */
 @media (prefers-reduced-motion: no-preference) {
-  .iso { transition: --shown .45s var(--ease); animation: arrive 1.8s .3s var(--ease) backwards; }
+  .iso { transition: --shown .45s var(--ease), --dock .25s var(--ease); animation: arrive 1.8s .3s var(--ease) backwards; }
   .pop { transition: --burst 2.8s linear .45s; animation: burst 2.8s 2.1s linear backwards; }
   .phone:has(#off:checked) .pop { transition: none; }
 }

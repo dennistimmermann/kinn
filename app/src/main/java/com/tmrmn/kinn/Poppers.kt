@@ -31,6 +31,8 @@ class Poppers(c:Context,private val side:Int,inset:Int): View(c) {
     init {
         ValueAnimator.ofFloat(0f,1f).apply {
             duration=unscaled(Timing.poppers)
+            // Android's default would ease in and hold the burst back.
+            interpolator=null
             addUpdateListener { t=it.animatedValue as Float; invalidate() }
             addListener(object:AnimatorListenerAdapter() {
                 override fun onAnimationEnd(a:Animator) { (parent as? ViewGroup)?.removeView(this@Poppers) }
@@ -39,9 +41,10 @@ class Poppers(c:Context,private val side:Int,inset:Int): View(c) {
         }
     }
     override fun onDraw(canvas:Canvas) {
-        // Up to the peak in the first 30 %, decelerating; then drifting down while fluttering, fading out towards the end.
-        val rise=min(t/.3f,1f).let { 1-(1-it)*(1-it) }
-        val fall=((t-.3f)/.7f).coerceIn(0f,1f)
+        // Shooting up to the peak, decelerating; then drifting down while fluttering, fading out towards the end.
+        val peak=Timing.burst.toFloat()/Timing.poppers
+        val rise=min(t/peak,1f).let { 1-(1-it)*(1-it)*(1-it) }
+        val fall=((t-peak)/(1-peak)).coerceIn(0f,1f)
         for(b in bits) {
             val wobble=flutter*sin(fall*12f+b.spin)*fall
             // Along the bar (a) and away from it (d), then turned to the bar's edge; the drop is always down the screen.

@@ -62,7 +62,8 @@ object Timing {
     const val arrival=1600L  // Kinn's slide-in in the arrival, the build-up
     const val drop=80L       // the silence between it and the reveal, the confetti already flying
     const val reveal=arrival+drop
-    const val poppers=3000L
+    const val burst=500L     // the confetti shooting up
+    const val poppers=burst+2100L // then drifting down
     const val stay=1000L     // onboarding's last page stays this long after the reveal
     // Previous app's fallback: Recents again this soon is Pixel's quick switch. Pixel Launcher queues the second until
     // Recents is open (~560 ms), so a shorter gap only helps with shortened animations; 50 leaves a margin over 0 (measured).

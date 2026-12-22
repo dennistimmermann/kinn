@@ -2,6 +2,7 @@ package com.tmrmn.kinn
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -14,14 +15,16 @@ import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.unit.dp
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 // The arrival, after onboarding and for five taps on About's Version: the page jumps out of the way while Kinn accelerates in
-// and the vibration builds up; everything holds, silent, for Timing.drop; then the strong buzz and the poppers
+// and the vibration builds up; everything holds, silent, for Timing.drop; then a hard click and the poppers
 // (BarService.celebrate()), and the page drops back.
 object Arrival {
     private const val height=48 // how far the page lifts, dp
-    private const val step=40L  // one level of the build-up, ms
+    private const val step=40L  // one level of the build-up without an envelope, ms
+    private const val rumble=60f // the sweep's start, Hz (the Pixel 11 Pro's motor: 131 by itself, 50 to 165 possible)
 
     private var side=Gravity.BOTTOM
     private var lifted by mutableFloatStateOf(0f)
@@ -29,13 +32,7 @@ object Arrival {
     // Returns Timing.stay after the reveal, or at once when the arrival is skipped.
     suspend fun play() {
         side=BarService.live?.celebrate() ?: return
-        val start=withFrameNanos { it }
-        try {
-            do {
-                val ms=withFrameNanos { (it-start)/1e6f }
-                lifted=lift(ms)
-            } while(ms<Timing.reveal+Timing.stay)
-        } finally { lifted=0f }
+        try { frames(Timing.reveal+Timing.stay) { lifted=lift(it) } } finally { lifted=0f }
     }
 
     // Moves the page away from Kinn's edge.
@@ -51,17 +48,39 @@ object Arrival {
         return if(s<0) 1-left*left*left else exp(-7*s)*cos(9*s)
     }
 
-    // The build-up's vibration levels, 1 to 255: from barely there to a bit over half, so the reveal stands out.
-    fun levels() = IntArray((Timing.arrival/step).toInt()) { i -> (i.toFloat()/(Timing.arrival/step)).let { (255*(.06f+.5f*it*it)).roundToInt() } }
+    // The build-up's strength at t (0 to 1) without a sweep: from barely there to full.
+    fun strength(t:Float) = .1f+.9f*t*t
 
-    // One vibration, as Android takes about 70 ms to replace one with another: the build-up, only with control over the
-    // strength, the silence and the reveal. As touch feedback, so Android's setting for that applies.
-    fun vibrate(c:Context) {
+    // The build-up: where the motor's frequency can be set (Android 16), a sweep from a low rumble to the motor's own frequency,
+    // which makes it stronger by itself (12 times on the Pixel 11 Pro), so the strength set grows little. Else at the motor's own
+    // frequency and up to about half strength; nothing without control over the strength.
+    fun build(c:Context) {
         val vibrator=c.getSystemService(Vibrator::class.java)
-        val build=levels().let { if(vibrator.hasAmplitudeControl()) it else IntArray(it.size) }
-        vibrator.vibrate(VibrationEffect.createWaveform(LongArray(build.size) { step }+longArrayOf(Timing.drop,120,50,50,50,50),build+intArrayOf(0,255,190,130,80,35),-1),
-            VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
+        if(Build.VERSION.SDK_INT>=36 && vibrator.areEnvelopeEffectsSupported()) {
+            val own=vibrator.resonantFrequency
+            val low=max(rumble,vibrator.frequencyProfile?.minFrequencyHz ?: rumble)
+            vibrator.play(VibrationEffect.WaveformEnvelopeBuilder().setInitialFrequencyHz(low).addControlPoint(.4f,low,20)
+                .addControlPoint(.6f,own,Timing.arrival-20).addControlPoint(0f,own,20).build())
+        } else if(vibrator.hasAmplitudeControl()) {
+            val count=(Timing.arrival/step).toInt()
+            vibrator.play(VibrationEffect.createWaveform(LongArray(count) { step },IntArray(count) { (140*strength(it.toFloat()/count)).roundToInt() },-1))
+        }
     }
+
+    // The reveal: a single hard click.
+    fun knock(c:Context) = c.getSystemService(Vibrator::class.java).play(VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK))
+
+    // As touch feedback, so Android's setting for that applies; with it off the arrival plays without vibration.
+    private fun Vibrator.play(effect:VibrationEffect) = vibrate(effect,VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
+}
+
+// Calls frame with the ms passed, up to ms, in real time: Compose's own animations follow Android's animator scale.
+suspend fun frames(ms:Long,frame:(Float)->Unit) {
+    val start=withFrameNanos { it }
+    do {
+        val passed=withFrameNanos { (it-start)/1e6f }
+        frame(passed)
+    } while(passed<ms)
 }
 
 // A duration Android's animator scale stretches back to ms; only while animations are on (the scale isn't 0).

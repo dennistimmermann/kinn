@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -27,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 // Onboarding (A1–A6), shown as Page.Welcome until it was finished once: Welcome, each of Setup.steps, then Ready. The current step is
 // re-read on every tick, so the flow moves on when the user comes back from Android's settings with the step done.
@@ -131,15 +134,17 @@ private fun Ready() {
 
     // "Let's go!": the page makes room while Kinn arrives, then Settings follows, at once when the arrival is skipped.
     var arriving by remember { mutableStateOf(false) }
+    var fade by remember { mutableFloatStateOf(1f) }
     BackHandler(arriving) {}
     if(arriving) LaunchedEffect(Unit) {
         Setup.finish(c)
+        launch { frames(Timing.fade) { fade=(1-it/Timing.fade).coerceAtLeast(0f) } }
         delay(Timing.pause)
         Arrival.play()
         nav.reset(Page.Settings)
     }
 
-    Flow(null,string(R.string.done),{ arriving=true },enabled=!arriving,art={
+    Flow(null,string(R.string.done),{ arriving=true },leaving=if(arriving) ({ fade }) else null,art={
         Confetti(Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
     }) {
         // Kinn arrives with the button, so the text says where to look.
@@ -152,20 +157,26 @@ private fun Ready() {
 }
 
 // Full-screen step layout (A1–A6): progress segments, scrolling content, buttons at the bottom. art (the graphic, or the
-// title) leads the content; in landscape it takes the left half and the content with the buttons the right.
+// title) leads the content; in landscape it takes the left half and the content with the buttons the right. leaving: the main
+// button's alpha as it fades out, once pressed.
 @Composable
 private fun Flow(progress:List<Boolean>?, primary:String, onPrimary:()->Unit, secondary:String?=null, onSecondary:()->Unit={},
-                 art:@Composable ColumnScope.()->Unit, enabled:Boolean=true, content:@Composable ColumnScope.()->Unit) {
+                 art:@Composable ColumnScope.()->Unit, leaving:(()->Float)?=null, content:@Composable ColumnScope.()->Unit) {
     val colors = MaterialTheme.colorScheme
+    val main:@Composable (Modifier)->Unit = { m ->
+        // Leaving, it keeps its pressed colour (10 % of the text's) at the given alpha and takes no more taps.
+        Button(onPrimary,m.heightIn(min=56.dp).graphicsLayer { alpha=leaving?.invoke() ?: 1f },leaving==null,colors=ButtonDefaults.buttonColors(
+            disabledContainerColor=colors.onPrimary.copy(.1f).compositeOver(colors.primary),disabledContentColor=colors.onPrimary)) { Text(primary) }
+    }
     val buttons:@Composable ColumnScope.()->Unit = {
-        Button(onPrimary,Modifier.fillMaxWidth().heightIn(min=56.dp),enabled) { Text(primary) }
+        main(Modifier.fillMaxWidth())
         if(secondary!=null) TextButton(onSecondary,Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(secondary) }
     }
     // Side by side, as in Pixel's setup: the dismissive action left, the main one right.
     val row:@Composable ColumnScope.()->Unit = {
         Row(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
             if(secondary!=null) TextButton(onSecondary,Modifier.weight(1f).heightIn(min=56.dp)) { Text(secondary) } else Spacer(Modifier.weight(1f))
-            Button(onPrimary,Modifier.weight(1f).heightIn(min=56.dp),enabled) { Text(primary) }
+            main(Modifier.weight(1f))
         }
     }
     // A Surface, so texts without a colour of their own (the titles) get the theme's instead of black.

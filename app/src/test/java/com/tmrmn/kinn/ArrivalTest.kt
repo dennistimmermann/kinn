@@ -17,9 +17,10 @@ class ArrivalTest {
         for(ms in 0..(reveal+Timing.stay).toInt()) assertTrue(Arrival.lift(ms.toFloat()) in -.2f..1f)
     }
 
-    @Test fun vibrationOnlyGrowsAndStaysBelowTheReveal() {
-        val levels=Arrival.levels().toList()
+    @Test fun vibrationOnlyGrows() {
+        val levels=(0..8).map { Arrival.strength(it/8f) }
         assertEquals(levels.sorted(),levels)
-        assertTrue(levels.first()>0 && levels.last()<200)
+        assertTrue(levels.first()>0)
+        assertEquals(1f,levels.last(),0f)
     }
 }

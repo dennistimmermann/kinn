@@ -58,8 +58,9 @@ object Timing {
     const val steady=250L    // Android's bar shown this long has nothing to race
     const val calm=250L      // the other slides
     const val pause=150L     // from "Let's go!" to the arrival
+    const val fade=1000L     // the button fading out
     const val arrival=1600L  // Kinn's slide-in in the arrival, the build-up
-    const val drop=250L      // the silence between it and the reveal
+    const val drop=150L      // the silence between it and the reveal
     const val reveal=arrival+drop
     const val poppers=3000L
     const val stay=1000L     // onboarding's last page stays this long after the reveal
@@ -479,7 +480,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // The arrival after onboarding (Arrival.kt): Kinn slides in, speeding up, and after Timing.drop two small poppers fire from
     // the bar's corners. Returns the bar's edge, or null when skipped: while Kinn is hidden or Android's animations are off.
     private var arriving=false
-    private val reveal=Runnable { arriving=false; drawn?.let { root.addView(Poppers(this,it.side,it.inset),-1,-1) } }
+    private val reveal=Runnable { arriving=false; Arrival.knock(this); drawn?.let { root.addView(Poppers(this,it.side,it.inset),-1,-1) } }
     fun celebrate():Int? {
         held=false
         drawBar()
@@ -496,7 +497,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             .setUpdateListener { pin() }.withEndAction { if(showing) touchable(true); handler.postDelayed(reveal,Timing.drop) }
         pin()
         arriving=true
-        Arrival.vibrate(this)
+        Arrival.build(this)
         return side
     }
     // Only the black slides: Kinn's icons stay where Android's are, and the bar's moving edge (its clip) uncovers them. The

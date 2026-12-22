@@ -20,10 +20,11 @@ import kotlin.math.roundToInt
 
 // The arrival, after onboarding and for five taps on About's Version: the page jumps out of the way while Kinn accelerates in
 // and the vibration builds up; as it lands the poppers fire (BarService.celebrate()) while the page holds, silent, for
-// Timing.drop; then a hard click, and the page drops back.
+// Timing.drop; then a deep thock, and the page drops back.
 object Arrival {
     private const val height=48 // how far the page lifts, dp
     private const val step=40L  // one level of the build-up without an envelope, ms
+    private const val peak=.35f // the build-up's strength at its end; low, so the reveal stands out
     private const val rumble=60f // the sweep's start, Hz (the Pixel 11 Pro's motor: 131 by itself, 50 to 165 possible)
 
     private var side=Gravity.BOTTOM
@@ -52,23 +53,28 @@ object Arrival {
     fun strength(t:Float) = .1f+.9f*t*t
 
     // The build-up: where the motor's frequency can be set (Android 16), a sweep from a low rumble to the motor's own frequency,
-    // which makes it stronger by itself (12 times on the Pixel 11 Pro), so the strength set grows little. Else at the motor's own
-    // frequency and up to about half strength; nothing without control over the strength.
+    // which makes it stronger by itself (12 times on the Pixel 11 Pro), so the strength set stays about the same. Else at the motor's
+    // own frequency, growing up to peak; nothing without control over the strength.
     fun build(c:Context) {
         val vibrator=c.getSystemService(Vibrator::class.java)
         if(Build.VERSION.SDK_INT>=36 && vibrator.areEnvelopeEffectsSupported()) {
             val own=vibrator.resonantFrequency
             val low=max(rumble,vibrator.frequencyProfile?.minFrequencyHz ?: rumble)
             vibrator.play(VibrationEffect.WaveformEnvelopeBuilder().setInitialFrequencyHz(low).addControlPoint(.4f,low,20)
-                .addControlPoint(.6f,own,Timing.arrival-20).addControlPoint(0f,own,20).build())
+                .addControlPoint(peak,own,Timing.arrival-20).addControlPoint(0f,own,20).build())
         } else if(vibrator.hasAmplitudeControl()) {
             val count=(Timing.arrival/step).toInt()
-            vibrator.play(VibrationEffect.createWaveform(LongArray(count) { step },IntArray(count) { (140*strength(it.toFloat()/count)).roundToInt() },-1))
+            vibrator.play(VibrationEffect.createWaveform(LongArray(count) { step },IntArray(count) { (255*peak*strength(it.toFloat()/count)).roundToInt() },-1))
         }
     }
 
-    // The reveal: a single hard click.
-    fun knock(c:Context) = c.getSystemService(Vibrator::class.java).play(VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK))
+    // The reveal: a click with a deep thud under it, or a heavy click where the motor has no thud.
+    fun knock(c:Context) {
+        val vibrator=c.getSystemService(Vibrator::class.java)
+        val hits=intArrayOf(VibrationEffect.Composition.PRIMITIVE_CLICK,VibrationEffect.Composition.PRIMITIVE_THUD)
+        vibrator.play(if(vibrator.areAllPrimitivesSupported(*hits)) VibrationEffect.startComposition().apply { hits.forEach { addPrimitive(it) } }.compose()
+            else VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK))
+    }
 
     // As touch feedback, so Android's setting for that applies; with it off the arrival plays without vibration.
     private fun Vibrator.play(effect:VibrationEffect) = vibrate(effect,VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))

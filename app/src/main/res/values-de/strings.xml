@@ -48,7 +48,7 @@
  <string name="skip">Überspringen</string>
  <string name="not_now">Nicht jetzt</string>
  <string name="navigation">Navigation</string>
- <string name="nav_text">%1$s funktioniert mit der Bedienung über 3 Buttons und über Gesten. Es legt sein Kinn an die Stelle der Schaltflächen von Android oder der Gestenleiste.</string>
+ <string name="nav_text">%1$s funktioniert mit der Bedienung über 3 Buttons und über Gesten. Es ersetzt die Navigation durch ein Kinn.</string>
  <string name="change_navigation">Navigationsmodus ändern</string>
  <string name="navigation_mode">Navigationsmodus</string>
  <string name="extras_buttons_only">Zusätzliche Funktionen wie langes Drücken und das Dock gibt es nur bei der Bedienung über 3 Buttons.</string>

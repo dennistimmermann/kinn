@@ -48,7 +48,8 @@ const pano = (captions, ...look) => html('<div class="pano"><div style="' + PANO
 // Screenshot 3: Kinn's corner radius options, one flipped phone's chin each, the rest of the phone faded out. Each corner is
 // drawn at the screen's radius times --r, and the Corner radius row, scrolled to the chin, names the option (Dennis, 2026-12-22).
 const RADII = [[1, t('radius_matches')], [.5, t('radius_half')], [0, t('square')]];
-const CORNERS = { width: 1528, left: 60, top: -5, step: 430 };
+// left centres the chins' body and shadow; the faded part runs on to the right.
+const CORNERS = { width: 1528, left: 174, top: -5, step: 430 };
 const corners = html('<div class="pano one"><p class="cap" style="left:100px;top:120px">Adjustable corners</p>' +
   RADII.map(([r, summary], i) => '<div class="radius" style="--r:' + r + ';left:' + CORNERS.left + 'px;top:' + (CORNERS.top + i * CORNERS.step) + 'px;width:' + CORNERS.width + 'px">' +
     phone('', 'flip', 'radius').replace(t('radius_half'), summary) + '</div>').join('') + '</div>');
@@ -58,9 +59,9 @@ const poster = html('<div class="pano one"><div class="big" style="left:100px;to
   '<div style="left:60px;top:580px;width:960px">' + phone() + '</div>' +
   '<p class="cap" style="left:100px;top:1320px;font-size:128px;max-width:7em">Gives your phone a chin</p></div>');
 
-// Screenshot 6: one flipped phone's chin in gesture navigation, faded out as on screenshot 3 and scaled up from its size there.
+// Screenshot 6: one flipped phone's chin in gesture navigation, faded out and placed as on screenshot 3, centred below the caption.
 const gestures = html('<div class="pano one"><p class="cap" style="left:100px;top:120px">Works with gesture navigation too</p>' +
-  '<div class="radius" style="--r:.5;left:0;top:150px;width:' + CORNERS.width + 'px;transform:scale(1.4);transform-origin:0 0">' + phone('', 'flip', 'gesture') + '</div></div>');
+  '<div class="radius" style="--r:.5;left:' + CORNERS.left + 'px;top:393px;width:' + CORNERS.width + 'px">' + phone('', 'flip', 'gesture') + '</div></div>');
 
 // Captions: see store/listing.md. A screenshot with two names is a panorama cut into those panels.
 const images = [

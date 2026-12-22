@@ -121,7 +121,7 @@
  <string name="act">Premere Indietro, Home o Recenti per te, eseguire le azioni di pressione prolungata e scorrimento che scegli, come bloccare lo schermo, fare uno screenshot o aprire le notifiche, e aprire le app che metti nel suo Dock</string>
  <string name="fullscreen">Capire quando le app passano a schermo intero, solo dalle modifiche delle finestre</string>
  <string name="windows">Vedere quali finestre di sistema sono sullo schermo e dove</string>
- <string name="front">Vedere quale app è in primo piano, così %1$s può nascondersi nelle app selezionate, e quali app chiudi in Recenti, così il suo Dock le esclude</string>
+ <string name="front">Vedere quale app è in primo piano, così %1$s può nascondersi nelle app selezionate e tornare all’app precedente, e quali app chiudi in Recenti, così il suo Dock le esclude</string>
  <string name="content">Leggere il contenuto delle app, tranne i nomi delle app in Recenti, o ciò che scrivi</string>
  <string name="place">Posizionare una finestra invisibile sotto la barra di navigazione di Android</string>
  <string name="told">Sapere subito quando la barra di navigazione di Android viene mostrata o nascosta</string>

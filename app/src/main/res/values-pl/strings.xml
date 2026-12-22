@@ -121,7 +121,7 @@
  <string name="act">Naciskanie za ciebie przycisków Wstecz, Ekran główny i Ostatnie, wykonywanie wybranych działań po długim naciśnięciu i przesunięciu palcem, np. blokady ekranu, zrzutu ekranu czy otwarcia powiadomień, oraz otwieranie aplikacji dodanych do jej Docka</string>
  <string name="fullscreen">Wykrywanie trybu pełnoekranowego tylko na podstawie zmian okien</string>
  <string name="windows">Sprawdzanie, które okna systemowe są na ekranie i gdzie</string>
- <string name="front">Sprawdzanie, która aplikacja jest na pierwszym planie, aby aplikacja %1$s mogła się ukryć w wybranych aplikacjach, oraz które aplikacje zamykasz w Ostatnich, aby Dock je pomijał</string>
+ <string name="front">Sprawdzanie, która aplikacja jest na pierwszym planie, aby aplikacja %1$s mogła się ukryć w wybranych aplikacjach i wrócić do poprzedniej aplikacji, oraz które aplikacje zamykasz w Ostatnich, aby Dock je pomijał</string>
  <string name="content">Odczytywanie zawartości aplikacji (poza nazwami aplikacji w Ostatnich) lub tego, co wpisujesz</string>
  <string name="place">Umieszczanie niewidocznego okna pod paskiem nawigacji Androida</string>
  <string name="told">Natychmiastowe informacje o tym, że pasek nawigacji Androida się pojawia lub znika</string>

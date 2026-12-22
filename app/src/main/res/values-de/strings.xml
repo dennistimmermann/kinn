@@ -121,7 +121,7 @@
  <string name="act">Für dich auf Zurück, Startseite oder Zuletzt verwendet drücken, gewählte Aktionen bei langem Drücken und Wischen ausführen, etwa den Bildschirm sperren, einen Screenshot machen oder Benachrichtigungen öffnen, und Apps öffnen, die du in sein Dock legst</string>
  <string name="fullscreen">Erkennen, wann Apps in den Vollbildmodus wechseln, nur anhand von Fensteränderungen</string>
  <string name="windows">Erkennen, welche Systemfenster wo auf dem Bildschirm sind</string>
- <string name="front">Erkennen, welche App im Vordergrund ist, damit %1$s sich in ausgewählten Apps ausblenden kann, und welche Apps du unter Zuletzt verwendet schließt, damit das Dock sie weglässt</string>
+ <string name="front">Erkennen, welche App im Vordergrund ist, damit %1$s sich in ausgewählten Apps ausblenden und zur vorherigen App zurückwechseln kann, und welche Apps du unter Zuletzt verwendet schließt, damit das Dock sie weglässt</string>
  <string name="content">App-Inhalte außer den App-Namen unter Zuletzt verwendet oder deine Eingaben lesen</string>
  <string name="place">Ein unsichtbares Fenster unter der Navigationsleiste von Android platzieren</string>
  <string name="told">Sofort erfahren, wenn die Navigationsleiste von Android ein- oder ausgeblendet wird</string>

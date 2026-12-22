@@ -121,7 +121,7 @@
  <string name="act">Trykke på Tilbage, Hjem eller Seneste for dig, udføre de handlinger ved langt tryk og stryg, du vælger, f.eks. låse skærmen, tage et screenshot eller vise notifikationer, og åbne de apps, du lægger i dens Dock</string>
  <string name="fullscreen">Se, hvornår apps skifter til fuld skærm, kun ud fra vinduesændringer</string>
  <string name="windows">Se, hvilke systemvinduer der er på skærmen, og hvor</string>
- <string name="front">Se, hvilken app der er i forgrunden, så %1$s kan skjules i valgte apps, og hvilke apps du lukker i Seneste, så Dock udelader dem</string>
+ <string name="front">Se, hvilken app der er i forgrunden, så %1$s kan skjules i valgte apps og skifte tilbage til den forrige app, og hvilke apps du lukker i Seneste, så Dock udelader dem</string>
  <string name="content">Læse, hvad apps viser, ud over appnavnene i Seneste, eller hvad du skriver</string>
  <string name="place">Placere et usynligt vindue under Androids navigationslinje</string>
  <string name="told">Få besked med det samme, når Androids navigationslinje vises eller skjules</string>

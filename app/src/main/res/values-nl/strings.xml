@@ -121,7 +121,7 @@
  <string name="act">Voor je op Terug, Home of Recent drukken, de acties voor lang indrukken en vegen uitvoeren die je kiest, zoals het scherm vergrendelen, een screenshot maken of meldingen openen, en de apps openen die je in het Dock zet</string>
  <string name="fullscreen">Zien wanneer apps schermvullend worden, alleen aan de hand van vensterwijzigingen</string>
  <string name="windows">Zien welke systeemvensters op het scherm staan, en waar</string>
- <string name="front">Zien welke app op de voorgrond is, zodat %1$s zich kan verbergen in geselecteerde apps, en welke apps je sluit in Recent, zodat het Dock ze weglaat</string>
+ <string name="front">Zien welke app op de voorgrond is, zodat %1$s zich kan verbergen in geselecteerde apps en kan teruggaan naar de vorige app, en welke apps je sluit in Recent, zodat het Dock ze weglaat</string>
  <string name="content">Lezen wat apps tonen, behalve de app-namen in Recent, of wat je typt</string>
  <string name="place">Een onzichtbaar venster onder de navigatiebalk van Android plaatsen</string>
  <string name="told">Direct een melding ontvangen wanneer de navigatiebalk van Android verschijnt of verdwijnt</string>

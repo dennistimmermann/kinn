@@ -121,7 +121,7 @@
  <string name="act">Appuyer sur Retour, Accueil ou Récents à votre place, lancer les actions d’appui prolongé et de balayage que vous choisissez, comme verrouiller l’écran, faire une capture d’écran ou afficher les notifications, et ouvrir les applis que vous placez dans son Dock</string>
  <string name="fullscreen">Savoir quand les applis passent en plein écran, uniquement d’après les changements de fenêtres</string>
  <string name="windows">Voir quelles fenêtres système sont à l’écran, et où</string>
- <string name="front">Voir quelle appli est au premier plan, pour que %1$s puisse se masquer dans certaines applis, et quelles applis vous fermez dans Récents, pour que son Dock les retire</string>
+ <string name="front">Voir quelle appli est au premier plan, pour que %1$s puisse se masquer dans certaines applis et revenir à l’appli précédente, et quelles applis vous fermez dans Récents, pour que son Dock les retire</string>
  <string name="content">Lire le contenu des applis, hormis les noms d’applis dans Récents, ou ce que vous tapez</string>
  <string name="place">Placer une fenêtre invisible sous la barre de navigation d’Android</string>
  <string name="told">Être prévenu tout de suite quand la barre de navigation d’Android s’affiche ou se masque</string>

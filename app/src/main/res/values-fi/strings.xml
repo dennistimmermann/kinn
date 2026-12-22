@@ -121,7 +121,7 @@
  <string name="act">Painaa puolestasi Takaisin, Etusivu tai Viimeaikaiset, suorittaa valitsemasi pitkän painalluksen ja pyyhkäisyn toiminnot, kuten lukita näytön, ottaa kuvakaappauksen tai avata ilmoitukset, ja avata Dockiin lisäämäsi sovellukset</string>
  <string name="fullscreen">Tunnistaa koko näytön tilan pelkkien ikkunamuutosten perusteella</string>
  <string name="windows">Nähdä, mitkä järjestelmäikkunat ovat näytöllä ja missä</string>
- <string name="front">Nähdä, mikä sovellus on etualalla, jotta %1$s voi piiloutua valituissa sovelluksissa, ja mitkä sovellukset suljet Viimeaikaisista, jotta Dock jättää ne pois</string>
+ <string name="front">Nähdä, mikä sovellus on etualalla, jotta %1$s voi piiloutua valituissa sovelluksissa ja palata edelliseen sovellukseen, ja mitkä sovellukset suljet Viimeaikaisista, jotta Dock jättää ne pois</string>
  <string name="content">Lukea sovellusten sisältöä Viimeaikaisten sovellusnimiä lukuun ottamatta tai kirjoittamaasi tekstiä</string>
  <string name="place">Sijoittaa näkymättömän ikkunan Androidin navigointipalkin alle</string>
  <string name="told">Saada heti tiedon, kun Androidin navigointipalkki tulee näkyviin tai piiloutuu</string>

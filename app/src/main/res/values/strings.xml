@@ -142,7 +142,7 @@
  <string name="act">Press Back, Home or Recents for you, run long press and swipe actions you pick, like locking the screen, taking a screenshot or opening notifications, and open apps you put in its Dock</string>
  <string name="fullscreen">See when apps go fullscreen, from window changes only</string>
  <string name="windows">See which system windows are on screen, and where</string>
- <string name="front">See which app is in front, so %1$s can hide in apps you pick, and which apps you close in Recents, so its Dock leaves them out</string>
+ <string name="front">See which app is in front, so %1$s can hide in apps you pick and switch back to the previous app, and which apps you close in Recents, so its Dock leaves them out</string>
  <string name="content">Reads what apps show, other than app names in Recents, or what you type</string>
  <string name="place">Place an invisible window under Android’s navigation bar</string>
  <string name="told">Get told right away when Android’s navigation bar shows or hides</string>

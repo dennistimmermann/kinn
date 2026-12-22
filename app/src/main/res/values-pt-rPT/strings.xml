@@ -121,7 +121,7 @@
  <string name="act">Premir Anterior, Início ou Recentes por si, executar as ações de toque longo e deslize que escolher, como bloquear o ecrã, fazer uma captura de ecrã ou ver as notificações, e abrir as apps que colocar no seu Dock</string>
  <string name="fullscreen">Ver quando as apps passam para ecrã inteiro, apenas a partir de alterações de janelas</string>
  <string name="windows">Ver que janelas do sistema estão no ecrã e onde</string>
- <string name="front">Ver que app está em primeiro plano, para que a app %1$s se possa ocultar nas apps selecionadas, e que apps fecha em Recentes, para que o Dock as deixe de fora</string>
+ <string name="front">Ver que app está em primeiro plano, para que a app %1$s se possa ocultar nas apps selecionadas e voltar à app anterior, e que apps fecha em Recentes, para que o Dock as deixe de fora</string>
  <string name="content">Ler o conteúdo das apps, exceto os nomes das apps em Recentes, ou o que escreve</string>
  <string name="place">Colocar uma janela invisível sob a barra de navegação do Android</string>
  <string name="told">Saber de imediato quando a barra de navegação do Android aparece ou desaparece</string>

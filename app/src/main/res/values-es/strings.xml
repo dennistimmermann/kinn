@@ -121,7 +121,7 @@
  <string name="act">Pulsar Atrás, Inicio o Recientes por ti, ejecutar las acciones de mantener pulsado y deslizar que elijas, como bloquear la pantalla, hacer una captura o ver las notificaciones, y abrir las aplicaciones que pongas en su Dock</string>
  <string name="fullscreen">Saber cuándo las aplicaciones pasan a pantalla completa, solo a partir de los cambios de ventana</string>
  <string name="windows">Ver qué ventanas del sistema hay en pantalla y dónde</string>
- <string name="front">Ver qué aplicación está en primer plano para que %1$s pueda ocultarse en las aplicaciones seleccionadas, y qué aplicaciones cierras en Recientes para que su Dock no las muestre</string>
+ <string name="front">Ver qué aplicación está en primer plano para que %1$s pueda ocultarse en las aplicaciones seleccionadas y volver a la aplicación anterior, y qué aplicaciones cierras en Recientes para que su Dock no las muestre</string>
  <string name="content">Leer el contenido de las aplicaciones, salvo los nombres de las aplicaciones en Recientes, o lo que escribes</string>
  <string name="place">Colocar una ventana invisible bajo la barra de navegación de Android</string>
  <string name="told">Saber al instante cuándo se muestra u oculta la barra de navegación de Android</string>

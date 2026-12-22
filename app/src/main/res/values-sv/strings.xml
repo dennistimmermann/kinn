@@ -121,7 +121,7 @@
  <string name="act">Trycka på Tillbaka, Hem eller Senaste åt dig, köra de åtgärder för långt tryck och svep du väljer, till exempel låsa skärmen, ta en skärmbild eller visa aviseringar, och öppna apparna du lägger i Dock</string>
  <string name="fullscreen">Se när appar går över till helskärm, enbart utifrån fönsterändringar</string>
  <string name="windows">Se vilka systemfönster som visas på skärmen, och var</string>
- <string name="front">Se vilken app som är i förgrunden, så att %1$s kan döljas i valda appar, och vilka appar du stänger i Senaste, så att Dock utelämnar dem</string>
+ <string name="front">Se vilken app som är i förgrunden, så att %1$s kan döljas i valda appar och växla tillbaka till föregående app, och vilka appar du stänger i Senaste, så att Dock utelämnar dem</string>
  <string name="content">Läsa vad appar visar, utöver appnamnen i Senaste, eller vad du skriver</string>
  <string name="place">Placera ett osynligt fönster under Androids navigeringsfält</string>
  <string name="told">Få veta direkt när Androids navigeringsfält visas eller döljs</string>

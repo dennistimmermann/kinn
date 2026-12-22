@@ -121,7 +121,7 @@
  <string name="act">Trykke på Tilbake, Startside eller Nylige for deg, utføre handlingene for langt trykk og sveip du velger, for eksempel låse skjermen, ta skjermdump eller vise varsler, og åpne appene du legger i Dock</string>
  <string name="fullscreen">Se når apper går til fullskjerm, bare ut fra vindusendringer</string>
  <string name="windows">Se hvilke systemvinduer som er på skjermen, og hvor</string>
- <string name="front">Se hvilken app som er i forgrunnen, slik at %1$s kan skjules i valgte apper, og hvilke apper du lukker i Nylige, slik at Dock utelater dem</string>
+ <string name="front">Se hvilken app som er i forgrunnen, slik at %1$s kan skjules i valgte apper og bytte tilbake til forrige app, og hvilke apper du lukker i Nylige, slik at Dock utelater dem</string>
  <string name="content">Lese hva apper viser, utenom appnavnene i Nylige, eller hva du skriver</string>
  <string name="place">Plassere et usynlig vindu under Androids navigasjonsrad</string>
  <string name="told">Få beskjed med en gang når Androids navigasjonsrad vises eller skjules</string>

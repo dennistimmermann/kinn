@@ -121,7 +121,7 @@
  <string name="act">代わりに戻る、ホーム、最近を押し、選択した長押し・スワイプ操作（画面のロック、スクリーンショット、通知など）を実行し、Dock に追加したアプリを開く</string>
  <string name="fullscreen">ウィンドウの変化だけから、アプリが全画面表示になったことを検知する</string>
  <string name="windows">画面上にあるシステム ウィンドウとその位置を確認する</string>
- <string name="front">前面にあるアプリを確認して、選択したアプリで %1$s を非表示にし、「最近」で閉じたアプリを確認して、Dock に表示しないようにする</string>
+ <string name="front">前面にあるアプリを確認して、選択したアプリで %1$s を非表示にしたり前のアプリに戻ったりし、「最近」で閉じたアプリを確認して、Dock に表示しないようにする</string>
  <string name="content">アプリの表示内容（「最近」のアプリ名を除く）や入力内容を読み取る</string>
  <string name="place">Android のナビゲーション バーの下に透明なウィンドウを配置する</string>
  <string name="told">Android のナビゲーション バーの表示と非表示をすぐに検知する</string>

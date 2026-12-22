@@ -40,11 +40,12 @@ const round = (x,y,w,h,[a,b]) => 'M'+(x+a)+' '+y+'h'+(w-2*a)+'a'+a+' '+a+' 0 0 1
 const toggle = (x,cy,on,cls) => '<g class="'+cls+'"><rect class="'+(on?'':'track')+'" x="'+(on?x:x+3)+'" y="'+(on?cy-48:cy-45)+'" width="'+(on?156:150)+'" height="'+(on?96:90)+'" rx="'+(on?48:45)+'"/>'+
   '<circle class="'+(on?'white':'dim')+'" cx="'+(on?x+108:x+48)+'" cy="'+cy+'" r="36"/>'+icon(on?'check':'close',(on?x+108:x+48)-24,cy-24,48,on?'':'page')+'</g>';
 
-// Kinn's pages, as groups of rows: the real sections, texts and icons. A row is icon (or radio), title, summary, switch.
+// Kinn's pages, as groups of rows: the real sections, texts and icons. A row is icon (or radio), title, summary, switch
+// (or 'out': open_in_new, a row that leaves Kinn).
 // The main screen at its defaults (Settings.kt).
 const sections = [
   [t('appearance'),[['rounded_corner',t('radius'),t('radius_half')],['palette',t('colours'),t('standard')],['brightness',t('icon_brightness'),'80%']]],
-  [t('behaviour'),[['visibility_off',t('hide_kinn'),t('short_home')],['battery_saver',t('saver_off'),null,false],['alt_route',t('taps'),t('handled_android')],['animation',t('shift'),t('off')]]],
+  [t('behaviour'),[['visibility_off',t('hide_kinn'),t('short_home')],['battery_saver',t('saver_off'),null,false],['alt_route',t('taps'),t('handled_android')],['animation',t('shift'),t('off')],['mobile',t('navigation_mode'),t('button_navigation'),'out']]],
   [t('gestures'),[['touch_long',t('long_press'),t('off')],['swipe',t('swipe'),t('off')]]],
   [t('extras'),[['dock_to_bottom',t('dock'),t('off')]]],
   [t('permissions'),[['shield',t('accessibility'),t('on')],['bolt',t('smooth'),t('on')],['dock_to_bottom',t('recent_apps'),t('on')]]],
@@ -68,6 +69,7 @@ function group(list,y,x=PAD,w=SW-2*PAD) {
       text += lines(words,x+TEXT-PAD,summary?y+32*DP:mid+6*DP-(words.length-1)*LINE/2,16*DP);
       if(summary) text += lines([summary],x+TEXT-PAD,y+53*DP+(words.length-1)*LINE,14*DP,'dim');
       if(typeof on=='boolean') marks += toggle(x+w-PAD-52*DP,mid,on,'');
+      if(on=='out') marks += icon('open_in_new',x+w-PAD-20*DP,mid-10*DP,20*DP,'dim');
       y += h+GAP;
     });
     y += 12*DP-GAP;

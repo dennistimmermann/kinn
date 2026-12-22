@@ -123,12 +123,11 @@ service's own window metrics, re-read on accessibility events, for a second afte
 on a push from the optional overlay window; the window list adds the moments Android's bar shows
 without telling apps. Kinn's buttons are copied from Android's navigation bar window: its clickable
 children, by view id and position, with Android's own icons, and a tap is an accessibility click on
-Android's button. The details are in [ARCHITECTURE.md](ARCHITECTURE.md).
+Android's button.
 
 There are two flavors, the same app apart from the tip row: `play` with a tip through Google Play
 Billing, `github` with a link to Ko-fi. `tools/release.sh` builds the signed Google Play bundle and
-GitHub APK; `tools/build.sh` builds both flavors' debug APKs. Both scripts build on a remote machine over ssh (details in
-[ARCHITECTURE.md](ARCHITECTURE.md), Build).
+GitHub APK; `tools/build.sh` builds both flavors' debug APKs. Both scripts build on a remote machine over ssh.
 
 ## Support
 

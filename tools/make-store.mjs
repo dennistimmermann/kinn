@@ -53,12 +53,12 @@ const corners = html('<div class="pano one"><p class="cap" style="left:100px;top
   RADII.map(([r, summary], i) => '<div class="radius" style="--r:' + r + ';left:' + CORNERS.left + 'px;top:' + (CORNERS.top + i * CORNERS.step) + 'px;width:' + CORNERS.width + 'px">' +
     phone('', 'flip', 'radius').replace(t('radius_half'), summary) + '</div>').join('') + '</div>');
 
-// Screenshot 4: the feature graphic's content composed for 9:16: the logo top, the phone in the middle, its line below.
+// Screenshot 7: the feature graphic's content composed for 9:16: the logo top, the phone in the middle, its line below.
 const poster = html('<div class="pano one"><div class="big" style="left:100px;top:330px">' + lockup + '</div>' +
   '<div style="left:60px;top:580px;width:960px">' + phone() + '</div>' +
   '<p class="cap" style="left:100px;top:1320px;font-size:128px;max-width:7em">Gives your phone a chin</p></div>');
 
-// Screenshot 7: one flipped phone's chin in gesture navigation, faded out as on screenshot 3 and scaled up from its size there.
+// Screenshot 6: one flipped phone's chin in gesture navigation, faded out as on screenshot 3 and scaled up from its size there.
 const gestures = html('<div class="pano one"><p class="cap" style="left:100px;top:120px">Works with gesture navigation too</p>' +
   '<div class="radius" style="--r:.5;left:0;top:150px;width:' + CORNERS.width + 'px;transform:scale(1.4);transform-origin:0 0">' + phone('', 'flip', 'gesture') + '</div></div>');
 
@@ -71,9 +71,10 @@ const images = [
     '<div style="position:absolute;left:480px;top:115px;width:470px">' + phone() + '</div></div>')],
   [['screenshot-1', 'screenshot-2'], 2160, 1920, 'rgb24', pano(['Makes the navigation bar blend into the bezel', 'Useful customisation options and defaults'], .63, 'flip')],
   ['screenshot-3', 1080, 1920, 'rgb24', corners],
-  ['screenshot-4', 1080, 1920, 'rgb24', poster],
-  [['screenshot-5', 'screenshot-6'], 2160, 1920, 'rgb24', pano(['Your apps, one swipe away', 'Shortcuts on every button'], '', 'flip', 'dock')],
-  ['screenshot-7', 1080, 1920, 'rgb24', gestures],
+  [['screenshot-4', 'screenshot-5'], 2160, 1920, 'rgb24', pano(['Your apps, one swipe away', 'Shortcuts on every button'], '', 'flip', 'dock')],
+  ['screenshot-6', 1080, 1920, 'rgb24', gestures],
+  // The poster closes the set: logo, phone and line after the big phones (Dennis, 2026-12-22).
+  ['screenshot-7', 1080, 1920, 'rgb24', poster],
 ];
 
 const TYPES = { '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };

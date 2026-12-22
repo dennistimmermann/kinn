@@ -3,6 +3,7 @@
 package com.tmrmn.kinn
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
@@ -15,6 +16,15 @@ import com.android.billingclient.api.*
 import com.android.billingclient.api.BillingClient.BillingResponseCode.OK
 import com.android.billingclient.api.BillingClient.BillingResponseCode.USER_CANCELED
 import com.android.billingclient.api.BillingClient.ProductType.INAPP
+
+// Play build: About's rating row, in the Play Store app or, without one, on the web.
+val Rate:(@Composable (ListItemShapes)->Unit)? = { shapes ->
+    val c = context()
+    Item(shapes,null,string(R.string.rate),string(R.string.rate_summary),{
+        try { c.browse("market://details?id=${c.packageName}") }
+        catch(_:ActivityNotFoundException) { c.browse("https://play.google.com/store/apps/details?id=${c.packageName}") }
+    },Out)
+}
 
 // Play build: one optional tip, the one-time product "tip" from Play Console. It is kept (acknowledged, not consumed), so
 // Play remembers it on the account and the row says thank you for good, also after a reinstall or on a new phone; each

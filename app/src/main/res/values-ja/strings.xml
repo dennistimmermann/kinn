@@ -106,8 +106,13 @@
  <string name="handled_kinn_summary">長押し、スワイプ、Dock が使えます</string>
  <string name="handled_android">Android で処理</string>
  <string name="handled_android_summary">タップが Android のボタンに直接届きます</string>
- <string name="made_by">開発: Dennis Timmermann</string>
- <string name="licence">ライセンス</string>
+ <string name="made_by">開発: tmrmn</string>
+ <string name="mit_licensed">MIT ライセンス</string>
+ <string name="privacy">プライバシー ポリシー</string>
+ <string name="feedback">フィードバックを送信</string>
+ <string name="feedback_summary">不具合の報告やアイデアの提案はこちら</string>
+ <string name="rate">%1$s を評価</string>
+ <string name="rate_summary">Google Play で</string>
  <string name="acknowledgements">謝辞</string>
  <string name="close">閉じる</string>
  <string name="on">オン</string>

@@ -106,8 +106,13 @@
  <string name="handled_kinn_summary">Działają przytrzymania, przesunięcia i Dock</string>
  <string name="handled_android">Obsługiwane przez Androida</string>
  <string name="handled_android_summary">Dotknięcia trafiają prosto do przycisków Androida</string>
- <string name="made_by">Autor: Dennis Timmermann</string>
- <string name="licence">Licencja</string>
+ <string name="made_by">Autor: tmrmn</string>
+ <string name="mit_licensed">Licencja MIT</string>
+ <string name="privacy">Polityka prywatności</string>
+ <string name="feedback">Prześlij opinię</string>
+ <string name="feedback_summary">Zgłoś problem lub zaproponuj pomysł</string>
+ <string name="rate">Oceń aplikację %1$s</string>
+ <string name="rate_summary">W Google Play</string>
  <string name="acknowledgements">Podziękowania</string>
  <string name="close">Zamknij</string>
  <string name="on">Włączone</string>

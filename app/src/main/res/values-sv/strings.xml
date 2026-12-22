@@ -106,8 +106,13 @@
  <string name="handled_kinn_summary">Långt tryck, svep och Dock fungerar</string>
  <string name="handled_android">Hanteras av Android</string>
  <string name="handled_android_summary">Tryck går direkt till Androids knappar</string>
- <string name="made_by">Skapad av Dennis Timmermann</string>
- <string name="licence">Licens</string>
+ <string name="made_by">Skapad av tmrmn</string>
+ <string name="mit_licensed">MIT-licens</string>
+ <string name="privacy">Integritetspolicy</string>
+ <string name="feedback">Skicka feedback</string>
+ <string name="feedback_summary">Rapportera ett problem eller föreslå en idé</string>
+ <string name="rate">Betygsätt %1$s</string>
+ <string name="rate_summary">På Google Play</string>
  <string name="acknowledgements">Tack till</string>
  <string name="close">Stäng</string>
  <string name="on">På</string>

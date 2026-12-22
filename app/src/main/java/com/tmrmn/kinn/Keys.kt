@@ -247,7 +247,7 @@ fun Context.row(side:Int,buttons:List<Button>,key:(Button)->View) = LinearLayout
 }
 
 // Of Kinn's icons, in %; dimmer icons for a bar that blends in. Pref -1 follows the screen's brightness: its setting is
-// linear in light, so the square root gives roughly what the brightness slider shows; 20 % at the dimmest.
+// linear in light, so the square root gives roughly what the brightness slider shows.
 fun Context.brightness():Int {
     val b = prefs.getInt("brightness",80)
     if (b >= 0) return b
@@ -256,7 +256,7 @@ fun Context.brightness():Int {
     return (span.first+(span.last-span.first)*sqrt(screen)).roundToInt()
 }
 // Following the screen: the icons' brightness at its lowest and at its highest.
-fun Context.span() = prefs.getInt("brightnessMin",20)..prefs.getInt("brightnessMax",80)
+fun Context.span() = prefs.getInt("brightnessMin",50)..prefs.getInt("brightnessMax",80)
 
 fun Context.screenRadius() = getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
     .getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: dp(32)

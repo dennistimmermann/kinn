@@ -106,8 +106,13 @@
  <string name="handled_kinn_summary">Pressione prolungata, swipe e Dock funzionano</string>
  <string name="handled_android">Gestiti da Android</string>
  <string name="handled_android_summary">I tocchi vanno direttamente ai pulsanti di Android</string>
- <string name="made_by">Creato da Dennis Timmermann</string>
- <string name="licence">Licenza</string>
+ <string name="made_by">Creato da tmrmn</string>
+ <string name="mit_licensed">Licenza MIT</string>
+ <string name="privacy">Informativa sulla privacy</string>
+ <string name="feedback">Invia feedback</string>
+ <string name="feedback_summary">Segnala un problema o suggerisci un’idea</string>
+ <string name="rate">Valuta %1$s</string>
+ <string name="rate_summary">Su Google Play</string>
  <string name="acknowledgements">Riconoscimenti</string>
  <string name="close">Chiudi</string>
  <string name="on">On</string>

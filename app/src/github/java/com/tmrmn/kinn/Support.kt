@@ -3,11 +3,12 @@
 package com.tmrmn.kinn
 
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.runtime.Composable
+
+// No store to rate Kinn in.
+val Rate:(@Composable (ListItemShapes)->Unit)? = null
 
 // Nothing to settle without Play Billing.
 fun settle(c:Context) {}
@@ -16,5 +17,5 @@ fun settle(c:Context) {}
 @Composable
 fun Support(shapes:ListItemShapes) {
     val c = context()
-    Item(shapes,R.drawable.ic_coffee,string(R.string.coffee),string(R.string.coffee_summary),{ c.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://ko-fi.com/tmrmn"))) },Out)
+    Item(shapes,R.drawable.ic_coffee,string(R.string.coffee),string(R.string.coffee_summary),{ c.browse("https://ko-fi.com/tmrmn") },Out)
 }

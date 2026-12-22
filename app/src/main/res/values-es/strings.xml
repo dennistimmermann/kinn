@@ -106,8 +106,13 @@
  <string name="handled_kinn_summary">Funcionan mantener pulsado, deslizar y el Dock</string>
  <string name="handled_android">Gestionados por Android</string>
  <string name="handled_android_summary">Los toques van directos a los botones de Android</string>
- <string name="made_by">Creado por Dennis Timmermann</string>
- <string name="licence">Licencia</string>
+ <string name="made_by">Creado por tmrmn</string>
+ <string name="mit_licensed">Licencia MIT</string>
+ <string name="privacy">Política de privacidad</string>
+ <string name="feedback">Enviar comentarios</string>
+ <string name="feedback_summary">Informa de un problema o sugiere una idea</string>
+ <string name="rate">Valorar %1$s</string>
+ <string name="rate_summary">En Google Play</string>
  <string name="acknowledgements">Agradecimientos</string>
  <string name="close">Cerrar</string>
  <string name="on">Activado</string>

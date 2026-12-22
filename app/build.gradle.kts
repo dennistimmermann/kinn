@@ -17,7 +17,7 @@ android {
         targetSdk = 36
         // Build number yyMMddHH (UTC) from the build time: always rising, nothing to bump by hand (Dennis, 2026-12-22).
         versionCode = LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("yyMMddHH")).toInt()
-        versionName = "1.1.1"
+        versionName = "1.1.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }

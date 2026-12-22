@@ -106,8 +106,13 @@
  <string name="handled_kinn_summary">Toque longo, deslizes e Dock funcionam</string>
  <string name="handled_android">Geridos pelo Android</string>
  <string name="handled_android_summary">Os toques vão diretamente para os botões do Android</string>
- <string name="made_by">Criado por Dennis Timmermann</string>
- <string name="licence">Licença</string>
+ <string name="made_by">Criado por tmrmn</string>
+ <string name="mit_licensed">Licença MIT</string>
+ <string name="privacy">Política de privacidade</string>
+ <string name="feedback">Enviar comentários</string>
+ <string name="feedback_summary">Comunique um problema ou sugira uma ideia</string>
+ <string name="rate">Avaliar o %1$s</string>
+ <string name="rate_summary">No Google Play</string>
  <string name="acknowledgements">Agradecimentos</string>
  <string name="close">Fechar</string>
  <string name="on">Ativado</string>

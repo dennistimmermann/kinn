@@ -2,6 +2,7 @@ package com.tmrmn.kinn
 
 import android.accessibilityservice.AccessibilityService
 import android.animation.*
+import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.app.WallpaperManager
 import android.content.*
@@ -57,9 +58,12 @@ object Timing {
     const val calm=250L      // the other slides
     const val arrival=1250L  // celebration slide-in
     const val poppers=3000L
-    // Previous app (experimental): Recents again this soon is Pixel's quick switch. Pixel Launcher queues the second until
+    // Previous app's fallback: Recents again this soon is Pixel's quick switch. Pixel Launcher queues the second until
     // Recents is open (~560 ms), so a shorter gap only helps with shortened animations; 50 leaves a margin over 0 (measured).
     const val quick=50L
+    // Previous app's task: the app left still in front this long after moveTaskToFront means the task was gone; quick switch
+    // instead. Over three times a cold start on the Pixel 11 Pro (Chrome resumed after ~0.3 s), so a slower phone doesn't switch twice.
+    const val missed=1000L
     const val snap=250L      // the Dock snapping open or closed
 }
 
@@ -176,8 +180,12 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Read from the window list, not from events, which can arrive late from windows already gone. Its root is only
     // fetched when that window changes; a window without content yet is read on the next change.
     private var appWindow=-1
+    private fun front(list:List<AccessibilityWindowInfo>) =
+        list.firstOrNull { it.type==AccessibilityWindowInfo.TYPE_APPLICATION && !it.isInPictureInPictureMode }
     private fun foreground(list:List<AccessibilityWindowInfo>) {
-        val w=list.firstOrNull { it.type==AccessibilityWindowInfo.TYPE_APPLICATION && !it.isInPictureInPictureMode } ?: return
+        if(list.any { it.type==AccessibilityWindowInfo.TYPE_SPLIT_SCREEN_DIVIDER })
+            list.forEach { if(it.type==AccessibilityWindowInfo.TYPE_APPLICATION && part(it)) split+=it.task }
+        val w=front(list) ?: return
         if(w.id==appWindow) return
         val p=w.root?.packageName?.toString() ?: return
         appWindow=w.id
@@ -185,6 +193,14 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         atHome=p==launcher()
         if(!atHome) overview?.open=false
         if(opened) recents()
+        val t=w.task
+        if(atHome || p==packageName || t<0) return
+
+        tasks.remove(t)
+        tasks.addFirst(t)
+        if(tasks.size>4) tasks.removeLast()
+        if(!part(w)) split-=t
+        split.retainAll(tasks)
     }
     // Android can swap its bar for a transient one within a few frames (51 ms after unlock); hides wait briefly so
     // Kinn doesn't start sliding out and back in.
@@ -358,7 +374,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // Kinn's own Action (not System, perform()) with the given buzz, or the Dock snapping open (with its tick), Kinn sliding
     // in if hidden.
     private fun act(action:Action,v:View,haptic:Int) {
-        if(action!=Action.Dock) return perform(action,v,haptic,handler)
+        if(action!=Action.Dock) return perform(action,v,haptic)
         if(dock==null) return
 
         recents()
@@ -656,6 +672,34 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         super.onConfigurationChanged(c)
         clearCache()
         if(!rotated()) schedule()
+    }
+    // Previous app: the newest of the last app tasks (Home and Kinn left out, as quick switch skips Home) without a window on
+    // screen, so neither the app in front, the other half of a split screen nor one in picture-in-picture. Tasks, not apps, as
+    // with quick switch: an app's windows or deep links can each be one. Kept by foreground(); 4 covers a split pair and
+    // picture-in-picture.
+    private val tasks=ArrayDeque<Int>()
+    // Tasks seen in a split screen: moveTaskToFront would pair them with the app in front, quick switch brings back the pair.
+    // Both halves, from windows that don't fill the screen, as a closing split still lists the divider.
+    private val split=mutableSetOf<Int>()
+    private fun part(w:AccessibilityWindowInfo) =
+        Rect().also(w::getBoundsInScreen).let { r -> wm.currentWindowMetrics.bounds.let { r.width()<it.width() || r.height()<it.height() } }
+    private var left=-1
+    private var target=-1
+    // Straight to the task (~25 ms to the app). Without one, when the call fails, or when the app in front is still the one
+    // left (Android ignores a task gone from Recents), Recents twice, Pixel's quick switch (~580 ms).
+    fun previous() {
+        handler.removeCallbacks(missed)
+        val list=windows
+        left=front(list)?.task ?: -1
+        val shown=list.map { it.task }
+        target=tasks.firstOrNull { it !in shown } ?: -1
+        if(target<0 || target in split || runCatching { getSystemService(ActivityManager::class.java).moveTaskToFront(target,0) }.isFailure) return quickSwitch()
+        handler.postDelayed(missed,Timing.missed)
+    }
+    private val missed=Runnable { if(front(windows)?.task==left) { tasks.remove(target); quickSwitch() } }
+    private fun quickSwitch() {
+        performGlobalAction(GLOBAL_ACTION_RECENTS)
+        handler.postDelayed({ performGlobalAction(GLOBAL_ACTION_RECENTS) },Timing.quick)
     }
     // See foreground().
     private var app:String?=null

@@ -123,6 +123,24 @@ if (pages.includes('index.html')) {
   await expect('Kinn off', false);
   await pick('on');
   await expect('back on', true);
+
+  // Navigation mode and the Dock: the Dock raises the 3-button bar by --rise; gesture navigation swaps the drawing and hides the Dock.
+  const look = () => page.evaluate(() => ({
+    lift: -new DOMMatrix(getComputedStyle(document.querySelector('.buttons .kinn')).transform).f,
+    rise: parseFloat(getComputedStyle(document.querySelector('.iso')).getPropertyValue('--rise')),
+    gestures: getComputedStyle(document.querySelector('.iso .gestures')).display !== 'none',
+    dock: getComputedStyle(document.querySelector('.dock')).visibility === 'visible',
+  }));
+  const want = async (what, wanted) => { const got = await look(); for (const k in wanted) if ((k == 'lift' ? got.lift == got.rise : got[k]) !== wanted[k]) fail('index.html', `${what}: ${k} ${JSON.stringify(got)}`); };
+  await want('3-button', { gestures: false, dock: true });
+  await pick('dock');
+  await want('Dock open', { lift: true });
+  await pick('gestures');
+  await want('gesture navigation', { gestures: true, dock: false });
+  await pick('buttons');
+  await want('back to 3-button', { gestures: false, dock: true, lift: true });
+  await pick('dock');
+  await want('Dock closed', { lift: false });
   await page.close();
 }
 

@@ -3,7 +3,9 @@
 // Texts and icons are read from the app, so the screen shows Kinn's real Settings: node phone.mjs [repo] [split] [flip] [dock|gesture|radius]
 // split (0 to 1, optional): Kinn only left of that point across the bar, Android's own bar right of it, like a wipe.
 // flip: seen from the other side, the chin at the bottom left and the top end at the top right (the store's panoramas).
-// dock: the Dock open below the risen keys, the screen on the Long press page. gesture: gesture navigation, Kinn's bar at
+// Without dock, gesture or radius it draws both navigation modes and the Dock for the site's switches: style.css shows
+// .buttons or .gestures and slides the Dock in from --dock (0 to 1).
+// dock: the Dock open below the risen keys, the screen on the Long press page. gesture: gesture navigation only, Kinn's bar at
 // its thinner inset with its own handle, and Settings without the rows that need 3 buttons. radius: Settings scrolled to the
 // Corner radius row instead. Both are the store's cut chins: the phone sliced off across its length (flipped only).
 import { readFileSync } from 'node:fs';
@@ -22,14 +24,14 @@ const BEZEL = 64, RIM = 14, T = 166;  // glass border, frame seen from above, th
 const SHADOW = 100;
 // Gesture navigation's inset (24 dp) and Kinn's handle (Handle in Keys.kt, 108 x 4 dp) as measured on the Pixel 11 Pro, whose
 // real density (2.54) is below the drawing's 3 px per dp.
-const NAV = gesture ? 61 : BAR, HANDLE = [274,10];
-const LIFT = dock ? (76+8)*DP : 0;     // the open Dock's row (Dock.size + Dock.pad), which Kinn's bar rises by
-const KT = SL-NAV-LIFT;                // the top of Kinn's bar
+const inset = g => g ? 61 : BAR, HANDLE = [274,10];
+const LIFT = (76+8)*DP;                // the open Dock's row (Dock.size + Dock.pad), which Kinn's sheet rises by (style.css: --rise)
+const modes = gesture ? [true] : radius || dock ? [false] : [false,true];
 const STATUS = RS, TOP = STATUS+64*DP;    // status bar, its row centred on the corners' middle; the collapsed app bar below it
 const ROOM = 64*DP;
-// The list is scrolled so the Long press row ends just inside Android's bar; Navigation mode (gesture) and Corner radius
-// (radius) end ROOM above the bar, so the store's cut chins show them clear of it (Dennis, 2026-12-22).
-const END = gesture || radius ? SL-NAV-ROOM : SL-NAV+26;
+// The store's cut chins scroll Navigation mode (gesture) or Corner radius (radius) to end ROOM above the bar, so they show
+// clear of it (Dennis, 2026-12-22).
+const cut = radius || gesture, END = SL-inset(gesture)-ROOM;
 
 const E = BEZEL+RIM, uL = -E, uR = SW+E, vT = -E, B = SL+E, R = RS+E;
 // The outline as projected: flipped, the phone turns a quarter in its plane (rotate(90): u,v to -v,u), a real view from
@@ -58,14 +60,13 @@ const toggle = (x,cy,on,cls) => '<g class="'+cls+'"><rect class="'+(on?'':'track
 // Kinn's pages, as groups of rows: the real sections, texts and icons. A row is icon (or radio), title, summary, switch
 // (or 'out': open_in_new, a row that leaves Kinn).
 // The main screen at its defaults (Settings.kt); in gesture navigation without Tap handling, Gestures, Extras and Recent apps.
-const three = rows => gesture ? [] : rows;
-const sections = [
+const sections = g => { const three = rows => g ? [] : rows; return [
   [t('appearance'),[['rounded_corner',t('radius'),t('radius_half')],['palette',t('colours'),t('standard')],['brightness',t('icon_brightness'),'80%']]],
-  [t('behaviour'),[['visibility_off',t('hide_kinn'),t('short_home')],['battery_saver',t('saver_off'),null,false],...three([['alt_route',t('taps'),t('handled_android')]]),['animation',t('shift'),t('off')],['mobile',t('navigation_mode'),t(gesture ? 'gesture_navigation' : 'button_navigation'),'out']]],
+  [t('behaviour'),[['visibility_off',t('hide_kinn'),t('short_home')],['battery_saver',t('saver_off'),null,false],...three([['alt_route',t('taps'),t('handled_android')]]),['animation',t('shift'),t('off')],['mobile',t('navigation_mode'),t(g ? 'gesture_navigation' : 'button_navigation'),'out']]],
   ...three([[t('gestures'),[['touch_long',t('long_press'),t('off')],['swipe',t('swipe'),t('off')]]],[t('extras'),[['dock_to_bottom',t('dock'),t('off')]]]]),
   [t('permissions'),[['shield',t('accessibility'),t('on')],['bolt',t('smooth'),t('on')],...three([['dock_to_bottom',t('recent_apps'),t('on')]])]],
   [t('about'),[['coffee',t('coffee'),t('coffee_summary')],['info',t('about_app'),t('version_summary').replace('Kinn',version)]]],
-].slice(0, gesture ? 2 : undefined);   // gesture's cut chin ends the list at Navigation mode, so the gap above the bar stays clear
+].slice(0, cut && g ? 2 : undefined) };   // gesture's cut chin ends the list at Navigation mode, so the gap above the bar stays clear
 const GAP = 2*DP, PAD = 16*DP, OUT = 20*DP, IN = 4*DP, TEXT = 2*PAD+56*DP, LINE = 20*DP;
 // shortcut: wraps by character count (about 34 of Jost at 16 dp fit a row), not by measured width.
 const wrap = (s,n=34) => s.split(' ').reduce((l,w) => (l.at(-1)+' '+w).length>n ? [...l,w] : [...l.slice(0,-1),(l.at(-1)+' '+w).trim()],['']);
@@ -110,12 +111,11 @@ const bar = head => '<rect class="page" width="'+SW+'" height="'+TOP+'"/>'+head+
 const main = (y,title,knobs) => '<rect class="card" x="'+PAD+'" y="'+y+'" width="'+(SW-2*PAD)+'" height="'+80*DP+'" rx="'+28*DP+'"/>'+
   '<text class="use-kinn" x="'+(PAD+20*DP)+'" y="'+(y+48*DP)+'" font-size="'+22*DP+'">'+title+'</text>'+knobs(SW-PAD-20*DP-52*DP,y+40*DP);
 
-// Settings, scrolled so the Long press row (gesture: Navigation mode) ends just inside Android's bar and the Use Kinn card sits
-// right below the app bar; with the Use Kinn switch both ways (style.css picks one).
-function settings() {
-  const { svg, ends } = group(sections,92*DP), anchor = ends[t(radius ? 'radius' : gesture ? 'navigation_mode' : 'long_press')];
-  return '<g transform="translate(0 '+(END-anchor)+')">'+svg+main(0,t('use'),(x,cy) => toggle(x,cy,true,'on')+toggle(x,cy,false,'off'))+'</g>\n      '+
-    bar(lockup);
+// Settings, scrolled to the top: the Use Kinn card right below the app bar, with its switch both ways (style.css picks one).
+// The cut chins scroll Corner radius (radius) or Navigation mode (gesture) to END instead.
+function settings(g) {
+  const { svg, ends } = group(sections(g),92*DP), y = cut ? END-ends[t(radius ? 'radius' : 'navigation_mode')] : TOP;
+  return '<g transform="translate(0 '+y+')">'+svg+main(0,t('use'),(x,cy) => toggle(x,cy,true,'on')+toggle(x,cy,false,'off'))+'</g>';
 }
 
 // The Long press page (KindPage) switched on, with Back: Screenshot, Home: System action, Recents: Previous app. Its header
@@ -139,12 +139,12 @@ function longPress() {
   return art+main(card,t('use_long_press'),(x,cy) => toggle(x,cy,true,''))+rows.svg+lines(wrap(t('long_press_note'),50),2*PAD,rows.y+15*DP,14*DP,'dim')+'\n      '+bar(head);
 }
 
-// Back, Home and Recents across the bar, or in gesture navigation the handle, lifted by dy.
-const keys = (dy=0) => gesture ? '<rect x="'+(SW-HANDLE[0])/2+'" y="'+(SL-NAV/2-HANDLE[1]/2-dy)+'" width="'+HANDLE[0]+'" height="'+HANDLE[1]+'" rx="'+HANDLE[1]/2+'"/>' :
-  [['back',.24],['home',.5],['recents',.76]].map(([id,x]) => key(id,x*SW,SL-BAR/2-dy)).join('');
+// Back, Home and Recents across the bar, or in gesture navigation the handle.
+const keys = g => g ? '<rect x="'+(SW-HANDLE[0])/2+'" y="'+(SL-inset(g)/2-HANDLE[1]/2)+'" width="'+HANDLE[0]+'" height="'+HANDLE[1]+'" rx="'+HANDLE[1]/2+'"/>' :
+  [['back',.24],['home',.5],['recents',.76]].map(([id,x]) => key(id,x*SW,SL-BAR/2)).join('');
 // The open Dock's apps, neutral placeholders in Material's themed-icon style: a tonal circle (Dock.icon, 52 dp) with a
 // Material Symbols glyph (Apache 2.0: mail, photo_camera, music_note, chat_bubble, map), in equal gaps of Dock.slot (64 dp)
-// slots across the screen, centred in the row above Dock.pad.
+// slots across the screen, centred in the row above Dock.pad, drawn below the screen's edge where the closed sheet holds them.
 const APPS = [
   ['#D3E3FD','#0842A0','M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm320-287q5 0 10.5-1.5T501-453l283-177q8-5 12-12.5t4-16.5q0-20-17-30t-35 1L480-520 212-688q-18-11-35-.5T160-659q0 10 4 17.5t12 11.5l283 177q5 3 10.5 4.5T480-447Z'],
   ['#C4EED0','#0F5223','M480-260q75 0 127.5-52.5T660-440q0-75-52.5-127.5T480-620q-75 0-127.5 52.5T300-440q0 75 52.5 127.5T480-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM160-120q-33 0-56.5-23.5T80-200v-480q0-33 23.5-56.5T160-760h126l50-54q11-12 26.5-19t32.5-7h170q17 0 32.5 7t26.5 19l50 54h126q33 0 56.5 23.5T880-680v480q0 33-23.5 56.5T800-120H160Z'],
@@ -152,7 +152,7 @@ const APPS = [
   ['#FFD8E4','#7D2949','m240-240-92 92q-19 19-43.5 8.5T80-177v-623q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H240Z'],
   ['#E9DDFF','#4F378A','m574-129-214-75-186 72q-10 4-19.5 2.5T137-136q-8-5-12.5-13.5T120-169v-561q0-13 7.5-23t20.5-15l186-63q6-2 12.5-3t13.5-1q7 0 13.5 1t12.5 3l214 75 186-72q10-4 19.5-2.5T823-824q8 5 12.5 13.5T840-791v561q0 13-7.5 23T812-192l-186 63q-6 2-12.5 3t-13.5 1q-7 0-13.5-1t-12.5-3Zm-14-89v-468l-160-56v468l160 56Z'],
 ];
-const gap = (SW-APPS.length*64*DP)/(APPS.length+1), row = SL-(8+38)*DP;
+const gap = (SW-APPS.length*64*DP)/(APPS.length+1), row = SL-(8+38)*DP+LIFT;
 const apps = () => APPS.map(([bg,fg,d],i) => { const x = f(gap*(i+1)+64*DP*i+32*DP);
   return '<circle cx="'+x+'" cy="'+row+'" r="'+26*DP+'" fill="'+bg+'"/>'+glyph(d,f(x-13*DP),row-13*DP,26*DP).replace('<path','<path fill="'+fg+'"') }).join('');
 const nav = n => '<symbol id="'+n+'" viewBox="0 0 20 20"><path d="'+paths('nav_'+(n=='recents'?'recent':n))[0]+'"/></symbol>';
@@ -178,11 +178,15 @@ function shape(r,inset,screen) {
 // RS/RK times Kinn's shape, placed by style.css from --at and scaled by RK/RS there, so at rest it is shape() exactly and
 // while sliding it blends from the screen's radius (as pin() in Bar.kt does; a quarter circle all the way, at the 3-button
 // bar it is one at rest). The corners reach 4 px into the bar so no hairline shows where they meet it.
-const OVER = 20, [high,a,b,wide] = shape(RK,NAV+LIFT,RS).map(n => f(n*RS/RK));
-// A quarter circle as an arc, exact as before.
-const corner = (x,d) => '<path class="kinn corner" style="--at:'+x+'px,'+KT+'px" d="M'+d*OVER+' '+(-high)+'H0'+
-  (high == wide ? 'a'+high+' '+high+' 0 0 '+(d<0?0:1)+' ' : 'C0 '+(a-high)+' '+(-d*(wide-b))+' 0 ')+(-d*wide)+' '+(high == wide ? high : 0)+'v4H'+d*OVER+'Z"/>';
-const kinn = '<path class="kinn" d="M'+(-OVER)+' '+KT+'H'+(SW+OVER)+'V'+(SL+OVER)+'H'+(-OVER)+'Z"/>'+corner(0,-1)+corner(SW,1);
+// The bar reaches LIFT further down, below the screen, for the Dock to rise with it.
+const OVER = 20;
+function kinn(g) {
+  const top = SL-inset(g), [high,a,b,wide] = shape(RK,inset(g),RS).map(n => f(n*RS/RK));
+  // A quarter circle as an arc, exact as before.
+  const corner = (x,d) => '<path class="kinn corner" style="--at:'+x+'px,'+top+'px" d="M'+d*OVER+' '+(-high)+'H0'+
+    (high == wide ? 'a'+high+' '+high+' 0 0 '+(d<0?0:1)+' ' : 'C0 '+(a-high)+' '+(-d*(wide-b))+' 0 ')+(-d*wide)+' '+(high == wide ? high : 0)+'v4H'+d*OVER+'Z"/>';
+  return '<path class="kinn" d="M'+(-OVER)+' '+top+'H'+(SW+OVER)+'V'+(SL+OVER+LIFT)+'H'+(-OVER)+'Z"/>'+corner(0,-1)+corner(SW,1);
+}
 
 // The walls' own planes (length along the edge, depth down) for the port, the slots and the antenna seams.
 // Flipped, the chin's end faces left (the side wall) and a long edge right (the end wall).
@@ -208,7 +212,7 @@ for(let i = 0; i < 40; i++) {
   const left = i%2==0, x = 30*DP+between(0,1)*170*DP, y = 120*DP+between(0,1)*200*DP, spin = between(180,900), w = between(6,9)*DP*BIG, h = between(12,18)*DP*BIG;
   bits[left?0:1].push('<rect style="--x:'+f(left?x:-x)+';--y:'+f(y)+';--spin:'+f(spin)+'" x="'+f(-w/2)+'" y="'+f(-h/2)+'" width="'+f(w)+'" height="'+f(h)+'" rx="'+f(w/2)+'" fill="'+colors[i%5]+'"/>');
 }
-const popper = (u,list) => '<g transform="translate('+(flip ? P(BAR-SL,u) : P(u,SL-BAR)).join(' ')+')">'+list.join('')+'</g>';
+const popper = (u,list,g) => '<g transform="translate('+(flip ? P(inset(g)-SL,u) : P(u,SL-inset(g))).join(' ')+')">'+list.join('')+'</g>';
 
 // The box is the phone's own, so it centres; the shadow is counted below it but hangs out on the left (flipped: the right,
 // as if lit from the mirrored side).
@@ -217,15 +221,19 @@ const box = [Math.floor(x0)-2, Math.floor(y0)-2, Math.ceil(x1-x0)+4, Math.ceil(y
 
 // The cut chins: a plane across the phone in the gap two rows above the anchor row's end. It shows as a line parallel to the
 // bar on the screen, a vertical drop down the long edge and the same line again across the shadow on the floor.
-const cut = radius || gesture, u0 = -(END-2*72*DP-1.5*GAP), FAR = 1e4;
+const u0 = -(END-2*72*DP-1.5*GAP), FAR = 1e4;
 const [A,D] = [P(u0,oT-FAR), P(u0,oB+FAR,-T)];
 const slice = 'M'+[A,P(u0,oB),P(u0,oB,-T),D,[D[0]-c*FAR,D[1]+s*FAR],[A[0]-c*FAR,A[1]+s*FAR]].map(p=>p.join(' ')).join('L')+'Z';
 
+// The parts that differ by navigation mode, each mode in its own group when both are drawn.
+const each = draw => modes.map(g => modes.length > 1 ? '<g class="'+(g ? 'gestures' : 'buttons')+'">'+draw(g)+'</g>' : draw(g)).join('');
+const id = g => 'reveal'+(g ? '-g' : '');
+
 console.log(
-'<svg class="iso" viewBox="'+box.join(' ')+'" aria-hidden="true">\n'+
+'<svg class="iso" viewBox="'+box.join(' ')+'" style="--rise:'+LIFT+'px'+(dock ? ';--dock:1' : '')+'" aria-hidden="true">\n'+
 '  <defs>\n'+
 '    <clipPath id="screen"><rect width="'+SW+'" height="'+SL+'" rx="'+RS+'"/></clipPath>\n'+
-'    <clipPath id="reveal">'+kinn+'</clipPath>\n'+
+modes.map(g => '    <clipPath id="'+id(g)+'">'+kinn(g)+'</clipPath>\n').join('')+
 '    <clipPath id="glass">'+slab(RIM,'')+'</clipPath>\n'+
 '    <clipPath id="disc"><path d="'+disc+'"/></clipPath>\n'+
 '    '+nav('back')+nav('home')+nav('recents')+'\n'+
@@ -239,13 +247,13 @@ console.log(
 '    '+slab(0,'rim')+slab(RIM,'front')+'\n'+
 '    <g clip-path="url(#screen)">\n'+
 '      <rect class="page" width="'+SW+'" height="'+SL+'"/>\n'+
-'      '+(dock ? longPress() : settings())+'\n'+
-'      <g class="native">'+keys()+'</g>\n'+
+'      '+(dock ? longPress() : each(settings)+'\n      '+bar(lockup))+'\n'+
+'      <g class="native">'+each(keys)+'</g>\n'+
 '    </g>\n'+
 (split ? '    <clipPath id="wipe"><rect x="'+uL+'" y="'+vT+'" width="'+(split*SW-uL)+'" height="'+(B-vT)+'"/></clipPath><g clip-path="url(#wipe)">\n' : '')+
-'    <g clip-path="url(#glass)">'+kinn+'</g>\n'+
-'    <g clip-path="url(#reveal)"><g class="white">'+keys(LIFT)+'</g>'+(dock ? apps() : '')+'</g>\n'+
+'    '+each(g => '<g clip-path="url(#glass)">'+kinn(g)+'</g>\n    '+
+  '<g clip-path="url(#'+id(g)+')"><g class="sheet"><g class="white">'+keys(g)+'</g>'+(g ? '' : '<g class="apps">'+apps()+'</g>')+'</g></g>')+'\n'+
 (split ? '    </g><path class="wipe" d="M'+split*SW+' '+(SL-BAR-RS)+'V'+SL+'"/>\n' : '')+
 '  </g>\n'+
-'  <g class="pop">'+popper(EDGE,bits[0])+popper(SW-EDGE,bits[1])+'</g>\n'+
+'  <g class="pop">'+each(g => popper(EDGE,bits[0],g)+popper(SW-EDGE,bits[1],g))+'</g>\n'+
 (cut ? '</g>\n' : '')+'</svg>');

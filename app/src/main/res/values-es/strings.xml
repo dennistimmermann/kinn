@@ -95,7 +95,6 @@
  <string name="smooth_off">%1$s puede detectar tarde los cambios en la barra de navegación de Android</string>
  <string name="manage">Gestionar permiso</string>
  <string name="smooth_note">Android llama a este permiso «Mostrar sobre otras aplicaciones». Sin él, %1$s puede ir hasta 0,2 segundos por detrás de la barra de navegación de Android.</string>
- <string name="usage_text">Opcional. Con «Acceso a datos de uso», el Dock de %1$s puede mostrar las últimas apps que has usado, incluso justo después de reiniciar.</string>
  <string name="usage_read">Ver cuándo abriste cada app por última vez para mostrar tus apps recientes en el Dock, solo en tu móvil</string>
  <string name="usage_inside">Ver lo que haces dentro de las apps</string>
  <string name="usage_on">El Dock de %1$s puede mostrar tus apps recientes</string>

@@ -95,7 +95,6 @@
  <string name="smooth_off">O %1$s pode reagir com atraso às alterações da barra de navegação do Android</string>
  <string name="manage">Gerir autorização</string>
  <string name="smooth_note">O Android chama a esta autorização «Sobrepor a outras apps». Sem ela, o %1$s pode ficar até 0,2 segundos atrás da barra de navegação do Android.</string>
- <string name="usage_text">Opcional. Com «Acesso de utilização», o Dock do %1$s consegue mostrar as últimas apps que usou, mesmo logo depois de reiniciar.</string>
  <string name="usage_read">Ver quando abriu cada app pela última vez para mostrar as suas apps recentes no Dock, apenas no seu telemóvel</string>
  <string name="usage_inside">Ver o que faz dentro das apps</string>
  <string name="usage_on">O Dock do %1$s pode mostrar as suas apps recentes</string>

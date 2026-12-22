@@ -95,7 +95,6 @@
  <string name="smooth_off">%1$s peut réagir avec du retard aux changements de la barre de navigation d’Android</string>
  <string name="manage">Gérer l’autorisation</string>
  <string name="smooth_note">Android appelle cette autorisation « Superposition sur d’autres applis ». Sans elle, %1$s peut avoir jusqu’à 0,2 seconde de retard sur la barre de navigation d’Android.</string>
- <string name="usage_text">Facultatif. Avec « Accès aux données d’utilisation », le Dock de %1$s peut afficher vos dernières applis utilisées, même juste après un redémarrage.</string>
  <string name="usage_read">Voir quand vous avez ouvert chaque appli pour la dernière fois, pour afficher vos applis récentes dans le Dock, uniquement sur votre téléphone</string>
  <string name="usage_inside">Voir ce que vous faites dans les applis</string>
  <string name="usage_on">Le Dock de %1$s peut afficher vos applis récentes</string>

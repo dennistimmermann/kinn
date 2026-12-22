@@ -95,7 +95,6 @@
  <string name="smooth_off">%1$s potrebbe rilevare in ritardo le modifiche alla barra di navigazione di Android</string>
  <string name="manage">Gestisci autorizzazione</string>
  <string name="smooth_note">Su Android questa autorizzazione si chiama “Mostra sopra altre app”. Senza, %1$s può avere un ritardo fino a 0,2 secondi rispetto alla barra di navigazione di Android.</string>
- <string name="usage_text">Facoltativo. Con “Accesso ai dati di utilizzo”, il Dock di %1$s può mostrare le ultime app usate, anche subito dopo un riavvio.</string>
  <string name="usage_read">Vedere quando hai aperto ogni app l’ultima volta, per mostrare le tue app recenti nel Dock, solo sul tuo telefono</string>
  <string name="usage_inside">Vedere cosa fai nelle app</string>
  <string name="usage_on">Il Dock di %1$s può mostrare le tue app recenti</string>

@@ -95,7 +95,6 @@
  <string name="smooth_off">Android のナビゲーション バーの変化に対し、%1$s の反応が遅れることがあります</string>
  <string name="manage">権限を管理</string>
  <string name="smooth_note">Android では「他のアプリの上に重ねて表示」という権限です。許可しない場合、%1$s の動きが Android のナビゲーション バーより最大 0.2 秒遅れることがあります。</string>
- <string name="usage_text">任意です。「使用状況へのアクセス」を許可すると、再起動の直後でも %1$s の Dock に最近使ったアプリを表示できます。</string>
  <string name="usage_read">各アプリを最後に開いた時刻を確認して、最近使ったアプリを Dock に表示する（この端末内のみ）</string>
  <string name="usage_inside">アプリ内での操作を確認する</string>
  <string name="usage_on">%1$s の Dock に最近使ったアプリを表示できます</string>

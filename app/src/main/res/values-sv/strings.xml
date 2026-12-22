@@ -95,7 +95,6 @@
  <string name="smooth_off">%1$s kan reagera sent när Androids navigeringsfält ändras</string>
  <string name="manage">Hantera behörighet</string>
  <string name="smooth_note">Android kallar den här behörigheten Visa ovanpå andra appar. Utan den kan %1$s ligga upp till 0,2 sekunder efter Androids navigeringsfält.</string>
- <string name="usage_text">Valfritt. Med Åtkomst till användningsdata kan Dock i %1$s visa de appar du använde senast, även direkt efter en omstart.</string>
  <string name="usage_read">Se när du senast öppnade varje app, för att visa dina senaste appar i Dock, bara på din telefon</string>
  <string name="usage_inside">Se vad du gör i appar</string>
  <string name="usage_on">Dock i %1$s kan visa dina senaste appar</string>

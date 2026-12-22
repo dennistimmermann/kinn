@@ -67,7 +67,7 @@ fun Settings() {
             }
         }
         item {
-            Section(string(R.string.permissions),*permissions.filterKeys { it in Setup.steps(c) }.map { (step,p) ->
+            Section(string(R.string.permissions),*permissions.filterKeys { it!=Step.Usage || !gestures }.map { (step,p) ->
                 @Composable { s:ListItemShapes -> Link(s,p.icon,string(p.title),onOff(c.granted(step)),Page.entries.first { it.step==step }) }
             }.toTypedArray())
         }

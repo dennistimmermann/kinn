@@ -27,15 +27,20 @@ object Setup {
             .unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,Process.myUid(),c.packageName)==AppOpsManager.MODE_ALLOWED
     }
 
-    // Onboarding's steps: Usage access only feeds the Dock, which gesture navigation doesn't have.
-    fun steps(c:Context) = Step.entries.filter { it!=Step.Usage || !c.gestures() }
+    // Onboarding's steps; Usage access is asked for when Recent apps is picked for the Dock (DockPage).
+    val steps = Step.entries-Step.Usage
 
     // First required step not done, then optional steps not yet offered.
-    fun next(c:Context):Step? = steps(c).firstOrNull { it.required && !done(c,it) }
-        ?: steps(c).firstOrNull { !it.required && !done(c,it) && !c.local.getBoolean("offered_${it.name}",false) }
+    fun next(c:Context):Step? = steps.firstOrNull { it.required && !done(c,it) }
+        ?: steps.firstOrNull { !it.required && !done(c,it) && !c.local.getBoolean("offered_${it.name}",false) }
+
+    // Onboarding is over once finished, or with nothing left to do; access lost later never starts it again (Settings, the
+    // Dock and its page say what is missing). A newer disclosure opens AgreeBar alone (Main).
+    fun onboarded(c:Context) = c.local.getBoolean("onboarded",false) || next(c)==null
+    fun finish(c:Context) = c.local.edit().putBoolean("onboarded",true).apply()
 
     // Permission already on but no consent to the current text (e.g. enabled over adb, or the text changed):
-    // onboarding and the permission page ask for consent only ("Agree and continue"), without a trip to Settings.
+    // onboarding, AgreeBar and the permission page ask for consent only ("Agree and continue"), without a trip to Settings.
     fun consentOnly(c:Context,s:Step) = s==Step.Bar && !consented(c,s) && enabled(c)
     // Agreed to an older text, so the new one says what changed.
     fun outdated(c:Context,s:Step) = c.local.getInt("consent_${s.name}",0) in 1 until disclosure

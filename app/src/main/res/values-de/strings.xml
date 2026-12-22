@@ -95,7 +95,6 @@
  <string name="smooth_off">%1$s erkennt Änderungen an der Android-Navigationsleiste eventuell verzögert</string>
  <string name="manage">Berechtigung verwalten</string>
  <string name="smooth_note">In Android heißt diese Berechtigung „Über anderen Apps einblenden“. Ohne sie reagiert %1$s bis zu 0,2 Sekunden später als die Android-Navigationsleiste.</string>
- <string name="usage_text">Optional. Mit „Nutzungsdatenzugriff“ kann das Dock von %1$s deine zuletzt genutzten Apps anzeigen, auch direkt nach einem Neustart.</string>
  <string name="usage_read">Sehen, wann du welche App zuletzt geöffnet hast, um deine letzten Apps im Dock anzuzeigen, nur auf deinem Smartphone</string>
  <string name="usage_inside">Sehen, was du in Apps machst</string>
  <string name="usage_on">Das Dock von %1$s kann deine letzten Apps anzeigen</string>

@@ -7,6 +7,7 @@ import android.content.res.ColorStateList
 import android.graphics.*
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.RippleDrawable
+import android.text.TextUtils
 import android.view.*
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -68,14 +69,26 @@ fun Context.roundIcon(info:ActivityInfo,size:Int):Bitmap = Bitmap.createBitmap(s
 // The Dock's row: its apps evenly spaced (a column on a side bar), each its round icon, its ripple in the button colour
 // (ink). Apps without a launcher entry are left out. Pinned apps are edited in place like Pixel's dock: a long press lifts an
 // app and drags it (ItemTouchHelper) to a new place, the others making room, or onto remove above Kinn's bar, which is edge
-// px thick there (0 above the row); keep saves their new list. Recent apps are filled in as it opens (fill()). close closes
-// the Dock.
+// px thick there (0 above the row); keep saves their new list. Recent apps are filled in as it opens (fill()), or ask shows
+// without Usage access. close closes the Dock.
 class DockRow(c:Context, private val side:Int, apps:List<String>, private val recent:Boolean, private val ink:Int, private val edge:Int,
     private val close:()->Unit, private val keep:(List<String>)->Unit): FrameLayout(c) {
     // Remove, the drop target above Kinn's bar while an app is dragged (pinned apps only).
     val remove = if(recent) null else MaterialButton(c.material()).apply {
         setText(R.string.remove_item); setIconResource(R.drawable.ic_close); isClickable=false; isFocusable=false; visibility=View.INVISIBLE }
     private val vertical=side!=Gravity.BOTTOM
+    // Instead of the recent apps while Usage access is off: opens Android's setting. A side bar has room for its icon only.
+    private val ask = if(!recent) null else MaterialButton(c.material()).apply {
+        val label=c.getString(R.string.usage_needs)
+        if(vertical) { contentDescription=label; iconPadding=0 } else text=label
+        maxLines=1
+        ellipsize=TextUtils.TruncateAt.END
+        setIconResource(R.drawable.ic_open_in_new)
+        // Centred: Material pins an icon to the start, with less padding there, for a label after it.
+        if(vertical) { iconGravity=MaterialButton.ICON_GRAVITY_TEXT_START; setPaddingRelative(paddingEnd,paddingTop,paddingEnd,paddingBottom) }
+        visibility=View.GONE
+        setOnClickListener { close(); c.startActivity(Setup.intent(c,Step.Usage).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
     // Its apps with their launcher entries.
     private var items=load(apps)
     private val list=object:RecyclerView(c) {
@@ -197,6 +210,7 @@ class DockRow(c:Context, private val side:Int, apps:List<String>, private val re
         }
         drag.attachToRecyclerView(list)
         addView(list,if(vertical) FrameLayout.LayoutParams(-2,-1,Gravity.CENTER) else FrameLayout.LayoutParams(-1,-2,Gravity.CENTER))
+        ask?.let { hover(it,false); addView(it,FrameLayout.LayoutParams(-2,-2,Gravity.CENTER)) }
     }
 
     private fun load(apps:List<String>) = apps.mapNotNull { pkg -> context.entry(pkg)?.let { pkg to it } }.toMutableList()
@@ -205,6 +219,7 @@ class DockRow(c:Context, private val side:Int, apps:List<String>, private val re
     fun fill(apps:List<String>) {
         if(!recent) return
 
+        ask?.visibility=if(Setup.done(context,Step.Usage)) View.GONE else View.VISIBLE
         items=load(apps)
         list.adapter!!.notifyDataSetChanged()
         list.invalidateItemDecorations()
@@ -229,7 +244,7 @@ class DockRow(c:Context, private val side:Int, apps:List<String>, private val re
         context.packageManager.getLaunchIntentForPackage(pkg)?.let { runCatching { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     }
 
-    // Remove's colours: tonal, or the error colours while a dragged app is over it.
+    // Remove's and ask's colours: tonal, or the error colours while a dragged app is over it.
     private fun hover(target:MaterialButton,over:Boolean) {
         val c=context.material()
         val (fill,ink)=(if(over) M.attr.colorErrorContainer to M.attr.colorOnErrorContainer else M.attr.colorSecondaryContainer to M.attr.colorOnSecondaryContainer)

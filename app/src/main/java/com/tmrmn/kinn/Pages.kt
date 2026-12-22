@@ -503,7 +503,11 @@ fun DockPage() {
         if(byAndroid) item { NeedsKinn(R.string.swipe_needs) }
         item { MainSwitch(string(R.string.use_dock),on,!byAndroid) { prefs.edit().putBoolean("dock",it).apply() } }
         if(on && !c.dockUsed()) item { Needs(R.string.unused,R.string.unused_text,R.string.set_up,Page.Swipe) }
-        item { Choices(listOf(R.string.pinned_apps to 0,R.string.recent_apps to R.string.recent_summary),if(recent) 1 else 0,string(R.string.app_list),{ on }) { prefs.edit().putInt("dockSource",it).apply() } }
+        item { Choices(listOf(R.string.pinned_apps to 0,R.string.recent_apps to R.string.recent_summary),if(recent) 1 else 0,string(R.string.app_list),{ on }) {
+            prefs.edit().putInt("dockSource",it).apply()
+            // Recent apps asks for Usage access as it is picked; the notice below stays if it isn't given.
+            if(it==1 && !Setup.done(c,Step.Usage)) nav.open(Page.Usage)
+        } }
         if(on && recent && !Setup.done(c,Step.Usage)) item { Needs(R.string.usage_needs,R.string.usage_needs_text,R.string.turn_on,Page.Usage) }
         if(!recent) item {
             Column(verticalArrangement=Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {

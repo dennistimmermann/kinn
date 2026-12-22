@@ -95,7 +95,6 @@
  <string name="smooth_off">%1$s może reagować na zmiany paska nawigacji Androida z opóźnieniem</string>
  <string name="manage">Zarządzaj uprawnieniem</string>
  <string name="smooth_note">W Androidzie to uprawnienie nazywa się „Wyświetlanie nad innymi aplikacjami”. Bez niego %1$s może reagować na pasek nawigacji Androida z opóźnieniem do 0,2 sekundy.</string>
- <string name="usage_text">Opcjonalnie. Z uprawnieniem „Dostęp do danych o użyciu” Dock w %1$s może pokazywać ostatnio używane aplikacje, również zaraz po restarcie telefonu.</string>
  <string name="usage_read">Sprawdzanie, kiedy ostatnio otwierasz każdą aplikację, żeby pokazywać ostatnio używane aplikacje w Docku — wszystko tylko na twoim telefonie</string>
  <string name="usage_inside">Sprawdzanie, co robisz w aplikacjach</string>
  <string name="usage_on">Dock w %1$s może pokazywać ostatnie aplikacje</string>

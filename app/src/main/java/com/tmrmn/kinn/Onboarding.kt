@@ -27,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Onboarding (A1–A6), shown as Page.Welcome: Welcome, each step Setup.next still has, then Ready. The current step is
+// Onboarding (A1–A6), shown as Page.Welcome until it was finished once: Welcome, each of Setup.steps, then Ready. The current step is
 // re-read on every tick, so the flow moves on when the user comes back from Android's settings with the step done.
 @Composable
 fun Onboarding() {
@@ -40,8 +40,8 @@ fun Onboarding() {
     // Right after an install or update Android rebinds the service a moment after Main starts, so Main may open here
     // although nothing is left to do; go to Settings once that shows.
     val nav = LocalNav.current
-    if(at<0 && Setup.next(c)==null) LaunchedEffect(Unit) { nav.reset(Page.Settings) }
-    val steps = Setup.steps(c)
+    if(at<0 && Setup.onboarded(c)) LaunchedEffect(Unit) { Setup.finish(c); nav.reset(Page.Settings) }
+    val steps = Setup.steps
     val step = steps.getOrNull(at)
     when {
         at<0 -> Welcome(steps.size) { at=0 }
@@ -100,16 +100,16 @@ fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
             Uses(step)
             if(!only) Note(string(R.string.bar_hint),8.dp)
         }
-        Step.Smooth,Step.Usage -> Flow(progress,string(R.string.open_settings),open,laterLabel,later,
+        else -> Flow(progress,string(R.string.open_settings),open,laterLabel,later,
             { Header(icons.getValue(step),string(permissions.getValue(step).title),string(texts.getValue(step))) }) {
             Uses(step)
-            Note(string(if(step==Step.Smooth) R.string.smooth_hint else R.string.usage_note),8.dp)
+            Note(string(R.string.smooth_hint),8.dp)
         }
     }
 }
 
-private val icons = mapOf(Step.Navigation to R.drawable.ic_touch_app,Step.Bar to R.drawable.ic_shield,Step.Smooth to R.drawable.ic_bolt,Step.Usage to R.drawable.ic_dock_to_bottom)
-private val texts = mapOf(Step.Navigation to R.string.nav_text,Step.Bar to R.string.bar_text,Step.Smooth to R.string.smooth_text,Step.Usage to R.string.usage_text)
+private val icons = mapOf(Step.Navigation to R.drawable.ic_touch_app,Step.Bar to R.drawable.ic_shield,Step.Smooth to R.drawable.ic_bolt)
+private val texts = mapOf(Step.Navigation to R.string.nav_text,Step.Bar to R.string.bar_text,Step.Smooth to R.string.smooth_text)
 
 @Composable
 private fun Welcome(steps:Int, start:()->Unit) = Flow(listOf(true)+List(steps) { false },string(R.string.get_started),start,art={
@@ -128,7 +128,7 @@ private fun Ready() {
             android.graphics.drawable.Icon.createWithResource(c,R.drawable.tile),c.mainExecutor) {}
     }
 
-    Flow(null,string(R.string.done),{ nav.reset(Page.Settings); BarService.live?.celebrate() },art={
+    Flow(null,string(R.string.done),{ Setup.finish(c); nav.reset(Page.Settings); BarService.live?.celebrate() },art={
         Preview(Modifier.align(Alignment.CenterHorizontally).padding(vertical=8.dp))
     }) {
         Header(null,string(R.string.ready),null)
@@ -137,7 +137,7 @@ private fun Ready() {
             if(c.gestures()) null else { { Item(it,R.drawable.ic_touch_app,string(R.string.tap_hint)) } },
             { Item(it,R.drawable.tile,string(R.string.tile_add),string(R.string.tile_summary),tile) },
         ).toTypedArray())
-        Section(string(R.string.permissions),*permissions.filterKeys { it in Setup.steps(c) }.map { (step,p) ->
+        Section(string(R.string.permissions),*permissions.filterKeys { it in Setup.steps }.map { (step,p) ->
             @Composable { s:ListItemShapes -> Item(s,p.icon,string(p.title),onOff(c.granted(step))) }
         }.toTypedArray())
     }
@@ -160,7 +160,8 @@ private fun Flow(progress:List<Boolean>?, primary:String, onPrimary:()->Unit, se
             Button(onPrimary,Modifier.weight(1f).heightIn(min=56.dp)) { Text(primary) }
         }
     }
-    BoxWithConstraints(Modifier.fillMaxSize().background(colors.surfaceContainer).safeDrawingPadding().padding(20.dp,24.dp,20.dp,20.dp)) {
+    // A Surface, so texts without a colour of their own (the titles) get the theme's instead of black.
+    Surface(Modifier.fillMaxSize(),color=colors.surfaceContainer,contentColor=colors.onSurface) { BoxWithConstraints(Modifier.safeDrawingPadding().padding(20.dp,24.dp,20.dp,20.dp)) {
         val wide = maxWidth>maxHeight
         Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
             if(progress!=null) Row(Modifier.padding(top=8.dp),Arrangement.spacedBy(6.dp)) {
@@ -179,7 +180,7 @@ private fun Flow(progress:List<Boolean>?, primary:String, onPrimary:()->Unit, se
                 buttons()
             }
         }
-    }
+    } }
 }
 
 @Composable

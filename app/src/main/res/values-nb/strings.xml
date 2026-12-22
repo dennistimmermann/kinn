@@ -95,7 +95,6 @@
  <string name="smooth_off">%1$s kan fange opp endringer i Androids navigasjonsrad litt sent</string>
  <string name="manage">Administrer tillatelsen</string>
  <string name="smooth_note">Android kaller denne tillatelsen «Vis over andre apper». Uten den kan %1$s ligge opptil 0,2 sekunder etter Androids navigasjonsrad.</string>
- <string name="usage_text">Valgfritt. Med «Brukstilgang» kan Dock i %1$s vise appene du brukte sist, også rett etter en omstart.</string>
  <string name="usage_read">Se når du sist åpnet hver app, for å vise de nylige appene dine i Dock, bare på telefonen din</string>
  <string name="usage_inside">Se hva du gjør inne i apper</string>
  <string name="usage_on">Dock i %1$s kan vise de nylige appene dine</string>

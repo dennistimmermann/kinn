@@ -32,7 +32,10 @@ class Main:ComponentActivity() {
         getSystemService(AccessibilityManager::class.java).addAccessibilityServicesStateChangeListener(mainExecutor,services)
         // From a free spot of the Dock: its picker, adding there.
         insert = intent.getIntExtra("at",-1)
-        val start = if(Setup.next(this)!=null) listOf(Page.Welcome) else if(insert>=0) listOf(Page.Settings,Page.Dock,Page.Pick) else listOf(Page.Settings)
+        val onboarded = Setup.onboarded(this)
+        if(onboarded) Setup.finish(this)
+        val start = if(!onboarded) listOf(Page.Welcome)
+            else (if(insert>=0) listOf(Page.Settings,Page.Dock,Page.Pick) else listOf(Page.Settings))+listOfNotNull(Page.AgreeBar.takeIf { !Setup.consented(this,Step.Bar) })
         setContent { ChinTheme { App(start) } }
     }
 

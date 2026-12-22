@@ -95,7 +95,6 @@
  <string name="smooth_off">%1$s saattaa reagoida Androidin navigointipalkin muutoksiin viiveellä</string>
  <string name="manage">Hallinnoi lupaa</string>
  <string name="smooth_note">Androidissa luvan nimi on ”Näkyminen muiden päällä”. Ilman sitä %1$s voi reagoida Androidin navigointipalkin muutoksiin jopa 0,2 sekunnin viiveellä.</string>
- <string name="usage_text">Valinnainen. Käyttötietojen käyttöoikeudella %1$s-sovelluksen Dock voi näyttää viimeksi käyttämäsi sovellukset myös heti uudelleenkäynnistyksen jälkeen.</string>
  <string name="usage_read">Nähdä, milloin avasit kunkin sovelluksen viimeksi, jotta viimeisimmät sovellukset näkyvät Dockissa – vain omassa puhelimessasi</string>
  <string name="usage_inside">Näe, mitä teet sovelluksissa</string>
  <string name="usage_on">%1$s-sovelluksen Dock voi näyttää viimeisimmät sovelluksesi</string>

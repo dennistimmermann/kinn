@@ -95,7 +95,6 @@
  <string name="smooth_off">%1$s opdager muligvis ændringer i Androids navigationslinje for sent</string>
  <string name="manage">Administrer tilladelse</string>
  <string name="smooth_note">Android kalder tilladelsen »Vis over andre apps«. Uden den kan %1$s være op til 0,2 sekunder bagefter Androids navigationslinje.</string>
- <string name="usage_text">Valgfrit. Med »Adgang til forbrugsdata« kan Dock i %1$s vise de apps, du sidst har brugt, også lige efter en genstart.</string>
  <string name="usage_read">Se, hvornår du sidst åbnede hver app, så dine seneste apps kan vises i Dock – kun på din telefon</string>
  <string name="usage_inside">Se, hvad du gør i apps</string>
  <string name="usage_on">Dock i %1$s kan vise dine seneste apps</string>

@@ -95,7 +95,6 @@
  <string name="smooth_off">%1$s merkt veranderingen aan de navigatiebalk van Android soms later op</string>
  <string name="manage">Recht beheren</string>
  <string name="smooth_note">Android noemt dit recht ‘Weergeven vóór andere apps’. Zonder dit recht kan %1$s tot 0,2 seconden achterlopen op de navigatiebalk van Android.</string>
- <string name="usage_text">Optioneel. Met ‘Gebruikstoegang’ laat het Dock van %1$s je laatst gebruikte apps zien, ook meteen na het opnieuw opstarten.</string>
  <string name="usage_read">Zien wanneer je elke app voor het laatst hebt geopend, om je recente apps in het Dock te tonen, alleen op je telefoon</string>
  <string name="usage_inside">Zien wat je in apps doet</string>
  <string name="usage_on">Het Dock van %1$s kan je recente apps tonen</string>

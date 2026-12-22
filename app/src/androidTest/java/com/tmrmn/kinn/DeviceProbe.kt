@@ -51,7 +51,6 @@ class DeviceProbe {
         val prefs = app.prefs.all.filterKeys { it in set }
         val consent = app.local.getInt("consent_Bar",0)
         var mode:String? = null
-        var overlay:String? = null
         try {
             step("device") {
                 info("device","${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE}) SDK ${Build.VERSION.SDK_INT} ${Build.DISPLAY}")
@@ -60,8 +59,7 @@ class DeviceProbe {
                 mode = sh("settings get secure navigation_mode")
                 sh("settings list global",navigation)
                 sh("settings list secure",navigation)
-                overlay = Regex("""\[x] (\S+)""").find(sh("cmd overlay list",navbar))?.groupValues?.get(1)
-                info("start navigation","navigation_mode=$mode overlay=$overlay")
+                info("start navigation","navigation_mode=$mode; ${sh("cmd overlay list",navbar).lines().filter { it.startsWith("[x]") }}")
                 // Test Lab turns animations off, which makes Kinn's slides instant too; 1x shows them as users see them.
                 for(scale in listOf("animator_duration_scale","transition_animation_scale","window_animation_scale")) put("global",scale,"1")
             }
@@ -88,7 +86,8 @@ class DeviceProbe {
         } finally {
             step("restore rotation") { put("system","user_rotation","0") }
             step("restore navigation") {
-                if(mode!=null && sh("settings get secure navigation_mode")!=mode && overlay!=null) sh("cmd overlay enable-exclusive --category $overlay")
+                // One UI and HyperOS list no navbar overlay as enabled, so the mode is restored the way it was switched.
+                if(mode!=null && sh("settings get secure navigation_mode")!=mode) navigate(mode!="0")
             }
             step("restore settings") { changed.entries.reversed().forEach { (setting,old) -> sh(if(old=="null") "settings delete $setting" else "settings put $setting $old") } }
             step("restore prefs") {

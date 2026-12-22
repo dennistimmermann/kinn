@@ -15,3 +15,9 @@ signing.properties
 .claude/worktrees/
 dist/
 brag-output/
+# Project notes, design and store material live in the private kinn-notes repo.
+/AGENTS.md
+/DECISIONS.md
+/ARCHITECTURE.md
+/design/
+/store/

@@ -284,6 +284,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         offset(side,if(above) to-room else 0f).let { (x,y) -> strip?.run { translationX=x; translationY=y } }
         offset(side,-to).let { (x,y) -> listOfNotNull(touch.takeUnless { above },corners).forEach { it.translationX=x; it.translationY=y } }
         dock?.alpha=to/room
+        pin()
     }
     // Opening ticks. The touchable region follows at the end, as after a slide; once closed, Kinn may hide again.
     private fun snap(open:Boolean) {
@@ -466,14 +467,17 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     }
     // Only the black slides: Kinn's icons stay where Android's are, and the bar's moving edge (its clip) uncovers them. The
     // corners blend from the screen's radius, while Kinn is out of view, to the chosen one, once in place, so a smaller
-    // radius isn't cut off by the screen's own rounded corners mid-slide; after a rotation they grow from 0 instead.
+    // radius isn't cut off by the screen's own rounded corners mid-slide; after a rotation they grow from 0 instead. They
+    // learn where the bar's edge is, slid and raised by the Dock, so they meet the screen's corners there (corner()).
     private fun pin() {
         val bar=panel ?: return
         keys.forEach { it.translationX=-bar.translationX; it.translationY=-bar.translationY }
+        val shift=abs(bar.translationX)+abs(bar.translationY)
         // Eased in: the radius changes little while mostly out of view and settles fast as the bar arrives.
-        val shown=(1-(abs(bar.translationX)+abs(bar.translationY))/travel()).coerceIn(0f,1f)
+        val shown=(1-shift/travel()).coerceIn(0f,1f)
         val from=if(grow) 0 else screenRadius()
         corners?.radius=from+(radius()-from)*shown*shown
+        corners?.inset=(drawn?.inset ?: 0)+lift-shift
     }
     // How far the panel moves to hide: the bar plus the corners' height.
     private fun travel()=(drawn?.inset ?: 0)+max(radius(),screenRadius())
@@ -580,7 +584,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                     addView(bar.apply { setBackgroundColor(layout.look.first) },edge(side,inset).from(side,if(layout.above) 0 else room))
                 }
                 strip=bar
-                corners=Corners(this,side,layout.look.first)
+                corners=Corners(this,side,layout.look.first,screenRadius().toFloat())
                 // The panel is tall enough for the corners at the screen's radius too, which they start from while sliding (see pin());
                 // with the Dock it is full-screen, so a dragged app is never cut off.
                 val tall=max(r,screenRadius())

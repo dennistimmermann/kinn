@@ -270,14 +270,45 @@ fun Context.radius():Int {
     }
 }
 
+// One bar corner of radius r above the bar's edge (0,0), the bar's edge inset px from the screen's edge: a cubic from
+// (0,high) down the side to (wide,0) along it, with handles a and b; [high,a,b,wide], y up. A quarter circle while it reaches
+// the screen's own corner (radius screen); shorter, the screen's corner would cut into it, so it starts where that corner
+// starts instead and ends with radius r, at x r, or where it first fits inside that corner, about where the corner crosses
+// the bar's edge plus r (Dennis, 2026-12-22). Every input moves it smoothly, so a slide or the slider never jumps.
+fun corner(r:Float, inset:Float, screen:Float):FloatArray {
+    if(inset+r>=screen) return floatArrayOf(r,circle*r,circle*r,r)
+    // Square, or the bar still below the screen's edge: the screen's corner alone.
+    if(inset<=0 || r<=0) return FloatArray(4)
+    val high=screen-inset
+    // The end bends with radius r wherever it ends; both are the quarter circle's at r = high.
+    val a=circle*high
+    val b=circle*sqrt(high*r)
+    // Inside the screen's corner (to a quarter px) when it ends at x wide.
+    fun fits(wide:Float) = wide>b && (1 until 24).all { i ->
+        val t=i/24f; val u=1-t
+        val x=3*u*t*t*(wide-b)+t*t*t*wide
+        val y=inset+u*u*u*high+3*u*u*t*(high-a)
+        x>=screen || y>=screen || hypot(screen-x,screen-y)<=screen+.25f
+    }
+    if(fits(r)) return floatArrayOf(high,a,b,r)
+    var lo=r; var hi=2*screen
+    repeat(30) { val m=(lo+hi)/2; if(fits(m)) hi=m else lo=m }
+    return floatArrayOf(high,a,b,hi)
+}
+// A cubic's handle for a quarter circle, as a share of the radius.
+private const val circle=.5523f
+
 // Drawn for a bottom bar; side bars rotate the canvas so the bar edge stays at the bottom.
-// radius: the corners' radius in px, drawn against the bar edge. The view reaches Corners.overlap px into the bar and fills it:
+// radius: the corners' radius in px; inset: how far the bar's edge is from the screen's edge (BarService.pin()); screen: the
+// screen's corner radius (corner()). The view reaches Corners.overlap px into the bar and fills it:
 // at a fractional offset (the Dock mid-drag) both soft edges would otherwise leave a faint line between them.
 // shortcut: needs an opaque bar colour (the overlap would show darker with alpha); round the offsets instead if colours get alpha.
-class Corners(c:Context,val side:Int,color:Int): View(c) {
+class Corners(c:Context,val side:Int,color:Int,val screen:Float): View(c) {
     companion object { const val overlap=1 }
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).also { it.color=color }
     var radius = 0f
+        set(v) { if(field!=v) { field=v; invalidate() } }
+    var inset = 0f
         set(v) { if(field!=v) { field=v; invalidate() } }
     override fun onDraw(canvas:Canvas) {
         when(side) {
@@ -287,13 +318,13 @@ class Corners(c:Context,val side:Int,color:Int): View(c) {
         val vertical = side!=Gravity.BOTTOM
         val length = (if(vertical) height else width).toFloat()
         val thickness = if(vertical) width.toFloat() else height.toFloat()
-        val r = min(radius, length/2)
-        canvas.translate(0f,thickness-overlap-r)
-        canvas.drawRect(0f,r,length,r+overlap,paint)
+        canvas.translate(0f,thickness-overlap)
+        canvas.drawRect(0f,0f,length,overlap.toFloat(),paint)
+        val (high,a,b,wide) = corner(min(radius,length/2),inset,screen)
         val path = Path().apply {
             moveTo(0f,0f)
-            arcTo(0f,-r,2*r,r,180f,-90f,false)
-            lineTo(0f,r)
+            lineTo(0f,-high)
+            cubicTo(0f,a-high,wide-b,0f,wide,0f)
             close()
         }
         canvas.drawPath(path,paint)

@@ -45,4 +45,5 @@ dependencies {
     implementation("com.google.android.material:material:1.14.0")
     "playImplementation"("com.android.billingclient:billing:9.2.1")
     androidTestImplementation("androidx.test:runner:1.7.0")
+    testImplementation("junit:junit:4.13.2")
 }

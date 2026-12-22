@@ -12,11 +12,16 @@ android {
         applicationId = "com.tmrmn.kinn"
         minSdk = 34
         targetSdk = 36
-        versionCode = 8
+        versionCode = 9
         versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
+    buildTypes.getByName("release") {
+        isMinifyEnabled = true
+        isShrinkResources = true
+        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+    }
     // Upload key from outside the repo (ARCHITECTURE.md, Release signing); without the file release builds stay unsigned.
     val upload = File(System.getenv("KINN_UPLOAD_PROPERTIES") ?: "${System.getProperty("user.home")}/.android/kinn-upload.properties")
     if (upload.exists()) {

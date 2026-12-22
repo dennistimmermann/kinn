@@ -1,4 +1,4 @@
-// node tools/make-store.mjs: renders Kinn's Google Play images into store/ (icon, feature graphic, four phone screenshots)
+// node tools/make-store.mjs: renders Kinn's Google Play images into store/ (icon, feature graphic, seven phone screenshots)
 // from HTML pages in headless Chrome, in the website's style: docs/assets/style.css, the fonts, and the isometric phone
 // from tools/phone.mjs. Needs the global @playwright/cli (its playwright-core), Chrome and ffmpeg.
 import { execFileSync, execSync } from 'node:child_process';
@@ -37,12 +37,12 @@ html, body { margin: 0; padding: 0; overflow: hidden; }
 const html = body => '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><link rel="stylesheet" href="/docs/assets/style.css"><style>' + css + '</style></head><body>' + body + '</body></html>';
 const lockup = '<div class="lockup">' + mark + '<span class="name">Kinn</span></div>';
 
-// The screenshots: one panorama of two 9:16 panels, cut apart after rendering so side by side they continue each other.
-// One phone, flipped (the chin bottom left, the top end top right), split in half across them. Its diagonal leaves the top
-// left of panel 1 and the bottom right of panel 2 free for the captions; the chin and its wipe stay inside panel 1, the Use
-// Kinn switch inside panel 2. Positions in CSS px of the 2160 x 1920 page.
+// Screenshots 1+2 and 5+6: each a panorama of two 9:16 panels, cut apart after rendering so side by side they continue each
+// other. One phone, flipped (the chin bottom left, the top end top right), split in half across them. Its diagonal leaves the
+// top left of the first panel and the bottom right of the second free for the captions; the chin (with its wipe or open Dock)
+// stays inside the first panel, the main switch inside the second. Positions in CSS px of the 2160 x 1920 page.
 const PANO = { phone: 'left:200px;top:330px;width:1780px', caps: [[100,120],[1180,1480]], lockup: 'right:100px;top:120px' };
-const pano = captions => html('<div class="pano"><div style="' + PANO.phone + '">' + phone(.63, 'flip') + '</div>' +
+const pano = (captions, ...look) => html('<div class="pano"><div style="' + PANO.phone + '">' + phone(...look) + '</div>' +
   captions.map((cap, i) => '<p class="cap" style="left:' + PANO.caps[i][0] + 'px;top:' + PANO.caps[i][1] + 'px">' + cap + '</p>').join('') +
   '<div style="' + PANO.lockup + '">' + lockup + '</div></div>');
 
@@ -60,24 +60,30 @@ const poster = html('<div class="pano one"><div class="big" style="left:100px;to
   '<div style="left:60px;top:580px;width:960px">' + phone() + '</div>' +
   '<p class="cap" style="left:100px;top:1320px;font-size:128px;max-width:7em">Gives your phone a chin</p></div>');
 
-// Captions: see store/listing.md.
+// Screenshot 7: one flipped phone's chin in gesture navigation, faded out as on screenshot 3 and scaled up from its size there.
+const gestures = html('<div class="pano one"><p class="cap" style="left:100px;top:120px">Works with gesture navigation too</p>' +
+  '<div class="radius" style="--r:.5;left:0;top:150px;width:' + CORNERS.width + 'px;transform:scale(1.4);transform-origin:0 0">' + phone('', 'flip', 'gesture') + '</div></div>');
+
+// Captions: see store/listing.md. A screenshot with two names is a panorama cut into those panels.
 const images = [
   ['icon-512', 512, 512, 'rgba', html('<svg viewBox="18 18 72 72" width="512" height="512" style="display:block;background:#000">' +
     readFileSync(join(root, 'docs/favicon.svg'), 'utf8').replace(/^<svg[^>]*>/, '').replace(/<rect[^>]*\/>/, '') )],
   ['feature-graphic', 1024, 500, 'rgb24', html('<div style="width:1024px;height:500px;position:relative;overflow:hidden">' +
     '<div style="position:absolute;left:80px;top:205px">' + lockup + '</div>' +
     '<div style="position:absolute;left:480px;top:115px;width:470px">' + phone() + '</div></div>')],
-  ['screenshot', 2160, 1920, 'rgb24', pano(['Makes the navigation bar blend into the bezel', 'Useful customisation options and defaults'])],
+  [['screenshot-1', 'screenshot-2'], 2160, 1920, 'rgb24', pano(['Makes the navigation bar blend into the bezel', 'Useful customisation options and defaults'], .63, 'flip')],
   ['screenshot-3', 1080, 1920, 'rgb24', corners],
   ['screenshot-4', 1080, 1920, 'rgb24', poster],
+  [['screenshot-5', 'screenshot-6'], 2160, 1920, 'rgb24', pano(['Your apps, one swipe away', 'Shortcuts on every button'], '', 'flip', 'dock')],
+  ['screenshot-7', 1080, 1920, 'rgb24', gestures],
 ];
 
 const TYPES = { '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const browser = await chromium.launch({ channel: 'chrome' });
 const temp = mkdtempSync(join(tmpdir(), 'kinn-store-'));
-for (const [name, width, height, format, page] of images) {
+for (const [given, width, height, format, page] of images) {
   // Screenshots at twice the size, so each 9:16 panel is 2160 x 3840, Play's largest side.
-  const scale = name.startsWith('screenshot') ? 2 : 1, panels = scale == 2 ? width / 1080 : 1, part = width * scale / panels;
+  const names = [given].flat(), name = names[0], scale = name.startsWith('screenshot') ? 2 : 1, part = width * scale / names.length;
   const tab = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
   await tab.route('http://store.local/**', route => {
     const path = new URL(route.request().url()).pathname;
@@ -89,8 +95,8 @@ for (const [name, width, height, format, page] of images) {
   const raw = join(temp, name + '.png');
   await tab.screenshot({ path: raw });
   await tab.close();
-  for (let i = 0; i < panels; i++) {
-    const out = join(store, name + (panels > 1 ? '-' + (i + 1) : '') + '.png');
+  for (let i = 0; i < names.length; i++) {
+    const out = join(store, names[i] + '.png');
     // Play: the icon is a 32-bit PNG, the feature graphic a 24-bit PNG without alpha; screenshots any PNG.
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-vf', 'crop=' + part + ':ih:' + part * i + ':0', '-pix_fmt', format, out]);
 

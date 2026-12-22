@@ -50,6 +50,7 @@
  <string name="navigation">Navigasjon</string>
  <string name="nav_text">%1$s fungerer med navigasjon med tre knapper og navigasjon med bevegelser. Den tegner haken sin bak Androids knapper eller bevegelseshåndtaket.</string>
  <string name="change_navigation">Endre navigasjonsmodus</string>
+ <string name="navigation_mode">Navigasjonsmodus</string>
  <string name="extras_buttons_only">Ekstra funksjoner som langt trykk og Dock er bare tilgjengelige med navigasjon med tre knapper.</string>
  <string name="extras_buttons_on">Med navigasjon med tre knapper er ekstra funksjoner som langt trykk og Dock tilgjengelige.</string>
  <string name="gesture_navigation">Navigasjon med bevegelser</string>

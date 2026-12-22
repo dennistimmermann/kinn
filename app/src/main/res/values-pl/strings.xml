@@ -50,6 +50,7 @@
  <string name="navigation">Nawigacja</string>
  <string name="nav_text">%1$s działa z nawigacją przy użyciu 3 przycisków i przy użyciu gestów. Rysuje swój podbródek za przyciskami Androida lub uchwytem gestów.</string>
  <string name="change_navigation">Zmień tryb nawigacji</string>
+ <string name="navigation_mode">Tryb nawigacji</string>
  <string name="extras_buttons_only">Dodatkowe funkcje, takie jak długie naciśnięcie i Dock, są dostępne tylko w nawigacji przy użyciu 3 przycisków.</string>
  <string name="extras_buttons_on">W nawigacji przy użyciu 3 przycisków dostępne są dodatkowe funkcje, takie jak długie naciśnięcie i Dock.</string>
  <string name="gesture_navigation">Nawigacja przy użyciu gestów</string>

@@ -50,6 +50,7 @@
  <string name="navigation">ナビゲーション</string>
  <string name="nav_text">%1$s は 3 ボタン ナビゲーションとジェスチャー ナビゲーションの両方で使えます。Android のボタンやジェスチャー ハンドルの背後に「あご」を表示します。</string>
  <string name="change_navigation">ナビゲーション モードを変更</string>
+ <string name="navigation_mode">ナビゲーション モード</string>
  <string name="extras_buttons_only">長押しや Dock などの追加機能は、3 ボタン ナビゲーションでのみ使用できます。</string>
  <string name="extras_buttons_on">3 ボタン ナビゲーションでは、長押しや Dock などの追加機能を使用できます。</string>
  <string name="gesture_navigation">ジェスチャー ナビゲーション</string>

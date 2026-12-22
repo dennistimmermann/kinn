@@ -71,6 +71,7 @@
  <string name="navigation">Navigation</string>
  <string name="nav_text">%1$s works with 3‑button and gesture navigation. It draws its chin behind Android’s buttons or its gesture handle.</string>
  <string name="change_navigation">Change navigation mode</string>
+ <string name="navigation_mode">Navigation mode</string>
  <string name="extras_buttons_only">Additional features like long press and Dock are only available with 3‑button navigation.</string>
  <string name="extras_buttons_on">With 3‑button navigation, additional features like long press and Dock are available.</string>
  <string name="gesture_navigation">Gesture navigation</string>

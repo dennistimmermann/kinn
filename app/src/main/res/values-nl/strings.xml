@@ -50,6 +50,7 @@
  <string name="navigation">Navigatie</string>
  <string name="nav_text">%1$s werkt met navigatie met 3 knoppen en navigatie met gebaren. Het tekent zijn kin achter de knoppen van Android of de gebarenbalk.</string>
  <string name="change_navigation">Navigatiemodus wijzigen</string>
+ <string name="navigation_mode">Navigatiemodus</string>
  <string name="extras_buttons_only">Extra functies zoals lang indrukken en het Dock zijn alleen beschikbaar met navigatie met 3 knoppen.</string>
  <string name="extras_buttons_on">Met navigatie met 3 knoppen zijn extra functies zoals lang indrukken en het Dock beschikbaar.</string>
  <string name="gesture_navigation">Navigatie met gebaren</string>

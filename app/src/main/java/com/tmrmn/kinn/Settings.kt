@@ -39,12 +39,13 @@ fun Settings() {
             )
         }
         item {
-            // When Kinn shows (hidden or switched off) first, then how it handles touches.
+            // When Kinn shows (hidden or switched off) first, then how it handles touches; last Android's own mode, which Kinn only links to.
             Section(string(R.string.behaviour),*listOfNotNull<@Composable (ListItemShapes)->Unit>(
                 { Link(it,R.drawable.ic_visibility_off,string(R.string.hide_kinn),hiding(),Page.Hide) },
                 { PrefSwitch(it,R.drawable.ic_battery_saver,string(R.string.saver_off),"saver") },
                 if(gestures) null else { { Link(it,R.drawable.ic_alt_route,string(R.string.taps),string(handlers[if(byAndroid) 1 else 0].first),Page.Taps) } },
                 { Link(it,R.drawable.ic_animation,string(R.string.shift),if(!c.shifting()) onOff(false) else stringResource(R.string.percent,c.range()),Page.Shift) },
+                { Item(it,R.drawable.ic_touch_app,string(R.string.navigation_mode),string(if(gestures) R.string.gesture_navigation else R.string.button_navigation),onClick={ Setup.open(c,Step.Navigation) }) },
             ).toTypedArray())
         }
         if(gestures) item {

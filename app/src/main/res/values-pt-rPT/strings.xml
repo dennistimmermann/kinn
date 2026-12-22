@@ -50,6 +50,7 @@
  <string name="navigation">Navegação</string>
  <string name="nav_text">A app %1$s funciona com a navegação com 3 botões e com a navegação por gestos. Desenha o seu queixo por trás dos botões do Android ou da barra de gestos.</string>
  <string name="change_navigation">Alterar modo de navegação</string>
+ <string name="navigation_mode">Modo de navegação</string>
  <string name="extras_buttons_only">As funcionalidades adicionais, como o toque longo e o Dock, só estão disponíveis com a navegação com 3 botões.</string>
  <string name="extras_buttons_on">Com a navegação com 3 botões, tem funcionalidades adicionais, como o toque longo e o Dock.</string>
  <string name="gesture_navigation">Navegação por gestos</string>

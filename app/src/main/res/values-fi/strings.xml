@@ -50,6 +50,7 @@
  <string name="navigation">Navigointi</string>
  <string name="nav_text">%1$s toimii kolmen painikkeen navigoinnin ja eleillä navigoinnin kanssa. Se piirtää leukansa Androidin painikkeiden tai elepalkin taakse.</string>
  <string name="change_navigation">Vaihda navigointitilaa</string>
+ <string name="navigation_mode">Navigointitila</string>
  <string name="extras_buttons_only">Lisäominaisuudet, kuten pitkä painallus ja Dock, ovat käytettävissä vain kolmen painikkeen navigoinnissa.</string>
  <string name="extras_buttons_on">Kolmen painikkeen navigoinnissa käytettävissä on lisäominaisuuksia, kuten pitkä painallus ja Dock.</string>
  <string name="gesture_navigation">Eleillä navigointi</string>

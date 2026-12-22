@@ -50,6 +50,7 @@
  <string name="navigation">Navegación</string>
  <string name="nav_text">%1$s funciona con la navegación con 3 botones y con la navegación por gestos. Dibuja su barbilla detrás de los botones de Android o de su barra de gestos.</string>
  <string name="change_navigation">Cambiar modo de navegación</string>
+ <string name="navigation_mode">Modo de navegación</string>
  <string name="extras_buttons_only">Las funciones adicionales, como mantener pulsado y el Dock, solo están disponibles con la navegación con 3 botones.</string>
  <string name="extras_buttons_on">Con la navegación con 3 botones, tienes funciones adicionales como mantener pulsado y el Dock.</string>
  <string name="gesture_navigation">Navegación por gestos</string>

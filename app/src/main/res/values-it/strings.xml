@@ -50,6 +50,7 @@
  <string name="navigation">Navigazione</string>
  <string name="nav_text">%1$s funziona con la navigazione con tre pulsanti e con la navigazione tramite gesti. Disegna il suo mento dietro i pulsanti di Android o la barra dei gesti.</string>
  <string name="change_navigation">Cambia modalità di navigazione</string>
+ <string name="navigation_mode">Modalità di navigazione</string>
  <string name="extras_buttons_only">Le funzionalità aggiuntive come la pressione prolungata e il Dock sono disponibili solo con la navigazione con tre pulsanti.</string>
  <string name="extras_buttons_on">Con la navigazione con tre pulsanti hai a disposizione funzionalità aggiuntive come la pressione prolungata e il Dock.</string>
  <string name="gesture_navigation">Navigazione tramite gesti</string>

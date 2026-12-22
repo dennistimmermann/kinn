@@ -5,8 +5,8 @@
 <h1 align="center">Kinn</h1>
 
 <p align="center">
-  <b>Give your Pixel a chin.</b><br>
-  An Android app that blends the navigation bar into your bezel, so it looks like part of the phone.
+  <b>Give your phone a chin.</b><br>
+  Personalize your navigation bar, with quick access to apps and actions.
 </p>
 
 <p align="center">
@@ -21,20 +21,23 @@
        alt="A drawing of a phone lying flat with Kinn on: a black bar with white Back, Home and Recents keys below the screen, beside the words Kinn allows your Android navigation bar to blend into your bezel, so it looks like part of the phone.">
 </p>
 
-Phones used to have a chin below the screen, with the buttons on it. Kinn brings that look back: it
-draws a black bar with white Back, Home and Recents buttons exactly over Android's own navigation
-bar, with rounded corners above it. Apps keep their space, and when an app goes fullscreen and
-Android hides its bar, Kinn hides too.
+Kinn allows your Android navigation bar to blend into your bezel, so it looks like part of the phone.
+It also features optional shortcuts and a quick access dock for apps.
+
+Phones used to have a chin below the screen, with the buttons on it. Kinn can bring that look back.
+It draws an opaque bar exactly over Android's own navigation bar, with style. Apps keep their space,
+and when an app goes fullscreen and Android hides its bar, Kinn hides too.
 
 ## Features
 
+- **Corners**: copy your screen's radius or set a custom one
+- **Colours**: white on black to blend in, your wallpaper's colours, or completely custom
+- **Long press and swipe actions**: lock the screen, take a screenshot, open notifications and more
+- **The Dock**: quick access to pinned or recent apps
+- **Hide Kinn**: granular options for Kinn's visibility in specific apps or while typing
 - **Exactly over Android's bar**: same size, with Android's own buttons and icons where Android has them, the keyboard switcher included
 - **Moves with Android's bar**: slides in and out with it, in portrait and landscape, and Back turns down while the keyboard is open, like Android's
-- **Hide it when you like**: on the Home screen, while the keyboard is open, in landscape, in apps you select, or in dark or light theme; or turn it off while Battery Saver is on
-- **Your look**: corners at your screen's own radius, half of it, your own or square; white on black, your wallpaper's colours or your own; icon brightness fixed or following the screen
 - **Taps work like Android's**: handled by Kinn and passed to Android's own buttons, so holding Home still starts Circle to Search; or handled by Android directly
-- **Long press and swipe actions**: lock the screen, take a screenshot, open notifications or Quick Settings, and more, from a long press on Back, Home or Recents or a swipe on the bar
-- **Dock**: a row of your pinned or recent apps that slides out of the bar
 - **Burn-in protection**: moves the buttons by a few pixels each time the screen turns off, as Samsung does for its own
 - **Quick Settings tile, app shortcuts and automation**: turn Kinn on and off without opening it
 - **No internet permission**: Kinn can't send anything anywhere; your settings stay on your phone and in Android's own backup
@@ -45,12 +48,12 @@ Download the APK from the [latest release](https://github.com/dennistimmermann/k
 and open it on your phone. Android asks you to allow installs from your browser or Files app first.
 
 Kinn needs **Android 14 or later** and works with **3-button** and **gesture navigation**. With gesture
-navigation it draws its chin with its own handle and Android's gestures work as usual; Tap handling, Long press, Swipe
-and the Dock need 3-button navigation. It is made on a Pixel 11 Pro with Android 17,
-and was checked on a Samsung Galaxy S26, a Galaxy A16 and a Nothing Phone (4a) in Firebase Test Lab.
+navigation it draws its chin with its own handle and Android's gestures work as usual. Long press, swipe actions
+and the Dock are only available with 3-button navigation. It is made on a Pixel 11 Pro with Android 17,
+and was checked on a Samsung Galaxy S26, a Galaxy A16, a Nothing Phone (4a) and a Xiaomi 14 in Firebase Test Lab.
 
 Kinn asks to turn on its **accessibility service**. That is the only way an app can draw over the
-navigation bar; Kinn uses the accessibility API for how the bar looks, not to help people with
+navigation bar; Kinn uses the accessibility API for how the navigation bar looks and works, not to help people with
 disabilities. Android then says Kinn can view and control the screen, as it does for every
 accessibility service. Kinn uses it to draw its bar, to go Back, Home or to recent apps when you tap, to run the long press
 and swipe actions you pick, to open the apps in its Dock, and to read the list of windows on screen:

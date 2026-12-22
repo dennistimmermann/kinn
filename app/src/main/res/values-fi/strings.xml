@@ -191,7 +191,7 @@
  <string name="up_to">Enintään %1$d</string>
  <string name="pinned_apps">Kiinnitetyt sovellukset</string>
  <string name="recent_apps">Viimeisimmät sovellukset</string>
- <string name="recent_summary">Viimeksi käyttämäsi sovellukset, uusin viimeisenä</string>
+ <string name="recent_summary">Viimeksi käyttämäsi sovellukset, uusin viimeisenä, kuten Viimeaikaiset-näkymässä</string>
  <string name="usage_needs">Vaatii käyttötietojen käyttöoikeuden</string>
  <string name="usage_needs_text">Ilman sitä %1$s ei tiedä, mitä sovelluksia käytit viimeksi.</string>
  <string name="position">Sijainti</string>

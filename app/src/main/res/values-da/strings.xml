@@ -66,7 +66,7 @@
  <string name="get_started">Kom i gang</string>
  <string name="welcome_title">Giv din Pixel en hage</string>
  <string name="welcome_text">%1$s får Androids navigationslinje til at gå i ét med rammen, så den ligner en del af telefonen.</string>
- <string name="done">Udfør</string>
+ <string name="done">Færdig</string>
  <string name="ready">%1$s er klar</string>
  <string name="good_to_know">Godt at vide</string>
  <string name="tap_hint">Tryk på trekanten, cirklen og firkanten som sædvanlig</string>
@@ -180,7 +180,7 @@
  <string name="left">Venstre</string>
  <string name="right">Højre</string>
  <string name="nothing">Ingenting</string>
- <string name="swipe_note">Stryg opad, til venstre eller til højre på bjælken fra %1$s. Når bjælken sidder i siden, peger op mod skærmens midte, og venstre og højre drejer med telefonen. Virker overalt, hvor Androids navigationslinje vises, også når %1$s er skjult.</string>
+ <string name="swipe_note">Stryg opad, til venstre eller til højre på linjen fra %1$s. Når linjen sidder i siden, peger op mod skærmens midte, og venstre og højre drejer med telefonen. Virker overalt, hvor Androids navigationslinje vises, også når %1$s er skjult.</string>
  <string name="not_used">Bruges ikke</string>
  <string name="dock">Dock</string>
  <string name="use_dock">Brug Dock</string>
@@ -191,7 +191,7 @@
  <string name="up_to">Op til %1$d</string>
  <string name="pinned_apps">Fastgjorte apps</string>
  <string name="recent_apps">Seneste apps</string>
- <string name="recent_summary">Dine seneste apps, nyeste sidst</string>
+ <string name="recent_summary">Dine seneste apps, nyeste sidst, som i Seneste</string>
  <string name="usage_needs">Kræver Adgang til forbrugsdata</string>
  <string name="usage_needs_text">Uden den kan %1$s ikke se, hvilke apps du sidst har brugt.</string>
  <string name="position">Placering</string>

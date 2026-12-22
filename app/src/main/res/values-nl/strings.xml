@@ -191,7 +191,7 @@
  <string name="up_to">Maximaal %1$d</string>
  <string name="pinned_apps">Vastgezette apps</string>
  <string name="recent_apps">Recente apps</string>
- <string name="recent_summary">Je laatste apps, nieuwste als laatste</string>
+ <string name="recent_summary">Je laatste apps, nieuwste als laatste, zoals in Recent</string>
  <string name="usage_needs">Vereist Gebruikstoegang</string>
  <string name="usage_needs_text">Zonder dit recht weet %1$s niet welke apps je het laatst hebt gebruikt.</string>
  <string name="position">Positie</string>

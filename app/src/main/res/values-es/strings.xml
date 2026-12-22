@@ -191,7 +191,7 @@
  <string name="up_to">Hasta %1$d</string>
  <string name="pinned_apps">Aplicaciones fijadas</string>
  <string name="recent_apps">Aplicaciones recientes</string>
- <string name="recent_summary">Tus últimas aplicaciones, la más reciente al final</string>
+ <string name="recent_summary">Tus últimas aplicaciones, la más reciente al final, como en Recientes</string>
  <string name="usage_needs">Requiere Acceso a datos de uso</string>
  <string name="usage_needs_text">Sin él, %1$s no puede saber qué aplicaciones usaste por última vez.</string>
  <string name="position">Posición</string>

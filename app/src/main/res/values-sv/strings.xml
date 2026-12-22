@@ -191,7 +191,7 @@
  <string name="up_to">Upp till %1$d</string>
  <string name="pinned_apps">Fästa appar</string>
  <string name="recent_apps">Senaste appar</string>
- <string name="recent_summary">Dina senaste appar, nyast sist</string>
+ <string name="recent_summary">Dina senaste appar, nyast sist, som i Senaste</string>
  <string name="usage_needs">Kräver Användningsåtkomst</string>
  <string name="usage_needs_text">Utan den kan %1$s inte veta vilka appar du använde senast.</string>
  <string name="position">Placering</string>

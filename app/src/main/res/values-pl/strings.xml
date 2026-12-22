@@ -191,7 +191,7 @@
  <string name="up_to">Maksymalnie %1$d</string>
  <string name="pinned_apps">Przypięte aplikacje</string>
  <string name="recent_apps">Ostatnie aplikacje</string>
- <string name="recent_summary">Ostatnio używane aplikacje, najnowsza na końcu</string>
+ <string name="recent_summary">Ostatnio używane aplikacje, najnowsza na końcu, tak jak w Ostatnich</string>
  <string name="usage_needs">Wymaga uprawnienia Dostęp do danych o użyciu</string>
  <string name="usage_needs_text">Bez niego aplikacja %1$s nie wie, których aplikacji używano ostatnio.</string>
  <string name="position">Położenie</string>

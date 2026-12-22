@@ -181,7 +181,7 @@
  <string name="right">Para a direita</string>
  <string name="nothing">Nada</string>
  <string name="swipe_note">Deslize para cima, para a esquerda ou para a direita na barra da app %1$s. Com a barra de lado, para cima aponta para o centro do ecrã, e a esquerda e a direita rodam com o telemóvel. Funciona em qualquer lado onde a barra de navegação do Android seja apresentada, mesmo quando a app %1$s está oculta.</string>
- <string name="not_used">Não utilizada</string>
+ <string name="not_used">Não utilizado</string>
  <string name="dock">Dock</string>
  <string name="use_dock">Usar o Dock</string>
  <string name="dock_first">Ative primeiro o Dock</string>
@@ -191,7 +191,7 @@
  <string name="up_to">Até %1$d</string>
  <string name="pinned_apps">Apps fixadas</string>
  <string name="recent_apps">Apps recentes</string>
- <string name="recent_summary">As suas últimas apps, a mais recente no fim</string>
+ <string name="recent_summary">As suas últimas apps, a mais recente no fim, como em Recentes</string>
  <string name="usage_needs">Requer Acesso de utilização</string>
  <string name="usage_needs_text">Sem ela, a app %1$s não sabe que apps usou por último.</string>
  <string name="position">Posição</string>

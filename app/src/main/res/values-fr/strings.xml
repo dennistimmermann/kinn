@@ -15,7 +15,7 @@
  <string name="hide_home_summary">Y compris les applis récentes</string>
  <string name="hide_keyboard">Masquer quand le clavier est ouvert</string>
  <string name="hide_landscape">Masquer en mode paysage</string>
- <string name="saver_off">Désactiver en économiseur de batterie</string>
+ <string name="saver_off">Désactiver quand l’économiseur de batterie est activé</string>
  <string name="hide_apps">Masquer dans certaines applis</string>
  <string name="none">Aucune</string>
  <string name="behaviour">Comportement</string>
@@ -101,7 +101,7 @@
  <string name="usage_note">Android appelle cette autorisation Accès aux données d’utilisation. Sans elle, le Dock ne peut pas afficher vos applis récentes.</string>
  <string name="taps_note">« Gérés par Android » envoie les appuis directement aux boutons d’Android, mais renonce aux fonctions étendues. Un appui peut toucher la mauvaise cible quand la barre de navigation d’Android disparaît avant %1$s.</string>
  <string name="handled_kinn">Gérés par %1$s</string>
- <string name="handled_kinn_summary">Appui prolongé, balayages et le Dock fonctionnent</string>
+ <string name="handled_kinn_summary">L’appui prolongé, les balayages et le Dock fonctionnent</string>
  <string name="handled_android">Gérés par Android</string>
  <string name="handled_android_summary">Les appuis vont directement aux boutons d’Android</string>
  <string name="made_by">Créé par Dennis Timmermann</string>
@@ -181,7 +181,7 @@
  <string name="right">Droite</string>
  <string name="nothing">Rien</string>
  <string name="swipe_note">Balayez vers le haut, la gauche ou la droite sur la barre de %1$s. Quand la barre est sur le côté, le haut pointe vers le centre de l’écran, et la gauche et la droite tournent avec le téléphone. Fonctionne partout où la barre de navigation d’Android s’affiche, même quand %1$s est masqué.</string>
- <string name="not_used">Non utilisée</string>
+ <string name="not_used">Non utilisé</string>
  <string name="dock">Dock</string>
  <string name="use_dock">Utiliser le Dock</string>
  <string name="dock_first">Activez d’abord le Dock</string>
@@ -191,7 +191,7 @@
  <string name="up_to">Jusqu’à %1$d</string>
  <string name="pinned_apps">Applis épinglées</string>
  <string name="recent_apps">Applis récentes</string>
- <string name="recent_summary">Vos dernières applis, la plus récente en dernier</string>
+ <string name="recent_summary">Vos dernières applis, la plus récente en dernier, comme dans Récents</string>
  <string name="usage_needs">Nécessite Accès aux données d’utilisation</string>
  <string name="usage_needs_text">Sans elle, %1$s ne peut pas savoir quelles applis vous avez utilisées en dernier.</string>
  <string name="position">Position</string>

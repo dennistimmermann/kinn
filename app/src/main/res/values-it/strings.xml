@@ -181,7 +181,7 @@
  <string name="right">Destra</string>
  <string name="nothing">Niente</string>
  <string name="swipe_note">Scorri verso l’alto, verso sinistra o verso destra sulla barra di %1$s. Con la barra di lato, l’alto punta al centro dello schermo, e sinistra e destra ruotano con il telefono. Funziona ovunque sia visibile la barra di navigazione di Android, anche quando %1$s è nascosto.</string>
- <string name="not_used">Non usata</string>
+ <string name="not_used">Non usato</string>
  <string name="dock">Dock</string>
  <string name="use_dock">Usa il Dock</string>
  <string name="dock_first">Prima attiva il Dock</string>
@@ -191,7 +191,7 @@
  <string name="up_to">Fino a %1$d</string>
  <string name="pinned_apps">App fissate</string>
  <string name="recent_apps">App recenti</string>
- <string name="recent_summary">Le tue ultime app, la più recente per ultima</string>
+ <string name="recent_summary">Le tue ultime app, la più recente per ultima, come in Recenti</string>
  <string name="usage_needs">Richiede Accesso dati di utilizzo</string>
  <string name="usage_needs_text">Senza di essa, %1$s non può sapere quali app hai usato per ultime.</string>
  <string name="position">Posizione</string>

@@ -191,7 +191,7 @@
  <string name="up_to">最大 %1$d 個</string>
  <string name="pinned_apps">固定したアプリ</string>
  <string name="recent_apps">最近使ったアプリ</string>
- <string name="recent_summary">最近使ったアプリを古い順に表示</string>
+ <string name="recent_summary">「最近」と同じように、最近使ったアプリを古い順に表示</string>
  <string name="usage_needs">[使用状況へのアクセス] が必要です</string>
  <string name="usage_needs_text">許可しない場合、%1$s は最近使ったアプリを判別できません。</string>
  <string name="position">位置</string>

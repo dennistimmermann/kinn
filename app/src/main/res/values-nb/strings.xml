@@ -35,10 +35,10 @@
  <string name="coffee_summary">%1$s er gratis. Støtt appen på Ko-fi.</string>
  <string name="tip">Gi tips</string>
  <string name="tip_summary">%1$s er gratis. Tips via Google Play hjelper.</string>
- <string name="tip_thanks">Takk for tipset!</string>
+ <string name="tip_thanks">Takk for tipsen!</string>
  <string name="tip_given">Takk for at du støtter %1$s.</string>
- <string name="tip_pending">Tipset ditt venter. Google Play fullfører det når betalingen har gått gjennom.</string>
- <string name="tip_failed">Google Play kunne ikke fullføre tipset. Prøv igjen senere.</string>
+ <string name="tip_pending">Tipsen din venter på behandling. Google Play fullfører den når betalingen har gått gjennom.</string>
+ <string name="tip_failed">Google Play kunne ikke fullføre tipsen. Prøv igjen senere.</string>
  <string name="about_app">Om %1$s</string>
  <string name="version">Versjon</string>
  <string name="version_summary">Versjon %1$s</string>
@@ -191,7 +191,7 @@
  <string name="up_to">Opptil %1$d</string>
  <string name="pinned_apps">Festede apper</string>
  <string name="recent_apps">Nylige apper</string>
- <string name="recent_summary">De siste appene dine, nyeste sist</string>
+ <string name="recent_summary">De siste appene dine, nyeste sist, som i Nylige</string>
  <string name="usage_needs">Krever Brukstilgang</string>
  <string name="usage_needs_text">Uten den kan ikke %1$s vite hvilke apper du brukte sist.</string>
  <string name="position">Plassering</string>
@@ -199,7 +199,7 @@
  <string name="above_buttons">Over knappene</string>
  <string name="choose_apps">Velg apper</string>
  <string name="pick_note">Dock har plass til opptil %2$d apper. Du endrer rekkefølgen på siden Dock.</string>
- <string name="swipe_needs">Når Android håndterer trykk, får navigasjonsraden trykkene dine, så %1$s kan ikke oppdage en sveip.</string>
+ <string name="swipe_needs">Når Android håndterer trykk, får navigasjonsraden trykkene dine, så %1$s kan ikke oppdage et sveip.</string>
  <string name="dock_note">Åpnes med sveipet eller det lange trykket du setter til Dock. Trykk på en ledig plass i den for å legge til en app der. Fungerer overalt der Androids navigasjonsrad vises, også når %1$s er skjult.</string>
  <string name="unused">Ingenting åpner Dock</string>
  <string name="unused_text">Sett et sveip eller langt trykk til Dock for å bruke den.</string>

@@ -127,6 +127,7 @@ class DeviceProbe {
         settings()
         plain()
         check("bar over an app (portrait)") { aligned("app") }
+        step("Android's bar over an app") { android("app") }
         check("Kinn's keys over Android's buttons") {
             val nodes = kinn().navBar(kinn().windows)?.root?.buttons()?.associateBy { it.viewIdResourceName?.substringAfter(":id/") ?: "" }
                 ?: return@check false to "no nav bar window"
@@ -135,32 +136,21 @@ class DeviceProbe {
             (keys.isNotEmpty() && offsets.all { (_,d) -> d!=null && kotlin.math.abs(d)<=app.dp(4) }) to
                 offsets.joinToString { (id,d) -> "$id ${d ?: "no node"} px" }
         }
-        check("tap Kinn's Back") {
-            tap("back")
-            val ms = until(3000) { top()==settings }
-            (ms>=0) to "top ${top()} after ${ms} ms (Plain over Settings, expected Settings)"
-        }
+        check("tap Kinn's Back") { tapped("back") { top()==settings } }
         check("tap Kinn's Home") {
-            tap("home")
-            val ms = until(3000) { top()==app.launcher() }
-            Thread.sleep(1500)
-            shot("home")
-            (ms>=0) to "top ${top()} after ${ms} ms (expected the launcher ${app.launcher()})"
+            tapped("home") { top()==app.launcher() }.also { Thread.sleep(1500); shot("home") }
         }
         check("bar on the Home screen") { aligned("home-bar") }
         check("tap Kinn's Recents") {
             settings()
-            tap("recent_apps")
-            val ms = until(3000) { top()!=settings }
-            Thread.sleep(1500)
-            shot("recents")
-            (ms>=0) to "top ${top()} after ${ms} ms; windows: ${ui.windows.joinToString { "${it.title}(${it.type})" }}"
+            tapped("recent_apps") { top()!=settings }.also { Thread.sleep(1500); shot("recents") }
         }
         key("HOME")
         check("keyboard") {
             sh("am start -W -n $tests/${Typing::class.java.name}")
             Thread.sleep(2500)
             shot("keyboard")
+            android("keyboard")
             dumpNav()
             null to "keys ${main { field<List<Key>>("keys")?.map { it.button.id } }}"
         }
@@ -202,7 +192,7 @@ class DeviceProbe {
             Thread.sleep(3000)
         }
         check("bar over an app (landscape)") { aligned("landscape") }
-        step("landscape nav") { dumpNav() }
+        step("landscape nav") { dumpNav(); android("landscape") }
         put("system","user_rotation","0")
         Thread.sleep(2000)
     }
@@ -214,6 +204,7 @@ class DeviceProbe {
         check("gesture handle") {
             val ids = main { field<List<Key>>("keys")?.map { it.button.id } }
             val (ok,notes) = aligned("gesture-app")
+            android("gesture-app")
             (ok && ids==listOf(Handle.id) && kinn().gestures()) to "keys $ids; $notes"
         }
         key("HOME")
@@ -283,6 +274,28 @@ class DeviceProbe {
         return r!!.getOrThrow()
     }
     private fun onScreen(v:View) = IntArray(2).let { v.getLocationOnScreen(it); Rect(it[0],it[1],it[0]+v.width,it[1]+v.height) }
+    // Taps Kinn's key and waits for done; on a miss, whether a second tap or Kinn's forward() alone does it.
+    private fun tapped(id:String, done:()->Boolean):Pair<Boolean,String> {
+        tap(id)
+        val ms = until(3000,done)
+        if(ms>=0) return true to "top ${top()} after $ms ms"
+        val notes = "missed: top ${top()}"
+        tap(id)
+        val again = until(3000,done)
+        if(again>=0) return false to "$notes; a second tap worked after $again ms"
+        val button = main { field<List<Key>>("keys")!!.first { it.button.id==id }.button }
+        val forwarded = main { kinn().forward(button,false) }
+        val direct = until(3000,done)
+        return false to "$notes; a second tap missed too; forward() returned $forwarded, ${if(direct>=0) "and worked after $direct ms" else "without effect"}; top ${top()}"
+    }
+    // The same view with Kinn off, so Android's own bar shows for comparison.
+    private fun android(name:String) {
+        app.prefs.edit().putBoolean("on",false).commit()
+        Thread.sleep(1500)
+        shot("$name-android")
+        app.prefs.edit().putBoolean("on",true).commit()
+        Thread.sleep(1500)
+    }
     // Taps Kinn's key for Android's button id where Kinn drew it.
     private fun tap(id:String) {
         val k = main { field<List<Key>>("keys")?.firstOrNull { it.button.id==id }?.let(::onScreen) } ?: error("Kinn has no key $id")

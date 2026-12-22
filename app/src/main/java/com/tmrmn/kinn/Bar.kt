@@ -61,8 +61,8 @@ object Timing {
     // Previous app's fallback: Recents again this soon is Pixel's quick switch. Pixel Launcher queues the second until
     // Recents is open (~560 ms), so a shorter gap only helps with shortened animations; 50 leaves a margin over 0 (measured).
     const val quick=50L
-    // Previous app's task: the app left still in front this long after moveTaskToFront means the task was gone; quick switch
-    // instead. Over three times a cold start on the Pixel 11 Pro (Chrome resumed after ~0.3 s), so a slower phone doesn't switch twice.
+    // Previous app's task: not in front this long after moveTaskToFront means the task was gone; quick switch instead. Over
+    // three times a cold start on the Pixel 11 Pro (Chrome resumed after ~0.3 s), so a slower phone doesn't switch twice.
     const val missed=1000L
     const val snap=250L      // the Dock snapping open or closed
 }
@@ -194,6 +194,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(!atHome) overview?.open=false
         if(opened) recents()
         val t=w.task
+        if(t==target) handler.removeCallbacks(missed)
         if(atHome || p==packageName || t<0) return
 
         tasks.remove(t)
@@ -683,20 +684,19 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private val split=mutableSetOf<Int>()
     private fun part(w:AccessibilityWindowInfo) =
         Rect().also(w::getBoundsInScreen).let { r -> wm.currentWindowMetrics.bounds.let { r.width()<it.width() || r.height()<it.height() } }
-    private var left=-1
     private var target=-1
-    // Straight to the task (~25 ms to the app). Without one, when the call fails, or when the app in front is still the one
-    // left (Android ignores a task gone from Recents), Recents twice, Pixel's quick switch (~580 ms).
+    // Straight to the task (~25 ms to the app). Without one, when the call fails, or when the task doesn't come to the front
+    // within Timing.missed (Android ignores a task gone from Recents), Recents twice, Pixel's quick switch (~580 ms). Judged by
+    // the target, not the app left, so returning to that app by another route meanwhile doesn't switch again.
     fun previous() {
         handler.removeCallbacks(missed)
         val list=windows
-        left=front(list)?.task ?: -1
         val shown=list.map { it.task }
         target=tasks.firstOrNull { it !in shown } ?: -1
         if(target<0 || target in split || runCatching { getSystemService(ActivityManager::class.java).moveTaskToFront(target,0) }.isFailure) return quickSwitch()
         handler.postDelayed(missed,Timing.missed)
     }
-    private val missed=Runnable { if(front(windows)?.task==left) { tasks.remove(target); quickSwitch() } }
+    private val missed=Runnable { if(front(windows)?.task!=target) { tasks.remove(target); quickSwitch() } }
     private fun quickSwitch() {
         performGlobalAction(GLOBAL_ACTION_RECENTS)
         handler.postDelayed({ performGlobalAction(GLOBAL_ACTION_RECENTS) },Timing.quick)

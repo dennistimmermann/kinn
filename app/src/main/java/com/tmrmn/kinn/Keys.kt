@@ -16,7 +16,6 @@ import android.view.accessibility.AccessibilityWindowInfo
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.LinearLayout
-import android.widget.Space
 import kotlin.math.*
 
 // What Kinn's bar draws: Android's buttons as keys with Android's icons and press pill, laid out in a row, and the corners.
@@ -159,7 +158,8 @@ class Key(c:Context,val button:Button): View(c) {
         // The handle fills its key along the bar.
         val thick=context.dp(Handle.thick)
         val (w,h)=when { !handle -> icon.intrinsicWidth to icon.intrinsicHeight; width>=height -> width to thick; else -> thick to height }
-        val l=(width-w)/2; val t=(height-h)/2
+        // Centred as Android's ImageView does, halves up.
+        val l=((width-w)/2f).roundToInt(); val t=((height-h)/2f).roundToInt()
         icon.setBounds(l,t,l+w,t+h)
         // Only the icon moves; the touch zones and the press pill stay.
         val (along,across)=context.shift()
@@ -230,20 +230,21 @@ object Ghost {
 
 // A view (key) for each of Android's buttons where Android has it: Kinn's keys, or the pills for presses while it is hidden.
 // zones() lays the touch areas over it.
-fun Context.row(side:Int,buttons:List<Button>,key:(Button)->View) = LinearLayout(this).apply {
+fun Context.row(side:Int,buttons:List<Button>,key:(Button)->View):LinearLayout = object:LinearLayout(this) {
+    // Placed to the pixel: weights round each part down, which added up to 2 px along the bar.
+    override fun onLayout(changed:Boolean,l:Int,t:Int,r:Int,b:Int) = buttons.forEachIndexed { i,(_,_,start,end) ->
+        val vertical=orientation==VERTICAL
+        val length=if(vertical) height else width
+        val from=(start*length).roundToInt(); val to=(end*length).roundToInt()
+        if(vertical) getChildAt(i).layout(0,from,width,to) else getChildAt(i).layout(from,0,to,height)
+    }
+}.apply {
     // Android's press pill can be wider than its button; the row's own bounds still clip it, and the keys a slide uncovers (pin()).
     clipChildren=false
     outlineProvider=ViewOutlineProvider.BOUNDS
     clipToOutline=true
     if(side!=Gravity.BOTTOM) orientation = LinearLayout.VERTICAL
-    fun weight(w:Float) = if(side==Gravity.BOTTOM) LinearLayout.LayoutParams(0,-1,w) else LinearLayout.LayoutParams(-1,0,w)
-    var at=0f
-    for(b in buttons) {
-        addView(Space(context),weight(b.start-at))
-        addView(key(b),weight(b.end-b.start))
-        at=b.end
-    }
-    addView(Space(context),weight(1-at))
+    buttons.forEach { addView(key(it),-1,-1) }
 }
 
 // Of Kinn's icons, in %; dimmer icons for a bar that blends in. Pref -1 follows the screen's brightness: its setting is

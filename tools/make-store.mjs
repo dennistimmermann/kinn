@@ -32,7 +32,6 @@ html, body { margin: 0; padding: 0; overflow: hidden; }
 .radius { mask-image: linear-gradient(30deg, #000 444px, transparent 498px); }
 .radius .corner { transform: translate(var(--at)) scale(var(--r)); }
 .big .lockup { gap: 34px; } .big svg { width: 130px; height: 130px; } .big .name { font-size: 96px; }
-.label { font: 700 64px/1 Jost, sans-serif; margin: 0; }
 `;
 const html = body => '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><link rel="stylesheet" href="/docs/assets/style.css"><style>' + css + '</style></head><body>' + body + '</body></html>';
 const lockup = '<div class="lockup">' + mark + '<span class="name">Kinn</span></div>';
@@ -46,14 +45,13 @@ const pano = (captions, ...look) => html('<div class="pano"><div style="' + PANO
   captions.map((cap, i) => '<p class="cap" style="left:' + PANO.caps[i][0] + 'px;top:' + PANO.caps[i][1] + 'px">' + cap + '</p>').join('') +
   '<div style="' + PANO.lockup + '">' + lockup + '</div></div>');
 
-// Screenshot 3: Kinn's corner radius options, one flipped phone's chin each, the rest of the phone faded out up and right where
-// its label sits. Each corner is drawn at the screen's radius times --r, and the Corner radius row's summary says the same.
-// Labels are Dennis's (2026-12-21), plainer than the app's option names; the phones' screens keep the app's own summaries.
-const RADII = [['Full', 1, t('radius_matches')], ['Half', .5, t('radius_half')], ['Square', 0, t('square')]];
-const CORNERS = { width: 1528, left: 60, top: -5, step: 430, label: 548 };
+// Screenshot 3: Kinn's corner radius options, one flipped phone's chin each, the rest of the phone faded out. Each corner is
+// drawn at the screen's radius times --r, and the Corner radius row, scrolled to the chin, names the option (Dennis, 2026-12-22).
+const RADII = [[1, t('radius_matches')], [.5, t('radius_half')], [0, t('square')]];
+const CORNERS = { width: 1528, left: 60, top: -5, step: 430 };
 const corners = html('<div class="pano one"><p class="cap" style="left:100px;top:120px">Adjustable corners</p>' +
-  RADII.map(([label, r, summary], i) => '<div class="radius" style="--r:' + r + ';left:' + CORNERS.left + 'px;top:' + (CORNERS.top + i * CORNERS.step) + 'px;width:' + CORNERS.width + 'px">' +
-    phone('', 'flip').replace(t('radius_half'), summary) + '</div><p class="label" style="right:100px;top:' + (CORNERS.top + i * CORNERS.step + CORNERS.label) + 'px">' + label + '</p>').join('') + '</div>');
+  RADII.map(([r, summary], i) => '<div class="radius" style="--r:' + r + ';left:' + CORNERS.left + 'px;top:' + (CORNERS.top + i * CORNERS.step) + 'px;width:' + CORNERS.width + 'px">' +
+    phone('', 'flip', 'radius').replace(t('radius_half'), summary) + '</div>').join('') + '</div>');
 
 // Screenshot 4: the feature graphic's content composed for 9:16: the logo top, the phone in the middle, its line below.
 const poster = html('<div class="pano one"><div class="big" style="left:100px;top:330px">' + lockup + '</div>' +

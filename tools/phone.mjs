@@ -1,13 +1,14 @@
 // Draws the hero's isometric phone (true isometric: axes 30 degrees off horizontal) and prints the SVG.
 // Units are the Pixel 11 Pro's own pixels: screen 1280 x 2856, Android's bar 122 tall, 3 px per dp.
-// Texts and icons are read from the app, so the screen shows Kinn's real Settings: node phone.mjs [repo] [split] [flip] [dock|gesture]
+// Texts and icons are read from the app, so the screen shows Kinn's real Settings: node phone.mjs [repo] [split] [flip] [dock|gesture|radius]
 // split (0 to 1, optional): Kinn only left of that point across the bar, Android's own bar right of it, like a wipe.
 // flip: seen from the other side, the chin at the bottom left and the top end at the top right (the store's panoramas).
 // dock: the Dock open below the risen keys, the screen on the Long press page. gesture: gesture navigation, Kinn's bar at
-// its thinner inset with its own handle, and Settings without the rows that need 3 buttons.
+// its thinner inset with its own handle, and Settings without the rows that need 3 buttons. radius: Settings scrolled to the
+// Corner radius row instead.
 import { readFileSync } from 'node:fs';
 const res = (process.argv[2] || new URL('..', import.meta.url).pathname)+'/app/src/main/res/';
-const split = +process.argv[3], [flip,dock,gesture] = ['flip','dock','gesture'].map(o => process.argv.slice(4).includes(o));
+const split = +process.argv[3], [flip,dock,gesture,radius] = ['flip','dock','gesture','radius'].map(o => process.argv.slice(4).includes(o));
 if(process.argv[3] && !(split > 0 && split < 1)) throw new Error('split is between 0 and 1: '+process.argv[3]);
 const strings = readFileSync(res+'values/strings.xml','utf8');
 const t = name => strings.match(new RegExp('name="'+name+'"[^>]*>([^<]*)<'))[1].replace('%1$s','Kinn');
@@ -24,7 +25,7 @@ const NAV = gesture ? 61 : BAR, HANDLE = [274,10];
 const LIFT = dock ? (76+8)*DP : 0;     // the open Dock's row (Dock.size + Dock.pad), which Kinn's bar rises by
 const KT = SL-NAV-LIFT;                // the top of Kinn's bar
 const STATUS = RS, TOP = STATUS+64*DP;    // status bar, its row centred on the corners' middle; the collapsed app bar below it
-const END = SL-NAV+26;                // the list is scrolled so the Long press row (gesture: Navigation mode) ends just inside Android's bar
+const END = SL-NAV+26;                // the list is scrolled so the Long press row (gesture: Navigation mode, radius: Corner radius) ends just inside Android's bar
 
 const E = BEZEL+RIM, uL = -E, uR = SW+E, vT = -E, B = SL+E, R = RS+E;
 // The outline as projected: flipped, the phone turns a quarter in its plane (rotate(90): u,v to -v,u), a real view from
@@ -108,7 +109,7 @@ const main = (y,title,knobs) => '<rect class="card" x="'+PAD+'" y="'+y+'" width=
 // Settings, scrolled so the Long press row (gesture: Navigation mode) ends just inside Android's bar and the Use Kinn card sits
 // right below the app bar; with the Use Kinn switch both ways (style.css picks one).
 function settings() {
-  const { svg, ends } = group(sections,92*DP), anchor = ends[t(gesture ? 'navigation_mode' : 'long_press')];
+  const { svg, ends } = group(sections,92*DP), anchor = ends[t(radius ? 'radius' : gesture ? 'navigation_mode' : 'long_press')];
   return '<g transform="translate(0 '+(END-anchor)+')">'+svg+main(0,t('use'),(x,cy) => toggle(x,cy,true,'on')+toggle(x,cy,false,'off'))+'</g>\n      '+
     bar(lockup);
 }

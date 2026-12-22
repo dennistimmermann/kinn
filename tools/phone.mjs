@@ -7,11 +7,12 @@
 // its thinner inset with its own handle, and Settings without the rows that need 3 buttons. radius: Settings scrolled to the
 // Corner radius row instead. Both are the store's cut chins: the phone sliced off across its length (flipped only).
 import { readFileSync } from 'node:fs';
-const res = (process.argv[2] || new URL('..', import.meta.url).pathname)+'/app/src/main/res/';
+const app = (process.argv[2] || new URL('..', import.meta.url).pathname)+'/app/', res = app+'src/main/res/';
 const split = +process.argv[3], [flip,dock,gesture,radius] = ['flip','dock','gesture','radius'].map(o => process.argv.slice(4).includes(o));
 if(process.argv[3] && !(split > 0 && split < 1)) throw new Error('split is between 0 and 1: '+process.argv[3]);
 const strings = readFileSync(res+'values/strings.xml','utf8');
 const t = name => strings.match(new RegExp('name="'+name+'"[^>]*>([^<]*)<'))[1].replace('%1$s','Kinn');
+const version = readFileSync(app+'build.gradle.kts','utf8').match(/versionName = "([^"]+)"/)[1];
 const paths = name => [...readFileSync(res+'drawable/'+name+'.xml','utf8').matchAll(/pathData="([^"]*)"/g)].map(m => m[1]);
 
 const c = Math.cos(Math.PI/6), s = .5, f = n => +n.toFixed(1);
@@ -63,7 +64,7 @@ const sections = [
   [t('behaviour'),[['visibility_off',t('hide_kinn'),t('short_home')],['battery_saver',t('saver_off'),null,false],...three([['alt_route',t('taps'),t('handled_android')]]),['animation',t('shift'),t('off')],['mobile',t('navigation_mode'),t(gesture ? 'gesture_navigation' : 'button_navigation'),'out']]],
   ...three([[t('gestures'),[['touch_long',t('long_press'),t('off')],['swipe',t('swipe'),t('off')]]],[t('extras'),[['dock_to_bottom',t('dock'),t('off')]]]]),
   [t('permissions'),[['shield',t('accessibility'),t('on')],['bolt',t('smooth'),t('on')],...three([['dock_to_bottom',t('recent_apps'),t('on')]])]],
-  [t('about'),[['coffee',t('coffee'),t('coffee_summary')],['info',t('about_app'),t('version_summary').replace('Kinn','1.0.4')]]],
+  [t('about'),[['coffee',t('coffee'),t('coffee_summary')],['info',t('about_app'),t('version_summary').replace('Kinn',version)]]],
 ].slice(0, gesture ? 2 : undefined);   // gesture's cut chin ends the list at Navigation mode, so the gap above the bar stays clear
 const GAP = 2*DP, PAD = 16*DP, OUT = 20*DP, IN = 4*DP, TEXT = 2*PAD+56*DP, LINE = 20*DP;
 // shortcut: wraps by character count (about 34 of Jost at 16 dp fit a row), not by measured width.

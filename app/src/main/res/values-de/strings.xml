@@ -36,7 +36,7 @@
  <string name="tip">Trinkgeld geben</string>
  <string name="tip_summary">%1$s ist kostenlos. Ein Trinkgeld über Google Play hilft.</string>
  <string name="tip_thanks">Danke für das Trinkgeld!</string>
- <string name="tip_given">Danke, dass du %1$s unterstützt.</string>
+ <string name="tip_given">🎉 Danke, dass du %1$s unterstützt.</string>
  <string name="tip_pending">Dein Trinkgeld ist ausstehend. Google Play schließt es ab, sobald die Zahlung durch ist.</string>
  <string name="tip_failed">Google Play konnte das Trinkgeld nicht abschließen. Versuche es später noch einmal.</string>
  <string name="about_app">Über %1$s</string>
@@ -48,7 +48,7 @@
  <string name="skip">Überspringen</string>
  <string name="not_now">Nicht jetzt</string>
  <string name="navigation">Navigation</string>
- <string name="nav_text">%1$s funktioniert mit der Bedienung über 3 Buttons und über Gesten. Es legt sein Kinn hinter die Schaltflächen von Android oder die Gestenleiste.</string>
+ <string name="nav_text">%1$s funktioniert mit der Bedienung über 3 Buttons und über Gesten. Es legt sein Kinn an die Stelle der Schaltflächen von Android oder der Gestenleiste.</string>
  <string name="change_navigation">Navigationsmodus ändern</string>
  <string name="navigation_mode">Navigationsmodus</string>
  <string name="extras_buttons_only">Zusätzliche Funktionen wie langes Drücken und das Dock gibt es nur bei der Bedienung über 3 Buttons.</string>
@@ -64,7 +64,8 @@
  <string name="smooth_text">Optional. Mit „Über anderen Apps einblenden“ meldet Android %1$s sofort, wenn eine App die Navigationsleiste von Android ein- oder ausblendet.</string>
  <string name="smooth_hint">Ohne diese Berechtigung kann %1$s auf Änderungen der Navigationsleiste von Android bis zu 0,2 Sekunden verzögert reagieren.</string>
  <string name="get_started">Los geht’s</string>
- <string name="welcome_title">Gib deinem Pixel ein Kinn</string>
+ <string name="welcome_title">Gib deinem Smartphone ein Kinn</string>
+ <string name="welcome_title_pixel">Gib deinem Pixel ein Kinn</string>
  <string name="welcome_text">Mit %1$s verschmilzt die Navigationsleiste von Android mit dem Rahmen deines Smartphones, sodass sie wie ein Teil davon aussieht.</string>
  <string name="done">Fertig</string>
  <string name="ready">%1$s ist bereit</string>
@@ -217,8 +218,6 @@
   <item quantity="one">%d Aktion</item>
   <item quantity="other">%d Aktionen</item>
  </plurals>
- <string name="shortcut_on">Einschalten</string>
- <string name="shortcut_off">Ausschalten</string>
  <plurals name="hide_more">
   <item quantity="one">%1$s, %2$s und %3$d weitere</item>
   <item quantity="other">%1$s, %2$s und %3$d weitere</item>

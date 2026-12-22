@@ -57,7 +57,7 @@
  <string name="tip">Leave a tip</string>
  <string name="tip_summary">%1$s is free. A tip through Google Play helps.</string>
  <string name="tip_thanks">Thank you for the tip!</string>
- <string name="tip_given">Thank you for supporting %1$s.</string>
+ <string name="tip_given">🎉 Thank you for supporting %1$s.</string>
  <string name="tip_pending">Your tip is pending. Google Play completes it once the payment goes through.</string>
  <string name="tip_failed">Google Play couldn’t complete the tip. Please try again later.</string>
  <string name="about_app">About %1$s</string>
@@ -69,7 +69,7 @@
  <string name="skip">Skip</string>
  <string name="not_now">Not now</string>
  <string name="navigation">Navigation</string>
- <string name="nav_text">%1$s works with 3‑button and gesture navigation. It draws its chin behind Android’s buttons or its gesture handle.</string>
+ <string name="nav_text">%1$s works with 3‑button and gesture navigation. It draws its chin in place of Android’s buttons or its gesture handle.</string>
  <string name="change_navigation">Change navigation mode</string>
  <string name="navigation_mode">Navigation mode</string>
  <string name="extras_buttons_only">Additional features like long press and Dock are only available with 3‑button navigation.</string>
@@ -85,7 +85,8 @@
  <string name="smooth_text">Optional. With Display over other apps, Android tells %1$s as soon as an app shows or hides Android’s navigation bar.</string>
  <string name="smooth_hint">Without it, %1$s can be up to 0.2 seconds behind Android’s navigation bar.</string>
  <string name="get_started">Get started</string>
- <string name="welcome_title">Give your Pixel a chin</string>
+ <string name="welcome_title">Give your phone a chin</string>
+ <string name="welcome_title_pixel">Give your Pixel a chin</string>
  <string name="welcome_text">%1$s allows your Android navigation bar to blend into your bezel, so it looks like part of the phone.</string>
  <string name="done">Done</string>
  <string name="ready">%1$s is ready</string>
@@ -239,8 +240,6 @@
   <item quantity="one">%d action</item>
   <item quantity="other">%d actions</item>
  </plurals>
- <string name="shortcut_on">Turn on</string>
- <string name="shortcut_off">Turn off</string>
  <plurals name="hide_more">
   <item quantity="one">%1$s, %2$s and %3$d more</item>
   <item quantity="other">%1$s, %2$s and %3$d more</item>

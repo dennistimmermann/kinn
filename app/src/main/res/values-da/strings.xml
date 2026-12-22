@@ -36,7 +36,7 @@
  <string name="tip">Giv drikkepenge</string>
  <string name="tip_summary">%1$s er gratis. Drikkepenge via Google Play hjælper.</string>
  <string name="tip_thanks">Tak for drikkepengene!</string>
- <string name="tip_given">Tak, fordi du støtter %1$s.</string>
+ <string name="tip_given">🎉 Tak, fordi du støtter %1$s.</string>
  <string name="tip_pending">Dine drikkepenge afventer. Google Play gennemfører dem, når betalingen er gået igennem.</string>
  <string name="tip_failed">Google Play kunne ikke gennemføre drikkepengene. Prøv igen senere.</string>
  <string name="about_app">Om %1$s</string>
@@ -48,7 +48,7 @@
  <string name="skip">Spring over</string>
  <string name="not_now">Ikke nu</string>
  <string name="navigation">Navigation</string>
- <string name="nav_text">%1$s fungerer med navigation med tre knapper og navigering med bevægelser. Den tegner sin hage bag Androids knapper eller håndtaget til bevægelser.</string>
+ <string name="nav_text">%1$s fungerer med navigation med tre knapper og navigering med bevægelser. Den tegner sin hage i stedet for Androids knapper eller håndtaget til bevægelser.</string>
  <string name="change_navigation">Skift navigationstilstand</string>
  <string name="navigation_mode">Navigationstilstand</string>
  <string name="extras_buttons_only">Ekstra funktioner som langt tryk og Dock er kun tilgængelige med navigation med tre knapper.</string>
@@ -64,7 +64,8 @@
  <string name="smooth_text">Valgfrit. Med Vis over andre apps giver Android straks %1$s besked, når en app viser eller skjuler Androids navigationslinje.</string>
  <string name="smooth_hint">Uden den kan %1$s være op til 0,2 sekunder bagefter Androids navigationslinje.</string>
  <string name="get_started">Kom i gang</string>
- <string name="welcome_title">Giv din Pixel en hage</string>
+ <string name="welcome_title">Giv din telefon en hage</string>
+ <string name="welcome_title_pixel">Giv din Pixel en hage</string>
  <string name="welcome_text">%1$s får Androids navigationslinje til at gå i ét med rammen, så den ligner en del af telefonen.</string>
  <string name="done">Færdig</string>
  <string name="ready">%1$s er klar</string>
@@ -217,8 +218,6 @@
   <item quantity="one">%d handling</item>
   <item quantity="other">%d handlinger</item>
  </plurals>
- <string name="shortcut_on">Slå til</string>
- <string name="shortcut_off">Slå fra</string>
  <plurals name="hide_more">
   <item quantity="one">%1$s, %2$s og %3$d mere</item>
   <item quantity="other">%1$s, %2$s og %3$d mere</item>

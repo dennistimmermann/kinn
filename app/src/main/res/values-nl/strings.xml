@@ -36,7 +36,7 @@
  <string name="tip">Geef een fooi</string>
  <string name="tip_summary">%1$s is gratis. Een fooi via Google Play helpt.</string>
  <string name="tip_thanks">Bedankt voor de fooi!</string>
- <string name="tip_given">Bedankt dat je %1$s steunt.</string>
+ <string name="tip_given">🎉 Bedankt dat je %1$s steunt.</string>
  <string name="tip_pending">Je fooi is in behandeling. Google Play rondt hem af zodra de betaling is verwerkt.</string>
  <string name="tip_failed">Google Play kon de fooi niet afronden. Probeer het later opnieuw.</string>
  <string name="about_app">Over %1$s</string>
@@ -48,7 +48,7 @@
  <string name="skip">Overslaan</string>
  <string name="not_now">Niet nu</string>
  <string name="navigation">Navigatie</string>
- <string name="nav_text">%1$s werkt met navigatie met 3 knoppen en navigatie met gebaren. Het tekent zijn kin achter de knoppen van Android of de gebarenbalk.</string>
+ <string name="nav_text">%1$s werkt met navigatie met 3 knoppen en navigatie met gebaren. Het tekent zijn kin in plaats van de knoppen van Android of de gebarenbalk.</string>
  <string name="change_navigation">Navigatiemodus wijzigen</string>
  <string name="navigation_mode">Navigatiemodus</string>
  <string name="extras_buttons_only">Extra functies zoals lang indrukken en het Dock zijn alleen beschikbaar met navigatie met 3 knoppen.</string>
@@ -64,7 +64,8 @@
  <string name="smooth_text">Optioneel. Met Weergeven vóór andere apps laat Android %1$s direct weten wanneer een app de navigatiebalk van Android toont of verbergt.</string>
  <string name="smooth_hint">Zonder dit recht kan %1$s tot 0,2 seconden achterlopen op de navigatiebalk van Android.</string>
  <string name="get_started">Aan de slag</string>
- <string name="welcome_title">Geef je Pixel een kin</string>
+ <string name="welcome_title">Geef je telefoon een kin</string>
+ <string name="welcome_title_pixel">Geef je Pixel een kin</string>
  <string name="welcome_text">%1$s laat de navigatiebalk van Android opgaan in de rand van je scherm, zodat hij eruitziet als een deel van de telefoon.</string>
  <string name="done">Klaar</string>
  <string name="ready">%1$s is klaar</string>
@@ -217,8 +218,6 @@
   <item quantity="one">%d actie</item>
   <item quantity="other">%d acties</item>
  </plurals>
- <string name="shortcut_on">Aanzetten</string>
- <string name="shortcut_off">Uitzetten</string>
  <plurals name="hide_more">
   <item quantity="one">%1$s, %2$s en nog %3$d</item>
   <item quantity="other">%1$s, %2$s en nog %3$d</item>

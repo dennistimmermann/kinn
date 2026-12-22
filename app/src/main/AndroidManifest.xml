@@ -16,7 +16,6 @@
     <action android:name="android.intent.action.MAIN"/>
     <category android:name="android.intent.category.LAUNCHER"/>
    </intent-filter>
-   <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
   </activity>
   <service android:name=".BarService" android:exported="true" android:label="@string/app_name" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
    <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
@@ -34,8 +33,5 @@
     <action android:name="com.tmrmn.kinn.action.TOGGLE"/>
    </intent-filter>
   </receiver>
-  <!-- Launched only by Android for its shortcuts; its own empty task, so Kinn's settings don't come to the front. -->
-  <activity android:name=".Shortcut" android:exported="false" android:theme="@android:style/Theme.NoDisplay"
-   android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true"/>
  </application>
 </manifest>

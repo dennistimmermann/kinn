@@ -4,6 +4,7 @@ package com.tmrmn.kinn
 
 import android.app.StatusBarManager
 import android.content.ComponentName
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -115,7 +116,7 @@ private fun Welcome(steps:Int, start:()->Unit) = Flow(listOf(true)+List(steps) {
     Lockup(44.dp,32.sp,Modifier.align(Alignment.CenterHorizontally).padding(top=28.dp))
     Graphic(Modifier.align(Alignment.CenterHorizontally).padding(top=8.dp,bottom=4.dp))
 }) {
-    Header(null,string(R.string.welcome_title),string(R.string.welcome_text))
+    Header(null,string(if(Build.MANUFACTURER=="Google" && Build.MODEL.startsWith("Pixel")) R.string.welcome_title_pixel else R.string.welcome_title),string(R.string.welcome_text))
 }
 
 @Composable

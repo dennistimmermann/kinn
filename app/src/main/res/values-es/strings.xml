@@ -36,7 +36,7 @@
  <string name="tip">Deja una propina</string>
  <string name="tip_summary">%1$s es gratis. Una propina a través de Google Play ayuda.</string>
  <string name="tip_thanks">¡Gracias por la propina!</string>
- <string name="tip_given">Gracias por apoyar %1$s.</string>
+ <string name="tip_given">🎉 Gracias por apoyar %1$s.</string>
  <string name="tip_pending">Tu propina está pendiente. Google Play la completará cuando se procese el pago.</string>
  <string name="tip_failed">Google Play no ha podido completar la propina. Inténtalo de nuevo más tarde.</string>
  <string name="about_app">Información de %1$s</string>
@@ -48,7 +48,7 @@
  <string name="skip">Saltar</string>
  <string name="not_now">Ahora no</string>
  <string name="navigation">Navegación</string>
- <string name="nav_text">%1$s funciona con la navegación con 3 botones y con la navegación por gestos. Dibuja su barbilla detrás de los botones de Android o de su barra de gestos.</string>
+ <string name="nav_text">%1$s funciona con la navegación con 3 botones y con la navegación por gestos. Dibuja su barbilla en lugar de los botones de Android o de su barra de gestos.</string>
  <string name="change_navigation">Cambiar modo de navegación</string>
  <string name="navigation_mode">Modo de navegación</string>
  <string name="extras_buttons_only">Las funciones adicionales, como mantener pulsado y el Dock, solo están disponibles con la navegación con 3 botones.</string>
@@ -64,7 +64,8 @@
  <string name="smooth_text">Opcional. Con Mostrar sobre otras aplicaciones, Android avisa a %1$s en cuanto una aplicación muestra u oculta la barra de navegación de Android.</string>
  <string name="smooth_hint">Sin este permiso, %1$s puede ir hasta 0,2 segundos por detrás de la barra de navegación de Android.</string>
  <string name="get_started">Empezar</string>
- <string name="welcome_title">Ponle barbilla a tu Pixel</string>
+ <string name="welcome_title">Ponle barbilla a tu teléfono</string>
+ <string name="welcome_title_pixel">Ponle barbilla a tu Pixel</string>
  <string name="welcome_text">%1$s hace que la barra de navegación de Android se funda con el marco de la pantalla, como si fuera parte del teléfono.</string>
  <string name="done">Hecho</string>
  <string name="ready">%1$s está listo</string>
@@ -219,8 +220,6 @@
   <item quantity="many">%d acciones</item>
   <item quantity="other">%d acciones</item>
  </plurals>
- <string name="shortcut_on">Activar</string>
- <string name="shortcut_off">Desactivar</string>
  <plurals name="hide_more">
   <item quantity="one">%1$s, %2$s y %3$d más</item>
   <item quantity="many">%1$s, %2$s y %3$d más</item>

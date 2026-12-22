@@ -36,7 +36,7 @@
  <string name="tip">Laisser un pourboire</string>
  <string name="tip_summary">%1$s est gratuit. Un pourboire via Google Play aide.</string>
  <string name="tip_thanks">Merci pour le pourboire !</string>
- <string name="tip_given">Merci de soutenir %1$s.</string>
+ <string name="tip_given">🎉 Merci de soutenir %1$s.</string>
  <string name="tip_pending">Votre pourboire est en attente. Google Play le finalisera une fois le paiement effectué.</string>
  <string name="tip_failed">Google Play n’a pas pu finaliser le pourboire. Réessayez plus tard.</string>
  <string name="about_app">À propos de %1$s</string>
@@ -48,7 +48,7 @@
  <string name="skip">Ignorer</string>
  <string name="not_now">Pas maintenant</string>
  <string name="navigation">Navigation</string>
- <string name="nav_text">%1$s fonctionne avec la navigation à trois boutons et la navigation par gestes. Il dessine son menton derrière les boutons d’Android ou sa barre de gestes.</string>
+ <string name="nav_text">%1$s fonctionne avec la navigation à trois boutons et la navigation par gestes. Il dessine son menton à la place des boutons d’Android ou de sa barre de gestes.</string>
  <string name="change_navigation">Modifier le mode de navigation</string>
  <string name="navigation_mode">Mode de navigation</string>
  <string name="extras_buttons_only">Les fonctionnalités supplémentaires comme l’appui prolongé et le Dock ne sont disponibles qu’avec la navigation à trois boutons.</string>
@@ -64,7 +64,8 @@
  <string name="smooth_text">Facultatif. Avec Superposition sur d’autres applis, Android prévient %1$s dès qu’une appli affiche ou masque la barre de navigation d’Android.</string>
  <string name="smooth_hint">Sans cette autorisation, %1$s peut avoir jusqu’à 0,2 seconde de retard sur la barre de navigation d’Android.</string>
  <string name="get_started">Commencer</string>
- <string name="welcome_title">Donnez un menton à votre Pixel</string>
+ <string name="welcome_title">Donnez un menton à votre téléphone</string>
+ <string name="welcome_title_pixel">Donnez un menton à votre Pixel</string>
  <string name="welcome_text">%1$s fond la barre de navigation d’Android dans la bordure de l’écran, comme si elle faisait partie du téléphone.</string>
  <string name="done">OK</string>
  <string name="ready">%1$s est prêt</string>
@@ -219,8 +220,6 @@
   <item quantity="many">%d actions</item>
   <item quantity="other">%d actions</item>
  </plurals>
- <string name="shortcut_on">Activer</string>
- <string name="shortcut_off">Désactiver</string>
  <plurals name="hide_more">
   <item quantity="one">%1$s, %2$s et %3$d autre</item>
   <item quantity="many">%1$s, %2$s et %3$d autres</item>

@@ -14,3 +14,4 @@ signing.properties
 .DS_Store
 .claude/worktrees/
 dist/
+brag-output/

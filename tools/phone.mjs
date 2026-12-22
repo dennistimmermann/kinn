@@ -5,7 +5,7 @@
 // flip: seen from the other side, the chin at the bottom left and the top end at the top right (the store's panoramas).
 // dock: the Dock open below the risen keys, the screen on the Long press page. gesture: gesture navigation, Kinn's bar at
 // its thinner inset with its own handle, and Settings without the rows that need 3 buttons. radius: Settings scrolled to the
-// Corner radius row instead.
+// Corner radius row instead. Both are the store's cut chins: the phone sliced off across its length (flipped only).
 import { readFileSync } from 'node:fs';
 const res = (process.argv[2] || new URL('..', import.meta.url).pathname)+'/app/src/main/res/';
 const split = +process.argv[3], [flip,dock,gesture,radius] = ['flip','dock','gesture','radius'].map(o => process.argv.slice(4).includes(o));
@@ -64,7 +64,7 @@ const sections = [
   ...three([[t('gestures'),[['touch_long',t('long_press'),t('off')],['swipe',t('swipe'),t('off')]]],[t('extras'),[['dock_to_bottom',t('dock'),t('off')]]]]),
   [t('permissions'),[['shield',t('accessibility'),t('on')],['bolt',t('smooth'),t('on')],...three([['dock_to_bottom',t('recent_apps'),t('on')]])]],
   [t('about'),[['coffee',t('coffee'),t('coffee_summary')],['info',t('about_app'),t('version_summary').replace('Kinn','1.0.4')]]],
-];
+].slice(0, gesture ? 2 : undefined);   // gesture's cut chin ends the list at Navigation mode, so the gap above the bar stays clear
 const GAP = 2*DP, PAD = 16*DP, OUT = 20*DP, IN = 4*DP, TEXT = 2*PAD+56*DP, LINE = 20*DP;
 // shortcut: wraps by character count (about 34 of Jost at 16 dp fit a row), not by measured width.
 const wrap = (s,n=34) => s.split(' ').reduce((l,w) => (l.at(-1)+' '+w).length>n ? [...l,w] : [...l.slice(0,-1),(l.at(-1)+' '+w).trim()],['']);
@@ -194,6 +194,12 @@ const popper = (u,list) => '<g transform="translate('+(flip ? P(BAR-SL,u) : P(u,
 const K = R*(2-Math.SQRT2), x0 = c*(oL+oT+K), x1 = c*(oR+oB-K), y0 = s*(oT-oR+K), y1 = s*(oB-oL-K)+T+s*SHADOW;
 const box = [Math.floor(x0)-2, Math.floor(y0)-2, Math.ceil(x1-x0)+4, Math.ceil(y1-y0)+4];
 
+// The cut chins: a plane across the phone in the gap two rows above the anchor row's end. It shows as a line parallel to the
+// bar on the screen, a vertical drop down the long edge and the same line again across the shadow on the floor.
+const cut = radius || gesture, u0 = -(END-2*72*DP-1.5*GAP), FAR = 1e4;
+const [A,D] = [P(u0,oT-FAR), P(u0,oB+FAR,-T)];
+const slice = 'M'+[A,P(u0,oB),P(u0,oB,-T),D,[D[0]-c*FAR,D[1]+s*FAR],[A[0]-c*FAR,A[1]+s*FAR]].map(p=>p.join(' ')).join('L')+'Z';
+
 console.log(
 '<svg class="iso" viewBox="'+box.join(' ')+'" aria-hidden="true">\n'+
 '  <defs>\n'+
@@ -202,7 +208,8 @@ console.log(
 '    <clipPath id="glass">'+slab(RIM,'')+'</clipPath>\n'+
 '    <clipPath id="disc"><path d="'+disc+'"/></clipPath>\n'+
 '    '+nav('back')+nav('home')+nav('recents')+'\n'+
-'  </defs>\n'+
+(cut ? '    <clipPath id="cut"><path d="'+slice+'"/></clipPath>\n' : '')+
+'  </defs>\n'+(cut ? '<g clip-path="url(#cut)">\n' : '')+
 '  <g transform="translate(0 '+T+') '+plane+'"><rect class="shadow" x="'+(flip ? oL : oL-SHADOW)+'" y="'+(flip ? oT+SHADOW : oT)+'" width="'+(oR-oL)+'" height="'+(oB-oT)+'" rx="'+R+'"/></g>\n'+
 '  <path class="side" d="'+side+'"/><path class="end" d="'+end+'"/>\n'+
 '  <g class="holes" transform="'+chinPlane+'">'+pill(SW/2,172,54)+pill(SW/2+330,230,22)+pill(SW/2-330,230,22)+'</g>\n'+
@@ -220,4 +227,4 @@ console.log(
 (split ? '    </g><path class="wipe" d="M'+split*SW+' '+(SL-BAR-RS)+'V'+SL+'"/>\n' : '')+
 '  </g>\n'+
 '  <g class="pop">'+popper(EDGE,bits[0])+popper(SW-EDGE,bits[1])+'</g>\n'+
-'</svg>');
+(cut ? '</g>\n' : '')+'</svg>');

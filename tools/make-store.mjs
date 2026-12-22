@@ -28,8 +28,7 @@ html, body { margin: 0; padding: 0; overflow: hidden; }
 .iso .wipe { stroke: var(--coral); stroke-width: 10; }
 .pano { position: relative; width: 2160px; height: 1920px; overflow: hidden; } .pano > * { position: absolute; }
 .pano.one { width: 1080px; }
-/* Cuts a flipped phone off along a straight line parallel to the bar, about 750 px (in the phone's pixels) above its screen's bottom edge. */
-.radius { mask-image: linear-gradient(30deg, #000 600px, transparent 600px); transform-origin: 0 0; transform: scale(var(--k, 1)); }
+.radius { transform-origin: 0 0; transform: scale(var(--k, 1)); }
 .radius .corner { transform: translate(var(--at)) scale(var(--r)); }
 /* The Use Kinn card is coral like the page, so where the cut crosses it its rounded corner read as a bite out of the screen. */
 .radius :is(.card, .use-kinn, .on, .off) { display: none; }
@@ -51,7 +50,7 @@ const pano = (captions, ...look) => html('<div class="pano"><div style="' + PANO
 // drawn at the screen's radius times --r, and the Corner radius row, scrolled to the chin, names the option (Dennis, 2026-12-22).
 const RADII = [[1, t('radius_matches')], [.5, t('radius_half')], [0, t('square')]];
 // Scaled by k to fit three below the caption with 100 px between them and around them; left centres them.
-const CORNERS = { width: 1528, k: .93, left: 131, top: -69, step: 492 };
+const CORNERS = { width: 1528, k: .93, left: 160, top: -69, step: 492 };
 const corners = html('<div class="pano one"><p class="cap" style="left:100px;top:120px">Adjustable corners</p>' +
   RADII.map(([r, summary], i) => '<div class="radius" style="--r:' + r + ';--k:' + CORNERS.k + ';left:' + CORNERS.left + 'px;top:' + (CORNERS.top + i * CORNERS.step) + 'px;width:' + CORNERS.width + 'px">' +
     phone('', 'flip', 'radius').replace(t('radius_half'), summary) + '</div>').join('') + '</div>');
@@ -61,10 +60,9 @@ const poster = html('<div class="pano one"><div class="big" style="left:100px;to
   '<div style="left:60px;top:580px;width:960px">' + phone() + '</div>' +
   '<p class="cap" style="left:100px;top:1320px;font-size:128px;max-width:7em">Gives your phone a chin</p></div>');
 
-// Screenshot 6: one flipped phone's chin in gesture navigation, cut off as on screenshot 3 but unscaled (100 px side padding),
-// centred below the caption.
+// Screenshot 6: one flipped phone's chin in gesture navigation, cut off as on screenshot 3 but unscaled, centred below the caption.
 const gestures = html('<div class="pano one"><p class="cap" style="left:100px;top:120px">Works with gesture navigation too</p>' +
-  '<div class="radius" style="--r:.5;left:100px;top:426px;width:' + CORNERS.width + 'px">' + phone('', 'flip', 'gesture') + '</div></div>');
+  '<div class="radius" style="--r:.5;left:142px;top:426px;width:' + CORNERS.width + 'px">' + phone('', 'flip', 'gesture') + '</div></div>');
 
 // Captions: see store/listing.md. A screenshot with two names is a panorama cut into those panels.
 const images = [

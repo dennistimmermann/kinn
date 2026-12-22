@@ -155,12 +155,32 @@ const gap = (SW-APPS.length*64*DP)/(APPS.length+1), row = SL-(8+38)*DP;
 const apps = () => APPS.map(([bg,fg,d],i) => { const x = f(gap*(i+1)+64*DP*i+32*DP);
   return '<circle cx="'+x+'" cy="'+row+'" r="'+26*DP+'" fill="'+bg+'"/>'+glyph(d,f(x-13*DP),row-13*DP,26*DP).replace('<path','<path fill="'+fg+'"') }).join('');
 const nav = n => '<symbol id="'+n+'" viewBox="0 0 20 20"><path d="'+paths('nav_'+(n=='recents'?'recent':n))[0]+'"/></symbol>';
-// Kinn's layer: the bar and its two round corners above. The bar slides inside the glass, black over the black
-// bezel and a little wider than the screen, so no seam of the app shows at the screen's edge. Each corner is drawn
-// with the screen's radius around its foot (0 0), placed by style.css from --at and scaled down to Kinn's there (as pin() in Bar.kt does);
-// the corners reach 4 px into the bar so no hairline shows where they meet it.
-const OVER = 20, corner = (x,d) => '<path class="kinn corner" style="--at:'+x+'px,'+KT+'px" d="M'+d*OVER+' '+(-RS)+'H0'+
-  'a'+RS+' '+RS+' 0 0 '+(d<0?0:1)+' '+(-d*RS)+' '+RS+'v4H'+d*OVER+'Z"/>';
+// One bar corner of radius r, the bar's edge inset px from the screen's edge: [high,a,b,wide], a cubic from (0,high) down the
+// side to (wide,0) along the edge with handles a and b, y up. A copy of corner() in Keys.kt, so the drawings show the app's shape:
+// a quarter circle while bar plus r reach the screen's corner, else a cubic from where that corner starts, ending with r.
+const CIRCLE = .5523;
+function shape(r,inset,screen) {
+  if(inset+r >= screen) return [r,CIRCLE*r,CIRCLE*r,r];
+  if(inset <= 0 || r <= 0) return [0,0,0,0];
+  const high = screen-inset, a = CIRCLE*high, b = CIRCLE*Math.sqrt(high*r);
+  const fits = wide => wide > b && Array.from({length:23},(_,i) => (i+1)/24).every(t => {
+    const u = 1-t, x = 3*u*t*t*(wide-b)+t*t*t*wide, y = inset+u*u*u*high+3*u*u*t*(high-a);
+    return x >= screen || y >= screen || Math.hypot(screen-x,screen-y) <= screen+.25;
+  });
+  if(fits(r)) return [high,a,b,r];
+  let lo = r, hi = 2*screen;
+  for(let i = 0; i < 30; i++) { const m = (lo+hi)/2; if(fits(m)) hi = m; else lo = m; }
+  return [high,a,b,hi];
+}
+// Kinn's layer: the bar and its two corners above. The bar slides inside the glass, black over the black bezel and a little
+// wider than the screen, so no seam of the app shows at the screen's edge. Each corner is drawn around its foot (0 0) at
+// RS/RK times Kinn's shape, placed by style.css from --at and scaled by RK/RS there, so at rest it is shape() exactly and
+// while sliding it blends from the screen's radius (as pin() in Bar.kt does; a quarter circle all the way, at the 3-button
+// bar it is one at rest). The corners reach 4 px into the bar so no hairline shows where they meet it.
+const OVER = 20, [high,a,b,wide] = shape(RK,NAV+LIFT,RS).map(n => f(n*RS/RK));
+// A quarter circle as an arc, exact as before.
+const corner = (x,d) => '<path class="kinn corner" style="--at:'+x+'px,'+KT+'px" d="M'+d*OVER+' '+(-high)+'H0'+
+  (high == wide ? 'a'+high+' '+high+' 0 0 '+(d<0?0:1)+' ' : 'C0 '+(a-high)+' '+(-d*(wide-b))+' 0 ')+(-d*wide)+' '+(high == wide ? high : 0)+'v4H'+d*OVER+'Z"/>';
 const kinn = '<path class="kinn" d="M'+(-OVER)+' '+KT+'H'+(SW+OVER)+'V'+(SL+OVER)+'H'+(-OVER)+'Z"/>'+corner(0,-1)+corner(SW,1);
 
 // The walls' own planes (length along the edge, depth down) for the port, the slots and the antenna seams.

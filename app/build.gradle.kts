@@ -17,6 +17,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
+    // Debug builds install beside the Play or GitHub version, with their own settings and name (Kinn Dev).
+    buildTypes.getByName("debug") { applicationIdSuffix = ".debug" }
     buildTypes.getByName("release") {
         isMinifyEnabled = true
         isShrinkResources = true

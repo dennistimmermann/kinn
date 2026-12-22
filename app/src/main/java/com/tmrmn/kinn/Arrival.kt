@@ -19,8 +19,8 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 // The arrival, after onboarding and for five taps on About's Version: the page jumps out of the way while Kinn accelerates in
-// and the vibration builds up; everything holds, silent, for Timing.drop; then a hard click and the poppers
-// (BarService.celebrate()), and the page drops back.
+// and the vibration builds up; as it lands the poppers fire (BarService.celebrate()) while the page holds, silent, for
+// Timing.drop; then a hard click, and the page drops back.
 object Arrival {
     private const val height=48 // how far the page lifts, dp
     private const val step=40L  // one level of the build-up without an envelope, ms

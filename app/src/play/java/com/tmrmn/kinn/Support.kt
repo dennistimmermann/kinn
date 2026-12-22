@@ -3,7 +3,6 @@
 package com.tmrmn.kinn
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
@@ -21,8 +20,7 @@ import com.android.billingclient.api.BillingClient.ProductType.INAPP
 val Rate:(@Composable (ListItemShapes)->Unit)? = { shapes ->
     val c = context()
     Item(shapes,null,string(R.string.rate),string(R.string.rate_summary),{
-        try { c.browse("market://details?id=${c.packageName}") }
-        catch(_:ActivityNotFoundException) { c.browse("https://play.google.com/store/apps/details?id=${c.packageName}") }
+        if(!c.browse("market://details?id=${c.packageName}")) c.browse("https://play.google.com/store/apps/details?id=${c.packageName}")
     },Out)
 }
 

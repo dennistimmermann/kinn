@@ -228,7 +228,8 @@ fun Item(shapes:ListItemShapes, icon:Int?, title:String, summary:String?=null, o
 val Out:@Composable ()->Unit = { Icon(painterResource(R.drawable.ic_open_in_new),null,Modifier.size(20.dp),MaterialTheme.colorScheme.onSurfaceVariant) }
 
 // Opens a web page (or a market: link) in the app that handles it.
-fun Context.browse(url:String) = startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)))
+// False when nothing handles the link (no browser or store app) instead of crashing.
+fun Context.browse(url:String) = runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }.isSuccess
 
 // A row that opens another page.
 @Composable

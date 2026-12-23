@@ -62,6 +62,8 @@ class DeviceProbe {
                 info("start navigation","navigation_mode=$mode; ${sh("cmd overlay list",navbar).lines().filter { it.startsWith("[x]") }}")
                 // Test Lab turns animations off, which makes Kinn's slides instant too; 1x shows them as users see them.
                 for(scale in listOf("animator_duration_scale","transition_animation_scale","window_animation_scale")) put("global",scale,"1")
+                // HyperOS spends the first tap on a dimmed screen on waking it.
+                put("system","screen_off_timeout","600000")
             }
             step("Kinn on") {
                 app.prefs.edit().apply { set.forEach { (k,v) -> putBoolean(k,v) } }.commit()
@@ -121,7 +123,8 @@ class DeviceProbe {
             val corners = listOf("TL" to RoundedCorner.POSITION_TOP_LEFT,"TR" to RoundedCorner.POSITION_TOP_RIGHT,
                 "BR" to RoundedCorner.POSITION_BOTTOM_RIGHT,"BL" to RoundedCorner.POSITION_BOTTOM_LEFT)
                 .map { (n,p) -> n to insets.getRoundedCorner(p)?.radius }
-            (corners.last().second!=null) to corners.joinToString { (n,r) -> "$n=$r" } + " px; Kinn uses ${kinn().screenRadius()} px, Half ${kinn().radius()} px"
+            // Some phones report none; Kinn then uses 32 dp.
+            (kinn().screenRadius()==(corners.last().second ?: app.dp(32))) to corners.joinToString { (n,r) -> "$n=$r" } + " px; Kinn uses ${kinn().screenRadius()} px, Half ${kinn().radius()} px"
         }
 
         settings()
@@ -152,6 +155,7 @@ class DeviceProbe {
             shot("keyboard")
             android("keyboard")
             dumpNav()
+            unknown()
             null to "keys ${main { field<List<Key>>("keys")?.map { it.button.id } }}"
         }
         key("HOME")
@@ -196,6 +200,11 @@ class DeviceProbe {
         put("system","user_rotation","0")
         Thread.sleep(2000)
     }
+
+    // The app behind each button Kinn has no icon for, to look up the icon's name in.
+    private fun unknown() = kinn().navBar(kinn().windows)?.root?.buttons().orEmpty().mapNotNull { it.viewIdResourceName }
+        .filter { app.navIcon(it.substringAfter(":id/"))==null }.map { it.substringBefore(":id/") }.distinct()
+        .forEach { pkg -> sh("pm path $pkg").lines().map { it.removePrefix("package:") }.forEach { sh("cp $it ${dir.path}/$pkg-${File(it).name}") } }
 
     // Gesture navigation: Kinn's handle on its bar.
     private fun gestures() {

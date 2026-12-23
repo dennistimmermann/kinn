@@ -48,6 +48,8 @@ fun Context.navBar(list:List<AccessibilityWindowInfo>):AccessibilityWindowInfo? 
 fun AccessibilityNodeInfo.children()=(0 until childCount).mapNotNull { getChild(it) }
 // Android's buttons: the clickable nodes in its bar, at any depth (One UI groups them in layouts accessibility reports).
 fun AccessibilityNodeInfo.buttons():List<AccessibilityNodeInfo> = children().flatMap { if(it.isClickable) listOf(it) else it.buttons() }
+// Android 14's own bar wraps Home in a clickable frame that has no name and does nothing; the button is inside.
+val AccessibilityNodeInfo.inner get() = buttons().firstOrNull() ?: this
 
 // Android's buttons: its bar's clickable children, saved per edge when they change (which redraws Kinn). Mid-transition
 // (rotation, a new display size) they can be listed outside the bar or laid out for the other edge; only settled layouts
@@ -65,7 +67,7 @@ fun AccessibilityService.read(bar:AccessibilityWindowInfo):Boolean {
     val list=nodes.map { n ->
         val b=Rect().also { n.getBoundsInScreen(it) }
         val (s,e)=if(vertical) (b.top-r.top) to (b.bottom-r.top) else (b.left-r.left) to (b.right-r.left)
-        Button(n.viewIdResourceName?.substringAfter(":id/") ?: "",n.contentDescription?.toString() ?: "",s/length,e/length)
+        Button(n.viewIdResourceName?.substringAfter(":id/") ?: "",n.inner.contentDescription?.toString() ?: "",s/length,e/length)
     // A button Kinn has no icon for (One UI's voice input, from the keyboard app) stays a key without an icon, so its touch area
     // forwards to it instead of a neighbour's covering it.
     }.sortedBy { it.start }

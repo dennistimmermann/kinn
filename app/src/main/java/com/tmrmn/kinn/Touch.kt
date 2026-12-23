@@ -130,8 +130,8 @@ fun Context.zones(side:Int,keys:List<Key>,pills:List<View>,shown:()->Boolean,tap
 fun AccessibilityService.forward(b:Button,long:Boolean):Boolean {
     val root=navBar(getWindows())?.root ?: return false
     // A button without a view id (read() keeps those as "") by its name.
-    val node=root.buttons().firstOrNull { n -> (n.viewIdResourceName?.substringAfter(":id/") ?: "").let { it==b.id && (it!="" || n.contentDescription?.toString()==b.name) } }
-    return node?.performAction(if(long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK)==true
+    val node=root.buttons().firstOrNull { n -> (n.viewIdResourceName?.substringAfter(":id/") ?: "").let { it==b.id && (it!="" || n.inner.contentDescription?.toString()==b.name) } }
+    return node?.inner?.performAction(if(long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK)==true
 }
 // Android's own button when found, so it behaves exactly as Android's; else the global action for Back, Home and Recents.
 fun AccessibilityService.press(b:Button) {

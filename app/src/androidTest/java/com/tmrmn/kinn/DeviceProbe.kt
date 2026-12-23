@@ -65,7 +65,7 @@ class DeviceProbe {
             }
             step("Kinn on") {
                 app.prefs.edit().apply { set.forEach { (k,v) -> putBoolean(k,v) } }.commit()
-                app.local.edit().putInt("consent_Bar",Setup.disclosure).commit()
+                app.local.edit().putInt("consent_Bar",Setup.disclosure).remove("arrived").commit()
                 val me = ComponentName(app,BarService::class.java)
                 val enabled = sh("settings get secure enabled_accessibility_services")
                 // Remembered before the delete below, which put() doesn't see, so the end restores it.
@@ -80,6 +80,7 @@ class DeviceProbe {
                 until(10_000) { BarService.live!=null }
             }
             check("service running") { (BarService.live!=null) to "BarService.live=${BarService.live}" }
+            check("first arrival") { until(6000) { app.local.getBoolean("arrived",false) }.let { app.local.getBoolean("arrived",false) to "played to its end after $it ms" } }
             buttons()
             gestures()
             step("logcat") { File(dir,"logcat.txt").writeText(read("logcat -d -t 3000").grep(Regex("kinn|AndroidRuntime|ActivityTaskManager",RegexOption.IGNORE_CASE))) }

@@ -24,9 +24,7 @@
  <string name="taps">Tryckhantering</string>
  <string name="appearance">Utseende</string>
  <string name="radius">Hörnradie</string>
- <string name="radius_matches">Samma som systemet</string>
- <string name="radius_half">Hälften av systemets</string>
- <string name="square">Raka hörn</string>
+ <string name="no_radius">Ingen</string>
  <string name="percent">%1$d %%</string>
  <string name="icon_brightness">Ikonljusstyrka</string>
  <string name="permissions">Behörigheter</string>
@@ -77,13 +75,9 @@
  <string name="search_apps">Sök efter appar</string>
  <string name="clear_search">Rensa sökningen</string>
  <string name="no_apps">Inga appar hittades</string>
- <string name="match">Samma som systemet</string>
- <string name="match_summary">Samma som skärmens hörn</string>
- <string name="half">Hälften</string>
- <string name="half_summary">Hälften av skärmens hörnradie</string>
+ <string name="full">Hel</string>
+ <string name="half">Halv</string>
  <string name="custom">Anpassad</string>
- <string name="custom_summary">Välj egen radie</string>
- <string name="square_summary">Inga rundade hörn</string>
  <string name="custom_radius">Anpassad radie</string>
  <string name="brightness">Ljusstyrka</string>
  <string name="bar_on">%1$s ritar sitt fält och kan hantera dina tryck och långa tryck</string>

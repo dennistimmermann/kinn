@@ -24,9 +24,7 @@
  <string name="taps">Obsługa dotknięć</string>
  <string name="appearance">Wygląd</string>
  <string name="radius">Zaokrąglenie rogów</string>
- <string name="radius_matches">Jak w systemie</string>
- <string name="radius_half">Połowa systemowego</string>
- <string name="square">Proste rogi</string>
+ <string name="no_radius">Brak</string>
  <string name="percent">%1$d%%</string>
  <string name="icon_brightness">Jasność ikon</string>
  <string name="permissions">Uprawnienia</string>
@@ -77,13 +75,9 @@
  <string name="search_apps">Szukaj aplikacji</string>
  <string name="clear_search">Wyczyść wyszukiwanie</string>
  <string name="no_apps">Nie znaleziono aplikacji</string>
- <string name="match">Jak w systemie</string>
- <string name="match_summary">Takie jak rogi ekranu</string>
+ <string name="full">Pełne</string>
  <string name="half">Połowa</string>
- <string name="half_summary">Połowa zaokrąglenia rogów ekranu</string>
  <string name="custom">Własne</string>
- <string name="custom_summary">Ustaw własny promień</string>
- <string name="square_summary">Bez zaokrągleń</string>
  <string name="custom_radius">Własny promień</string>
  <string name="brightness">Jasność</string>
  <string name="bar_on">%1$s wyświetla pasek i może obsługiwać dotknięcia oraz przytrzymania</string>

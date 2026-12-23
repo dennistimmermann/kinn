@@ -24,9 +24,7 @@
  <string name="taps">Tikken verwerken</string>
  <string name="appearance">Uiterlijk</string>
  <string name="radius">Hoekafronding</string>
- <string name="radius_matches">Gelijk aan systeem</string>
- <string name="radius_half">Helft van systeem</string>
- <string name="square">Recht</string>
+ <string name="no_radius">Geen</string>
  <string name="percent">%1$d%%</string>
  <string name="icon_brightness">Helderheid van iconen</string>
  <string name="permissions">Rechten</string>
@@ -77,13 +75,9 @@
  <string name="search_apps">Apps zoeken</string>
  <string name="clear_search">Zoekopdracht wissen</string>
  <string name="no_apps">Geen apps gevonden</string>
- <string name="match">Gelijk aan systeem</string>
- <string name="match_summary">Gelijk aan de hoeken van je scherm</string>
+ <string name="full">Volledig</string>
  <string name="half">Half</string>
- <string name="half_summary">Half zo rond als de hoeken van je scherm</string>
  <string name="custom">Zelf instellen</string>
- <string name="custom_summary">Kies hoe rond de hoeken zijn</string>
- <string name="square_summary">Geen afgeronde hoeken</string>
  <string name="custom_radius">Eigen afronding</string>
  <string name="brightness">Helderheid</string>
  <string name="bar_on">%1$s tekent de balk en kan reageren op tikken en lang indrukken</string>

@@ -79,7 +79,7 @@ Open Kinn and it walks you through the two navigation modes, its accessibility s
 | Setting | What it does |
 |---|---|
 | **Use Kinn** | Turns Kinn on and off, like the Quick Settings tile. Off, Kinn slides away and Android's bar is back as it was. |
-| **Appearance › Corner radius** | **Match system**, **Half** (default), **Custom** or **Square**. |
+| **Appearance › Corner radius** | **Full** (the screen’s own), **Half** (default), **None** or **Custom**. |
 | **Appearance › Colours** | **Default** (white on black), **Wallpaper colours** (in light, dark or the system's mode; they follow your wallpaper) or **Custom** bar and button colours. |
 | **Appearance › Icon brightness** | **Follow screen brightness** within a range you set (50 to 80 % by default), or **Fixed** (80 % by default). |
 | **Behaviour › Hide Kinn** | **Hide on the Home screen** (on by default, includes recent apps), **Hide while the keyboard is open**, **Hide in landscape**, **Hide in selected apps** and **Hide by theme** (never, in dark theme or in light theme). While the keyboard is open only its own option counts, so Kinn shows above the keyboard even where it would hide otherwise. |

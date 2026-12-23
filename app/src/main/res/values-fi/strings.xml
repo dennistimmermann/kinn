@@ -24,9 +24,7 @@
  <string name="taps">Napautusten käsittely</string>
  <string name="appearance">Ulkoasu</string>
  <string name="radius">Kulmien pyöristys</string>
- <string name="radius_matches">Sama kuin järjestelmässä</string>
- <string name="radius_half">Puolet järjestelmän arvosta</string>
- <string name="square">Suorat kulmat</string>
+ <string name="no_radius">Ei pyöristystä</string>
  <string name="percent">%1$d %%</string>
  <string name="icon_brightness">Kuvakkeiden kirkkaus</string>
  <string name="permissions">Luvat</string>
@@ -77,13 +75,9 @@
  <string name="search_apps">Hae sovelluksia</string>
  <string name="clear_search">Tyhjennä haku</string>
  <string name="no_apps">Sovelluksia ei löytynyt</string>
- <string name="match">Sama kuin järjestelmässä</string>
- <string name="match_summary">Sama kuin näytön kulmissa</string>
+ <string name="full">Täysi</string>
  <string name="half">Puolet</string>
- <string name="half_summary">Puolet näytön kulmien pyöristyksestä</string>
  <string name="custom">Oma</string>
- <string name="custom_summary">Valitse pyöristys itse</string>
- <string name="square_summary">Ei pyöristettyjä kulmia</string>
  <string name="custom_radius">Oma pyöristys</string>
  <string name="brightness">Kirkkaus</string>
  <string name="bar_on">%1$s piirtää palkin ja voi käsitellä napautukset ja pitkät painallukset</string>

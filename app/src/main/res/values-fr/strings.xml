@@ -24,9 +24,7 @@
  <string name="taps">Gestion des appuis</string>
  <string name="appearance">Apparence</string>
  <string name="radius">Arrondi des coins</string>
- <string name="radius_matches">Comme le système</string>
- <string name="radius_half">Moitié de l’arrondi système</string>
- <string name="square">Carré</string>
+ <string name="no_radius">Aucun</string>
  <string name="percent">%1$d %%</string>
  <string name="icon_brightness">Luminosité des icônes</string>
  <string name="permissions">Autorisations</string>
@@ -77,13 +75,9 @@
  <string name="search_apps">Rechercher des applis</string>
  <string name="clear_search">Effacer la recherche</string>
  <string name="no_apps">Aucune appli trouvée</string>
- <string name="match">Comme le système</string>
- <string name="match_summary">Comme les coins de votre écran</string>
+ <string name="full">Complet</string>
  <string name="half">Moitié</string>
- <string name="half_summary">Moitié de l’arrondi de votre écran</string>
  <string name="custom">Personnalisé</string>
- <string name="custom_summary">Choisissez votre propre arrondi</string>
- <string name="square_summary">Sans coins arrondis</string>
  <string name="custom_radius">Arrondi personnalisé</string>
  <string name="brightness">Luminosité</string>
  <string name="bar_on">%1$s affiche sa barre et peut gérer vos appuis simples et longs</string>

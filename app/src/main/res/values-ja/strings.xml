@@ -24,9 +24,7 @@
  <string name="taps">タップの処理</string>
  <string name="appearance">見た目</string>
  <string name="radius">角の丸み</string>
- <string name="radius_matches">システムと同じ</string>
- <string name="radius_half">システムの半分</string>
- <string name="square">四角</string>
+ <string name="no_radius">なし</string>
  <string name="percent">%1$d%%</string>
  <string name="icon_brightness">アイコンの明るさ</string>
  <string name="permissions">権限</string>
@@ -77,13 +75,9 @@
  <string name="search_apps">アプリを検索</string>
  <string name="clear_search">検索をクリア</string>
  <string name="no_apps">アプリが見つかりません</string>
- <string name="match">システムに合わせる</string>
- <string name="match_summary">画面の角と同じ丸み</string>
+ <string name="full">フル</string>
  <string name="half">半分</string>
- <string name="half_summary">画面の角の丸みの半分</string>
  <string name="custom">カスタム</string>
- <string name="custom_summary">丸みを自分で調整</string>
- <string name="square_summary">角を丸めない</string>
  <string name="custom_radius">丸みを調整</string>
  <string name="brightness">明るさ</string>
  <string name="bar_on">%1$s がバーを表示し、タップや長押しを処理できます</string>

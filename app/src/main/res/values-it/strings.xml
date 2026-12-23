@@ -24,9 +24,7 @@
  <string name="taps">Gestione dei tocchi</string>
  <string name="appearance">Aspetto</string>
  <string name="radius">Raggio degli angoli</string>
- <string name="radius_matches">Come il sistema</string>
- <string name="radius_half">Metà del raggio di sistema</string>
- <string name="square">Squadrato</string>
+ <string name="no_radius">Nessuno</string>
  <string name="percent">%1$d%%</string>
  <string name="icon_brightness">Luminosità delle icone</string>
  <string name="permissions">Autorizzazioni</string>
@@ -77,13 +75,9 @@
  <string name="search_apps">Cerca app</string>
  <string name="clear_search">Cancella ricerca</string>
  <string name="no_apps">Nessuna app trovata</string>
- <string name="match">Come il sistema</string>
- <string name="match_summary">Come gli angoli dello schermo</string>
+ <string name="full">Intero</string>
  <string name="half">Metà</string>
- <string name="half_summary">Metà del raggio degli angoli dello schermo</string>
  <string name="custom">Personalizzato</string>
- <string name="custom_summary">Scegli tu il raggio</string>
- <string name="square_summary">Nessun angolo arrotondato</string>
  <string name="custom_radius">Raggio personalizzato</string>
  <string name="brightness">Luminosità</string>
  <string name="bar_on">%1$s disegna la barra e può gestire tocchi e pressioni prolungate</string>

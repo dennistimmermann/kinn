@@ -24,9 +24,7 @@
  <string name="taps">Taps</string>
  <string name="appearance">Darstellung</string>
  <string name="radius">Eckenradius</string>
- <string name="radius_matches">Wie im System</string>
- <string name="radius_half">Halber Systemwert</string>
- <string name="square">Eckig</string>
+ <string name="no_radius">Keiner</string>
  <string name="percent">%1$d %%</string>
  <string name="icon_brightness">Symbolhelligkeit</string>
  <string name="permissions">Berechtigungen</string>
@@ -77,13 +75,9 @@
  <string name="search_apps">Apps suchen</string>
  <string name="clear_search">Suche löschen</string>
  <string name="no_apps">Keine Apps gefunden</string>
- <string name="match">Wie im System</string>
- <string name="match_summary">Wie die Ecken deines Bildschirms</string>
+ <string name="full">Voll</string>
  <string name="half">Halb</string>
- <string name="half_summary">Halber Eckenradius deines Bildschirms</string>
  <string name="custom">Benutzerdefiniert</string>
- <string name="custom_summary">Eigenen Radius festlegen</string>
- <string name="square_summary">Keine abgerundeten Ecken</string>
  <string name="custom_radius">Eigener Radius</string>
  <string name="brightness">Helligkeit</string>
  <string name="bar_on">%1$s zeichnet seine Leiste und kann auf Taps und langes Drücken reagieren</string>

@@ -45,9 +45,7 @@
  <string name="taps">Tap handling</string>
  <string name="appearance">Appearance</string>
  <string name="radius">Corner radius</string>
- <string name="radius_matches">Matches system</string>
- <string name="radius_half">Half of system</string>
- <string name="square">Square</string>
+ <string name="no_radius">None</string>
  <string name="percent">%1$d%%</string>
  <string name="icon_brightness">Icon brightness</string>
  <string name="permissions">Permissions</string>
@@ -98,13 +96,9 @@
  <string name="search_apps">Search apps</string>
  <string name="clear_search">Clear search</string>
  <string name="no_apps">No apps found</string>
- <string name="match">Match system</string>
- <string name="match_summary">Same as your screen’s corners</string>
+ <string name="full">Full</string>
  <string name="half">Half</string>
- <string name="half_summary">Half of your screen’s corner radius</string>
  <string name="custom">Custom</string>
- <string name="custom_summary">Set your own radius</string>
- <string name="square_summary">No rounded corners</string>
  <string name="custom_radius">Custom radius</string>
  <string name="brightness">Brightness</string>
  <string name="bar_on">%1$s draws its bar and can handle your taps and long presses</string>

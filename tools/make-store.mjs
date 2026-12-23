@@ -48,12 +48,12 @@ const pano = (captions, ...look) => html('<div class="pano"><div style="' + PANO
 
 // Screenshot 3: Kinn's corner radius options, one flipped phone's chin each, the rest of the phone cut off. Each corner is
 // drawn at the screen's radius times --r, and the Corner radius row, scrolled to the chin, names the option (Dennis, 2026-12-22).
-const RADII = [[1, t('radius_matches')], [.5, t('radius_half')], [0, t('square')]];
+const RADII = [[1, t('full')], [.5, t('half')], [0, t('no_radius')]];
 // Scaled by k to fit three below the caption with 100 px between them and around them; left centres them.
 const CORNERS = { width: 1528, k: .93, left: 160, top: -69, step: 492 };
 const corners = html('<div class="pano one"><p class="cap" style="left:100px;top:120px">Adjustable corners</p>' +
   RADII.map(([r, summary], i) => '<div class="radius" style="--r:' + r + ';--k:' + CORNERS.k + ';left:' + CORNERS.left + 'px;top:' + (CORNERS.top + i * CORNERS.step) + 'px;width:' + CORNERS.width + 'px">' +
-    phone('', 'flip', 'radius').replace(t('radius_half'), summary) + '</div>').join('') + '</div>');
+    phone('', 'flip', 'radius').replace(t('half'), summary) + '</div>').join('') + '</div>');
 
 // Screenshot 7: the feature graphic's content composed for 9:16: the logo top, the phone in the middle, its line below.
 const poster = html('<div class="pano one"><div class="big" style="left:100px;top:330px">' + lockup + '</div>' +

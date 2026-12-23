@@ -206,21 +206,20 @@ fun RadiusPage() {
     val prefs = c.prefs
     val radius = prefs.getInt("radius",-2)
     // Kept apart from the value, so a custom radius dragged to 0 stays Custom.
-    var mode by rememberSaveable { mutableIntStateOf(when(radius) { -1 -> 0; -2 -> 1; 0 -> 3; else -> 2 }) }
+    var mode by rememberSaveable { mutableIntStateOf(when(radius) { -1 -> 0; -2 -> 1; 0 -> 2; else -> 3 }) }
     fun set(dp:Int) = prefs.edit().putInt("radius",dp).apply()
 
     Screen(string(R.string.radius)) {
         item { Preview(centred) }
         item {
-            Choices(listOf(R.string.match to R.string.match_summary,R.string.half to R.string.half_summary,
-                R.string.custom to R.string.custom_summary,R.string.square to R.string.square_summary),mode) {
+            Choices(listOf(R.string.full to 0,R.string.half to 0,R.string.no_radius to 0,R.string.custom to 0),mode) {
                 // Custom starts from the radius shown now.
-                if(it==2 && mode!=2) set((c.radius()/c.resources.displayMetrics.density).roundToInt())
-                if(it!=2) set(listOf(-1,-2,0,0)[it])
+                if(it==3 && mode!=3) set((c.radius()/c.resources.displayMetrics.density).roundToInt())
+                if(it!=3) set(listOf(-1,-2,0)[it])
                 mode = it
             }
         }
-        if(mode==2) item { Adjust(string(R.string.custom_radius),radius.coerceAtLeast(0),0..68,R.string.dp,{ set(it) }) }
+        if(mode==3) item { Adjust(string(R.string.custom_radius),radius.coerceAtLeast(0),0..72,R.string.dp,{ set(it) }) }
     }
 }
 

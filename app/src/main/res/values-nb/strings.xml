@@ -24,9 +24,7 @@
  <string name="taps">Håndtering av trykk</string>
  <string name="appearance">Utseende</string>
  <string name="radius">Hjørneradius</string>
- <string name="radius_matches">Samme som systemet</string>
- <string name="radius_half">Halvparten av systemets</string>
- <string name="square">Firkantet</string>
+ <string name="no_radius">Ingen</string>
  <string name="percent">%1$d %%</string>
  <string name="icon_brightness">Ikonlysstyrke</string>
  <string name="permissions">Tillatelser</string>
@@ -77,13 +75,9 @@
  <string name="search_apps">Søk etter apper</string>
  <string name="clear_search">Tøm søket</string>
  <string name="no_apps">Fant ingen apper</string>
- <string name="match">Samme som systemet</string>
- <string name="match_summary">Samme som hjørnene på skjermen</string>
+ <string name="full">Full</string>
  <string name="half">Halv</string>
- <string name="half_summary">Halvparten av skjermens hjørneradius</string>
  <string name="custom">Egendefinert</string>
- <string name="custom_summary">Velg radius selv</string>
- <string name="square_summary">Ingen avrundede hjørner</string>
  <string name="custom_radius">Egendefinert radius</string>
  <string name="brightness">Lysstyrke</string>
  <string name="bar_on">%1$s tegner raden sin og kan håndtere trykk og lange trykk</string>

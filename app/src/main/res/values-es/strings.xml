@@ -24,9 +24,7 @@
  <string name="taps">Gestión de toques</string>
  <string name="appearance">Aspecto</string>
  <string name="radius">Radio de las esquinas</string>
- <string name="radius_matches">Igual que el sistema</string>
- <string name="radius_half">La mitad que el sistema</string>
- <string name="square">Cuadrado</string>
+ <string name="no_radius">Ninguno</string>
  <string name="percent">%1$d %%</string>
  <string name="icon_brightness">Brillo de los iconos</string>
  <string name="permissions">Permisos</string>
@@ -77,13 +75,9 @@
  <string name="search_apps">Buscar apps</string>
  <string name="clear_search">Borrar búsqueda</string>
  <string name="no_apps">No se han encontrado apps</string>
- <string name="match">Igual que el sistema</string>
- <string name="match_summary">Igual que las esquinas de la pantalla</string>
+ <string name="full">Completo</string>
  <string name="half">Mitad</string>
- <string name="half_summary">La mitad del radio de las esquinas de la pantalla</string>
  <string name="custom">Personalizado</string>
- <string name="custom_summary">Elige tu propio radio</string>
- <string name="square_summary">Sin esquinas redondeadas</string>
  <string name="custom_radius">Radio personalizado</string>
  <string name="brightness">Brillo</string>
  <string name="bar_on">%1$s dibuja su barra y puede gestionar tus toques y pulsaciones largas</string>

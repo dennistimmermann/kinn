@@ -24,9 +24,7 @@
  <string name="taps">Gestão de toques</string>
  <string name="appearance">Aspeto</string>
  <string name="radius">Raio dos cantos</string>
- <string name="radius_matches">Igual ao sistema</string>
- <string name="radius_half">Metade do sistema</string>
- <string name="square">Quadrado</string>
+ <string name="no_radius">Nenhum</string>
  <string name="percent">%1$d%%</string>
  <string name="icon_brightness">Brilho dos ícones</string>
  <string name="permissions">Autorizações</string>
@@ -77,13 +75,9 @@
  <string name="search_apps">Pesquisar apps</string>
  <string name="clear_search">Limpar pesquisa</string>
  <string name="no_apps">Nenhuma app encontrada</string>
- <string name="match">Igual ao sistema</string>
- <string name="match_summary">Igual aos cantos do ecrã</string>
+ <string name="full">Completo</string>
  <string name="half">Metade</string>
- <string name="half_summary">Metade do raio dos cantos do ecrã</string>
  <string name="custom">Personalizado</string>
- <string name="custom_summary">Escolha o raio que quiser</string>
- <string name="square_summary">Sem cantos arredondados</string>
  <string name="custom_radius">Raio personalizado</string>
  <string name="brightness">Brilho</string>
  <string name="bar_on">O %1$s desenha a barra e consegue gerir toques e toques longos</string>

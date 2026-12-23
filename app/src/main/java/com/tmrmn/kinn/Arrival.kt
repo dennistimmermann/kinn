@@ -63,7 +63,8 @@ object Arrival {
             vibrator.play(VibrationEffect.WaveformEnvelopeBuilder().addControlPoint(.4f,low,20)
                 .addControlPoint(peak,own,Timing.arrival-20).addControlPoint(0f,own,20).build())
         } else if(vibrator.hasAmplitudeControl()) {
-            val count=(Timing.arrival/step).toInt()
+            // Two levels short: the Pixel 8's motor took about 80 ms to wind down, which swallowed the drop.
+            val count=(Timing.arrival/step).toInt()-2
             vibrator.play(VibrationEffect.createWaveform(LongArray(count) { step },IntArray(count) { (255*peak*strength(it.toFloat()/count)).roundToInt() },-1))
         }
     }

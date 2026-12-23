@@ -60,7 +60,7 @@ object Arrival {
         if(Build.VERSION.SDK_INT>=36 && vibrator.areEnvelopeEffectsSupported()) {
             val own=vibrator.resonantFrequency
             val low=max(rumble,vibrator.frequencyProfile?.minFrequencyHz ?: rumble)
-            vibrator.play(VibrationEffect.WaveformEnvelopeBuilder().setInitialFrequencyHz(low).addControlPoint(.4f,low,20)
+            vibrator.play(VibrationEffect.WaveformEnvelopeBuilder().addControlPoint(.4f,low,20)
                 .addControlPoint(peak,own,Timing.arrival-20).addControlPoint(0f,own,20).build())
         } else if(vibrator.hasAmplitudeControl()) {
             val count=(Timing.arrival/step).toInt()

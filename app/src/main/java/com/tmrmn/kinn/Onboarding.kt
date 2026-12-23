@@ -133,7 +133,8 @@ private fun Ready() {
     }
 
     // "Let's go!": the page makes room while Kinn arrives, then Settings follows, at once when the arrival is skipped.
-    var arriving by remember { mutableStateOf(false) }
+    // Saved, so a rotation midway plays it again instead of asking for another press.
+    var arriving by rememberSaveable { mutableStateOf(false) }
     var fade by remember { mutableFloatStateOf(1f) }
     BackHandler(arriving) {}
     if(arriving) LaunchedEffect(Unit) {

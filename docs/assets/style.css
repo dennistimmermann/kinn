@@ -106,9 +106,10 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
 .phone:has(#gestures:checked) .iso { --dock: 0; }
 .apps { opacity: calc(var(--dock) * var(--shown)); }
 
-/* The app's poppers, lighter: --burst runs 0 to 1 in 2.8 s. Each streamer's height is one sine arc (up to its peak a
+/* The app's poppers, lighter: --burst runs 0 to 1 in 2.6 s, shooting off at once and slowing into the drift (--pop: the
+   peak after half a second, as in the app). Each streamer's height is one sine arc (up to its peak a
    little before half time, then down past where it started, with no kink between); it spreads inward, easing out, and
-   sways as it falls, at its own pace (from --spin); they fade in the last 20 % (Poppers in Bar.kt; distances in the
+   sways as it falls, at its own pace (from --spin); they fade in the last 20 % (Poppers.kt; distances in the
    phone's pixels). Done or off, they are invisible. */
 @property --burst { syntax: "<number>"; inherits: true; initial-value: 1; }
 .pop rect {
@@ -154,7 +155,7 @@ h1 { margin-top: clamp(4.5rem, 11vh, 8rem); }
    On load that is an animation; switched on, a transition of --burst from the 0 that Off snaps it to. */
 @media (prefers-reduced-motion: no-preference) {
   .iso { transition: --shown .45s var(--ease), --dock .25s var(--ease); animation: arrive 1.8s .3s var(--ease) backwards; }
-  .pop { transition: --burst 2.8s linear .45s; animation: burst 2.8s 2.1s linear backwards; }
+  .pop { --pop: 2.6s cubic-bezier(.08, .5, .45, .7); transition: --burst var(--pop) .45s; animation: burst var(--pop) 2.1s backwards; }
   .phone:has(#kinn:not(:checked)) .pop { transition: none; }
 }
 @keyframes arrive { from { --shown: 0; } }

@@ -479,7 +479,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         pin()
     }
     // The arrival after onboarding (Arrival.kt): Kinn slides in, speeding up, and as it lands two small poppers fire from
-    // the bar's corners, the click following after Timing.drop. Returns the bar's edge, or null when skipped: while Kinn is hidden or Android's animations are off.
+    // the bar's corners, the thock following after Timing.drop. Returns the bar's edge, or null when skipped: while Kinn is
+    // hidden or Android's animations are off.
     private var arriving=false
     private val reveal=Runnable { arriving=false; Arrival.knock(this) }
     fun celebrate():Int? {

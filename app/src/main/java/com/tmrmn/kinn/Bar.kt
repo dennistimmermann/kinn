@@ -745,11 +745,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         overview?.let { o -> if(e!=null && (o.open || e.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)) o.event(e,Setup.consented(this,Step.Bar)) }
         // Clicks only matter in Recents.
         if(e?.eventType==AccessibilityEvent.TYPE_VIEW_CLICKED) return
-        // Pixel's launcher (Launcher3) names its state in a window state change; other launchers leave drawer false.
-        if(e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && e.packageName?.toString()==launcher()) when(e.text.joinToString()) {
-            launcherText("all_apps_button_label") -> drawer=true
-            launcherText("home_screen"),launcherText("accessibility_recent_apps") -> drawer=false
-        }
+        // Pixel's launcher (Launcher3) names its state in a window state change ("Apps list", "Home screen 1 of 2", "Recent apps").
+        if(e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && e.packageName?.toString()==launcher())
+            drawer=e.text.joinToString()==launcherText("all_apps_button_label")
         // Window changes and app switches re-read the window list, which decides the foreground app.
         if(e?.eventType==AccessibilityEvent.TYPE_WINDOWS_CHANGED || e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return report()
         // Changes inside Android's bar: its keyboard switcher, accessibility or rotate button coming and going.

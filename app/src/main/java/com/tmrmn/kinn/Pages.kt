@@ -609,7 +609,7 @@ fun AboutPage() {
     var open by remember { mutableStateOf<Pair<String,String>?>(null) }
     // Easter egg: five taps on Version play the arrival again.
     var taps by remember { mutableIntStateOf(0) }
-    LaunchedEffect(taps/5) { if(taps>0) Arrival.play() }
+    if(taps>=5) LaunchedEffect(Unit) { Arrival.play(); taps=0 }
     // Joins hard-wrapped lines so the text reflows; blank lines stay.
     fun raw(id:Int) = c.resources.openRawResource(id).bufferedReader().use { it.readText() }.replace(Regex("(?<!\\n)\\n(?!\\n)[ \\t]*")," ")
 

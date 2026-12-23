@@ -90,6 +90,7 @@
  <string name="welcome_title_pixel">Give your Pixel a chin</string>
  <string name="welcome_text">%1$s allows your Android navigation bar to blend into your bezel, so it looks like part of the phone.</string>
  <string name="done">Let’s go!</string>
+ <string name="settings">Settings</string>
  <string name="ready">Say hello to your %1$s!</string>
  <string name="ready_text">Keep an eye on the bottom of your screen.</string>
  <string name="tile_add">Add the Quick Settings tile</string>

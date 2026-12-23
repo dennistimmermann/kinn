@@ -77,7 +77,8 @@ object Timing {
 class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceChangeListener {
     companion object {
         var live:BarService?=null; private set
-        // Onboarding is open: Kinn stays out of view until "Let's go!" reveals it (celebrate()).
+        // Onboarding is open: Kinn stays out of view until "Let's go!" (celebrate()), or until another app is in front than
+        // Android's settings, where onboarding sends the user.
         var held=false
             set(v) { field=v; live?.let { it.handler.post(it.refresh) } }
     }
@@ -198,6 +199,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         appWindow=w.id
         app=p
         atHome=p==launcher()
+        if(p!=packageName && p!="com.android.settings") held=false
         if(!atHome) overview?.open=false
         if(opened) recents()
         val t=w.task
@@ -255,6 +257,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     private var keys=listOf<Key>()
     private val back get()=keys.firstOrNull { it.button.id=="back" }
     private fun clear() {
+        interrupt()
         runCatching {wm.removeViewImmediate(root)}
         root.removeAllViews()
         panel=null
@@ -462,8 +465,9 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         if(on==showing) return
         showing=on
         out=false
-        // Interrupted, the arrival ends without its reveal.
-        if(arriving) { arriving=false; handler.removeCallbacks(reveal); getSystemService(Vibrator::class.java).cancel() }
+        interrupt()
+        if(on && !local.getBoolean("arrived",false) && ValueAnimator.areAnimatorsEnabled()) return arrive(side,inset)
+
         val (x,y)=offset(side,(if(on) 0 else distance).toFloat())
         // Android's bar already showing for a while (leaving the Home screen or a hidden app, the keyboard closing):
         // nothing to catch up with, so Kinn slides in calmly from fully hidden (Material's standard curve).
@@ -478,29 +482,37 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
             .withEndAction { grow=false; if(showing==on) touchable(on); if(!on && !showing) { out=true; handler.post(refresh) } }
         pin()
     }
-    // The arrival after onboarding (Arrival.kt): Kinn slides in, speeding up, and as it lands two small poppers fire from
-    // the bar's corners, the thock following after Timing.drop. Returns the bar's edge, or null when skipped: while Kinn is
-    // hidden or Android's animations are off.
+    // The arrival (Arrival.kt): Kinn slides in, speeding up, and as it lands two small poppers fire from the bar's corners,
+    // the thock following after Timing.drop. Only then does it count as played ("arrived"); interrupted, it plays again next time.
     private var arriving=false
-    private val reveal=Runnable { arriving=false; Arrival.knock(this) }
+    private val reveal=Runnable { arriving=false; Arrival.knock(this); local.edit().putBoolean("arrived",true).apply() }
+    private fun arrive(side:Int,inset:Int) {
+        val v=panel ?: return
+        arriving=true
+        v.animate().cancel()
+        // From right at the screen's edge, so black shows from the start.
+        offset(side,inset.toFloat()).let { (x,y) -> v.translationX=x; v.translationY=y }
+        v.animate().setDuration(unscaled(Timing.arrival)).setInterpolator(AccelerateInterpolator()).translationX(0f).translationY(0f)
+            // The vibration with the slide's start, which waits for a window just added (Kinn turned on).
+            .withStartAction { Arrival.build(this) }.setUpdateListener { pin() }.withEndAction { grow=false; touchable(true); root.addView(Poppers(this,side,inset),-1,-1); handler.postDelayed(reveal,Timing.drop) }
+        pin()
+    }
+    // Kinn hiding, a new layout or the service going ends the arrival without its reveal.
+    private fun interrupt() {
+        if(!arriving) return
+
+        arriving=false
+        handler.removeCallbacks(reveal)
+        panel?.animate()?.cancel()
+        getSystemService(Vibrator::class.java).cancel()
+    }
+    // Plays the arrival now, again if need be. Returns the bar's edge, or null while Kinn is hidden or Android's animations are off.
     fun celebrate():Int? {
         held=false
         drawBar()
-        val (side,inset)=drawn ?: return null
-        if(!showing || !ValueAnimator.areAnimatorsEnabled()) return null
-
-        // From right at the screen's edge, so black shows from the start.
-        val (x,y)=offset(side,inset.toFloat())
-        val v=panel ?: return null
-        v.animate().cancel()
-        handler.removeCallbacks(reveal)
-        v.translationX=x; v.translationY=y
-        v.animate().setDuration(unscaled(Timing.arrival)).setInterpolator(AccelerateInterpolator()).translationX(0f).translationY(0f)
-            .setUpdateListener { pin() }.withEndAction { if(showing) touchable(true); root.addView(Poppers(this,side,inset),-1,-1); handler.postDelayed(reveal,Timing.drop) }
-        pin()
-        arriving=true
-        Arrival.build(this)
-        return side
+        // The first time, showing Kinn already started it.
+        if(showing && !arriving && ValueAnimator.areAnimatorsEnabled()) drawn?.let { arrive(it.side,it.inset) }
+        return drawn?.side?.takeIf { arriving }
     }
     // Only the black slides: Kinn's icons stay where Android's are, and the bar's moving edge (its clip) uncovers them. The
     // corners blend from the screen's radius, while Kinn is out of view, to the chosen one, once in place, so a smaller
@@ -660,7 +672,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
                 // in) carries on; the touch region must follow a switch of the tap mode now, else the slide's end sets it.
                 val v=panel()
                 // A new layout drops a slide under way, which would carry it to the old layout's target.
-                if(!keep) { v.animate().cancel(); offset(side,travel().toFloat()).let { (x,y) -> v.translationX=x; v.translationY=y } }
+                if(!keep) { interrupt(); v.animate().cancel(); offset(side,travel().toFloat()).let { (x,y) -> v.translationX=x; v.translationY=y } }
                 if(turned) { turnAt=0L; grow=show; handler.removeCallbacks(fallback) }
                 pin()
                 if(!keep) { showing=false; out=true } else if(v.translationX==0f && v.translationY==0f) touchable(true)

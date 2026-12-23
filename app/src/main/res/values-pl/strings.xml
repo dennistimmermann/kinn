@@ -69,6 +69,7 @@
  <string name="welcome_title_pixel">Daj Pixelowi podbródek</string>
  <string name="welcome_text">Dzięki %1$s pasek nawigacji Androida zlewa się z ramką ekranu i wygląda jak część telefonu.</string>
  <string name="done">Zaczynamy!</string>
+ <string name="settings">Ustawienia</string>
  <string name="ready">Przywitaj się ze swoim %1$sem!</string>
  <string name="ready_text">Patrz na dół ekranu.</string>
  <string name="tile_add">Dodaj kafelek do Szybkich ustawień</string>

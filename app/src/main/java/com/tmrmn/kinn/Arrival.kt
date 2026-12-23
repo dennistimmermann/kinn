@@ -18,9 +18,9 @@ import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-// The arrival, after onboarding and for five taps on About's Version: the page jumps out of the way while Kinn accelerates in
-// and the vibration builds up; as it lands the poppers fire (BarService.celebrate()) while the page holds, silent, for
-// Timing.drop; then a deep thock, and the page drops back.
+// The arrival, how Kinn shows the first time (BarService.arrive()): it accelerates in while the vibration builds up; as it
+// lands the poppers fire, then, after Timing.drop in silence, a deep thock. Over Kinn's own pages, from onboarding's
+// "Let's go!" and five taps on About's Version (play()), the page jumps out of the way meanwhile and drops back with the thock.
 object Arrival {
     private const val height=48 // how far the page lifts, dp
     private const val step=40L  // one level of the build-up without an envelope, ms

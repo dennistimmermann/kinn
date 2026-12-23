@@ -69,6 +69,7 @@
  <string name="welcome_title_pixel">Ponle barbilla a tu Pixel</string>
  <string name="welcome_text">%1$s hace que la barra de navegación de Android se funda con el marco de la pantalla, para que parezca parte del móvil.</string>
  <string name="done">¡Vamos!</string>
+ <string name="settings">Ajustes</string>
  <string name="ready">¡Saluda a tu %1$s!</string>
  <string name="ready_text">No pierdas de vista la parte inferior de la pantalla.</string>
  <string name="tile_add">Añadir botón a Ajustes rápidos</string>

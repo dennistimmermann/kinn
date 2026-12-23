@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-// Onboarding (A1–A6), shown as Page.Welcome until it was finished once: Welcome, each of Setup.steps, then Ready. The current step is
-// re-read on every tick, so the flow moves on when the user comes back from Android's settings with the step done.
+// Onboarding (A1–A6), shown as Page.Welcome until it was finished once: Welcome, each of Setup.steps, then Ready, or Missing
+// without Accessibility. Re-read on every tick, so a step shows as done when the user comes back from Android's settings.
 @Composable
 fun Onboarding() {
     val c = context()
@@ -50,7 +50,8 @@ fun Onboarding() {
     when {
         at<0 -> Welcome(steps.size) { at=0 }
         step!=null -> StepPage(step,listOf(true)+steps.indices.map { it<=at }) { at++ }
-        else -> Ready()
+        c.granted(Step.Bar) -> Ready()
+        else -> Missing { at=steps.indexOf(Step.Bar) }
     }
 }
 
@@ -66,16 +67,12 @@ fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
     // Already on, agreeing is all that's left: straight on to the next step.
     val agree = { Setup.consent(c,step); if(only) next() else open() }
     val agreeLabel = string(if(only) R.string.agree_continue else R.string.agree_open)
-    val later = when {
-        progress==null -> nav::back
-        step.required -> { { nav.reset(Page.Settings) } }
-        else -> { { Setup.offered(c,step); next() } }
-    }
+    val later = if(progress==null) nav::back else ({ if(!step.required) Setup.offered(c,step); next() })
     val laterLabel = string(if(progress!=null && !step.required) R.string.skip else R.string.not_now)
     if(progress==null) LaunchedEffect(done) { if(done) nav.back() }
     // Navigation needs nothing, so it is never "done": it always shows both modes.
     if(progress!=null && done && step!=Step.Navigation) {
-        return Flow(progress,string(R.string.next),{ if(!step.required) Setup.offered(c,step); next() },
+        return Flow(progress,string(R.string.next),later,
             art={ Header(icons.getValue(step),string(permissions.getValue(step).title),string(texts.getValue(step))) }) {
             OnNotice(string(statuses.getValue(step).on))
             Uses(step)
@@ -154,6 +151,19 @@ private fun Ready() {
         Section(string(R.string.permissions),*permissions.filterKeys { it in Setup.steps }.map { (step,p) ->
             @Composable { s:ListItemShapes -> Item(s,p.icon,string(p.title),onOff(c.granted(step))) }
         }.toTypedArray())
+    }
+}
+
+// The last page without Accessibility; Turn on goes back to its step.
+@Composable
+private fun Missing(back:()->Unit) {
+    val c = context()
+    val nav = LocalNav.current
+    val colors = MaterialTheme.colorScheme
+    Flow(null,string(R.string.settings),{ Setup.finish(c); nav.reset(Page.Settings) },art={
+        Header(icons.getValue(Step.Bar),string(R.string.off_title),string(texts.getValue(Step.Bar)))
+    }) {
+        Notice(string(R.string.accessibility),string(statuses.getValue(Step.Bar).off),colors.errorContainer,colors.onErrorContainer,string(R.string.turn_on),back)
     }
 }
 

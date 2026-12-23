@@ -69,6 +69,7 @@
  <string name="welcome_title_pixel">Anna Pixelillesi leuka</string>
  <string name="welcome_text">%1$s sulauttaa Androidin navigointipalkin puhelimen reunukseen, jolloin se näyttää osalta puhelinta.</string>
  <string name="done">Aloitetaan!</string>
+ <string name="settings">Asetukset</string>
  <string name="ready">Tervehdi %1$siäsi!</string>
  <string name="ready_text">Pidä silmällä näytön alareunaa.</string>
  <string name="tile_add">Lisää ruutu pika-asetuksiin</string>

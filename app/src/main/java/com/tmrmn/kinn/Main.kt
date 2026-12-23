@@ -40,7 +40,7 @@ class Main:ComponentActivity() {
         if(onboarded) Setup.finish(this)
         // From the Dock without Usage access: its permission page.
         val from = if(insert>=0) listOf(Page.Dock,Page.Pick) else if(intent.getBooleanExtra("usage",false)) listOf(Page.Dock,Page.Usage) else listOf()
-        val start = if(!onboarded) listOf(Page.Welcome) else listOf(Page.Settings)+from+listOfNotNull(Page.AgreeBar.takeIf { !Setup.consented(this,Step.Bar) })
+        val start = if(!onboarded) listOf(Page.Welcome) else listOf(Page.Settings)+from+listOfNotNull(Page.AgreeBar.takeIf { Setup.consentOnly(this,Step.Bar) })
         setContent { ChinTheme { App(start) } }
     }
 

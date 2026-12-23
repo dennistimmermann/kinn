@@ -26,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -173,16 +174,16 @@ private fun Flow(progress:List<Boolean>?, primary:String, onPrimary:()->Unit, se
     val main:@Composable (Modifier)->Unit = { m ->
         // Leaving, it keeps its pressed colour (10 % of the text's) at the given alpha and takes no more taps.
         Button(onPrimary,m.heightIn(min=56.dp).graphicsLayer { alpha=leaving?.invoke() ?: 1f },leaving==null,colors=ButtonDefaults.buttonColors(
-            disabledContainerColor=colors.onPrimary.copy(.1f).compositeOver(colors.primary),disabledContentColor=colors.onPrimary)) { Text(primary) }
+            disabledContainerColor=colors.onPrimary.copy(.1f).compositeOver(colors.primary),disabledContentColor=colors.onPrimary)) { Text(primary,textAlign=TextAlign.Center) }
     }
     val buttons:@Composable ColumnScope.()->Unit = {
         main(Modifier.fillMaxWidth())
-        if(secondary!=null) TextButton(onSecondary,Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(secondary) }
+        if(secondary!=null) TextButton(onSecondary,Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(secondary,textAlign=TextAlign.Center) }
     }
     // Side by side, as in Pixel's setup: the dismissive action left, the main one right.
     val row:@Composable ColumnScope.()->Unit = {
         Row(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
-            if(secondary!=null) TextButton(onSecondary,Modifier.weight(1f).heightIn(min=56.dp)) { Text(secondary) } else Spacer(Modifier.weight(1f))
+            if(secondary!=null) TextButton(onSecondary,Modifier.weight(1f).heightIn(min=56.dp)) { Text(secondary,textAlign=TextAlign.Center) } else Spacer(Modifier.weight(1f))
             main(Modifier.weight(1f))
         }
     }
@@ -230,7 +231,7 @@ private fun Mode(modifier:Modifier, title:String, current:Boolean, bar:@Composab
             .background(Brush.linearGradient(listOf(colors.primaryContainer,colors.tertiaryContainer))),Alignment.BottomCenter) {
             Row(Modifier.fillMaxWidth().height(22.dp).background(Color.Black),Arrangement.SpaceEvenly,Alignment.CenterVertically,bar)
         }
-        Text(title,color=if(current) colors.onPrimaryContainer else colors.onSurface,fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.bodyLarge)
+        Text(title,color=if(current) colors.onPrimaryContainer else colors.onSurface,fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center,style=MaterialTheme.typography.bodyLarge)
         Text(string(if(current) R.string.on_now else R.string.off),Modifier.background(if(current) colors.surfaceBright else Color.Transparent,CircleShape).padding(10.dp,3.dp),
             if(current) colors.primary else colors.onSurfaceVariant,fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.labelMedium)
     }

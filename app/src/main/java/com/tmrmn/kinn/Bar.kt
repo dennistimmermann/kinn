@@ -199,6 +199,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         appWindow=w.id
         app=p
         atHome=p==launcher()
+        if(!atHome) drawer=false
         if(p!=packageName && p!="com.android.settings") held=false
         if(!atHome) overview?.open=false
         if(opened) recents()
@@ -576,7 +577,7 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         val dark=resources.configuration.isNightModeActive
         // In gesture navigation Kinn always hides then, so Android's hide-keyboard and switcher buttons show whole (Dennis, 2026-12-22).
         val away=if(typing) ins.gestures() || prefs.getBoolean("keyboard",false)
-            else (atHome && prefs.getBoolean("home",true)) || app in prefs.getStringSet("hiddenApps",emptySet())!! ||
+            else (atHome && !drawer && prefs.getBoolean("home",true)) || app in prefs.getStringSet("hiddenApps",emptySet())!! ||
                 prefs.getInt("theme",0).let { (it==1 && dark) || (it==2 && !dark) } ||
                 prefs.getBoolean("landscape",false) && metrics.bounds.let { it.width()>it.height() }
         val nav=ins.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
@@ -734,6 +735,8 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
     // See foreground().
     private var app:String?=null
     private var atHome=false
+    // The launcher shows its app list, which counts as an app, not the home screen (Dennis, 2026-12-23).
+    private var drawer=false
     private var ime=false
     private var dragged=false
     private var keyboard=false
@@ -742,6 +745,11 @@ class BarService: AccessibilityService(), SharedPreferences.OnSharedPreferenceCh
         overview?.let { o -> if(e!=null && (o.open || e.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)) o.event(e,Setup.consented(this,Step.Bar)) }
         // Clicks only matter in Recents.
         if(e?.eventType==AccessibilityEvent.TYPE_VIEW_CLICKED) return
+        // Pixel's launcher (Launcher3) names its state in a window state change; other launchers leave drawer false.
+        if(e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && e.packageName?.toString()==launcher()) when(e.text.joinToString()) {
+            launcherText("all_apps_button_label") -> drawer=true
+            launcherText("home_screen"),launcherText("accessibility_recent_apps") -> drawer=false
+        }
         // Window changes and app switches re-read the window list, which decides the foreground app.
         if(e?.eventType==AccessibilityEvent.TYPE_WINDOWS_CHANGED || e?.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return report()
         // Changes inside Android's bar: its keyboard switcher, accessibility or rotate button coming and going.

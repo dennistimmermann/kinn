@@ -44,7 +44,6 @@
  <string name="version_summary">Version %1$s</string>
  <string name="version_build">%1$s · Build %2$d</string>
  <string name="agree_continue">Acceptér og fortsæt</string>
- <string name="whats_new">Nyt siden du sidst gav samtykke: %1$s kan nu også udføre de handlinger, du vælger til langt tryk og stryg, åbne apps fra sin Dock og se, hvilke apps du lukker i Oversigt.</string>
  <string name="agree_open">Acceptér og åbn indstillinger</string>
  <string name="skip">Spring over</string>
  <string name="not_now">Ikke nu</string>

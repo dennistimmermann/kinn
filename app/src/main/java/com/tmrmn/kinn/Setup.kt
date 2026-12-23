@@ -1,6 +1,5 @@
 package com.tmrmn.kinn
 
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.AppOpsManager
 import android.content.ComponentName
 import android.content.Context
@@ -9,7 +8,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Process
 import android.provider.Settings
-import android.view.accessibility.AccessibilityManager
 
 // What Kinn needs and what the user agreed to, without any UI.
 // Navigation only explains the two modes and needs nothing; optional steps are offered once and stay reachable from settings.
@@ -42,8 +40,6 @@ object Setup {
     // Permission already on but no consent to the current text (e.g. enabled over adb, or the text changed):
     // onboarding, AgreeBar and the permission page ask for consent only ("Agree and continue"), without a trip to Settings.
     fun consentOnly(c:Context,s:Step) = s==Step.Bar && !consented(c,s) && enabled(c)
-    // Agreed to an older text, so the new one says what changed.
-    fun outdated(c:Context,s:Step) = c.local.getInt("consent_${s.name}",0) in 1 until disclosure
 
     fun offered(c:Context,s:Step) = c.local.edit().putBoolean("offered_${s.name}",true).apply()
     fun consented(c:Context,s:Step) = c.local.getInt("consent_${s.name}",0)>=disclosure
@@ -66,7 +62,7 @@ object Setup {
     }
     fun open(c:Context,s:Step) = c.startActivity(intent(c,s))
 
-    private fun enabled(c:Context) = c.getSystemService(AccessibilityManager::class.java)
-        .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-        .any { it.resolveInfo.serviceInfo.let { i -> i.packageName==c.packageName && i.name==BarService::class.java.name } }
+    // The setting, not AccessibilityManager's list: that one lacks Kinn until Android reconnects the service after an update.
+    private fun enabled(c:Context) = Settings.Secure.getString(c.contentResolver,Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
+        .split(':').any { ComponentName.unflattenFromString(it)==ComponentName(c,BarService::class.java) }
 }

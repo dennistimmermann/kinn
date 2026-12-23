@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 // How each permission is presented, shared by its Settings row, its page and onboarding.
@@ -60,13 +59,6 @@ fun Uses(step:Step) {
     }
 }
 
-// Consent to a newer text while the permission is already on: it says so, and what changed since the user last agreed.
-@Composable
-fun Renewal(step:Step, inset:Dp) = Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
-    OnNotice(string(statuses.getValue(step).on))
-    if(Setup.outdated(context(),step)) Note(string(R.string.whats_new),inset)
-}
-
 @Composable
 fun PermissionPage(step:Step) {
     val c = context()
@@ -80,8 +72,7 @@ fun PermissionPage(step:Step) {
     Screen(string(permissions.getValue(step).title)) {
         item {
             // Green when on; red only while Kinn can't work, neutral for an optional permission that is off.
-            if(only) Renewal(step,16.dp)
-            else if(on) OnNotice(string(status.on))
+            if(on) OnNotice(string(status.on))
             else (if(step.required) colors.errorContainer to colors.onErrorContainer else colors.secondaryContainer to colors.onSecondaryContainer)
                 .let { (bg,fg) -> Notice(onOff(false),string(status.off),bg,fg,string(R.string.turn_on)) { turnOn(c,nav,step) } }
         }

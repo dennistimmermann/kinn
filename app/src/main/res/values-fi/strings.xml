@@ -44,7 +44,6 @@
  <string name="version_summary">Versio %1$s</string>
  <string name="version_build">%1$s · koontiversio %2$d</string>
  <string name="agree_continue">Hyväksy ja jatka</string>
- <string name="whats_new">Uutta edellisen hyväksyntäsi jälkeen: %1$s voi nyt myös suorittaa pitkille painalluksille ja pyyhkäisyille valitsemasi toiminnot, avata sovelluksia Dockista ja nähdä, mitkä sovellukset suljet Viimeisimmät-näkymässä.</string>
  <string name="agree_open">Hyväksy ja avaa asetukset</string>
  <string name="skip">Ohita</string>
  <string name="not_now">Ei nyt</string>

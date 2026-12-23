@@ -44,7 +44,6 @@
  <string name="version_summary">Version %1$s</string>
  <string name="version_build">%1$s · Build %2$d</string>
  <string name="agree_continue">Godkänn och fortsätt</string>
- <string name="whats_new">Nytt sedan du senast godkände: %1$s kan nu också utföra åtgärder du väljer för långt tryck och svep, öppna appar från Dock och se vilka appar du stänger i Översikt.</string>
  <string name="agree_open">Godkänn och öppna inställningarna</string>
  <string name="skip">Hoppa över</string>
  <string name="not_now">Inte nu</string>

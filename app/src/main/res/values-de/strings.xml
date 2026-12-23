@@ -44,7 +44,6 @@
  <string name="version_summary">Version %1$s</string>
  <string name="version_build">%1$s · Build %2$d</string>
  <string name="agree_continue">Zustimmen und weiter</string>
- <string name="whats_new">Neu seit deiner letzten Zustimmung: %1$s kann jetzt auch Aktionen ausführen, die du für langes Drücken und Wischen festlegst, Apps aus seinem Dock öffnen und sehen, welche Apps du in der Übersicht schließt.</string>
  <string name="agree_open">Zustimmen und Einstellungen öffnen</string>
  <string name="skip">Überspringen</string>
  <string name="not_now">Nicht jetzt</string>

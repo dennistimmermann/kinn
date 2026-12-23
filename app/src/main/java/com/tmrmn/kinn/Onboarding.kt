@@ -41,10 +41,6 @@ fun Onboarding() {
     BackHandler(at>=0) { at-- }
     DisposableEffect(Unit) { BarService.held=true; onDispose { BarService.held=false } }
 
-    // Right after an install or update Android rebinds the service a moment after Main starts, so Main may open here
-    // although nothing is left to do; go to Settings once that shows.
-    val nav = LocalNav.current
-    if(at<0 && Setup.onboarded(c)) LaunchedEffect(Unit) { Setup.finish(c); nav.reset(Page.Settings) }
     val steps = Setup.steps
     val step = steps.getOrNull(at)
     when {
@@ -97,7 +93,7 @@ fun StepPage(step:Step, progress:List<Boolean>?=null, next:()->Unit={}) {
             }
         }
         Step.Bar -> Flow(progress,agreeLabel,agree,laterLabel,later,{ Header(icons.getValue(step),string(R.string.accessibility),string(texts.getValue(step))) }) {
-            if(only) Renewal(step,8.dp)
+            if(only) OnNotice(string(statuses.getValue(step).on))
             Uses(step)
             if(!only) Note(string(R.string.bar_hint),8.dp)
         }

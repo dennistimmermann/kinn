@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 class Main:ComponentActivity() {
     // A field, because SharedPreferences holds its listeners weakly.
     private val changed = SharedPreferences.OnSharedPreferenceChangeListener { _,_ -> tick.intValue++ }
-    // After an install or update Android re-enables Kinn's service a moment after this activity starts.
+    // Accessibility turned on or off while this activity shows.
     private val services = AccessibilityManager.AccessibilityServicesStateChangeListener { tick.intValue++ }
 
     override fun onCreate(state:Bundle?) {
@@ -41,7 +41,8 @@ class Main:ComponentActivity() {
         // From the Dock without Usage access: its permission page.
         val from = if(insert>=0) listOf(Page.Dock,Page.Pick) else if(intent.getBooleanExtra("usage",false)) listOf(Page.Dock,Page.Usage) else listOf()
         val start = if(!onboarded) listOf(Page.Welcome) else listOf(Page.Settings)+from+listOfNotNull(Page.AgreeBar.takeIf { Setup.consentOnly(this,Step.Bar) })
-        setContent { ChinTheme { App(start) } }
+        // An update with a new disclosure starts over, so reopening Kinn from Recents asks for consent too.
+        setContent { ChinTheme { key(Setup.disclosure) { App(start) } } }
     }
 
     override fun onDestroy() {

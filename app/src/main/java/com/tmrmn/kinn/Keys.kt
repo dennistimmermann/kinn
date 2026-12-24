@@ -65,7 +65,7 @@ fun AccessibilityService.read(bar:AccessibilityWindowInfo):Boolean {
         val b=Rect().also { n.getBoundsInScreen(it) }
         val (s,e)=if(vertical) (b.top-r.top) to (b.bottom-r.top) else (b.left-r.left) to (b.right-r.left)
         Button(n.viewIdResourceName?.substringAfter(":id/") ?: "",n.inner.contentDescription?.toString() ?: "",s/length,e/length)
-    // A button Kinn has no icon for (One UI's voice input, from the keyboard app) stays a key without an icon, so its touch area
+    // A button Kinn has no icon for (One UI's keyboard switcher, from the keyboard app) stays a key without an icon, so its touch area
     // forwards to it instead of a neighbour's covering it.
     }.sortedBy { it.start }
     if(nodes.isEmpty() || nodes.any { !r.contains(Rect().also { b -> it.getBoundsInScreen(b) }) } || list.zipWithNext().any { (a,b) -> a.end>b.start }) {
@@ -87,7 +87,7 @@ object Handle {
 
 class Key(c:Context,val button:Button): View(c) {
     private val handle = button.id==Handle.id
-    private val icon = if(handle) GradientDrawable().apply { setColor(Color.WHITE); cornerRadius=c.dp(Handle.thick)/2f } else c.navIcon(button.id)?.mutate()
+    private val icon = if(handle) GradientDrawable().apply { setColor(Color.WHITE); cornerRadius=c.dp(Handle.thick)/2f } else c.navIcon(button)?.mutate()
     // While the keyboard is open Android turns Back into "hide keyboard": a quarter turn counter-clockwise (clockwise
     // right-to-left), so it points down, with an animator's defaults both ways: 300 ms, accelerate-decelerate (Launcher3's
     // RotateDrawable, -90°, in NavbarButtonsViewController); Android's animator scale applies.

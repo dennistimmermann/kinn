@@ -62,7 +62,6 @@ class DeviceProbe {
                 info("start navigation","navigation_mode=$mode; ${sh("cmd overlay list",navbar).lines().filter { it.startsWith("[x]") }}")
                 // Test Lab turns animations off, which makes Kinn's slides instant too; 1x shows them as users see them.
                 for(scale in listOf("animator_duration_scale","transition_animation_scale","window_animation_scale")) put("global",scale,"1")
-                // HyperOS spends the first tap on a dimmed screen on waking it.
                 put("system","screen_off_timeout","600000")
             }
             step("Kinn on") {
@@ -139,11 +138,28 @@ class DeviceProbe {
             (keys.isNotEmpty() && offsets.all { (_,d) -> d!=null && kotlin.math.abs(d)<=app.dp(4) }) to
                 offsets.joinToString { (id,d) -> "$id ${d ?: "no node"} px" }
         }
+        // HyperOS spends the first tap on a dimmed screen on brightening it, so that one goes to the empty test app.
+        step("brighten") { metrics().bounds.let { sh("input tap ${it.centerX()} ${it.height()/4}") }; Thread.sleep(1500) }
         check("tap Kinn's Back") { tapped("back") { top()==settings } }
         check("tap Kinn's Home") {
             tapped("home") { top()==app.launcher() }.also { Thread.sleep(1500); shot("home") }
         }
         check("bar on the Home screen") { aligned("home-bar") }
+        // Hide Kinn on Home: hidden there, shown in the app drawer where the launcher names it (Launcher3), hidden again after.
+        check("app drawer") {
+            app.prefs.edit().putBoolean("home",true).commit()
+            val seen = mutableListOf<String>()
+            val look = { name:String -> Thread.sleep(2000); shot(name); seen += "$name ${if(main { field<Boolean>("showing") }==true) "shown" else "hidden"}, drawer=${main { field<Boolean>("drawer") }}" }
+            look("home-hide")
+            val b = metrics().bounds
+            sh("input swipe ${b.centerX()} ${b.height()*7/10} ${b.centerX()} ${b.height()*2/10} 200")
+            look("drawer")
+            key("BACK")
+            look("drawer-closed")
+            app.prefs.edit().putBoolean("home",false).commit()
+            Thread.sleep(1500)
+            null to seen.joinToString("; ")
+        }
         check("tap Kinn's Recents") {
             settings()
             tapped("recent_apps") { top()!=settings }.also { Thread.sleep(1500); shot("recents") }
@@ -203,7 +219,7 @@ class DeviceProbe {
 
     // The app behind each button Kinn has no icon for, to look up the icon's name in.
     private fun unknown() = kinn().navBar(kinn().windows)?.root?.buttons().orEmpty().mapNotNull { it.viewIdResourceName }
-        .filter { app.navIcon(it.substringAfter(":id/"))==null }.map { it.substringBefore(":id/") }.distinct()
+        .filter { id -> app.buttons(Gravity.BOTTOM).any { it.id==id.substringAfter(":id/") && app.navIcon(it)==null } }.map { it.substringBefore(":id/") }.distinct()
         .forEach { pkg -> sh("pm path $pkg").lines().map { it.removePrefix("package:") }.forEach { sh("cp $it ${dir.path}/$pkg-${File(it).name}") } }
 
     // Gesture navigation: Kinn's handle on its bar.

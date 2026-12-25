@@ -1,7 +1,8 @@
 name: Build
 
 # Every push is tested and built. A tag like v1.1.6, the same version as versionName in app/build.gradle.kts, also makes a
-# GitHub release with the signed APK and the text of RELEASE_NOTES.md.
+# GitHub release with the signed APK and the text of RELEASE_NOTES.md, and keeps the signed bundle for Google Play as a
+# download on the run's page.
 on:
   push:
     branches: [main]
@@ -46,9 +47,13 @@ jobs:
           trap 'rm -rf "$RUNNER_TEMP/key"' EXIT
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/key/kinn-upload.jks"
           echo "$UPLOAD_PROPERTIES" > "$KINN_UPLOAD_PROPERTIES"
-          ./gradlew --console=plain assembleGithubRelease
+          ./gradlew --console=plain assembleGithubRelease bundlePlayRelease
           mv app/build/outputs/apk/github/release/app-github-release.apk "kinn-${GITHUB_REF_NAME#v}.apk"
+          mv app/build/outputs/bundle/playRelease/app-play-release.aab "kinn-${GITHUB_REF_NAME#v}-play.aab"
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs kinn-*.apk
+
+      - uses: actions/upload-artifact@v7
+        with: { name: google-play, path: kinn-*-play.aab, if-no-files-found: error }
 
       # Can run again: a release that exists gets the new file and text.
       - name: GitHub release

@@ -1,6 +1,6 @@
-// node tools/make-store.mjs: renders Kinn's Google Play images into store/ (icon, feature graphic, seven phone screenshots)
-// from HTML pages in headless Chrome, in the website's style: docs/assets/style.css, the fonts, and the isometric phone
-// from tools/phone.mjs. Needs the global @playwright/cli (its playwright-core), Chrome and ffmpeg.
+// node tools/make-store.mjs: renders Kinn's Google Play images (icon, feature graphic, seven phone screenshots) into store/ of
+// the private repo around this one, from HTML pages in headless Chrome, in the website's style: docs/assets/style.css, the
+// fonts, and the isometric phone from tools/phone.mjs. Needs the global @playwright/cli (its playwright-core), Chrome and ffmpeg.
 import { execFileSync, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, statSync, mkdtempSync, rmSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { extname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const root = new URL('..', import.meta.url).pathname;
-const store = join(root, 'store');
+const store = join(root, '../store');
 mkdirSync(store, { recursive: true });
 const require = createRequire(import.meta.url);
 const { chromium } = require(execSync('npm root -g').toString().trim() + '/@playwright/cli/node_modules/playwright-core');

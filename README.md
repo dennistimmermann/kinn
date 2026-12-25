@@ -128,6 +128,8 @@ Android's button.
 There are two flavors, the same app apart from the tip row: `play` with a tip through Google Play
 Billing, `github` with a link to Ko-fi. `tools/release.sh` builds the signed Google Play bundle and
 GitHub APK; `tools/build.sh` builds both flavors' debug APKs. Both scripts build on a remote machine over ssh.
+GitHub tests and builds every push, and a version tag makes a release with the signed GitHub APK
+([build.yml](.github/workflows/build.yml)).
 
 ## Support
 

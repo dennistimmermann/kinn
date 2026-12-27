@@ -464,7 +464,7 @@ fun GesturePage(kind:Kind, row:GestureRow) {
             // Dock is greyed out while it is off; a gesture set to it keeps it.
             Choices(Action.entries.map { kind.label(it) to when { it==Action.System -> row.own; it==Action.Dock && !on -> R.string.dock_first; else -> 0 } },
                 picked.ordinal,enabled={ on || it!=Action.Dock.ordinal }) {
-                c.prefs.edit().putInt(row.gesture.pref,it).apply()
+                c.prefs.edit().putString(row.gesture.pref,Action.entries[it].name).apply()
             }
         }
     }

@@ -8,8 +8,8 @@ import android.view.View
 import android.view.accessibility.AccessibilityWindowInfo
 
 // What a long press or a swipe on Kinn's bar does (Gesture): 0 is Android's own, its long press, or for a swipe nothing (Android's
-// bar has none); Kinn's own actions are Android's global actions, apart from the assistant and the Dock. Prefs keep the
-// index, so new actions go at the end.
+// bar has none); Kinn's own actions are Android's global actions, apart from the assistant and the Dock. Prefs keep
+// its name.
 enum class Action(val title:Int, val global:Int=0) {
     System(R.string.system_action),
     Lock(R.string.lock_screen,AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN),
@@ -25,12 +25,13 @@ enum class Action(val title:Int, val global:Int=0) {
     Dock(R.string.dock),
 }
 // Where an Action is picked: a long press on Back, Home or Recents, or swiping up, left or right on Kinn's bar. pref keeps the Action's
-// index; each kind has its switch (on, off by default), and while it is off its gestures are Android's own.
+// name; each kind has its switch (on, off by default), and while it is off its gestures are Android's own.
 enum class Gesture(val pref:String, val on:String, val default:Action=Action.System) {
     Back("longPressBack","longPressOn"), Home("longPressHome","longPressOn"), Recents("longPressRecents","longPressOn"),
     Up("swipeUp","swipeOn",Action.Dock), Left("swipeLeft","swipeOn"), Right("swipeRight","swipeOn"),
 }
-fun Context.picked(g:Gesture) = Action.entries.getOrNull(prefs.getInt(g.pref,g.default.ordinal)) ?: g.default
+// Through all, as getString would throw on a number, which prefs once held.
+fun Context.picked(g:Gesture) = Action.entries.find { it.name==prefs.all[g.pref] } ?: g.default
 // The Dock picked while it is off stays picked but does Android's own (nothing for a swipe).
 fun Context.action(g:Gesture) = if(!prefs.getBoolean(g.on,false)) Action.System else picked(g).takeUnless { it==Action.Dock && !dockOn() } ?: Action.System
 // Long presses by Android's view id; other buttons always do Android's own.

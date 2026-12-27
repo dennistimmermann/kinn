@@ -47,6 +47,9 @@ and when an app goes fullscreen and Android hides its bar, Kinn hides too.
 Download the APK from the [latest release](https://github.com/dennistimmermann/kinn/releases/latest)
 and open it on your phone. Android asks you to allow installs from your browser or Files app first.
 
+For updates, add Kinn to [Obtainium](https://github.com/ImranR98/Obtainium), an app that installs new versions straight from
+GitHub: [open this link](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/dennistimmermann/kinn) on your phone, or paste `https://github.com/dennistimmermann/kinn` there.
+
 Kinn needs **Android 14 or later** and works with **3-button** and **gesture navigation**. With gesture
 navigation it draws its chin with its own handle and Android's gestures work as usual. Long press, swipe actions
 and the Dock are only available with 3-button navigation. It is made on a Pixel 11 Pro with Android 17,
